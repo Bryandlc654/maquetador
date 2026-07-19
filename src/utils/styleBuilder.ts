@@ -1,0 +1,211 @@
+import type { ElementStyle } from "../types";
+import type React from "react";
+
+export function buildInlineStyle(s: ElementStyle): React.CSSProperties {
+  const css: React.CSSProperties = {};
+
+  if (s.backgroundColor && s.backgroundColor !== "transparent")
+    css.backgroundColor = s.backgroundColor;
+  if (s.textColor && s.textColor !== "transparent") css.color = s.textColor;
+  if (s.fontSize) css.fontSize = s.fontSize;
+  if (s.fontWeight) css.fontWeight = s.fontWeight as any;
+  if (s.fontFamily) css.fontFamily = s.fontFamily;
+  if (s.lineHeight) css.lineHeight = s.lineHeight;
+  if (s.letterSpacing) css.letterSpacing = s.letterSpacing;
+  if (s.textAlign) css.textAlign = s.textAlign;
+  if (s.textTransform && s.textTransform !== "none")
+    css.textTransform = s.textTransform;
+  if (s.textDecoration && s.textDecoration !== "none")
+    css.textDecoration = s.textDecoration;
+  if (s.opacity && s.opacity !== "1") css.opacity = Number(s.opacity) || 1;
+
+  if (s.paddingTop) css.paddingTop = s.paddingTop;
+  if (s.paddingBottom) css.paddingBottom = s.paddingBottom;
+  if (s.paddingLeft) css.paddingLeft = s.paddingLeft;
+  if (s.paddingRight) css.paddingRight = s.paddingRight;
+  if (s.marginTop) css.marginTop = s.marginTop;
+  if (s.marginBottom) css.marginBottom = s.marginBottom;
+  if (s.marginLeft) css.marginLeft = s.marginLeft;
+  if (s.marginRight) css.marginRight = s.marginRight;
+
+  if (s.borderRadius && s.borderRadius !== "0")
+    css.borderRadius = s.borderRadius;
+  if (s.borderWidth && s.borderWidth !== "0")
+    css.borderWidth = s.borderWidth;
+  if (s.borderStyle && s.borderStyle !== "none") css.borderStyle = s.borderStyle;
+  if (s.borderColor && s.borderColor !== "transparent")
+    css.borderColor = s.borderColor;
+  if (s.boxShadow && s.boxShadow !== "none") css.boxShadow = s.boxShadow;
+
+  if (s.maxWidth) css.maxWidth = s.maxWidth;
+  if (s.width) css.width = s.width;
+  if (s.height) css.height = s.height;
+  if (s.minHeight) css.minHeight = s.minHeight;
+  if (s.gap) css.gap = s.gap;
+  if (s.position && s.position !== "static") css.position = s.position;
+  if (s.zIndex) css.zIndex = Number(s.zIndex) || undefined;
+  if (s.overflow && s.overflow !== "visible") css.overflow = s.overflow;
+
+  return css;
+}
+
+export function buildTailwindClasses(s: ElementStyle, type?: string): string {
+  const classes: string[] = [];
+  if (type === "section") classes.push("w-full");
+  if (s.backgroundColor && s.backgroundColor !== "transparent")
+    classes.push(s.backgroundColor);
+  if (s.textColor && s.textColor !== "transparent") classes.push(s.textColor);
+  if (s.fontSize) classes.push(s.fontSize);
+  if (s.fontWeight) classes.push(s.fontWeight);
+  if (s.textAlign) classes.push(`text-${s.textAlign}`);
+  if (s.borderRadius && s.borderRadius !== "0") classes.push(s.borderRadius);
+  if (s.maxWidth) classes.push(s.maxWidth);
+  return classes.filter(Boolean).join(" ");
+}
+
+export const COLOR_PRESETS: { label: string; value: string }[] = [
+  { label: "Transparente", value: "transparent" },
+  { label: "Blanco", value: "#ffffff" },
+  { label: "Gris 50", value: "#f8fafc" },
+  { label: "Gris 100", value: "#f1f5f9" },
+  { label: "Gris 200", value: "#e2e8f0" },
+  { label: "Gris 500", value: "#64748b" },
+  { label: "Gris 800", value: "#1e293b" },
+  { label: "Gris 900", value: "#0f172a" },
+  { label: "Gris 950", value: "#020617" },
+  { label: "Negro", value: "#000000" },
+  { label: "Índigo 500", value: "#6366f1" },
+  { label: "Índigo 600", value: "#4f46e5" },
+  { label: "Índigo 700", value: "#4338ca" },
+  { label: "Emerald 400", value: "#34d399" },
+  { label: "Emerald 500", value: "#10b981" },
+  { label: "Emerald 600", value: "#059669" },
+  { label: "Emerald 700", value: "#047857" },
+  { label: "Emerald 950", value: "#022c22" },
+  { label: "Rojo 500", value: "#ef4444" },
+  { label: "Rojo 600", value: "#dc2626" },
+  { label: "Ámbar 400", value: "#fbbf24" },
+  { label: "Ámbar 500", value: "#f59e0b" },
+  { label: "Azul 500", value: "#3b82f6" },
+  { label: "Azul 600", value: "#2563eb" },
+  { label: "Rosa 500", value: "#ec4899" },
+];
+
+export const FONT_FAMILIES = [
+  { label: "Sistema", value: "system-ui, -apple-system, sans-serif" },
+  { label: "Inter", value: "'Inter', sans-serif" },
+  { label: "Roboto", value: "'Roboto', sans-serif" },
+  { label: "Open Sans", value: "'Open Sans', sans-serif" },
+  { label: "Lato", value: "'Lato', sans-serif" },
+  { label: "Montserrat", value: "'Montserrat', sans-serif" },
+  { label: "Poppins", value: "'Poppins', sans-serif" },
+  { label: "Raleway", value: "'Raleway', sans-serif" },
+  { label: "Playfair Display", value: "'Playfair Display', serif" },
+  { label: "Merriweather", value: "'Merriweather', serif" },
+  { label: "Georgia", value: "Georgia, serif" },
+  { label: "Fira Code", value: "'Fira Code', monospace" },
+  { label: "JetBrains Mono", value: "'JetBrains Mono', monospace" },
+];
+
+export const FONT_SIZES = [
+  { label: "XS", value: "12px" },
+  { label: "SM", value: "14px" },
+  { label: "Base", value: "16px" },
+  { label: "LG", value: "18px" },
+  { label: "XL", value: "20px" },
+  { label: "2XL", value: "24px" },
+  { label: "3XL", value: "30px" },
+  { label: "4XL", value: "36px" },
+  { label: "5XL", value: "48px" },
+  { label: "6XL", value: "60px" },
+  { label: "7XL", value: "72px" },
+];
+
+export const FONT_WEIGHTS = [
+  { label: "Light", value: "300" },
+  { label: "Regular", value: "400" },
+  { label: "Medium", value: "500" },
+  { label: "SemiBold", value: "600" },
+  { label: "Bold", value: "700" },
+  { label: "ExtraBold", value: "800" },
+  { label: "Black", value: "900" },
+];
+
+export const SPACING_PRESETS = [
+  { label: "0", value: "0px" },
+  { label: "XS", value: "4px" },
+  { label: "SM", value: "8px" },
+  { label: "MD", value: "16px" },
+  { label: "LG", value: "24px" },
+  { label: "XL", value: "32px" },
+  { label: "2XL", value: "48px" },
+  { label: "3XL", value: "64px" },
+  { label: "4XL", value: "96px" },
+];
+
+export const BORDER_STYLES = [
+  { label: "Ninguno", value: "none" },
+  { label: "Sólido", value: "solid" },
+  { label: "Discontinuo", value: "dashed" },
+  { label: "Punteado", value: "dotted" },
+];
+
+export const BOX_SHADOWS = [
+  { label: "Ninguna", value: "none" },
+  { label: "Sutil", value: "0 1px 3px rgba(0,0,0,0.1)" },
+  { label: "Media", value: "0 4px 6px -1px rgba(0,0,0,0.1)" },
+  { label: "Fuerte", value: "0 10px 15px -3px rgba(0,0,0,0.1)" },
+  { label: "XL", value: "0 20px 25px -5px rgba(0,0,0,0.1)" },
+  { label: "2XL", value: "0 25px 50px -12px rgba(0,0,0,0.25)" },
+  { label: "Interno", value: "inset 0 2px 4px rgba(0,0,0,0.06)" },
+];
+
+export const POSITION_OPTIONS = [
+  { label: "Estático", value: "static" },
+  { label: "Relativo", value: "relative" },
+  { label: "Absoluto", value: "absolute" },
+  { label: "Fijo", value: "fixed" },
+  { label: "Sticky", value: "sticky" },
+];
+
+export function getDefaultStyle(overrides?: Partial<ElementStyle>): ElementStyle {
+  return {
+    paddingTop: "0px",
+    paddingBottom: "0px",
+    paddingLeft: "0px",
+    paddingRight: "0px",
+    marginTop: "0px",
+    marginBottom: "0px",
+    marginLeft: "0px",
+    marginRight: "0px",
+    textAlign: "left",
+    backgroundColor: "transparent",
+    textColor: "#1e293b",
+    borderRadius: "0px",
+    fontSize: "16px",
+    fontWeight: "400",
+    borderWidth: "0px",
+    borderColor: "transparent",
+    maxWidth: "100%",
+    fontFamily: "system-ui, -apple-system, sans-serif",
+    lineHeight: "1.5",
+    letterSpacing: "normal",
+    textTransform: "none",
+    textDecoration: "none",
+    opacity: "1",
+    boxShadow: "none",
+    borderStyle: "none",
+    position: "static",
+    zIndex: "",
+    overflow: "visible",
+    width: "",
+    height: "",
+    minHeight: "",
+    gap: "",
+    customCss: "",
+    customClass: "",
+    linkTarget: "_self",
+    objectFit: "cover",
+    ...overrides,
+  };
+}
