@@ -200,6 +200,7 @@ export const defaultStyles = {
   product_grid: getDefaultStyle({ paddingTop: "24px", paddingBottom: "24px", maxWidth: "1200px" }),
   add_to_cart: getDefaultStyle({ paddingTop: "12px", paddingBottom: "12px", textAlign: "center" }),
   popup: getDefaultStyle({ backgroundColor: "#ffffff", borderRadius: "16px", maxWidth: "600px", paddingTop: "32px", paddingBottom: "32px", paddingLeft: "24px", paddingRight: "24px" }),
+  container: getDefaultStyle({ flexDirection: "column", gap: "24px", maxWidth: "100%" }),
 };
 
 export const initialDashboardWidgets: WPAdminWidget[] = [

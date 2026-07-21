@@ -1118,6 +1118,11 @@ function velocita_init_widgets() {
 		$desc = isset( $content['subtext'] ) ? wp_kses_post( $content['subtext'] ) : 'Recibe noticias.';
 		return '<div class="' . esc_attr( $base_class ) . '"><h3 style="font-size:22px;font-weight:800;margin:0 0 8px 0">' . $title . '</h3><p style="font-size:14px;opacity:0.9;margin:0 0 20px 0;line-height:1.5">' . $desc . '</p><div style="display:flex;align-items:center;max-width:400px;margin:0 auto"><input type="email" placeholder="tu@email.com" style="flex:1;padding:10px 16px;border:2px solid rgba(255,255,255,0.3);border-radius:8px 0 0 8px;font-size:14px;outline:none;background:rgba(255,255,255,0.1);color:#fff;min-width:0" /><button style="padding:10px 20px;background:#10b981;color:#fff;border:none;border-radius:0 8px 8px 0;font-size:14px;font-weight:600;white-space:nowrap">Suscribir</button></div></div>';
 	} );
+
+	// --- CONTAINER ---
+	velocita_register_widget( 'container', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
+		return '<div class="' . esc_attr( $base_class ) . '">' . $children_html . '</div>';
+	} );
 }
 add_action( 'init', 'velocita_init_widgets', 5 );
 

@@ -597,6 +597,32 @@ function RenderElement({
           {element.children && element.children.length > 0 && <div style={{ marginTop: "8px", width: "100%" }}>{element.children.map((child) => <RenderElement key={child.id} element={child} depth={depth + 1} activeElement={activeElement} onSelectElement={onSelectElement} onUpdateElement={onUpdateElement} onDeleteElement={onDeleteElement} onMoveElement={onMoveElement} onMoveElementTo={onMoveElementTo} onContextMenu={onContextMenu} editingId={editingId} setEditingId={setEditingId} wpMetaSimulation={wpMetaSimulation} dragOverId={dragOverId} setDragOverId={setDragOverId} onDrop={onDrop} onAddElement={onAddElement} calcInsertIndex={calcInsertIndex} onCopyStyle={onCopyStyle} onPasteStyle={onPasteStyle} hasCopiedStyle={hasCopiedStyle} />)}</div>}
           <div style={{ position: "absolute", top: "8px", right: "12px", fontSize: "18px", color: "#94a3b8", cursor: "pointer" }}>&times;</div>
         </div>;
+      case ElementType.CONTAINER: {
+        const isGrid = s.columnsLayout && s.columnsLayout !== "1-col";
+        const gs: React.CSSProperties = isGrid ? {
+          display: "grid",
+          gridTemplateColumns: s.columnsLayout === "2-col" ? "1fr 1fr" : s.columnsLayout === "3-col" ? "1fr 1fr 1fr" : s.columnsLayout === "4-col" ? "repeat(4, 1fr)" : s.columnsLayout === "sidebar-left" ? "1fr 2.5fr" : "2.5fr 1fr",
+          gap: s.gap || "24px", alignItems: s.alignItems || "stretch",
+        } : {
+          display: "flex",
+          flexDirection: (s.flexDirection as any) || "column", justifyContent: s.justifyContent as any, alignItems: s.alignItems as any, flexWrap: s.flexWrap as any, gap: s.gap || "24px",
+        };
+        return (
+          <div style={{ ...inlineStyle, ...gs, position: "relative", pointerEvents: "auto" } as React.CSSProperties}
+            onDragOver={handleDragOverLocal} onDragLeave={handleDragLeaveLocal} onDrop={handleDropLocal}>
+            {element.children && element.children.length > 0 ? element.children.map((child) => (
+              <div key={child.id} style={((s.flexDirection || "column") === "row") ? { flex: "1 1 0%", minWidth: 0, minHeight: 0 } as React.CSSProperties : undefined}>
+                <RenderElement element={child} depth={depth + 1} activeElement={activeElement}
+                  onSelectElement={onSelectElement} onUpdateElement={onUpdateElement} onDeleteElement={onDeleteElement}
+                  onMoveElement={onMoveElement} onMoveElementTo={onMoveElementTo} onContextMenu={onContextMenu} editingId={editingId} setEditingId={setEditingId}
+                  wpMetaSimulation={wpMetaSimulation} dragOverId={dragOverId} setDragOverId={setDragOverId}
+                  onDrop={onDrop} onAddElement={onAddElement} calcInsertIndex={calcInsertIndex}
+                  onCopyStyle={onCopyStyle} onPasteStyle={onPasteStyle} hasCopiedStyle={hasCopiedStyle} device={device} />
+              </div>
+            )) : <div style={{ padding: "24px", textAlign: "center", border: "2px dashed #cbd5e1", borderRadius: "8px", color: "#94a3b8", fontSize: "11px" }}>Arrastra widgets aqui</div>}
+          </div>
+        );
+      }
       default:
         return <div>Tipo desconocido</div>;
     }
@@ -612,7 +638,7 @@ function RenderElement({
       onDragStart={handleDragStart}
       onDragOver={handleDragOverLocal}
       onDragLeave={handleDragLeaveLocal}
-      onDrop={element.type === ElementType.SECTION || element.type === ElementType.CAROUSEL ? handleDropLocal : handleDropWrapper}
+      onDrop={element.type === ElementType.SECTION || element.type === ElementType.CAROUSEL || element.type === ElementType.CONTAINER ? handleDropLocal : handleDropWrapper}
       className="group relative"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

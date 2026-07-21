@@ -48,6 +48,7 @@ export enum ElementType {
   PRODUCT_GRID = "product_grid",
   ADD_TO_CART = "add_to_cart",
   POPUP = "popup",
+  CONTAINER = "container",
 }
 
 export interface ElementStyle {

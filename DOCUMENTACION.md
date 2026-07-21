@@ -1,6 +1,6 @@
 # Velocita Builder — Documentacion Tecnica Oficial
 
-> **Version:** 1.1.0  
+> **Version:** 1.2.0  
 > **Arquitectura:** React (Vite) + PHP Server-Side Rendering  
 > **Requisitos:** WordPress 6.0+ | PHP 7.4+ | Node 18+ (solo para desarrollo)  
 > **Licencia:** Propietaria
