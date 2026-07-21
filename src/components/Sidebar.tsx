@@ -1,4 +1,5 @@
 import React, { useState, useCallback, memo, useEffect } from "react";
+import ContainerLayoutPanel from "./inspector/ContainerLayoutPanel";
 import {
   Plus,
   Trash2,
@@ -302,8 +303,10 @@ function WidgetsPanel({
                 return (
                   <button
                     key={w.type}
+                    draggable
+                    onDragStart={(e) => { e.dataTransfer.setData("text/plain", w.type); e.dataTransfer.effectAllowed = "all"; const d = document.createElement("div"); d.textContent = w.label; d.style.cssText = "padding:4px 12px;background:#1e293b;color:#fff;font-size:11px;border-radius:4px;font-family:sans-serif;position:fixed;top:-100px"; document.body.appendChild(d); e.dataTransfer.setDragImage(d, 24, 10); setTimeout(() => d.remove(), 0); }}
                     onClick={() => onAddElement(w.type)}
-                    className="flex flex-col items-center justify-center p-3 bg-slate-50 border border-slate-200 rounded-xl hover:border-indigo-300 hover:bg-indigo-50 transition-all group cursor-pointer"
+                    className="flex flex-col items-center justify-center p-3 bg-slate-50 border border-slate-200 rounded-xl hover:border-indigo-300 hover:bg-indigo-50 transition-all group cursor-grab active:cursor-grabbing"
                   >
                     <Icon className="w-5 h-5 text-slate-400 group-hover:text-indigo-500 mb-1.5 transition-colors" />
                     <span className="text-[10px] font-bold text-slate-600 group-hover:text-indigo-700">
@@ -698,79 +701,7 @@ function ContentTab({
         </div>
       )}
 
-      {element.type === ElementType.SECTION && (
-        <div className="space-y-1.5">
-          <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Layout de Columnas
-          </label>
-          <div className="grid grid-cols-3 gap-1.5">
-            {(
-              [
-                "1-col",
-                "2-col",
-                "3-col",
-                "4-col",
-                "sidebar-left",
-                "sidebar-right",
-              ] as const
-            ).map((layout) => (
-              <button
-                key={layout}
-                onClick={() =>
-                  updateStyle({ columnsLayout: layout })
-                }
-                className={`p-2 rounded-lg border transition-colors cursor-pointer ${
-                  element.style.columnsLayout === layout
-                    ? "bg-indigo-50 border-indigo-300 text-indigo-700"
-                    : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300"
-                }`}
-              >
-                <div className="flex space-x-0.5 justify-center">
-                  {layout === "1-col" && (
-                    <div className="w-full h-3 bg-current rounded-sm opacity-40" />
-                  )}
-                  {layout === "2-col" && (
-                    <>
-                      <div className="w-1/2 h-3 bg-current rounded-sm opacity-40" />
-                      <div className="w-1/2 h-3 bg-current rounded-sm opacity-40" />
-                    </>
-                  )}
-                  {layout === "3-col" && (
-                    <>
-                      <div className="w-1/3 h-3 bg-current rounded-sm opacity-40" />
-                      <div className="w-1/3 h-3 bg-current rounded-sm opacity-40" />
-                      <div className="w-1/3 h-3 bg-current rounded-sm opacity-40" />
-                    </>
-                  )}
-                  {layout === "4-col" && (
-                    <>
-                      <div className="w-1/4 h-3 bg-current rounded-sm opacity-40" />
-                      <div className="w-1/4 h-3 bg-current rounded-sm opacity-40" />
-                      <div className="w-1/4 h-3 bg-current rounded-sm opacity-40" />
-                      <div className="w-1/4 h-3 bg-current rounded-sm opacity-40" />
-                    </>
-                  )}
-                  {layout === "sidebar-left" && (
-                    <>
-                      <div className="w-1/3 h-3 bg-current rounded-sm opacity-40" />
-                      <div className="w-2/3 h-3 bg-current rounded-sm opacity-40" />
-                    </>
-                  )}
-                  {layout === "sidebar-right" && (
-                    <>
-                      <div className="w-2/3 h-3 bg-current rounded-sm opacity-40" />
-                      <div className="w-1/3 h-3 bg-current rounded-sm opacity-40" />
-                    </>
-                  )}
-                </div>
-                <span className="text-[8px] mt-1 block">
-                  {layout.replace(/-/g, " ")}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {element.type === ElementType.SECTION && <ContainerLayoutPanel style={element.style} updateStyle={updateStyle} />}
     </div>
   );
 }

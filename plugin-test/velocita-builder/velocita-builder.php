@@ -701,7 +701,13 @@ function velocita_init_widgets() {
 	// --- IMAGE ---
 	velocita_register_widget( 'image', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
 		$content = isset( $el['content'] ) ? $el['content'] : array();
-		$url = isset( $content['url'] ) && $content['url'] !== '' ? esc_url( $content['url'] ) : 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800';
+		$raw_url = isset( $content['url'] ) ? $content['url'] : '';
+		if ( strpos( $raw_url, 'data:' ) === 0 ) {
+			$url = sanitize_text_field( $raw_url );
+		} else {
+			$url = $raw_url !== '' ? esc_url( $raw_url ) : 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800';
+		}
+		if ( empty( $url ) ) $url = 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800';
 		$alt = isset( $content['alt'] ) ? esc_attr( $content['alt'] ) : 'Velocita optimized image';
 		return '<div class="' . esc_attr( $base_class ) . '"><img src="' . $url . '" alt="' . $alt . '" loading="lazy" referrer-policy="no-referrer"></div>';
 	} );
@@ -765,8 +771,9 @@ function velocita_init_widgets() {
 	// --- SITE_LOGO ---
 	velocita_register_widget( 'site_logo', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
 		$content = isset( $el['content'] ) ? $el['content'] : array();
-		$style = isset( $el['style'] ) ? $el['style'] : array();
-		$url = isset( $content['url'] ) ? esc_url( $content['url'] ) : '';
+		$raw_url = isset( $content['url'] ) ? $content['url'] : '';
+		if ( strpos( $raw_url, 'data:' ) === 0 ) { $url = sanitize_text_field( $raw_url ); }
+		else { $url = $raw_url !== '' ? esc_url( $raw_url ) : ''; }
 		$alt = isset( $content['alt'] ) ? esc_attr( $content['alt'] ) : 'Logo';
 		$href = isset( $content['linkUrl'] ) ? esc_url( $content['linkUrl'] ) : '';
 		$img = '<img src="' . $url . '" alt="' . $alt . '" loading="lazy" style="max-width:100%;height:auto;object-fit:' . esc_attr( isset( $style['objectFit'] ) ? $style['objectFit'] : 'contain' ) . '" />';
@@ -789,7 +796,9 @@ function velocita_init_widgets() {
 	// --- VIDEO ---
 	velocita_register_widget( 'video', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
 		$content = isset( $el['content'] ) ? $el['content'] : array();
-		$url = isset( $content['url'] ) ? esc_url( $content['url'] ) : '';
+		$raw_url = isset( $content['url'] ) ? $content['url'] : '';
+		if ( strpos( $raw_url, 'data:' ) === 0 ) { $url = sanitize_text_field( $raw_url ); }
+		else { $url = $raw_url !== '' ? esc_url( $raw_url ) : ''; }
 		if ( $url === '' ) {
 			return '<div class="' . esc_attr( $base_class ) . '"><p style="padding:40px;text-align:center;color:#94a3b8;font-size:12px;background:#f1f5f9;border-radius:12px">Video URL no proporcionada</p></div>';
 		}
@@ -983,7 +992,9 @@ function velocita_init_widgets() {
 	// --- AUDIO ---
 	velocita_register_widget( 'audio', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
 		$content = isset( $el['content'] ) ? $el['content'] : array();
-		$url = isset( $content['url'] ) ? esc_url( $content['url'] ) : '';
+		$raw_url = isset( $content['url'] ) ? $content['url'] : '';
+		if ( strpos( $raw_url, 'data:' ) === 0 ) { $url = sanitize_text_field( $raw_url ); }
+		else { $url = $raw_url !== '' ? esc_url( $raw_url ) : ''; }
 		if ( $url === '' ) {
 			return '<div class="' . esc_attr( $base_class ) . '" style="background:#f1f5f9;border-radius:8px;padding:24px;text-align:center;color:#94a3b8;font-size:12px">URL de audio no proporcionada</div>';
 		}

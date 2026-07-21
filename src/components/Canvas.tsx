@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, memo } from "react";
-import { Trash2, ArrowUp, ArrowDown, Copy, GripVertical, Box, Clipboard, ClipboardCheck, Save } from "lucide-react";
+import { Trash2, ArrowUp, ArrowDown, Copy, GripVertical, Box, Clipboard, ClipboardCheck, Save, Plus, XIcon, FolderOpen, Sparkles, LayoutGrid } from "lucide-react";
 import { ElementType, PageElement } from "../types";
 import { buildInlineStyle } from "../utils/styleBuilder";
 import { sanitizeHTML } from "../utils/sanitize";
@@ -156,19 +156,11 @@ function Canvas({
         onDragOver={handleDragOver}
         onDrop={(e) => handleDrop(e)}
       >
-        {elements.length === 0 ? (
-          <EmptyCanvas
-            onAddElement={onAddElement}
-            onAddSectionWithLayout={onAddSectionWithLayout}
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-          />
-        ) : (
-          <div id="velocita-canvas-content">
-            {elements.map((el) => (
-              <RenderElement
-                key={el.id}
-                element={el}
+        <div id="velocita-canvas-content">
+          {elements.length > 0 && elements.map((el) => (
+            <RenderElement
+              key={el.id}
+              element={el}
                 depth={0}
                 activeElement={activeElement}
                 onSelectElement={onSelectElement}
@@ -191,8 +183,14 @@ function Canvas({
                 device={device}
               />
             ))}
+            <EmptyCanvas
+              onAddElement={onAddElement}
+              onAddSectionWithLayout={onAddSectionWithLayout}
+              onDrop={handleDrop}
+              onDragOver={handleDragOver}
+              compact
+            />
           </div>
-        )}
       </div>
 
       {contextMenu && (
@@ -439,6 +437,11 @@ function RenderElement({
             {s.sectionLink ? <a href={s.sectionLink} style={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none" }} onClick={(e) => e.preventDefault()} /> : null}
             {s.backgroundVideo && <video src={s.backgroundVideo} autoPlay muted loop playsInline style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 0 }} />}
             <div style={{ position: "relative", zIndex: 1 }}>
+              <div className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ position: "absolute", top: "-14px", left: "50%", transform: "translateX(-50%)", zIndex: 10, display: "flex", alignItems: "center", gap: "2px", background: "#6366f1", borderRadius: "6px 6px 0 0", padding: "2px 8px" }}>
+                <button onClick={(e) => { e.stopPropagation(); onAddElement(ElementType.SECTION, undefined, 0); }} className="text-white hover:text-indigo-200 cursor-pointer p-0.5"><Plus className="w-3 h-3" /></button>
+                <div className="cursor-grab active:cursor-grabbing p-0.5"><GripVertical className="w-3.5 h-3.5 text-white" /></div>
+                <button onClick={(e) => { e.stopPropagation(); onDeleteElement(element.id); }} className="text-white hover:text-red-300 cursor-pointer p-0.5"><XIcon className="w-3 h-3" /></button>
+              </div>
               {s.shapeDividerTop && s.shapeDividerTop !== "none" && (
                 <div style={{ marginBottom: "-1px" }} dangerouslySetInnerHTML={{ __html: svgWaves[s.shapeDividerTop] || "" }} />
               )}
@@ -719,31 +722,47 @@ function ContextMenu({ x, y, element, onAction, onClose }: { x: number; y: numbe
 }
 
 function EmptyCanvas({
-  onAddElement, onAddSectionWithLayout, onDrop, onDragOver,
+  onAddElement, onAddSectionWithLayout, onDrop, onDragOver, onOpenTemplates, compact,
 }: {
   onAddElement: (type: ElementType) => void;
   onAddSectionWithLayout: (layout: "1-col" | "2-col" | "3-col" | "4-col" | "sidebar-left" | "sidebar-right") => void;
   onDrop: (e: React.DragEvent) => void;
   onDragOver: (e: React.DragEvent) => void;
+  onOpenTemplates?: () => void;
+  compact?: boolean;
 }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-24 px-8" onClick={(e) => e.stopPropagation()}
-      onDragOver={onDragOver} onDrop={onDrop}>
-      <div className="text-center mb-8">
-        <div className="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <span className="text-xl">+</span>
+  const [isDragOver, setIsDragOver] = useState(false);
+  if (compact) {
+    return (
+      <div className="p-4" onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); onDragOver(e); }} onDragLeave={() => setIsDragOver(false)} onDrop={(e) => { setIsDragOver(false); onDrop(e); }}>
+        <div className={`w-full border-2 border-dashed rounded-xl transition-all duration-150 px-4 py-8 flex items-center justify-center gap-3 ${isDragOver ? "border-indigo-400 bg-indigo-50/50" : "border-slate-200 bg-transparent"}`}>
+          <button onClick={() => onAddElement(ElementType.SECTION)} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"><Plus className="w-4 h-4 text-slate-400 hover:text-indigo-600" /></button>
+          <span className="text-[11px] text-slate-400">Arrastra widgets aqui</span>
         </div>
-        <h3 className="text-base font-semibold text-slate-700 mb-1">Arrastra widgets aqui</h3>
-        <p className="text-sm text-slate-400 max-w-sm">Selecciona un widget del panel izquierdo para empezar.</p>
       </div>
-      <div className="space-y-3 w-full max-w-md">
-        <div className="text-[10px] text-slate-300 uppercase tracking-widest block text-center">O elige una estructura</div>
-        <div className="grid grid-cols-3 gap-2">
-          {([{ layout: "1-col" as const, label: "1 Columna" }, { layout: "2-col" as const, label: "2 Columnas" }, { layout: "3-col" as const, label: "3 Columnas" }]).map((opt) => (
-            <button key={opt.layout} onClick={() => onAddSectionWithLayout(opt.layout)}
-              className="flex flex-col items-center bg-white border border-slate-200 rounded-lg p-3 hover:border-slate-400 transition-colors cursor-pointer">
-              <div className="flex w-full space-x-1 mb-2" style={{ height: "20px" }}>{opt.layout === "1-col" ? <div className="flex-1 bg-slate-200 rounded" /> : opt.layout === "2-col" ? <><div className="flex-1 bg-slate-200 rounded" /><div className="flex-1 bg-slate-200 rounded" /></> : <><div className="flex-1 bg-slate-200 rounded" /><div className="flex-1 bg-slate-200 rounded" /><div className="flex-1 bg-slate-200 rounded" /></>}</div>
-              <span className="text-[10px] font-medium text-slate-500">{opt.label}</span>
+    );
+  }
+  return (
+    <div className="flex items-center justify-center min-h-full p-8">
+      <div
+        className={`w-full min-h-[160px] flex flex-col items-center justify-center gap-4 border-2 border-dashed rounded-xl transition-all duration-150 px-8 py-12 ${isDragOver ? "border-indigo-400 bg-indigo-50/50" : "border-slate-200 bg-transparent"}`}
+        onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); onDragOver(e); }}
+        onDragLeave={() => setIsDragOver(false)}
+        onDrop={(e) => { setIsDragOver(false); onDrop(e); }}
+      >
+        <div className="flex gap-3">
+          <button onClick={() => onAddElement(ElementType.SECTION)} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title="Agregar seccion"><Plus className="w-5 h-5 text-slate-500 hover:text-indigo-600" /></button>
+          <button onClick={() => onAddSectionWithLayout("2-col")} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title="Diseno 2 columnas"><LayoutGrid className="w-4 h-4 text-slate-500 hover:text-indigo-600" /></button>
+          <button onClick={onOpenTemplates} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title="Plantillas"><FolderOpen className="w-5 h-5 text-slate-500 hover:text-indigo-600" /></button>
+        </div>
+        <p className="text-xs text-slate-400 italic">Arrastra un widget aqui o elige una opcion</p>
+        <div className="grid grid-cols-3 gap-2 w-full max-w-xs">
+          {(["1-col", "2-col", "3-col"] as const).map((layout) => (
+            <button key={layout} onClick={() => onAddSectionWithLayout(layout)} className="flex flex-col items-center justify-center bg-white border border-slate-200 rounded-lg p-2 hover:border-indigo-300 hover:shadow-sm transition-all cursor-pointer">
+              <div className="flex w-full gap-0.5 h-3 mb-1.5">
+                {layout === "1-col" ? <div className="flex-1 bg-slate-200 rounded-sm" /> : layout === "2-col" ? <><div className="flex-1 bg-slate-200 rounded-sm" /><div className="flex-1 bg-slate-200 rounded-sm" /></> : <><div className="flex-1 bg-slate-200 rounded-sm" /><div className="flex-1 bg-slate-200 rounded-sm" /><div className="flex-1 bg-slate-200 rounded-sm" /></>}
+              </div>
+              <span className="text-[9px] font-medium text-slate-400">{layout === "1-col" ? "1 Col" : layout === "2-col" ? "2 Cols" : "3 Cols"}</span>
             </button>
           ))}
         </div>
