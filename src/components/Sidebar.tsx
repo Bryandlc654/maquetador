@@ -218,69 +218,15 @@ function WidgetsPanel({
   onImportTemplate: (name: string) => void;
 }) {
   const widgetGroups = [
-    {
-      title: "Estructura",
-      items: [
-        {
-          type: ElementType.SECTION,
-          label: "Sección",
-          desc: "Contenedor flexible con columnas",
-          icon: LayoutGrid,
-        },
-      ],
-    },
-    {
-      title: "Básicos",
-      items: [
-        {
-          type: ElementType.HEADING,
-          label: "Encabezado",
-          desc: "Título H1-H6",
-          icon: Type,
-        },
-        {
-          type: ElementType.PARAGRAPH,
-          label: "Párrafo",
-          desc: "Bloque de texto",
-          icon: Type,
-        },
-        {
-          type: ElementType.BUTTON,
-          label: "Botón",
-          desc: "Enlace o llamada a la acción",
-          icon: Link2,
-        },
-        {
-          type: ElementType.IMAGE,
-          label: "Imagen",
-          desc: "Imagen con lazy loading",
-          icon: ImageIcon,
-        },
-      ],
-    },
-    {
-      title: "Dinámicos",
-      items: [
-        {
-          type: ElementType.STAT_CARD,
-          label: "Tarjeta de Estadística",
-          desc: "Métrica con valor destacado",
-          icon: BarChart3,
-        },
-        {
-          type: ElementType.POST_LIST,
-          label: "Lista de Posts",
-          desc: "Consulta WP_Query dinámica",
-          icon: List,
-        },
-        {
-          type: ElementType.HTML_BLOCK,
-          label: "HTML / CSS",
-          desc: "Bloque de código personalizado",
-          icon: Code,
-        },
-      ],
-    },
+    { title: "Estructura", items: [{ type: ElementType.SECTION, label: "Seccion", desc: "Contenedor flexible", icon: LayoutGrid },{ type: ElementType.CAROUSEL, label: "Carrusel", desc: "Slider", icon: LayoutTemplate },{ type: ElementType.DIVIDER, label: "Separador", desc: "Linea", icon: Layers },{ type: ElementType.SPACER, label: "Espaciador", desc: "Espacio", icon: Layers },{ type: ElementType.MENU_ANCHOR, label: "Anchor", desc: "Ancla", icon: Hash }] },
+    { title: "Texto", items: [{ type: ElementType.HEADING, label: "Encabezado", desc: "H1-H6", icon: Type },{ type: ElementType.PARAGRAPH, label: "Parrafo", desc: "Texto", icon: Type },{ type: ElementType.ICON_BOX, label: "Icono+Texto", desc: "Icono", icon: Layers },{ type: ElementType.ACCORDION, label: "Acordeon", desc: "FAQ", icon: ChevronDown },{ type: ElementType.TABS, label: "Pestanas", desc: "Tabs", icon: Layers },{ type: ElementType.CTA, label: "CTA", desc: "Accion", icon: Link2 },{ type: ElementType.BLOCKQUOTE, label: "Cita", desc: "Quote", icon: Type }] },
+    { title: "Medios", items: [{ type: ElementType.BUTTON, label: "Boton", desc: "Link", icon: Link2 },{ type: ElementType.IMAGE, label: "Imagen", desc: "Foto", icon: ImageIcon },{ type: ElementType.IMAGE_SLIDER, label: "Slider", desc: "Slider img", icon: Layers },{ type: ElementType.VIDEO, label: "Video", desc: "Video", icon: Code },{ type: ElementType.AUDIO, label: "Audio", desc: "Audio", icon: Code },{ type: ElementType.GALLERY, label: "Galeria", desc: "Grid", icon: ImageIcon },{ type: ElementType.SITE_LOGO, label: "Logo", desc: "Logo", icon: ImageIcon },{ type: ElementType.FLIP_BOX, label: "Flip Box", desc: "3D", icon: Layers }] },
+    { title: "Dinamicos", items: [{ type: ElementType.STAT_CARD, label: "Estadistica", desc: "Metrica", icon: BarChart3 },{ type: ElementType.COUNTER, label: "Contador", desc: "Numero", icon: Hash },{ type: ElementType.PROGRESS_BAR, label: "Progreso", desc: "%", icon: BarChart3 },{ type: ElementType.STAR_RATING, label: "Rating", desc: "Estrellas", icon: BarChart3 },{ type: ElementType.COUNTDOWN, label: "Countdown", desc: "Cuenta atras", icon: BarChart3 },{ type: ElementType.TESTIMONIAL, label: "Testimonio", desc: "Cita", icon: Type },{ type: ElementType.PRICE_TABLE, label: "Precios", desc: "Plan", icon: Hash },{ type: ElementType.TEAM_MEMBER, label: "Equipo", desc: "Persona", icon: Type },{ type: ElementType.POST_LIST, label: "Blog", desc: "Posts", icon: List },{ type: ElementType.HTML_BLOCK, label: "HTML", desc: "Codigo", icon: Code }] },
+    { title: "Utilidades", items: [{ type: ElementType.ALERT, label: "Alerta", desc: "Aviso", icon: Type },{ type: ElementType.SOCIAL_ICONS, label: "Redes", desc: "Social", icon: Link2 },{ type: ElementType.SHARING_BUTTONS, label: "Compartir", desc: "Share", icon: Link2 },{ type: ElementType.GOOGLE_MAPS, label: "Maps", desc: "Mapa", icon: ExternalLink }] },
+    { title: "Formularios", items: [{ type: ElementType.FORM, label: "Formulario", desc: "Form", icon: Type },{ type: ElementType.LOGIN, label: "Login", desc: "Acceso", icon: Type },{ type: ElementType.NEWSLETTER, label: "Newsletter", desc: "Email", icon: Type },{ type: ElementType.SEARCH, label: "Busqueda", desc: "Search", icon: Type },{ type: ElementType.TABLE_WIDGET, label: "Tabla", desc: "Datos", icon: List }] },
+    { title: "Navegacion", items: [{ type: ElementType.BREADCRUMBS, label: "Breadcrumbs", desc: "Ruta", icon: Type },{ type: ElementType.SCROLL_TOP, label: "ScrollTop", desc: "Arriba", icon: Type },{ type: ElementType.WHATSAPP, label: "WhatsApp", desc: "Chat", icon: Link2 }] },
+    { title: "WooCommerce", items: [{ type: ElementType.PRODUCT_GRID, label: "Productos", desc: "WC Grid", icon: Layers },{ type: ElementType.ADD_TO_CART, label: "Add2Cart", desc: "Carrito", icon: Link2 }] },
+    { title: "Popups", items: [{ type: ElementType.POPUP, label: "Popup", desc: "Modal", icon: Layers }] },
   ];
 
   const templates = [
