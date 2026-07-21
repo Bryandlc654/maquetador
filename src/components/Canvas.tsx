@@ -74,8 +74,9 @@ function Canvas({
     setContextMenu({ x: e.clientX, y: e.clientY, element: el });
   }, []);
 
-  const deviceWidth = device === "desktop" ? "100%" : device === "tablet" ? "768px" : "375px";
-  const deviceFrameClass = device === "desktop" ? "" : device === "tablet" ? "mx-auto border-x border-slate-300" : "mx-auto border-x border-slate-300 rounded-[2rem]";
+  const bps: Record<string, number> = typeof window !== "undefined" && (window as any).__velocita_breakpoints ? Object.fromEntries((window as any).__velocita_breakpoints.map((b: any) => [b.name, b.width])) : { tablet: 768, mobile: 480 };
+  const deviceWidth = device === "desktop" ? "100%" : device === "tablet" ? (bps.tablet || 768) + "px" : (bps.mobile || 375) + "px";
+  const deviceFrameClass = device === "desktop" ? "" : device === "tablet" || device === "mobile" ? "mx-auto border-x border-slate-300" : "mx-auto border-x border-slate-300 rounded-[2rem]";
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();

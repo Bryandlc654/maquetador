@@ -91,9 +91,18 @@ function Sidebar({
   const updateStyle = useCallback(
     (partial: Partial<PageElement["style"]>) => {
       if (!activeElement) return;
-      onUpdateElement(activeElement.id, {
-        style: { ...activeElement.style, ...partial },
-      });
+      const dev = (window as any).__velocita_device;
+      if (dev && dev !== "desktop") {
+        const currentResponsive = activeElement.style.responsive || {};
+        const deviceOverrides = currentResponsive[dev] || {};
+        onUpdateElement(activeElement.id, {
+          style: { ...activeElement.style, responsive: { ...currentResponsive, [dev]: { ...deviceOverrides, ...partial } } },
+        });
+      } else {
+        onUpdateElement(activeElement.id, {
+          style: { ...activeElement.style, ...partial },
+        });
+      }
     },
     [activeElement, onUpdateElement]
   );

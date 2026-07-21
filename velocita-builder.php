@@ -358,24 +358,25 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id ) {
 			// Motion — Parallax (handled via JS data attribute)
 			// Motion — Entrance scroll animation (handled via JS IntersectionObserver)
 
-			// Visibility by device
+		// Visibility by device
 			if ( ! empty( $style['hiddenOn'] ) && $style['hiddenOn'] !== 'none' ) {
-				$ho = $style['hiddenOn'];
-				if ( $ho === 'desktop' ) { $css .= '@media(min-width:769px){.vb-el-' . $id . '{display:none !important;}}' . "\n"; }
-				elseif ( $ho === 'tablet' ) { $css .= '@media(min-width:481px) and (max-width:768px){.vb-el-' . $id . '{display:none !important;}}' . "\n"; }
-				elseif ( $ho === 'mobile' ) { $css .= '@media(max-width:480px){.vb-el-' . $id . '{display:none !important;}}' . "\n"; }
-				elseif ( $ho === 'tablet-mobile' ) { $css .= '@media(max-width:768px){.vb-el-' . $id . '{display:none !important;}}' . "\n"; }
+				$ho = $style['hiddenOn']; $bps = velocita_get_breakpoint_widths();
+				$tw = isset( $bps['tablet'] ) ? $bps['tablet'] : 768;
+				$mw = isset( $bps['mobile'] ) ? $bps['mobile'] : 480;
+				if ( $ho === 'desktop' ) { $css .= '@media(min-width:' . ($mw + 1) . 'px){.vb-el-' . $id . '{display:none !important;}}' . "\n"; }
+				elseif ( $ho === 'tablet' ) { $css .= '@media(min-width:' . ($mw + 1) . 'px) and (max-width:' . $tw . 'px){.vb-el-' . $id . '{display:none !important;}}' . "\n"; }
+				elseif ( $ho === 'mobile' ) { $css .= '@media(max-width:' . $mw . 'px){.vb-el-' . $id . '{display:none !important;}}' . "\n"; }
+				elseif ( $ho === 'tablet-mobile' ) { $css .= '@media(max-width:' . $tw . 'px){.vb-el-' . $id . '{display:none !important;}}' . "\n"; }
 			}
 
 			// Responsive overrides
 			if ( ! empty( $style['responsive'] ) && is_array( $style['responsive'] ) ) {
-				if ( ! empty( $style['responsive']['tablet'] ) ) {
-					$tablet_css = velocita_builder_style_to_css( $style['responsive']['tablet'] );
-					if ( ! empty( $tablet_css ) ) { $css .= '@media(max-width:768px){.vb-el-' . $id . '{' . $tablet_css . '}}' . "\n"; }
-				}
-				if ( ! empty( $style['responsive']['mobile'] ) ) {
-					$mobile_css = velocita_builder_style_to_css( $style['responsive']['mobile'] );
-					if ( ! empty( $mobile_css ) ) { $css .= '@media(max-width:480px){.vb-el-' . $id . '{' . $mobile_css . '}}' . "\n"; }
+				$bps = velocita_get_breakpoint_widths();
+				foreach ( $style['responsive'] as $bk => $overrides ) {
+					if ( ! empty( $overrides ) && isset( $bps[ $bk ] ) ) {
+						$rules = velocita_builder_style_to_css( $overrides );
+						if ( ! empty( $rules ) ) { $css .= '@media(max-width:' . intval( $bps[ $bk ] ) . 'px){.vb-el-' . $id . '{' . $rules . '}}' . "\n"; }
+					}
 				}
 			}
 
@@ -433,11 +434,13 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id ) {
 				}
 			// Responsive: stack on mobile
 				if ( $is_grid ) {
-					$css .= '@media (max-width:768px){.vb-el-' . $id . '-inner{grid-template-columns:1fr !important;gap:16px !important;}.vb-el-' . $id . '-inner > *{max-width:100% !important;width:100% !important;}}' . "\n";
+					$bps = velocita_get_breakpoint_widths(); $mw = isset( $bps['mobile'] ) ? $bps['mobile'] : 480;
+					$css .= '@media (max-width:' . $mw . 'px){.vb-el-' . $id . '-inner{grid-template-columns:1fr !important;gap:16px !important;}.vb-el-' . $id . '-inner > *{max-width:100% !important;width:100% !important;}}' . "\n";
 				} else {
 					$fd = isset( $style['flexDirection'] ) ? $style['flexDirection'] : 'column';
 					if ( $fd === 'row' || $fd === 'row-reverse' ) {
-						$css .= '@media (max-width:768px){.vb-el-' . $id . '-inner{flex-direction:column !important;}.vb-el-' . $id . '-inner > *{flex:auto !important;width:100% !important;}}' . "\n";
+						$bps = velocita_get_breakpoint_widths(); $mw = isset( $bps['mobile'] ) ? $bps['mobile'] : 480;
+						$css .= '@media (max-width:' . $mw . 'px){.vb-el-' . $id . '-inner{flex-direction:column !important;}.vb-el-' . $id . '-inner > *{flex:auto !important;width:100% !important;}}' . "\n";
 					}
 				}
 			}
@@ -1286,6 +1289,9 @@ function velocita_builder_enqueue_public_assets() {
 
 	wp_register_style( 'velocita-base', false );
 	wp_enqueue_style( 'velocita-base' );
+	$bps = velocita_get_breakpoint_widths();
+	$tw = isset( $bps['tablet'] ) ? $bps['tablet'] : 768;
+	$mw = isset( $bps['mobile'] ) ? $bps['mobile'] : 480;
 	wp_add_inline_style( 'velocita-base', '
 		.vb-post-item{border-bottom:1px solid #e2e8f0;padding:12px 0;}
 		.vb-post-title{font-weight:700;font-size:18px;color:#1e293b;text-decoration:none;display:block;}
@@ -1294,7 +1300,7 @@ function velocita_builder_enqueue_public_assets() {
 		section{box-sizing:border-box;}
 		img,video,audio,iframe,canvas{max-width:100%;height:auto;}
 		[class*="vb-el-"]{word-wrap:break-word;overflow-wrap:anywhere;}
-		@media (max-width:768px){
+		@media (max-width:' . $tw . 'px){
 			[class*="vb-el-"]{max-width:100% !important;width:auto !important;box-sizing:border-box;}
 			[class*="vb-el-"][class*="-inner"]{width:100% !important;max-width:100% !important;}
 			section[class*="vb-el-"]{padding-left:16px !important;padding-right:16px !important;}
@@ -1304,7 +1310,7 @@ function velocita_builder_enqueue_public_assets() {
 			[class*="vb-el-"] p,[class*="vb-el-"] span{font-size:clamp(14px,4vw,16px) !important;}
 			table[class*="vb-el-"],.vb-el- table{display:block;overflow-x:auto;white-space:nowrap;}
 		}
-		@media (max-width:480px){
+		@media (max-width:' . $mw . 'px){
 			[class*="vb-el-"][class*="-inner"] > *{max-width:100% !important;margin-left:0 !important;margin-right:0 !important;}
 			.vb-el- [style*="font-size:48px"]{font-size:32px !important;}
 			.vb-el- [style*="font-size:36px"]{font-size:28px !important;}
@@ -1318,7 +1324,7 @@ function velocita_builder_enqueue_public_assets() {
 		@keyframes slideLeft{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
 		@keyframes slideRight{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
 		@keyframes zoomIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
-		@keyframes zoomOut{from{opacity:0;transform:scale(1.1)}to{opacity:1;transform:scale(1)}}
+		@keyframes zoomOut{from{opacity:0;transform:scale(1.1)}to{opacity:1;transform:scale(1)}
 	');
 }
 add_action( 'wp_enqueue_scripts', 'velocita_builder_enqueue_public_assets' );
@@ -2946,6 +2952,96 @@ function velocita_builder_render_home() {
 		<div class="vb-card"><div class="vb-cta"><a class="vb-btn" href="' . admin_url( 'admin.php?page=velocita-builder&velocita_fullscreen=1' ) . '">Abrir Editor (Pantalla Completa)</a></div></div>
 	</div>
 	<?php
+}
+
+
+
+
+/* ==========================================================================
+   CUSTOM BREAKPOINTS
+   ========================================================================== */
+
+// Default breakpoints
+function velocita_get_breakpoints() {
+	$default = array(
+		array( 'name' => 'tablet', 'label' => 'Tablet', 'width' => 768, 'icon' => 'tablet' ),
+		array( 'name' => 'mobile', 'label' => 'Movil', 'width' => 480, 'icon' => 'mobile' ),
+	);
+	$stored = get_option( 'velocita_breakpoints', '' );
+	if ( ! empty( $stored ) ) {
+		$parsed = json_decode( $stored, true );
+		if ( is_array( $parsed ) ) return $parsed;
+	}
+	return $default;
+}
+
+// Settings page: Velocita > Breakpoints
+function velocita_breakpoints_settings_page() {
+	add_submenu_page( 'velocita-builder', 'Breakpoints', 'Breakpoints', 'manage_options', 'velocita-breakpoints', 'velocita_render_breakpoints_page' );
+}
+add_action( 'admin_menu', 'velocita_breakpoints_settings_page', 30 );
+
+function velocita_render_breakpoints_page() {
+	if ( isset( $_POST['velocita_breakpoints'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'velocita_bp_save' ) ) {
+		$raw = wp_unslash( $_POST['velocita_breakpoints'] );
+		$parsed = json_decode( $raw, true );
+		if ( is_array( $parsed ) ) {
+			// Sort by width descending
+			usort( $parsed, function( $a, $b ) { return intval( $b['width'] ) - intval( $a['width'] ); } );
+			update_option( 'velocita_breakpoints', wp_json_encode( $parsed ) );
+			echo '<div class="updated"><p>Breakpoints guardados.</p></div>';
+		}
+	}
+	$bps = velocita_get_breakpoints();
+	$json = wp_json_encode( $bps );
+	?>
+	<div class="wrap" style="max-width:700px">
+		<h1>Breakpoints Personalizados</h1>
+		<p>Define los breakpoints para el diseno responsive. Se ordenan de mayor a menor ancho.</p>
+		<form method="post">
+			<?php wp_nonce_field( 'velocita_bp_save' ); ?>
+			<table class="form-table" id="bp-table">
+				<thead><tr><th>Nombre (slug)</th><th>Etiqueta</th><th>Ancho (px)</th><th></th></tr></thead>
+				<tbody></tbody>
+			</table>
+			<input type="hidden" name="velocita_breakpoints" id="bp-json" value="<?php echo esc_attr( $json ); ?>">
+			<p><button type="button" id="bp-add" class="button">+ Agregar breakpoint</button></p>
+			<p class="submit"><input type="submit" class="button-primary" value="Guardar"></p>
+		</form>
+		<script>
+			var bps = <?php echo $json; ?>;
+			function render() {
+				var t = document.getElementById("bp-table").querySelector("tbody");
+				t.innerHTML = "";
+				bps.forEach(function(b, i) {
+					t.innerHTML += '<tr><td><input type="text" value="' + b.name + '" data-i="' + i + '" data-f="name" class="regular-text"></td><td><input type="text" value="' + (b.label||"") + '" data-i="' + i + '" data-f="label" class="regular-text"></td><td><input type="number" value="' + b.width + '" data-i="' + i + '" data-f="width" class="small-text"> px</td><td><button type="button" class="button" onclick="bps.splice(' + i + ',1);render()">X</button></td></tr>';
+				});
+				document.getElementById("bp-json").value = JSON.stringify(bps);
+			}
+			document.getElementById("bp-add").onclick = function() { bps.push({name:"custom-"+(bps.length+1),label:"Custom",width:1024}); render(); };
+			document.getElementById("bp-table").addEventListener("change", function(e) {
+				if (e.target.dataset.i && e.target.dataset.f) { bps[e.target.dataset.i][e.target.dataset.f] = e.target.value; document.getElementById("bp-json").value = JSON.stringify(bps); }
+			});
+			render();
+		</script>
+	</div>
+	<?php
+}
+
+// Pass breakpoints to JS via velocita_wp_config
+function velocita_inject_breakpoints() {
+	$bps = velocita_get_breakpoints();
+	$bps_json = wp_json_encode( $bps );
+	echo '<script>window.__velocita_breakpoints = ' . $bps_json . ';</script>';
+}
+add_action( 'admin_head', 'velocita_inject_breakpoints' );
+
+// PHP CSS generator helper: get breakpoint widths
+function velocita_get_breakpoint_widths() {
+	$bps = velocita_get_breakpoints();
+	$widths = array();
+	foreach ( $bps as $bp ) { $widths[ $bp['name'] ] = intval( $bp['width'] ); }
+	return $widths;
 }
 
 
