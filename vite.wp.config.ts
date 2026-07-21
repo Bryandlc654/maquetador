@@ -13,10 +13,16 @@ export default defineConfig({
   build: {
     outDir: "dist-wp",
     emptyOutDir: true,
+    // Code splitting strategy:
+    // - Admin: single JS bundle (velocita-builder.js) = React + lucide + app
+    // - Frontend: ZERO JavaScript. Pure PHP rendering via velocita-builder.php
+    // - CSS: separated into velocita-builder.css via assetFileNames
+    // - For larger apps, move widgets to dynamic imports: import("./widgets/Accordion")
     rollupOptions: {
       output: {
         format: "iife",
         inlineDynamicImports: true,
+        manualChunks: undefined,
         assetFileNames: "velocita-builder.[ext]",
         entryFileNames: "velocita-builder.js",
       },

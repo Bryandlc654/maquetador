@@ -14,8 +14,11 @@ interface WPPageData {
   title: string;
   slug: string;
   status?: string;
+  type?: string;
   elements?: PageElement[];
   permalink?: string;
+  template_type?: string;
+  template_conditions?: Array<{ type: string; rule: string; label: string }>;
 }
 
 function getInitialPages(): PagesState {
@@ -45,8 +48,11 @@ function getInitialPages(): PagesState {
         title: p.title,
         slug: p.slug,
         status: (p.status || "publish") as "publish" | "draft",
+        type: p.type || "page",
         elements: migrateElements(elements),
         permalink: p.permalink || "",
+        template_type: p.template_type,
+        template_conditions: p.template_conditions,
       };
     });
 
@@ -66,6 +72,7 @@ function getInitialPages(): PagesState {
         title: "Página de Inicio",
         slug: "inicio",
         status: "publish",
+        type: "page",
         elements: migrateElements(startingDemoElements),
         permalink: "https://ejemplo.com/inicio",
       },
@@ -74,6 +81,7 @@ function getInitialPages(): PagesState {
         title: "Sobre Nosotros",
         slug: "sobre-nosotros",
         status: "draft",
+        type: "page",
         elements: migrateElements([
           {
             id: "el-about-1",
@@ -300,7 +308,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       const snapshot = JSON.stringify(page.elements);
       if (snapshot === lastSavedSnapshotRef.current) return;
-      lastSavedSnapshotRef.current = snapshot;
 
       const isNewPage = page.id.startsWith("page-") || page.id === "default-home";
 
@@ -310,15 +317,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
         const elements = JSON.stringify(page.elements);
 
+        const markSaved = () => { lastSavedSnapshotRef.current = snapshot; };
+
         if (wpConfig.rest_url) {
           fetch(wpConfig.rest_url + page.id, {
-            method: "PATCH",
+            method: "POST",
             headers: { "Content-Type": "application/json", "X-WP-Nonce": wpConfig.rest_nonce },
             body: JSON.stringify({ elements }),
           })
             .then((r) => r.json())
             .then((data) => {
               if (data.success || data.success === undefined) {
+                markSaved();
                 console.debug("[Velocita] Auto-guardado REST exitoso");
               } else {
                 console.warn("[Velocita] Auto-guardado REST falló:", data);
@@ -335,6 +345,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             .then((r) => r.json())
             .then((data) => {
               if (data.success) {
+                markSaved();
                 console.debug("[Velocita] Auto-guardado AJAX exitoso");
               } else {
                 console.warn("[Velocita] Auto-guardado AJAX falló:", data.data?.message);

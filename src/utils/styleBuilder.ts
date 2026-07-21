@@ -35,16 +35,73 @@ export function buildInlineStyle(s: ElementStyle): React.CSSProperties {
   if (s.borderStyle && s.borderStyle !== "none") css.borderStyle = s.borderStyle;
   if (s.borderColor && s.borderColor !== "transparent")
     css.borderColor = s.borderColor;
-  if (s.boxShadow && s.boxShadow !== "none") css.boxShadow = s.boxShadow;
+  if (s.boxShadow && s.boxShadow !== "none" && s.backgroundOverlay && s.backgroundOverlay !== "transparent")
+    css.boxShadow = `${s.boxShadow}, inset 0 0 0 9999px ${s.backgroundOverlay}`;
+  else if (s.boxShadow && s.boxShadow !== "none")
+    css.boxShadow = s.boxShadow;
+  else if (s.backgroundOverlay && s.backgroundOverlay !== "transparent")
+    css.boxShadow = `inset 0 0 0 9999px ${s.backgroundOverlay}`;
 
   if (s.maxWidth) css.maxWidth = s.maxWidth;
+  if (s.minWidth) css.minWidth = s.minWidth;
   if (s.width) css.width = s.width;
   if (s.height) css.height = s.height;
   if (s.minHeight) css.minHeight = s.minHeight;
+  if (s.maxHeight) css.maxHeight = s.maxHeight;
   if (s.gap) css.gap = s.gap;
+  if (s.flexDirection) css.flexDirection = s.flexDirection as any;
+  if (s.justifyContent) css.justifyContent = s.justifyContent;
+  if (s.alignItems) css.alignItems = s.alignItems;
+  if (s.alignContent) css.alignContent = s.alignContent as any;
+  if (s.alignSelf) css.alignSelf = s.alignSelf;
+  if (s.columnCount) (css as any).columnCount = s.columnCount;
+  if (s.flexWrap) css.flexWrap = s.flexWrap as any;
+  if (s.order) css.order = Number(s.order) || undefined;
+  if (s.flexGrow) css.flexGrow = Number(s.flexGrow) || undefined;
+  if (s.flexShrink) css.flexShrink = Number(s.flexShrink) || undefined;
+  if (s.backgroundImage) css.backgroundImage = s.backgroundImage.startsWith("linear-gradient") || s.backgroundImage.startsWith("radial-gradient") || s.backgroundImage.startsWith("conic-gradient") || s.backgroundImage.startsWith("repeating-") ? s.backgroundImage : `url(${s.backgroundImage})`;
+  if (s.backgroundPosition) css.backgroundPosition = s.backgroundPosition;
+  if (s.backgroundAttachment) css.backgroundAttachment = s.backgroundAttachment;
+  if (s.backgroundRepeat) css.backgroundRepeat = s.backgroundRepeat;
+  if (s.backgroundSize) css.backgroundSize = s.backgroundSize;
   if (s.position && s.position !== "static") css.position = s.position;
   if (s.zIndex) css.zIndex = Number(s.zIndex) || undefined;
   if (s.overflow && s.overflow !== "visible") css.overflow = s.overflow;
+
+  // Individual border radius
+  if (s.borderRadiusTopLeft) css.borderTopLeftRadius = s.borderRadiusTopLeft;
+  if (s.borderRadiusTopRight) css.borderTopRightRadius = s.borderRadiusTopRight;
+  if (s.borderRadiusBottomRight) css.borderBottomRightRadius = s.borderRadiusBottomRight;
+  if (s.borderRadiusBottomLeft) css.borderBottomLeftRadius = s.borderRadiusBottomLeft;
+
+  // Transform — combine rotate/scale/translate/skew into single transform
+  const transforms: string[] = [];
+  if (s.rotate) transforms.push(`rotate(${s.rotate})`);
+  if (s.scale) transforms.push(`scale(${s.scale})`);
+  if (s.translateX) transforms.push(`translateX(${s.translateX})`);
+  if (s.translateY) transforms.push(`translateY(${s.translateY})`);
+  if (s.skewX) transforms.push(`skewX(${s.skewX})`);
+  if (s.skewY) transforms.push(`skewY(${s.skewY})`);
+  if (transforms.length > 0) css.transform = transforms.join(" ");
+  if (s.transform) css.transform = s.transform;
+
+  // Text shadow
+  if (s.textShadow && s.textShadow !== "none") css.textShadow = s.textShadow;
+
+  // CSS Filters
+  const filters: string[] = [];
+  if (s.filterBlur) filters.push(`blur(${s.filterBlur})`);
+  if (s.filterBrightness) filters.push(`brightness(${s.filterBrightness})`);
+  if (s.filterContrast) filters.push(`contrast(${s.filterContrast})`);
+  if (s.filterGrayscale) filters.push(`grayscale(${s.filterGrayscale})`);
+  if (s.filterSepia) filters.push(`sepia(${s.filterSepia})`);
+  if (filters.length > 0) (css as any).filter = filters.join(" ");
+
+  // Animation
+  if (s.animationType && s.animationType !== "none") (css as any).animation = `${s.animationType} ${s.animationDuration || "0.5s"} ${s.animationDelay || "0s"} both`;
+
+  // Motion — Sticky
+  if (s.motionSticky === "1") { (css as any).position = "sticky"; (css as any).top = (s.motionStickyOffset || "0") + "px"; (css as any).zIndex = 100; }
 
   return css;
 }
@@ -199,11 +256,15 @@ export function getDefaultStyle(overrides?: Partial<ElementStyle>): ElementStyle
     zIndex: "",
     overflow: "visible",
     width: "",
+    minWidth: "",
     height: "",
+    maxHeight: "",
     minHeight: "",
     gap: "",
     customCss: "",
     customClass: "",
+    htmlTag: "section",
+    hiddenOn: "none",
     linkTarget: "_self",
     objectFit: "cover",
     ...overrides,

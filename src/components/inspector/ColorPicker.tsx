@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
-import { ChevronDown, Check } from "lucide-react";
+import { ChevronDown, Check, Plus } from "lucide-react";
 import { COLOR_PRESETS } from "../../utils/styleBuilder";
+import { useGlobalColors } from "./GlobalDesignPanel";
 
 interface Props {
   value: string;
@@ -11,6 +12,7 @@ interface Props {
 export default function ColorPicker({ value, onChange, label }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { globalColors, addGlobalColor } = useGlobalColors();
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -85,8 +87,29 @@ export default function ColorPicker({ value, onChange, label }: Props) {
                   <Check className="w-3 h-3 absolute inset-0 m-auto text-white drop-shadow-md" />
                 )}
               </button>
-            ))}
+              ))}
           </div>
+          {globalColors.length > 0 && (
+            <div className="grid grid-cols-5 gap-1.5 mt-1.5">
+              {globalColors.slice(0, 10).map((c) => (
+                <button
+                  key={c}
+                  onClick={() => onChange(c)}
+                  className="group relative w-full aspect-square rounded-lg border border-slate-200 hover:scale-110 transition-transform cursor-pointer"
+                  style={{ backgroundColor: c }}
+                  title={c}
+                >
+                  {value === c && <Check className="w-3 h-3 absolute inset-0 m-auto text-white drop-shadow-md" />}
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            onClick={() => { if (value && value !== "transparent") addGlobalColor(value); }}
+            className="mt-2 w-full text-[10px] text-slate-400 hover:text-indigo-500 py-1 flex items-center justify-center space-x-1 cursor-pointer"
+          >
+            <Plus className="w-3 h-3" /><span>Agregar a colores globales</span>
+          </button>
           <button
             onClick={() => onChange("transparent")}
             className="mt-2 w-full text-[10px] text-slate-500 hover:text-slate-700 py-1 cursor-pointer"

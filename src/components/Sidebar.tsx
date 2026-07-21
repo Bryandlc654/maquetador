@@ -1,4 +1,4 @@
-import React, { useState, useCallback, memo } from "react";
+import React, { useState, useCallback, memo, useEffect } from "react";
 import {
   Plus,
   Trash2,
@@ -106,9 +106,8 @@ function Sidebar({
     [activeElement, onUpdateElement]
   );
 
-  if (activeElement && sidebarMode !== "inspector") {
-    setSidebarMode("inspector");
-  }
+  // Only switch to inspector when element is first selected, not on every render
+  useEffect(() => { if (activeElement) setSidebarMode("inspector"); }, [activeElement?.id]);
 
   return (
     <div className="w-80 bg-white border-r border-slate-200 flex flex-col h-full overflow-hidden">

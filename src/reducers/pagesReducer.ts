@@ -5,8 +5,11 @@ export interface Page {
   title: string;
   slug: string;
   status: "publish" | "draft";
+  type?: string;
   elements: PageElement[];
   permalink: string;
+  template_type?: string;
+  template_conditions?: Array<{ type: string; rule: string; label: string }>;
 }
 
 export type PagesAction =

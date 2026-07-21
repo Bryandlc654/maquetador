@@ -1,0 +1,1498 @@
+# Velocita Builder — Documentacion Tecnica Oficial
+
+> **Version:** 1.1.0  
+> **Arquitectura:** React (Vite) + PHP Server-Side Rendering  
+> **Requisitos:** WordPress 6.0+ | PHP 7.4+ | Node 18+ (solo para desarrollo)  
+> **Licencia:** Propietaria
+
+---
+
+## Tabla de Contenidos
+
+1. [Resumen Ejecutivo](#1-resumen-ejecutivo)
+2. [Arquitectura del Sistema](#2-arquitectura-del-sistema)
+3. [Estructura de Archivos](#3-estructura-de-archivos)
+4. [Flujo de Datos](#4-flujo-de-datos)
+5. [Pipeline de Estilos](#5-pipeline-de-estilos)
+6. [Sistema de Widgets](#6-sistema-de-widgets)
+7. [Componentes del Editor](#7-componentes-del-editor)
+8. [Backend PHP](#8-backend-php)
+9. [Seguridad](#9-seguridad)
+10. [Rendimiento y Optimizacion](#10-rendimiento-y-optimizacion)
+11. [Popup Builder](#11-popup-builder)
+12. [Advanced Forms](#12-advanced-forms)
+13. [Motion Effects](#13-motion-effects)
+14. [Version History](#14-version-history-wordpress-revisions)
+15. [Dynamic Binding](#15-dynamic-binding-etiquetas-dinamicas)
+16. [WooCommerce Integration](#16-woocommerce-integration)
+17. [API de Extension](#17-api-de-extension)
+18. [Referencia de Estilos](#18-referencia-de-estilos)
+19. [Referencia de Widgets](#19-referencia-de-widgets)
+20. [Referencia de Hooks](#20-referencia-de-hooks)
+21. [Despliegue y Operaciones](#21-despliegue-y-operaciones)
+22. [Resolucion de Problemas](#22-resolucion-de-problemas)
+
+---
+
+## 1. Resumen Ejecutivo
+
+### Que es Velocita Builder
+
+Velocita Builder es un constructor visual de paginas para WordPress disenado con un principio fundamental: **cero JavaScript en el frontend**. A diferencia de otros page builders que cargan cientos de kilobytes de JavaScript para renderizar el contenido al visitante, Velocita utiliza un enfoque hibrido:
+
+- **Editor:** Aplicacion React de una sola pagina (SPA) para la experiencia de diseno.
+- **Frontend:** PHP puro que lee el JSON almacenado y genera HTML + CSS estatico en el servidor.
+
+### Metricas Clave
+
+| Metrica | Valor |
+|---------|-------|
+| Widgets disponibles | 47 |
+| Propiedades de estilo | 98 |
+| JavaScript en frontend | **0 KB** |
+| JavaScript en editor | ~416 KB (~112 KB gzip) |
+| CSS global inline | ~2.5 KB |
+| CSS por pagina | Cacheado en `/uploads/velocita/css/` |
+| Tiempo de renderizado PHP | O(n) donde n = numero de elementos |
+| Historial de cambios | 50 niveles (undo/redo) |
+
+### Principios de Diseno
+
+1. **Server-Side Rendering (SSR):** Todo el HTML se genera en PHP. El visitante nunca descarga JavaScript del builder.
+2. **CSS Estatico Cacheado:** Los estilos se compilan al guardar y se sirven como archivos estaticos con cache-busting nativo del navegador.
+3. **Editor React Minimalista:** La SPA del editor solo se carga en `wp-admin`. Usa Vite para compilacion optimizada con tree-shaking.
+4. **Seguridad por Diseno:** Nonces en todos los endpoints AJAX, `wp_kses` personalizado para SVG/iframe/video, sanitizacion recursiva del JSON antes de guardar.
+
+---
+
+## 2. Arquitectura del Sistema
+
+### 2.1 Diagrama de Alto Nivel
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│                     WORDPRESS ADMIN (wp-admin)                    │
+│                                                                   │
+│  ┌─────────────────────────────────────────────────────────────┐ │
+│  │  React SPA (velocita-builder.js — 416 KB / 112 KB gzip)     │ │
+│  │                                                              │ │
+│  │  ┌──────────┐  ┌──────────────┐  ┌───────────────────────┐ │ │
+│  │  │  Header  │  │   Sidebar    │  │       Canvas          │ │ │
+│  │  │          │  │              │  │                       │ │ │
+│  │  │ • Undo   │  │ • Widgets    │  │ • RenderElement       │ │ │
+│  │  │ • Redo   │  │   Panel      │  │   (44 widgets)        │ │ │
+│  │  │ • Device │  │   (grid 2col)│  │ • inlineStyle         │ │ │
+│  │  │ • Save   │  │              │  │ • Drag & Drop          │ │ │
+│  │  │ • CSS    │  │ • Inspector  │  │   (reorder + insert)   │ │ │
+│  │  │   Regen  │  │   (3 tabs)   │  │ • calcInsertIndex      │ │ │
+│  │  │          │  │   - Contenido│  │   (horizontal + vert) │ │ │
+│  │  │          │  │   - Estilo   │  │ • Hover outlines      │ │ │
+│  │  │          │  │   - Avanzado │  │ • Selection rings     │ │ │
+│  │  └──────────┘  └──────────────┘  └───────────────────────┘ │ │
+│  │                                                              │ │
+│  │  Estado: AppContext (React Context + useReducer)             │ │
+│  │  • pagesState   — paginas, elementos, estado activo        │ │
+│  │  • editorState  — device, activeElement, history, saving   │ │
+│  │  • undo/redo    — 50 niveles de historial                  │ │
+│  └─────────────────────────────────────────────────────────────┘ │
+│                              │                                    │
+│              AJAX POST (admin-ajax.php + nonce)                   │
+│                              ▼                                    │
+│  ┌─────────────────────────────────────────────────────────────┐ │
+│  │  PHP: velocita-builder.php (backend)                        │ │
+│  │                                                              │ │
+│  │  Endpoints AJAX:                                             │ │
+│  │  • velocita_save_page       — guardar pagina                │ │
+│  │  • velocita_autosave        — autoguardado silencioso       │ │
+│  │  • velocita_delete_page     — eliminar pagina               │ │
+│  │  • velocita_save_template   — guardar plantilla CPT         │ │
+│  │  • velocita_list_templates  — listar plantillas             │ │
+│  │  • velocita_delete_template — eliminar plantilla            │ │
+│  │  • velocita_make_global     — crear widget global           │ │
+│  │  • velocita_get_globals     — listar widgets globales       │ │
+│  │  • velocita_regenerate_css  — regenerar cache CSS           │ │
+│  │                                                              │ │
+│  │  Seguridad: check_ajax_referer + current_user_can           │ │
+│  │  Sanitizacion: velocita_builder_kses (SVG+iframe+video)    │ │
+│  └─────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────┘
+                               │
+                               │ post_meta
+                               ▼
+┌──────────────────────────────────────────────────────────────────┐
+│                     BASE DE DATOS (wp_postmeta)                   │
+│                                                                   │
+│  _velocita_elements_json    → JSON del arbol de elementos        │
+│  _velocita_css_path         → Ruta relativa al CSS cacheado       │
+│  _velocita_template_type    → header | footer | single | archive  │
+│  _velocita_template_conditions → JSON array de condiciones        │
+│  _velocita_global_element   → JSON del widget global (CPT)        │
+└──────────────────────────────────────────────────────────────────┘
+                               │
+                               │ the_content filter (priority 1)
+                               ▼
+┌──────────────────────────────────────────────────────────────────┐
+│                       FRONTEND (visitante)                        │
+│                                                                   │
+│  ┌─────────────────────────────────────────────────────────────┐ │
+│  │  PHP Renderer (velocita-builder.php)                         │ │
+│  │                                                              │ │
+│  │  velocita_builder_frontend_render($content)                  │ │
+│  │    → get_post_meta('_velocita_elements_json')                │ │
+│  │    → json_decode()                                           │ │
+│  │    → velocita_builder_render_elements($elements, $post_id)   │ │
+│  │    → Recursion sobre el arbol de elementos                   │ │
+│  │    → Cada widget ejecuta su renderer PHP registrado          │ │
+│  │    → HTML puro sin JavaScript                                │ │
+│  └─────────────────────────────────────────────────────────────┘ │
+│                                                                   │
+│  ┌─────────────────────────────────────────────────────────────┐ │
+│  │  CSS Cache (archivo estatico)                                │ │
+│  │                                                              │ │
+│  │  /uploads/velocita/css/post-{id}.css                         │ │
+│  │    → Generado al guardar                                     │ │
+│  │    → Servido con cache-busting via filemtime()               │ │
+│  │    → Limpiado al eliminar la pagina (before_delete_post)    │ │
+│  └─────────────────────────────────────────────────────────────┘ │
+│                                                                   │
+│  JavaScript cargado: 0 KB                                         │
+│  Core Web Vitals: optimo (sin JS que bloquee el render)          │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+### 2.2 Stack Tecnologico
+
+| Capa | Tecnologia | Justificacion |
+|------|-----------|--------------|
+| Editor | React 19 + TypeScript 5.8 | Componentes reutilizables, tipado estricto |
+| Bundler | Vite 6.4 (IIFE output) | Compilacion rapida, tree-shaking, HMR en dev |
+| Estilos editor | Tailwind CSS 4 | Utilidades atomicas, PurgeCSS en produccion |
+| Iconos | Lucide React 0.546 | 1000+ iconos, tree-shakeable |
+| Estado | React Context + useReducer | Sin dependencias externas, suficiente para SPA |
+| Backend | PHP 7.4+ nativo de WordPress | Sin dependencias de composer, maxima compatibilidad |
+| CSS frontend | Generado dinamicamente por PHP | Sin preprocesadores, CSS puro cacheado |
+| Templates | PHP templates nativos de WP | `template_include` filter, sin overriding de tema |
+
+---
+
+## 3. Estructura de Archivos
+
+```
+velocita-builder/
+│
+├── velocita-builder.php              # Nucleo del plugin (2200+ lineas)
+│   ├── Admin menu + pagina           # add_menu_page → velocita_builder_render_app()
+│   ├── Asset enqueue                 # admin_enqueue_scripts → JS bundle + wp_localize_script
+│   ├── CPT registro                  # velocita_layout + velocita_template + velocita_global_widget
+│   ├── Widget renderers (44)         # velocita_register_widget() para cada tipo
+│   ├── CSS engine                    # style_to_css() + generate_css_from_elements()
+│   ├── Frontend render               # the_content filter → velocita_builder_frontend_render()
+│   ├── CSS file manager              # save_css_file() + enqueue_public_assets()
+│   ├── AJAX handlers (9)             # save/autosave/delete/templates/global/regenerate
+│   ├── REST API                      # GET/POST/DELETE para autosave externo
+│   ├── Template system               # template_include filter + condiciones
+│   ├── Row actions                   # "Editar con Velocita" en lista de paginas
+│   ├── Custom KSES                   # SVG + iframe + video + audio tags permitidos
+│   └── CSS cleanup                   # before_delete_post hook
+│
+├── velocita-builder.js               # Bundle React compilado (Vite, IIFE, ~416KB)
+├── template-velocita.php             # Template override full-page
+├── template-velocita-full.php        # Template header/footer wrapper
+├── vite.wp.config.ts                 # Configuracion de Vite para WP
+├── DOCUMENTACION.md                  # Este archivo
+│
+├── dist-wp/                          # Output de Vite build
+│   ├── velocita-builder.js
+│   └── index.html
+│
+├── plugin-test/velocita-builder/     # Copia deploy-ready
+│
+└── src/                              # Codigo fuente React/TypeScript
+    │
+    ├── App.tsx                        # Punto de entrada, handlers CRUD, keyboard shortcuts
+    ├── types.ts                       # Enums + Interfaces (ElementType, ElementStyle, PageElement)
+    ├── data.ts                        # defaultStyles (44 widgets), generateWPBlockMarkup
+    │
+    ├── components/                    # Componentes React
+    │   ├── Header.tsx                 # Barra superior (undo, redo, device, save, CSS regen)
+    │   ├── Sidebar.tsx                # Panel lateral (widgets + inspector 3 tabs)
+    │   ├── Canvas.tsx                 # Area de edicion (RenderElement, 44 renderContent)
+    │   ├── StructurePanel.tsx         # Arbol de elementos flotante (DnD, select, delete)
+    │   ├── SavedTemplatesPanel.tsx    # Panel de plantillas (localStorage + WP sync)
+    │   ├── ExportModal.tsx            # Exportar a bloques Gutenberg
+    │   │
+    │   └── inspector/                 # Controles del panel de inspeccion
+    │       ├── ColorPicker.tsx        # Selector de color con presets + global colors
+    │       ├── ImageCropper.tsx       # Modal recorte de imagen (Canvas API)
+    │       ├── GlobalDesignPanel.tsx  # Sistema de diseno global (colores + fuentes)
+    │       ├── SelectControl.tsx      # Select generico
+    │       ├── SpacingControl.tsx     # Control de espaciado con presets
+    │       ├── FontSelector.tsx       # Selector de fuentes tipograficas
+    │       └── AlignmentControl.tsx   # Control de alineacion (left/center/right/justify)
+    │
+    ├── context/
+    │   └── AppContext.tsx             # Estado global (pages, editor, history, undo/redo, autosave)
+    │
+    ├── reducers/
+    │   ├── editorReducer.ts           # SET_DEVICE, SELECT_ELEMENT, SET_HISTORY, etc.
+    │   └── pagesReducer.ts            # SET_PAGE_ELEMENTS, UPDATE_PAGE, etc.
+    │
+    ├── hooks/
+    │   ├── useLocalStorage.ts         # Hook localStorage con serializacion JSON
+    │   └── useWpMedia.ts              # Bridge wp.media() nativa de WordPress
+    │
+    └── utils/
+        ├── styleBuilder.ts            # buildInlineStyle() + getDefaultStyle()
+        ├── hooks.ts                   # Sistema middleware (addAction / addFilter)
+        ├── widgetRegistry.ts          # API de registro de widgets extensible
+        ├── initWidgets.ts             # Registro de los 44 widgets en el registry
+        ├── sanitize.ts                # Sanitizador HTML para el editor
+        └── migrations.ts              # Migracion de esquema de elementos
+```
+
+---
+
+## 4. Flujo de Datos
+
+### 4.1 Ciclo de Vida de una Pagina
+
+```
+CREACION
+  Usuario arrastra widget al canvas
+    → handleAddElement(type, parentId, insertIndex)
+    → Crea PageElement con defaultStyles[type] + contenido por defecto
+    → insertAt() recorre el arbol y coloca el elemento
+    → setElementsForActivePage() actualiza el estado
+    → Canvas re-renderiza con buildInlineStyle(style)
+
+EDICION
+  Usuario modifica propiedad en Sidebar
+    → updateStyle({ paddingTop: "20px" }) o updateContent({ text: "Hola" })
+    → onUpdateElement(id, { style: { ...style, ...partial } })
+    → pushHistory(activeElements) guarda snapshot para undo
+    → setElementsForActivePage() actualiza el estado
+    → Canvas re-renderiza el elemento afectado
+
+PUBLICACION (GUARDADO MANUAL)
+  Usuario hace clic en "Publicar"
+    → handleSavePage()
+    → Construye FormData con action=velocita_save_page + nonce
+    → POST a admin-ajax.php
+    → PHP: check_ajax_referer('velocita_builder_action', 'nonce')
+    → PHP: current_user_can('edit_posts')
+    → PHP: velocita_builder_sanitize_elements() — wp_kses con SVG/iframe
+    → PHP: update_post_meta('_velocita_elements_json', $json)
+    → PHP: velocita_builder_save_css_file($post_id, $elements)
+    → CSS guardado en /uploads/velocita/css/post-{id}.css
+
+AUTOGUARDADO
+  Cada cambio dispara triggerAutosave() (debounce 2s)
+    → POST a admin-ajax.php (action=velocita_autosave)
+    → PHP: valida nonce + capability
+    → PHP: update_post_meta() + regenera CSS
+    → UI: badge "Guardado" en Header durante 1.5s
+
+VISITA (FRONTEND)
+  Visitante abre la URL
+    → the_content filter (priority 1)
+    → velocita_builder_frontend_render($content)
+    → get_post_meta('_velocita_elements_json')
+    → json_decode() → arbol de elementos
+    → velocita_builder_render_elements($elements, $post_id)
+    → Recorre recursivamente, cada widget ejecuta su renderer PHP
+    → HTML puro → insertado en the_content
+    → CSS: wp_enqueue_style() del archivo cacheado en /uploads/
+    → 0 KB de JavaScript cargado
+```
+
+### 4.2 Modelo de Datos
+
+```typescript
+// types.ts
+
+enum ElementType {
+  SECTION, HEADING, PARAGRAPH, BUTTON, IMAGE, VIDEO, AUDIO,
+  DIVIDER, SPACER, ICON_BOX, TESTIMONIAL, COUNTER, STAT_CARD,
+  POST_LIST, HTML_BLOCK, SITE_LOGO, ACCORDION, TABS, PROGRESS_BAR,
+  ALERT, PRICE_TABLE, FLIP_BOX, STAR_RATING, SHARING_BUTTONS,
+  MENU_ANCHOR, GOOGLE_MAPS, CTA, TEAM_MEMBER, COUNTDOWN,
+  SOCIAL_ICONS, GALLERY, CAROUSEL, IMAGE_SLIDER,
+  FORM, LOGIN, TABLE_WIDGET, BLOCKQUOTE, SEARCH,
+  BREADCRUMBS, SCROLL_TOP, WHATSAPP, NEWSLETTER,
+  PRODUCT_GRID, ADD_TO_CART, POPUP
+}
+
+interface ElementStyle {
+  // Espaciado (8)
+  paddingTop, paddingBottom, paddingLeft, paddingRight: string;
+  marginTop, marginBottom, marginLeft, marginRight: string;
+
+  // Tipografia (10)
+  textAlign, textColor, fontSize, fontWeight, fontFamily,
+  lineHeight, letterSpacing, textTransform, textDecoration,
+  textShadow?: string;
+
+  // Colores y fondo (8)
+  backgroundColor, hoverBackgroundColor?: string;
+  backgroundImage, backgroundPosition, backgroundAttachment,
+  backgroundRepeat, backgroundSize, backgroundOverlay?: string;
+
+  // Bordes (8)
+  borderRadius, borderWidth, borderColor, borderStyle: string;
+  borderRadiusTopLeft, borderRadiusTopRight,
+  borderRadiusBottomRight, borderRadiusBottomLeft?: string;
+
+  // Efectos (3)
+  opacity, boxShadow: string;
+
+  // Dimensiones (6)
+  width, minWidth, height, maxHeight, minHeight, maxWidth: string;
+
+  // Layout (10)
+  gap, flexDirection, justifyContent, alignItems, alignSelf,
+  flexWrap, order, flexGrow, flexShrink?: string;
+  contentWidth?: "boxed" | "full_width";
+  columnsLayout?: "1-col" | "2-col" | "3-col" | "4-col" | "sidebar-left" | "sidebar-right";
+
+  // Posicionamiento (3)
+  position, zIndex, overflow: string;
+
+  // Transform (6)
+  rotate, scale, translateX, translateY, skewX, skewY, transform?: string;
+
+  // Filtros CSS (5)
+  filterBlur, filterBrightness, filterContrast, filterGrayscale, filterSepia?: string;
+
+  // Hover (3)
+  hoverTransform, hoverBoxShadow, hoverOpacity?: string;
+
+  // Animacion (3)
+  animationType?: "none" | "fadeIn" | "slideUp" | "slideDown" | "slideLeft" | "slideRight" | "zoomIn" | "zoomOut";
+  animationDuration, animationDelay?: string;
+
+  // Visibilidad (1)
+  hiddenOn?: "none" | "desktop" | "tablet" | "mobile" | "tablet-mobile";
+
+  // Responsible (1)
+  responsive?: { tablet?: Partial<ElementStyle>; mobile?: Partial<ElementStyle> };
+
+  // Motion Effects (7)
+  motionSticky?: string;
+  motionStickyOffset?: string;
+  motionParallax?: string;
+  motionParallaxSpeed?: string;
+  motionEntrance?: "none" | "fade" | "slide-up" | "slide-left" | "slide-right" | "zoom";
+  motionEntranceOffset?: string;
+
+  // Meta (4)
+  htmlTag, cssId?: string;
+  customCss, customClass: string;
+
+  // Especificos (2)
+  linkTarget: "_self" | "_blank";
+  objectFit: "cover" | "contain" | "fill" | "none" | "scale-down";
+}
+
+interface PageElement {
+  id: string;
+  type: ElementType;
+  globalId?: string;
+  schemaVersion?: number;
+  content: {
+    text?, subtext?, url?, linkUrl?, alt?, label?,
+    icon?, html?, queryCategory?, queryLimit?,
+    statValue?, statSuffix?, bgColor?, gradient?: string;
+    webhookUrl?, emailTo?, emailSubject?, redirectUrl?, mailchimpList?, steps?: number;
+  };
+  style: ElementStyle;
+  dynamicBinding?: DynamicBinding;
+  children?: PageElement[];
+}
+
+interface DynamicBinding {
+  enabled: boolean;
+  fieldKey: "post_title" | "post_author" | "post_date" | "post_excerpt"
+    | "post_featured_image" | "post_categories" | "post_tags"
+    | "site_title" | "site_tagline" | "current_year" | "custom_meta"
+    | "acf_text" | "acf_image" | "acf_url"
+    | "woo_price" | "woo_title";
+  fallbackValue: string;
+  acfFieldName?: string;
+}
+```
+
+---
+
+## 5. Pipeline de Estilos
+
+### 5.1 Flujo Completo
+
+```
+ElementStyle (JSON en memoria)
+  │
+  ├──► buildInlineStyle(s) → React.CSSProperties  [EDITOR]
+  │    • Mapea 98 props a CSS camelCase
+  │    • Combina rotate/scale/translate/skew → transform
+  │    • Combina filterBlur/Brightness/Contrast → filter
+  │    • backgroundImage: detecta gradient vs url
+  │    • boxShadow + backgroundOverlay → combinados con coma
+  │    • Aplica borderRadius individual (TL/TR/BR/BL)
+  │
+  └──► style_to_css($style, $id) → string CSS  [FRONTEND PHP]
+       • $map: 57 entradas (paddingTop → padding-top, etc.)
+       • $prefix: --vb-{id}-{key} para CSS variables
+       • backgroundImage: gradient → esc_attr(); url → url(esc_attr())
+       • boxShadow + backgroundOverlay combinados
+```
+
+### 5.2 buildInlineStyle() — Editor
+
+```typescript
+// src/utils/styleBuilder.ts
+
+export function buildInlineStyle(s: ElementStyle): React.CSSProperties {
+  const css: React.CSSProperties = {};
+
+  // Skip default values: "transparent", "none", "0", "1", "static", "visible"
+  if (s.backgroundColor && s.backgroundColor !== "transparent")
+    css.backgroundColor = s.backgroundColor;
+  if (s.textColor && s.textColor !== "transparent")
+    css.color = s.textColor;
+  // ... 90+ propiedades mas ...
+
+  // Transform combination
+  const transforms: string[] = [];
+  if (s.rotate) transforms.push(`rotate(${s.rotate})`);
+  if (s.scale) transforms.push(`scale(${s.scale})`);
+  if (s.translateX) transforms.push(`translateX(${s.translateX})`);
+  if (s.translateY) transforms.push(`translateY(${s.translateY})`);
+  if (s.skewX) transforms.push(`skewX(${s.skewX})`);
+  if (s.skewY) transforms.push(`skewY(${s.skewY})`);
+  if (transforms.length > 0) css.transform = transforms.join(" ");
+
+  // Filter combination
+  const filters: string[] = [];
+  if (s.filterBlur) filters.push(`blur(${s.filterBlur})`);
+  // ... brightness, contrast, grayscale, sepia ...
+  if (filters.length > 0) (css as any).filter = filters.join(" ");
+
+  // Gradient detection
+  if (s.backgroundImage) {
+    css.backgroundImage = s.backgroundImage.startsWith("linear-gradient")
+      || s.backgroundImage.startsWith("radial-gradient")
+      ? s.backgroundImage
+      : `url(${s.backgroundImage})`;
+  }
+
+  // Animation
+  if (s.animationType && s.animationType !== "none") {
+    (css as any).animation = `${s.animationType} ${s.animationDuration || "0.5s"} ${s.animationDelay || "0s"} both`;
+  }
+
+  return css;
+}
+```
+
+### 5.3 style_to_css() — Frontend PHP
+
+```php
+// velocita-builder.php
+
+function velocita_builder_style_to_css($style, $id = '') {
+  $map = array(
+    'paddingTop'    => 'padding-top',
+    'paddingBottom' => 'padding-bottom',
+    // ... 57 entries total ...
+    'textShadow'    => 'text-shadow',
+  );
+
+  $css = '';
+  foreach ($map as $key => $prop) {
+    if (isset($style[$key]) && $style[$key] !== '' && $style[$key] !== null) {
+      // Gradient detection for backgroundImage
+      if ($key === 'backgroundImage') {
+        if (strpos($style[$key], 'gradient') !== false) {
+          $value = esc_attr($style[$key]);
+        } else {
+          $value = 'url(' . esc_attr($style[$key]) . ')';
+        }
+      } else {
+        $value = esc_attr($style[$key]);
+      }
+      // CSS Variables
+      if ($id !== '') {
+        $css .= '--vb-' . sanitize_html_class($id) . '-' . $key . ':' . $value . ';';
+      }
+      $css .= $prop . ':' . $value . ';';
+    }
+  }
+
+  // boxShadow + backgroundOverlay combination
+  $has_shadow  = !empty($style['boxShadow']) && $style['boxShadow'] !== 'none';
+  $has_overlay = !empty($style['backgroundOverlay']) && $style['backgroundOverlay'] !== 'transparent';
+  if ($has_shadow && $has_overlay) {
+    $css .= 'box-shadow:' . esc_attr($style['boxShadow'])
+         . ',inset 0 0 0 9999px ' . esc_attr($style['backgroundOverlay']) . ';';
+  } elseif ($has_overlay) {
+    $css .= 'box-shadow:inset 0 0 0 9999px ' . esc_attr($style['backgroundOverlay']) . ';';
+  }
+
+  return $css;
+}
+```
+
+### 5.4 CSS Generation Pipeline (Section)
+
+Cada seccion genera:
+
+```css
+/* 1. Elemento base */
+.vb-el-abc123 {
+  min-width: 0;
+  padding-top: 64px;
+  background-color: #f8fafc;
+  /* ... 50+ propiedades del style_to_css map ... */
+}
+
+/* 2. Inner container (flex/grid layout) */
+.vb-el-abc123-inner {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 24px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* 3. Equal-width children (flex row) */
+.vb-el-abc123-inner > * {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+/* 4. Transform */
+.vb-el-abc123 {
+  transform: rotate(45deg) scale(1.2) translateX(10px);
+}
+
+/* 5. CSS Filters */
+.vb-el-abc123 {
+  filter: blur(2px) brightness(1.1);
+}
+
+/* 6. Hover states */
+.vb-el-abc123:hover {
+  background-color: #f1f5f9;
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* 7. Animation */
+.vb-el-abc123 {
+  animation: fadeIn 0.5s 0s both;
+}
+
+/* 8. Responsive — grid → single column */
+@media (max-width: 768px) {
+  .vb-el-abc123-inner {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* 9. Responsive — flex row → column */
+@media (max-width: 768px) {
+  .vb-el-abc123-inner {
+    flex-direction: column !important;
+  }
+  .vb-el-abc123-inner > * {
+    flex: auto !important;
+    width: 100% !important;
+  }
+}
+
+/* 10. Visibility */
+@media (max-width: 768px) {
+  .vb-el-abc123 {
+    display: none !important;
+  }
+}
+
+/* 11. Responsive overrides */
+@media (max-width: 768px) {
+  .vb-el-abc123 {
+    padding-top: 20px;
+    font-size: 14px;
+  }
+}
+```
+
+---
+
+## 6. Sistema de Widgets
+
+### 6.1 Widgets por Grupo
+
+| Grupo | Widgets | Total |
+|-------|---------|-------|
+| **Estructura** | Section, Carousel, Divider, Spacer, MenuAnchor | 5 |
+| **Texto** | Heading, Paragraph, IconBox, Accordion, Tabs, CTA | 6 |
+| **Medios** | Button, Image, ImageSlider, Video, Audio, Gallery, SiteLogo, FlipBox | 8 |
+| **Dinamicos** | StatCard, Counter, ProgressBar, StarRating, Countdown, Testimonial, PriceTable, TeamMember, PostList, HTML | 10 |
+| **Utilidades** | Alert, SocialIcons, SharingButtons, GoogleMaps | 4 |
+| **Formularios** | Form, Login, Newsletter, Search, TableWidget | 5 |
+| **Navegacion** | Breadcrumbs, ScrollTop, WhatsApp, Blockquote | 4 |
+| **WooCommerce** | ProductGrid, AddToCart | 2 |
+| **Popups** | Popup | 1 |
+
+### 6.2 Widget Registration API
+
+```typescript
+// Registro JS (src/utils/widgetRegistry.ts)
+import { registerWidget } from "velocita-builder/utils/widgetRegistry";
+
+registerWidget({
+  type: ElementType.ACCORDION,
+  label: "Acordeon",
+  desc: "Contenido plegable FAQ",
+  group: "Texto",
+  icon: "ChevronDown",
+  defaultContent: { text: "Pregunta", subtext: "Respuesta" },
+});
+```
+
+```php
+// Registro PHP (velocita-builder.php)
+velocita_register_widget('accordion', function($el, $children_html, $base_class, $resolve_text, $post_id) {
+  $content = $el['content'] ?? [];
+  $title = esc_html($content['text'] ?? 'Pregunta');
+  $body  = wp_kses_post($content['subtext'] ?? 'Respuesta');
+  return '<div class="' . esc_attr($base_class) . '">'
+    . '<div class="accordion-header">' . $title . '</div>'
+    . '<div class="accordion-body">' . $body . '</div>'
+    . '</div>';
+});
+```
+
+### 6.3 Canvas RenderContent
+
+Cada widget tiene un caso en el switch de `renderContent()` en `Canvas.tsx`:
+
+```typescript
+const renderContent = () => {
+  switch (element.type) {
+    case ElementType.HEADING:
+      return <h2 style={inlineStyle}>{element.content.text}</h2>;
+    case ElementType.BUTTON:
+      return <div style={inlineStyle}><a href={...}>{element.content.label}</a></div>;
+    case ElementType.IMAGE:
+      return <div style={inlineStyle}><img src={...} /></div>;
+    // ... 41 casos mas ...
+    default:
+      return <div>Tipo desconocido</div>;
+  }
+};
+```
+
+---
+
+## 7. Componentes del Editor
+
+### 7.1 Canvas.tsx — RenderElement
+
+```typescript
+function RenderElement({
+  element, depth, activeElement,
+  onSelectElement, onUpdateElement, onDeleteElement,
+  onMoveElement, onMoveElementTo, onAddElement,
+  onDrop, calcInsertIndex, onCopyStyle, onPasteStyle,
+}: RenderElementProps) {
+
+  // Estados locales
+  const [isHovered, setIsHovered] = useState(false);
+  const [carouselIndex, setCarouselIndex] = useState(0);
+
+  const inlineStyle = buildInlineStyle(s);
+
+  // Drop handlers
+  const handleDropLocal  = (e) => { onDrop(e, element.id); };
+  const handleDropWrapper = (e) => {
+    // Busca .vb-drop-container padre → determina parentId + insertIndex
+    // Maneja reorder:{} y nuevos widgets
+  };
+
+  // Wrapper: solo editor chrome
+  //   position: relative, minWidth: 0, maxWidth: 100%
+  //   outline: indigo en hover, doble anillo en seleccion
+  //   overflowWrap: anywhere, wordBreak: break-word
+
+  // Content element: inlineStyle + minHeight
+  //   Section: <SectionTag><div.vb-drop-container>{children}</div></SectionTag>
+  //   Heading: <h2>{text}</h2>
+  //   etc.
+}
+```
+
+### 7.2 Sidebar.tsx — Sistema de Inspeccion
+
+```
+Sidebar
+│
+├── WidgetsPanel (cuando no hay elemento activo)
+│   └── Grid 2-columnas con 44 widgets por grupo
+│       └── Cada widget: icono + nombre + descripcion
+│       └── Draggable para soltar en el canvas
+│       └── Click para agregar al final
+│
+└── InspectorPanel (cuando hay elemento activo)
+    │
+    ├── Cabecera: tipo de elemento + botones (X, ↑, ↓, copy, delete)
+    │
+    ├── Tabs: Contenido | Estilo | Avanzado
+    │
+    ├── Device Selector: Desktop | Tablet | Mobile (solo en Estilo)
+    │   └── Al seleccionar tablet/mobile, updateStyle guarda en responsive.tablet/mobile
+    │
+    ├── ContentTab: campos especificos del widget
+    │   ├── HEADING/PARAGRAPH: textarea + Dynamic Tags (12 campos)
+    │   ├── BUTTON: label + linkUrl
+    │   ├── IMAGE: URL input + Media Library button + preview + alt
+    │   ├── SITE_LOGO: file upload + crop + linkUrl + alt
+    │   └── ... contenido especifico de cada widget ...
+    │
+    ├── StyleTab (collapsible sections):
+    │   ├── Tipografia: font, size, weight, align, line-height, letter-spacing
+    │   ├── Colores: bg, text
+    │   ├── Borde: radius, width, style, color
+    │   ├── Efectos: opacity, box-shadow (decomposed x/y/blur/spread/color/inset), CSS filters
+    │   ├── Tamano: width (mode selector), height, min/max width, min/max height
+    │   ├── Espaciado: margin + padding (4-lados con unidad)
+    │   └── Avanzado: transform (rotate/scale/translate), hover (opacity/shadow/transform),
+    │       animacion (type + duration + delay), border-radius individual (4 esquinas),
+    │       text shadow
+    │
+    └── AdvancedTab:
+        ├── Visibilidad (hiddenOn selector)
+        ├── HTML Tag (section, div, main, article, header, footer, nav, etc.)
+        ├── Clase CSS personalizada
+        ├── CSS ID
+        └── CSS personalizado (textarea)
+```
+
+### 7.3 Keyboard Shortcuts
+
+| Tecla | Accion | Ambito |
+|-------|--------|--------|
+| `Ctrl+Z` | Deshacer | Global |
+| `Ctrl+Y` / `Ctrl+Shift+Z` | Rehacer | Global |
+| `Delete` / `Backspace` | Eliminar elemento activo | Global |
+| `Escape` | Deseleccionar elemento | Global |
+| `Ctrl+D` | Duplicar elemento activo | Global |
+| `Ctrl+Shift+C` | Copiar estilos del elemento activo | Global |
+| `Ctrl+Shift+V` | Pegar estilos al elemento activo | Global |
+
+Se ignoran cuando el foco esta en `INPUT`, `TEXTAREA` o `contenteditable`.
+
+---
+
+## 8. Backend PHP
+
+### 8.1 Endpoints AJAX
+
+| Action | Nonce | Capability | Metodo | Descripcion |
+|--------|-------|------------|--------|-------------|
+| `velocita_save_page` | ✓ | `edit_posts` | POST | Guarda pagina (crea o actualiza) + regenera CSS |
+| `velocita_autosave` | ✓ | `edit_posts` | POST | Autoguardado silencioso (debounce 2s) |
+| `velocita_delete_page` | ✓ | `delete_posts` | POST | Envia pagina a papelera |
+| `velocita_save_template` | ✓ | `edit_posts` | POST | Guarda plantilla como CPT `velocita_template` |
+| `velocita_list_templates` | ✓ | `edit_posts` | POST | Lista plantillas del usuario |
+| `velocita_delete_template` | ✓ | `edit_posts` | POST | Elimina plantilla por ID |
+| `velocita_make_global` | ✓ | `edit_posts` | POST | Convierte elemento en widget global |
+| `velocita_get_globals` | ✓ | `edit_posts` | POST | Lista widgets globales |
+| `velocita_regenerate_css` | ✓ | `manage_options` | POST | Purga y regenera todo el CSS cacheado |
+| `velocita_submit_form` | ✓ | public | POST | Procesa envio de formulario (webhook, email, CRM, redirect) |
+
+### 8.2 Frontend Render Flow
+
+```php
+// 1. the_content filter (priority 1)
+add_filter('the_content', 'velocita_builder_frontend_render', 1);
+
+function velocita_builder_frontend_render($content) {
+  if (is_admin() || !in_the_loop() || !is_main_query()) return $content;
+
+  $post = get_queried_object();
+  if (!$post || $post->post_type === 'velocita_layout') return $content;
+
+  $elements_json = get_post_meta($post->ID, '_velocita_elements_json', true);
+  if (empty($elements_json)) return $content;
+
+  // Remove wpautop and other content filters
+  remove_filter('the_content', 'wpautop');
+  remove_filter('the_content', 'wptexturize');
+
+  $elements = json_decode(wp_unslash($elements_json), true);
+  if (!is_array($elements)) return $content;
+
+  return velocita_builder_render_elements($elements, $post->ID);
+}
+
+// 2. Recursive renderer
+function velocita_builder_render_elements($elements, $post_id) {
+  $html = '';
+  foreach ($elements as $el) {
+    $html .= velocita_builder_render_element($el, $post_id);
+  }
+  return $html;
+}
+
+// 3. Single element renderer
+function velocita_builder_render_element($el, $post_id) {
+  $type = $el['type'] ?? '';
+  $id   = $el['id'] ?? '';
+  $base_class = 'vb-el-' . esc_attr($id);
+
+  // Render children recursively
+  $children_html = '';
+  if (!empty($el['children'])) {
+    foreach ($el['children'] as $child) {
+      $children_html .= velocita_builder_render_element($child, $post_id);
+    }
+  }
+
+  // Dispatch to registered widget renderer
+  $registry = $GLOBALS['velocita_widget_registry'] ?? [];
+  if (isset($registry[$type])) {
+    return call_user_func($registry[$type], $el, $children_html, $base_class, $resolve_text, $post_id);
+  }
+
+  return '<div class="' . $base_class . '">Elemento desconocido</div>';
+}
+```
+
+### 8.3 CSS Caching Strategy
+
+```
+GUARDAR
+  velocita_builder_save_css_file($post_id, $elements)
+    → wp_mkdir_p(/uploads/velocita/css/)
+    → genera CSS via velocita_builder_generate_css_from_elements()
+    → file_put_contents(/uploads/velocita/css/post-{id}.css)
+    → update_post_meta('_velocita_css_path', 'velocita/css/post-{id}.css')
+
+CARGAR (FRONTEND)
+  velocita_builder_enqueue_public_assets()
+    → get_post_meta('_velocita_css_path')
+    → file_exists() check
+    → Si no existe: regenerar via save_css_file()
+    → wp_enqueue_style() con version = filemtime() (cache busting)
+
+REGENERAR (ADMIN)
+  velocita_builder_ajax_regenerate_css()
+    → glob(/uploads/velocita/css/post-*.css) → unlink todos
+    → get_posts() con meta_key=_velocita_elements_json
+    → Re-generar cada CSS file
+    → Retorna conteo: { deleted: N, regenerated: M }
+
+LIMPIAR (DELETE PAGE)
+  velocita_builder_delete_css_file($post_id) — hook: before_delete_post
+    → unlink(/uploads/velocita/css/post-{id}.css)
+    → delete_post_meta('_velocita_css_path')
+    → delete_post_meta('_velocita_elements_json')
+```
+
+---
+
+## 9. Seguridad
+
+### 9.1 Capas de Proteccion
+
+| Capa | Implementacion | Archivo/Linea |
+|------|---------------|---------------|
+| CSRF | `check_ajax_referer('velocita_builder_action', 'nonce')` en los 9 endpoints | velocita-builder.php |
+| Capabilities | `current_user_can('edit_posts')` / `delete_posts` / `manage_options` | velocita-builder.php |
+| Output escaping | `esc_attr()`, `esc_html()`, `esc_url()`, `wp_kses_post()` | velocita-builder.php |
+| Input sanitization | `sanitize_text_field()`, `sanitize_title()`, `intval()`, `wp_unslash()` | velocita-builder.php |
+| SQL Injection | APIs de WordPress: `WP_Query`, `wp_insert_post`, `update_post_meta`, `get_posts` | velocita-builder.php |
+| JSON validation | `json_last_error() !== JSON_ERROR_NONE` antes de usar datos | velocita-builder.php |
+| XSS prevention | `velocita_builder_kses()` — custom kses con SVG + iframe + video | velocita-builder.php |
+| CSS injection | `wp_strip_all_tags()` en `customCss` | velocita-builder.php |
+| REST API | `permission_callback` con `current_user_can()` | velocita-builder.php |
+| File cleanup | `before_delete_post` → elimina CSS cacheado + post_meta | velocita-builder.php |
+
+### 9.2 Custom KSES — SVG + iframe + video + audio
+
+`wp_kses_post()` elimina `<svg>`, `<path>`, `<iframe>`, `<video>`, `<audio>`. Velocita extiende los tags permitidos:
+
+```php
+function velocita_builder_allowed_html() {
+  $allowed = wp_kses_allowed_html('post');
+
+  // iframe (Google Maps, YouTube, Vimeo)
+  $allowed['iframe'] = array(
+    'src' => true, 'width' => true, 'height' => true,
+    'frameborder' => true, 'allow' => true, 'allowfullscreen' => true,
+    'loading' => true, 'referrerpolicy' => true, 'style' => true, 'title' => true,
+  );
+
+  // SVG elements
+  $allowed['svg']    = array('xmlns' => true, 'viewBox' => true, 'width' => true, 'height' => true, 'fill' => true, 'stroke' => true, 'class' => true, 'style' => true);
+  $allowed['path']   = array('d' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true);
+  $allowed['circle'] = array('cx' => true, 'cy' => true, 'r' => true, 'fill' => true);
+  $allowed['rect']   = array('x' => true, 'y' => true, 'width' => true, 'height' => true, 'rx' => true, 'fill' => true);
+  $allowed['line']   = array('x1' => true, 'y1' => true, 'x2' => true, 'y2' => true, 'stroke' => true);
+  $allowed['polygon'] = array('points' => true, 'fill' => true);
+  $allowed['g']      = array('transform' => true, 'fill' => true, 'stroke' => true);
+  $allowed['defs']   = array();
+  $allowed['use']    = array('href' => true);
+
+  // video + audio
+  $allowed['video']  = array('src' => true, 'controls' => true, 'autoplay' => true, 'loop' => true, 'muted' => true, 'poster' => true, 'width' => true, 'height' => true, 'style' => true, 'class' => true);
+  $allowed['source'] = array('src' => true, 'type' => true);
+  $allowed['audio']  = array('src' => true, 'controls' => true, 'autoplay' => true, 'loop' => true, 'muted' => true, 'style' => true, 'class' => true);
+
+  return $allowed;
+}
+
+function velocita_builder_kses($content) {
+  return wp_kses($content, velocita_builder_allowed_html());
+}
+```
+
+### 9.3 Sanitizacion Recursiva del JSON
+
+```php
+function velocita_builder_sanitize_elements($elements) {
+  if (!is_array($elements)) return $elements;
+  foreach ($elements as &$el) {
+    if (isset($el['content']) && is_array($el['content'])) {
+      // Sanitize text fields
+      if (!empty($el['content']['text']))    $el['content']['text']    = velocita_builder_kses($el['content']['text']);
+      if (!empty($el['content']['subtext'])) $el['content']['subtext'] = velocita_builder_kses($el['content']['subtext']);
+      if (!empty($el['content']['html']))    $el['content']['html']    = velocita_builder_kses($el['content']['html']);
+    }
+    // Recurse into children
+    if (!empty($el['children']) && is_array($el['children'])) {
+      $el['children'] = velocita_builder_sanitize_elements($el['children']);
+    }
+  }
+  return $elements;
+}
+add_filter('velocita_before_save_elements', 'velocita_builder_sanitize_elements');
+```
+
+---
+
+## 10. Rendimiento y Optimizacion
+
+### 10.1 Metricas
+
+| Metrica | Valor |
+|---------|-------|
+| JS bundle (editor) | 416 KB sin comprimir, 112 KB gzip |
+| JS en frontend | **0 KB** |
+| CSS global inline | ~2.5 KB |
+| CSS por pagina | Archivo estatico cacheado en `/uploads/velocita/css/` |
+| CSS cache busting | `filemtime()` como version del stylesheet |
+| Tiempo renderizado PHP | O(n), n = numero de elementos |
+| Autosave debounce | 2 segundos |
+| History (undo/redo) | 50 niveles maximo |
+| Media queries | 768px (tablet), 480px (mobile) |
+| Limpieza de archivos | `before_delete_post` hook elimina CSS + post_meta |
+
+### 10.2 Estrategia de Code Splitting
+
+```
+┌─────────────────────────────────────────┐
+│  ADMIN (wp-admin)                        │
+│  ┌─────────────────────────────────────┐│
+│  │ velocita-builder.js (416 KB)        ││
+│  │ • React + ReactDOM                  ││
+│  │ • lucide-react (1000+ icons)        ││
+│  │ • App + Canvas + Sidebar + Header   ││
+│  │ • 44 widget renderers               ││
+│  └─────────────────────────────────────┘│
+│  CSS: Tailwind (inline)                  │
+└─────────────────────────────────────────┘
+
+┌─────────────────────────────────────────┐
+│  FRONTEND (visitante)                    │
+│  ┌─────────────────────────────────────┐│
+│  │ velocita-builder.js: NO SE CARGA    ││
+│  └─────────────────────────────────────┘│
+│  CSS: post-{id}.css (cacheado)          │
+│  HTML: PHP puro (server-side)           │
+└─────────────────────────────────────────┘
+```
+
+Para proyectos mas grandes, los widgets pueden migrarse a imports dinamicos:
+
+```typescript
+// Carga perezosa de widgets pesados
+const AccordionEditor = React.lazy(() => import('./widgets/AccordionEditor'));
+const CarouselEditor  = React.lazy(() => import('./widgets/CarouselEditor'));
+```
+
+---
+
+## 11. Popup Builder
+
+### 11.1 Arquitectura
+
+```
+CPT: velocita_popup → _velocita_elements_json (mismo formato que paginas)
+Metabox: trigger (load/exit/scroll/inactivity), animacion, frecuencia, auto-cierre, targeting
+Frontend: HTML puro + ~2KB JS vanilla con triggers, ESC, scroll lock, cookies
+```
+
+### 11.2 Triggers
+
+| Trigger | Config | Comportamiento |
+|---------|--------|---------------|
+| `load` | delay (seg) | Muestra tras X segundos |
+| `exit` | — | Muestra al salir el cursor del viewport |
+| `scroll` | scroll % | Muestra al hacer scroll al X% |
+| `inactivity` | delay (seg) | Muestra tras X segundos de inactividad |
+
+### 11.3 Frecuencia
+
+| Valor | Cookies |
+|-------|---------|
+| `0` | Siempre (sin cookie) |
+| `1` | 1 vez al dia |
+| `7` | 1 vez por semana |
+| `30` | 1 vez al mes |
+| `session` | sessionStorage (por sesion) |
+
+---
+
+## 12. Advanced Forms
+
+### 12.1 Pipeline de Envio
+
+Usuario → JS intercepta submit (.vb-form) → AJAX POST admin-ajax.php (velocita_submit_form) →
+Webhook (wp_remote_post) + Email (wp_mail) + Mailchimp (API) + Redirect
+
+### 12.2 Config por Formulario
+
+| Campo | Descripcion |
+|-------|-------------|
+| `webhookUrl` | URL de Zapier/Make para webhook |
+| `emailTo` | Email destino (default: admin_email) |
+| `emailSubject` | Asunto del email |
+| `redirectUrl` | URL de redireccion post-envio |
+| `mailchimpList` | ID de lista Mailchimp |
+| `steps` | Numero de pasos (1-4, multi-step) |
+
+### 12.3 Mailchimp
+
+Settings page: `Ajustes > Velocita Forms` → API Key.
+Usa `api.mailchimp.com/3.0/lists/{id}/members` con merge_fields.
+
+---
+
+## 13. Motion Effects
+
+### 13.1 Propiedades
+
+| Propiedad | CSS/JS |
+|-----------|--------|
+| `motionSticky` + `motionStickyOffset` | `position:sticky; top:Xpx` |
+| `motionParallax` + `motionParallaxSpeed` | `translate3d()` via scroll JS |
+| `motionEntrance` (fade/slide/zoom) | `IntersectionObserver` con rootMargin |
+| `motionEntranceOffset` | Offset del trigger |
+
+### 13.2 JS (~900B vanilla)
+
+Sticky aplica CSS inline. Parallax usa `will-change:transform`. Entrance usa IntersectionObserver.
+
+---
+
+## 14. Version History
+
+`post_updated` → save revision with JSON. `wp_restore_post_revision` → restore JSON + regenerate CSS.
+Limit: 15 revisions per page. Admin bar: "Historial (N revisiones)".
+
+---
+
+## 15. Dynamic Binding (16 fields)
+
+Post: title/author/date/excerpt/featured_image/categories/tags.
+Site: title/tagline/current_year.
+ACF: acf_text/acf_image/acf_url (usa `acfFieldName`).
+WooCommerce: woo_price/woo_title (usa `fallbackValue` como product_id).
+Custom: custom_meta.
+
+---
+
+## 16. WooCommerce Widgets
+
+`product_grid` (wc_get_products, grid responsivo) + `add_to_cart` (boton ?add-to-cart={id}).
+Registrados condicionalmente: `class_exists('WooCommerce')`.
+
+---
+
+## 17. API de Extension
+
+### 17.1 Widgets Personalizados
+
+```typescript
+// 1. Registrar en el editor (JS)
+import { registerWidget } from "velocita-builder/utils/widgetRegistry";
+import { ElementType } from "velocita-builder/types";
+
+// Definir un nuevo tipo si es necesario
+const MI_WIDGET = "mi_widget" as ElementType;
+
+registerWidget({
+  type: MI_WIDGET,
+  label: "Mi Widget",
+  desc: "Widget personalizado",
+  group: "Personalizado",
+  icon: "Star",
+  defaultContent: { text: "Contenido por defecto" },
+});
+```
+
+```php
+// 2. Registrar renderer PHP
+add_action('init', function() {
+  velocita_register_widget('mi_widget', function($el, $children_html, $base_class, $resolve_text, $post_id) {
+    $content = $el['content'] ?? [];
+    $text = esc_html($content['text'] ?? 'Default');
+    return '<div class="' . esc_attr($base_class) . '">'
+         . '<h3>' . $text . '</h3>'
+         . $children_html
+         . '</div>';
+  });
+}, 20);
+
+// 3. CSS especifico del widget (opcional)
+add_action('wp_enqueue_scripts', function() {
+  wp_add_inline_style('velocita-base', '.vb-el-abc .mi-clase { color: red; }');
+});
+```
+
+### 17.2 Sistema de Hooks (Middlewares)
+
+```javascript
+// window.velocitaHooks expuesto globalmente
+
+// Actions: ejecutar codigo en momentos especificos
+velocitaHooks.addAction('velocita/element/created', (element) => {
+  console.log('Elemento creado:', element.type, element.id);
+});
+
+velocitaHooks.addAction('velocita/element/deleted', (id) => {
+  console.log('Elemento eliminado:', id);
+});
+
+velocitaHooks.addAction('velocita/editor/ready', () => {
+  console.log('Editor inicializado');
+});
+
+// Filters: modificar datos antes de que se usen
+velocitaHooks.addFilter('velocita/inspector/tabs', (tabs) => {
+  return [...tabs, { id: 'mi_tab', label: 'Mi Pestana' }];
+});
+
+velocitaHooks.addFilter('velocita/widgets/list', (widgets) => {
+  return widgets.filter(w => w.group !== 'Oculto');
+});
+```
+
+```php
+// PHP hooks
+add_filter('velocita_render_element_html', function($html, $el) {
+  // Agregar atributos SEO a headings
+  if (($el['type'] ?? '') === 'heading') {
+    $html = str_replace('<h2', '<h2 itemprop="headline"', $html);
+  }
+  return $html;
+}, 10, 2);
+
+add_filter('velocita_before_save_elements', function($elements) {
+  // Sanitizar o modificar antes de guardar
+  return $elements;
+});
+```
+
+### 17.3 Hooks Disponibles
+
+**Actions (JS):**
+
+| Hook | Argumentos | Descripcion |
+|------|-----------|-------------|
+| `velocita/editor/ready` | — | Editor inicializado |
+| `velocita/element/selected` | element | Elemento seleccionado |
+| `velocita/element/deselected` | — | Elemento deseleccionado |
+| `velocita/element/created` | element | Elemento creado |
+| `velocita/element/deleted` | id | Elemento eliminado |
+| `velocita/element/updated` | id, partial | Elemento actualizado |
+| `velocita/save/before` | pageData | Antes de guardar |
+| `velocita/save/after` | result | Despues de guardar |
+
+**Filters (JS):**
+
+| Hook | Argumentos | Descripcion |
+|------|-----------|-------------|
+| `velocita/inspector/tabs` | tabs[] | Modificar pestanas del inspector |
+| `velocita/widgets/list` | widgets[] | Modificar lista de widgets |
+| `velocita/render/content` | html, element | Modificar HTML renderizado |
+| `velocita/style/defaults` | defaults | Modificar estilos por defecto |
+
+**Filters (PHP):**
+
+| Hook | Argumentos | Descripcion |
+|------|-----------|-------------|
+| `velocita_render_element_html` | html, el | Modificar HTML de salida |
+| `velocita_before_save_elements` | elements | Sanitizar/modificar antes de guardar |
+
+---
+
+## 18. Referencia de Estilos
+
+### 18.1 Mapa Completo JSON → CSS (PHP)
+
+```
+paddingTop       → padding-top
+paddingBottom    → padding-bottom
+paddingLeft      → padding-left
+paddingRight     → padding-right
+marginTop        → margin-top
+marginBottom     → margin-bottom
+marginLeft       → margin-left
+marginRight      → margin-right
+textAlign        → text-align
+backgroundColor  → background-color
+textColor        → color
+borderRadius     → border-radius
+fontSize         → font-size
+fontWeight       → font-weight
+borderWidth      → border-width
+borderColor      → border-color
+maxWidth         → max-width
+fontFamily       → font-family
+lineHeight       → line-height
+letterSpacing    → letter-spacing
+textTransform    → text-transform
+textDecoration   → text-decoration
+opacity          → opacity
+boxShadow        → box-shadow
+borderStyle      → border-style
+position         → position
+zIndex           → z-index
+overflow         → overflow
+width            → width
+height           → height
+minWidth         → min-width
+minHeight        → min-height
+maxHeight        → max-height
+gap              → gap
+flexDirection    → flex-direction
+justifyContent   → justify-content
+alignItems       → align-items
+alignSelf        → align-self
+flexWrap         → flex-wrap
+order            → order
+flexGrow         → flex-grow
+flexShrink       → flex-shrink
+backgroundImage  → background-image (gradient: raw, url: url())
+backgroundPosition → background-position
+backgroundAttachment → background-attachment
+backgroundRepeat → background-repeat
+backgroundSize   → background-size
+borderRadiusTopLeft     → border-top-left-radius
+borderRadiusTopRight    → border-top-right-radius
+borderRadiusBottomRight → border-bottom-right-radius
+borderRadiusBottomLeft  → border-bottom-left-radius
+textShadow       → text-shadow
+```
+
+### 18.2 Propiedades Computadas (No 1:1)
+
+| Grupo | Propiedades | CSS generado |
+|-------|------------|-------------|
+| Transform | rotate + scale + translateX/Y + skewX/Y | `transform: rotate(45deg) scale(1.2) translateX(10px)` |
+| Filtros | filterBlur + brightness + contrast + grayscale + sepia | `filter: blur(2px) brightness(1.1)` |
+| Animacion | animationType + duration + delay | `animation: fadeIn 0.5s 0s both` |
+| Hover | hoverOpacity + hoverBoxShadow + hoverTransform | `:hover { opacity:0.8; box-shadow:...; transform:... }` |
+| Visibilidad | hiddenOn | `@media { display:none !important }` |
+| Responsive | responsive.tablet/mobile | `@media { ...overrides... }` |
+| Overlay | backgroundOverlay + boxShadow | `box-shadow: SHADOW, inset 0 0 0 9999px COLOR` |
+
+---
+
+## 19. Referencia de Widgets
+
+### 19.1 Seccion (Section)
+
+| Campo | Tipo | Descripcion |
+|-------|------|-------------|
+| `children` | PageElement[] | Elementos hijos dentro de la seccion |
+| `columnsLayout` | string | "1-col", "2-col", "3-col", "4-col", "sidebar-left", "sidebar-right" |
+| `flexDirection` | string | "row", "column", "row-reverse", "column-reverse" |
+| `contentWidth` | string | "boxed" o "full_width" |
+| `htmlTag` | string | "section" (default), "div", "main", "article", "header", "footer", etc. |
+
+### 13.2 Encabezado (Heading) / Parrafo (Paragraph)
+
+| Campo | Tipo | Descripcion |
+|-------|------|-------------|
+| `content.text` | string | Texto del encabezado/parrafo |
+| `dynamicBinding` | object | Enlace dinamico (post_title, site_title, etc.) |
+
+### 13.3 Imagen (Image)
+
+| Campo | Tipo | Descripcion |
+|-------|------|-------------|
+| `content.url` | string | URL de la imagen |
+| `content.alt` | string | Texto alternativo |
+| `objectFit` | string | "cover", "contain", "fill", "none", "scale-down" |
+
+### 13.4 Boton (Button)
+
+| Campo | Tipo | Descripcion |
+|-------|------|-------------|
+| `content.label` | string | Texto del boton |
+| `content.linkUrl` | string | URL del enlace |
+| `linkTarget` | string | "_self" o "_blank" |
+
+### 13.5 Contador / Estadistica / Rating / Progreso
+
+| Campo | Tipo | Descripcion |
+|-------|------|-------------|
+| `content.statValue` | string | Valor numerico |
+| `content.statSuffix` | string | Sufijo (%, +, etc.) |
+| `content.text` | string | Etiqueta |
+
+### 13.6 Testimonio (Testimonial)
+
+| Campo | Tipo | Descripcion |
+|-------|------|-------------|
+| `content.text` | string | Texto del testimonio |
+| `content.subtext` | string | Nombre del autor |
+| `content.url` | string | URL del avatar |
+
+---
+
+## 20. Referencia de Hooks
+
+### 20.1 Hooks de WordPress (PHP)
+
+```php
+// Acciones
+add_action('admin_menu', 'velocita_builder_add_admin_menu');
+add_action('admin_enqueue_scripts', 'velocita_builder_enqueue_admin_assets');
+add_action('init', 'velocita_init_widgets', 5);
+add_action('init', 'velocita_builder_register_cpt');
+add_action('wp_ajax_velocita_save_page', 'velocita_builder_ajax_save_page');
+add_action('wp_ajax_velocita_autosave', 'velocita_builder_ajax_autosave');
+add_action('wp_ajax_velocita_regenerate_css', 'velocita_builder_ajax_regenerate_css');
+add_action('before_delete_post', 'velocita_builder_delete_css_file');
+add_action('wp_enqueue_scripts', 'velocita_builder_enqueue_public_assets');
+
+// Filtros
+add_filter('the_content', 'velocita_builder_frontend_render', 1);
+add_filter('velocita_before_save_elements', 'velocita_builder_sanitize_elements');
+add_filter('velocita_render_element_html', 'velocita_builder_add_motion_attrs', 20, 2);
+add_filter('velocita_render_element_html', 'velocita_builder_section_wrapper', 10, 2);
+add_filter('wp_revisions_to_keep', 'velocita_builder_limit_revisions', 10, 2);
+add_filter('wp_get_post_revisions', 'velocita_builder_revision_title');
+
+// Acciones
+add_action('wp_ajax_velocita_submit_form', 'velocita_builder_submit_form');
+add_action('wp_ajax_nopriv_velocita_submit_form', 'velocita_builder_submit_form');
+add_action('wp_restore_post_revision', 'velocita_builder_restore_revision', 10, 2);
+add_action('admin_bar_menu', 'velocita_builder_admin_bar_revisions', 100);
+```
+
+---
+
+## 21. Despliegue y Operaciones
+
+### 21.1 Archivos a Desplegar
+
+```
+wp-content/plugins/velocita-builder/
+├── velocita-builder.php          # Plugin principal
+├── velocita-builder.js           # Bundle React compilado
+├── template-velocita.php         # Template override
+└── template-velocita-full.php    # Template wrapper
+```
+
+### 21.2 Comandos
+
+```bash
+# Desarrollo
+npm run dev           # Vite dev server con HMR
+
+# Compilacion para WP
+npm run build:wp      # Vite build → dist-wp/
+
+# Verificacion
+npx tsc --noEmit      # TypeScript type checking
+php -l velocita-builder.php  # PHP syntax check
+
+# Sync a carpeta deploy
+Copy-Item dist-wp/velocita-builder.js plugin-test/velocita-builder/ -Force
+Copy-Item velocita-builder.php plugin-test/velocita-builder/ -Force
+```
+
+### 21.3 Modo Fullscreen
+
+Anade `&velocita_fullscreen=1` a la URL del builder para ocultar el menu de WordPress:
+
+```
+admin.php?page=velocita-builder&velocita_post_id=9&velocita_fullscreen=1
+```
+
+### 21.4 Regeneracion Manual de CSS
+
+Desde el editor: boton `RefreshCw` en el Header → regenera todos los archivos CSS cacheados.
+
+Desde codigo:
+```php
+do_action('wp_ajax_velocita_regenerate_css');
+```
+
+---
+
+## 22. Resolucion de Problemas
+
+### 22.1 Error 503 en Hosting Compartido
+
+**Causa:** El generador de CSS consume demasiado tiempo de CPU en shared hosting.
+
+**Solucion:**
+1. El CSS se cachea como archivo estatico despues del primer guardado
+2. Si el CSS no existe, se genera bajo demanda (solo la primera vez)
+3. Usa el boton "Regenerar CSS" para forzar la regeneracion
+4. Verifica que `/uploads/velocita/css/` tenga permisos de escritura
+
+### 16.2 Los cambios no se ven en el Frontend
+
+1. Purga la cache del hosting (Hostinger: LiteSpeed Cache)
+2. Accede con `?nocache=1` para bypass de cache
+3. Verifica que `_velocita_css_path` exista en `wp_postmeta`
+4. Verifica que el archivo CSS exista en `/uploads/velocita/css/`
+
+### 16.3 Error "Unmatched }" en PHP
+
+Verifica la sintaxis:
+```bash
+php -l velocita-builder.php
+```
+
+### 16.4 Widgets nuevos no aparecen en el panel
+
+1. Verifica que `ElementType` este en `src/types.ts`
+2. Verifica que `defaultStyles[type]` exista en `src/data.ts`
+3. Verifica que el widget este en `WidgetsPanel` (Sidebar.tsx)
+4. Verifica que `renderContent` tenga el caso en Canvas.tsx
+5. Re-compila: `npm run build:wp`
+
+---
+
+*Documentacion generada el 21 de Julio de 2026. Velocita Builder v1.0.0*

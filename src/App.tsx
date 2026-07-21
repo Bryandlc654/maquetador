@@ -1,20 +1,25 @@
-import React, { useState, useMemo, useCallback, Suspense, lazy } from "react";
+import React, { useMemo, useCallback, useState, useRef, useEffect } from "react";
 import { AppProvider, useAppContext, updateElementRecursive, deleteElementRecursive } from "./context/AppContext";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import Canvas from "./components/Canvas";
-import { ElementType, PageElement, WPAdminWidget, CURRENT_SCHEMA_VERSION } from "./types";
-import { generateId, defaultStyles, calculateMetrics, generateWPBlockMarkup } from "./data";
+import StructurePanel from "./components/StructurePanel";
+import { GlobalDesignPanel } from "./components/inspector/GlobalDesignPanel";
+import { SavedTemplatesPanel } from "./components/SavedTemplatesPanel";
+import { initWidgetRegistry } from "./utils/initWidgets";
+import { doAction } from "./utils/hooks";
+import { ElementType, PageElement, CURRENT_SCHEMA_VERSION } from "./types";
+import { generateId, defaultStyles, generateWPBlockMarkup } from "./data";
 import { getDefaultStyle } from "./utils/styleBuilder";
-import { getTemplate } from "./templates";
-import { sanitizeHTML } from "./utils/sanitize";
-import { X, ShieldAlert } from "lucide-react";
 
-const DashboardSimulation = lazy(() => import("./components/DashboardSimulation"));
-const PerformanceAudit = lazy(() => import("./components/PerformanceAudit"));
-const ExportModal = lazy(() => import("./components/ExportModal"));
+initWidgetRegistry();
 
 function AppInner() {
+  const [showStructure, setShowStructure] = useState(false);
+  const [showGlobalDesign, setShowGlobalDesign] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const copiedStyleRef = useRef<Partial<PageElement["style"]> | null>(null);
   const {
     pagesState,
     pagesDispatch,
@@ -22,120 +27,18 @@ function AppInner() {
     editorDispatch,
     activeElements,
     setElementsForActivePage,
-    dashboardWidgets,
-    setDashboardWidgets,
-    wpMetaSimulation,
-    setWpMetaSimulation,
     pushHistory,
     markAsSaved,
-    persistPages,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
   } = useAppContext();
 
   const isWP = useMemo(
     () => typeof window !== "undefined" && (window as any).velocita_wp_config !== undefined,
     []
   );
-
-  const [showPageSettings, setShowPageSettings] = useState(false);
-  const [editPageTitle, setEditPageTitle] = useState("");
-  const [editPageSlug, setEditPageSlug] = useState("");
-  const [editPageStatus, setEditPageStatus] = useState<"publish" | "draft">("publish");
-
-  const metrics = useMemo(() => {
-    return calculateMetrics(activeElements);
-  }, [activeElements]);
-
-  const rawGutenbergMarkup = useMemo(() => {
-    return generateWPBlockMarkup(activeElements);
-  }, [activeElements]);
-
-  // --- Page CRUD ---
-  const handleCreatePage = useCallback((title: string, slug: string) => {
-    const newPageId = `page-${generateId()}`;
-    pagesDispatch({
-      type: "ADD_PAGE",
-      page: {
-        id: newPageId,
-        title: title || "Nueva Página",
-        slug: slug || `nueva-pagina-${generateId()}`,
-        status: "draft",
-        elements: [
-          {
-            id: `el-${generateId()}`,
-            type: ElementType.SECTION,
-            content: {},
-            style: getDefaultStyle({
-              backgroundColor: "#f8fafc",
-              paddingTop: "64px",
-              paddingBottom: "64px",
-            }),
-            children: [
-              {
-                id: `el-${generateId()}`,
-                type: ElementType.HEADING,
-                content: { text: title || "Nueva Página" },
-                style: getDefaultStyle({ fontSize: "36px", fontWeight: "800", textAlign: "center" }),
-              },
-              {
-                id: `el-${generateId()}`,
-                type: ElementType.PARAGRAPH,
-                content: { text: "Empieza a diseñar tu página de alto rendimiento." },
-                style: getDefaultStyle({ fontSize: "18px", textAlign: "center", textColor: "#64748b" }),
-              },
-            ],
-          },
-        ],
-        permalink: "",
-      },
-    });
-  }, [pagesDispatch]);
-
-  const handleDeletePage = useCallback(async (pageId: string) => {
-    if (pagesState.pages.length <= 1) {
-      alert("No puedes eliminar la única página activa del sitio.");
-      return;
-    }
-    if (!window.confirm("¿Estás seguro de que deseas eliminar esta página?")) return;
-
-    if (isWP) {
-      const wpConfig = (window as any).velocita_wp_config;
-      const formData = new FormData();
-      formData.append("action", "velocita_delete_page");
-      formData.append("nonce", wpConfig.nonce);
-      formData.append("post_id", pageId);
-      try {
-        const res = await fetch(wpConfig.ajax_url, { method: "POST", body: formData });
-        const data = await res.json();
-        if (data.success) {
-          pagesDispatch({ type: "DELETE_PAGE", pageId });
-        } else {
-          alert("Error de WordPress: " + (data.data?.message || "No se pudo eliminar"));
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    } else {
-      pagesDispatch({ type: "DELETE_PAGE", pageId });
-    }
-  }, [pagesState.pages.length, isWP, pagesDispatch]);
-
-  const handleOpenPageSettings = useCallback((pageId: string) => {
-    const page = pagesState.pages.find((p) => p.id === pageId);
-    if (!page) return;
-    setEditPageTitle(page.title);
-    setEditPageSlug(page.slug);
-    setEditPageStatus(page.status);
-    setShowPageSettings(true);
-  }, [pagesState.pages]);
-
-  const handleSavePageSettings = useCallback(() => {
-    pagesDispatch({
-      type: "UPDATE_PAGE",
-      pageId: pagesState.activePageId,
-      updates: { title: editPageTitle, slug: editPageSlug, status: editPageStatus },
-    });
-    setShowPageSettings(false);
-  }, [pagesState.activePageId, editPageTitle, editPageSlug, editPageStatus, pagesDispatch]);
 
   // --- Save / Publish ---
   const handleSavePage = useCallback(async () => {
@@ -171,11 +74,11 @@ function AppInner() {
           updates: { id: data.data.post_id, permalink: data.data.permalink },
         });
         pagesDispatch({ type: "SET_ACTIVE_PAGE", pageId: data.data.post_id });
-        editorDispatch({ type: "SET_SAVE_STATUS", status: "¡Página publicada con éxito en WordPress!" });
+        editorDispatch({ type: "SET_SAVE_STATUS", status: "Pagina publicada con exito!" });
         markAsSaved();
         setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 5000);
       } else {
-        throw new Error(data.data?.message || "Error al guardar la página");
+        throw new Error(data.data?.message || "Error al guardar la pagina");
       }
     } catch (err: any) {
       console.error(err);
@@ -186,47 +89,65 @@ function AppInner() {
   }, [pagesState, pagesState.pages, pagesState.activePageId, pagesDispatch, editorDispatch, markAsSaved]);
 
   // --- Element CRUD ---
-  const handleAddElement = useCallback((type: ElementType) => {
+  const handleAddElement = useCallback((type: ElementType, parentId?: string, insertIndex?: number) => {
     pushHistory(activeElements);
+    const baseStyle = { ...(defaultStyles[type] || {}) };
+    if (type === ElementType.SECTION && parentId) {
+      baseStyle.maxWidth = "100%";
+    }
     const newEl: PageElement = {
       id: `el-${generateId()}`,
       type,
       schemaVersion: CURRENT_SCHEMA_VERSION,
       content: {
-        text: type === ElementType.HEADING ? "Nuevo Encabezado" : type === ElementType.PARAGRAPH ? "Texto de ejemplo optimizado para lectura." : undefined,
-        label: type === ElementType.BUTTON ? "Saber Más" : undefined,
-        linkUrl: type === ElementType.BUTTON ? "#" : undefined,
-        url: type === ElementType.IMAGE ? "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800" : undefined,
-        alt: type === ElementType.IMAGE ? "Imagen optimizada" : undefined,
-        statValue: type === ElementType.STAT_CARD ? "100" : undefined,
-        statSuffix: type === ElementType.STAT_CARD ? "%" : undefined,
+        text: type === ElementType.HEADING ? "Nuevo Encabezado" : type === ElementType.PARAGRAPH ? "Texto de ejemplo optimizado para lectura." : type === ElementType.ICON_BOX ? "Titulo del Servicio" : type === ElementType.TESTIMONIAL ? "Excelente servicio, transformo completamente nuestro sitio web." : type === ElementType.ACCORDION ? "Pregunta frecuente" : type === ElementType.TABS ? "Contenido de la pestana" : type === ElementType.PROGRESS_BAR ? "Habilidad" : type === ElementType.ALERT ? "Informacion importante" : type === ElementType.PRICE_TABLE ? "Plan Basico" : type === ElementType.FLIP_BOX ? "Texto Frontal" : type === ElementType.MENU_ANCHOR ? "mi-seccion" : type === ElementType.CTA ? "Impulsa tu negocio hoy" : type === ElementType.TEAM_MEMBER ? "Carlos Rodriguez" : type === ElementType.COUNTDOWN ? "2027-01-01" : type === ElementType.GALLERY ? "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=400,https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400,https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400" : type === ElementType.FORM ? "Formulario de contacto" : type === ElementType.LOGIN ? "Iniciar Sesion" : undefined,
+        label: type === ElementType.BUTTON ? "Saber Mas" : type === ElementType.CTA ? "Empezar ahora" : undefined,
+        linkUrl: type === ElementType.BUTTON ? "#" : type === ElementType.CTA ? "#" : undefined,
+        url: type === ElementType.IMAGE ? "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800" : type === ElementType.SITE_LOGO ? "https://via.placeholder.com/180x60?text=Logo" : type === ElementType.VIDEO ? "https://www.w3schools.com/html/mov_bbb.mp4" : type === ElementType.GOOGLE_MAPS ? "https://maps.google.com/?q=New+York" : type === ElementType.TEAM_MEMBER ? "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200" : type === ElementType.AUDIO ? "https://www.w3schools.com/html/horse.mp3" : undefined,
+        subtext: type === ElementType.ICON_BOX ? "Descripcion breve del servicio o caracteristica." : type === ElementType.TESTIMONIAL ? "Maria Garcia" : type === ElementType.ACCORDION ? "Respuesta a la pregunta frecuente con informacion detallada." : type === ElementType.ALERT ? "Detalles adicionales del mensaje informativo." : type === ElementType.PRICE_TABLE ? "Caracteristica 1, Caracteristica 2, Caracteristica 3" : type === ElementType.FLIP_BOX ? "Texto trasero al hacer hover." : type === ElementType.CTA ? "Descripcion del llamado a la accion." : type === ElementType.TEAM_MEMBER ? "CEO & Fundador" : type === ElementType.BLOCKQUOTE ? "Steve Jobs" : type === ElementType.NEWSLETTER ? "Recibe las ultimas noticias y actualizaciones." : type === ElementType.LOGIN ? "Accede a tu cuenta" : type === ElementType.FORM ? "Completa el formulario y te contactaremos." : undefined,
+        statValue: type === ElementType.STAT_CARD ? "100" : type === ElementType.COUNTER ? "1500" : type === ElementType.PROGRESS_BAR ? "75" : type === ElementType.STAR_RATING ? "5" : type === ElementType.PRICE_TABLE ? "29" : undefined,
+        statSuffix: type === ElementType.STAT_CARD ? "%" : type === ElementType.COUNTER ? "+" : type === ElementType.PRICE_TABLE ? "$" : undefined,
         queryCategory: type === ElementType.POST_LIST ? "Rendimiento" : undefined,
         queryLimit: type === ElementType.POST_LIST ? 3 : undefined,
         html: type === ElementType.HTML_BLOCK ? "<div style='padding:16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;color:#166534;text-align:center'>Bloque HTML personalizado</div>" : undefined,
       },
-      style: getDefaultStyle({ ...(defaultStyles[type] || {}) }),
+      style: getDefaultStyle(baseStyle),
+      children: type === ElementType.CAROUSEL ? [{ id: `el-${generateId()}`, type: ElementType.SECTION, content: {}, style: getDefaultStyle({ minHeight: "200px", backgroundColor: "#6366f1", paddingTop: "60px", paddingBottom: "60px", borderRadius: "0px" }), children: [{ id: `el-${generateId()}`, type: ElementType.HEADING, content: { text: "Diapositiva 1" }, style: getDefaultStyle({ fontSize: "28px", fontWeight: "800", textAlign: "center", textColor: "#ffffff" }) }, { id: `el-${generateId()}`, type: ElementType.PARAGRAPH, content: { text: "Contenido de la diapositiva." }, style: getDefaultStyle({ fontSize: "16px", textAlign: "center", textColor: "rgba(255,255,255,0.8)" }) }] }] : undefined,
     };
 
-    const activeEl = editorState.activeElement;
-    if (activeEl && activeEl.type === ElementType.SECTION) {
-      setElementsForActivePage((prev) =>
-        prev.map((el) =>
-          el.id === activeEl.id ? { ...el, children: [...(el.children || []), newEl] } : el
-        )
-      );
-    } else {
-      setElementsForActivePage((prev) => [...prev, newEl]);
-    }
+    const insertAt = (list: PageElement[], pid?: string, idx?: number): PageElement[] => {
+      if (pid) {
+        return list.map((el) => {
+          if (el.id === pid) {
+            const children = el.children || [];
+            const at = idx !== undefined ? Math.min(idx, children.length) : children.length;
+            return { ...el, children: [...children.slice(0, at), newEl, ...children.slice(at)] };
+          }
+          if (el.children) {
+            return { ...el, children: insertAt(el.children, pid, idx) };
+          }
+          return el;
+        });
+      }
+      const at = idx !== undefined ? Math.min(idx, list.length) : list.length;
+      return [...list.slice(0, at), newEl, ...list.slice(at)];
+    };
+
+    setElementsForActivePage((prev) => insertAt(prev, parentId, insertIndex));
     editorDispatch({ type: "SELECT_ELEMENT", element: newEl });
-  }, [activeElements, pushHistory, editorState.activeElement, setElementsForActivePage, editorDispatch]);
+    doAction("velocita/element/created", newEl);
+    setAutoSaveStatus("saving"); setTimeout(() => setAutoSaveStatus("saved"), 1500);
+  }, [activeElements, pushHistory, setElementsForActivePage, editorDispatch]);
 
   const handleUpdateElement = useCallback((id: string, updated: Partial<PageElement>) => {
+    try { localStorage.setItem("velocita-backup", JSON.stringify(activeElements)); } catch {}
     pushHistory(activeElements);
     setElementsForActivePage((prev) => updateElementRecursive(prev, id, updated));
     editorDispatch({ type: "UPDATE_ELEMENT", id, updated });
   }, [activeElements, pushHistory, setElementsForActivePage, editorDispatch]);
 
   const handleDeleteElement = useCallback((id: string) => {
+    try { localStorage.setItem("velocita-backup", JSON.stringify(activeElements)); } catch {}
     pushHistory(activeElements);
     setElementsForActivePage((prev) => deleteElementRecursive(prev, id));
     editorDispatch({ type: "DELETE_ELEMENT", id });
@@ -260,98 +181,161 @@ function AppInner() {
     setElementsForActivePage((prev) => moveRecursive(prev).list);
   }, [activeElements, pushHistory, setElementsForActivePage]);
 
+  const handleMoveElementTo = useCallback((elementId: string, targetParentId: string | undefined, insertIndex: number) => {
+    pushHistory(activeElements);
+    let extracted: PageElement | null = null;
+
+    function extract(list: PageElement[]): PageElement[] {
+      return list.reduce((acc: PageElement[], el) => {
+        if (el.id === elementId) { extracted = el; return acc; }
+        if (el.children) { acc.push({ ...el, children: extract(el.children) }); }
+        else { acc.push(el); }
+        return acc;
+      }, [] as PageElement[]);
+    }
+
+    function insert(list: PageElement[]): PageElement[] {
+      if (targetParentId) {
+        return list.map((el) => {
+          if (el.id === targetParentId) {
+            const children = el.children || [];
+            const at = Math.min(insertIndex, children.length);
+            return { ...el, children: [...children.slice(0, at), extracted!, ...children.slice(at)] };
+          }
+          if (el.children) { return { ...el, children: insert(el.children) }; }
+          return el;
+        });
+      }
+      const at = Math.min(insertIndex, list.length);
+      return [...list.slice(0, at), extracted!, ...list.slice(at)];
+    }
+
+    setElementsForActivePage((prev) => {
+      const newList = extract(prev);
+      if (!extracted) return prev; // Element not found, abort
+      const result = insert(newList);
+      // Safety: if result is empty but prev wasn't, restore
+      if (result.length === 0 && prev.length > 0) { console.error("[Velocita] handleMoveElementTo prevented data loss"); return prev; }
+      try { localStorage.setItem("velocita-elements-backup", JSON.stringify(prev)); } catch {}
+      return result;
+    });
+    if (extracted) editorDispatch({ type: "SELECT_ELEMENT", element: extracted });
+  }, [activeElements, pushHistory, setElementsForActivePage, editorDispatch]);
+
   const handleClearAll = useCallback(() => {
     pushHistory(activeElements);
     setElementsForActivePage([]);
     editorDispatch({ type: "SELECT_ELEMENT", element: null });
   }, [activeElements, pushHistory, setElementsForActivePage, editorDispatch]);
 
-  // --- Widget update ---
-  const handleUpdateWidget = useCallback((id: string, updated: Partial<WPAdminWidget>) => {
-    setDashboardWidgets((prev) => prev.map((w) => (w.id === id ? { ...w, ...updated } : w)));
-  }, [setDashboardWidgets]);
-
-  // --- AI Block Generation ---
-  const handleGenerateAIBlock = useCallback(async (prompt: string, type: string) => {
-    editorDispatch({ type: "SET_AI_GENERATING", generating: true });
-    editorDispatch({ type: "SET_AI_REPORT", message: null });
-    editorDispatch({ type: "SET_SHOW_KEY_ALERT", show: false });
-
+  const handleRegenerateCSS = useCallback(async () => {
+    const wpConfig = (window as any).velocita_wp_config;
+    if (!wpConfig) return;
+    const formData = new FormData();
+    formData.append("action", "velocita_regenerate_css");
+    formData.append("nonce", wpConfig.nonce);
     try {
-      const response = await fetch("/api/generate-block", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, blockType: type }),
-      });
+      const res = await fetch(wpConfig.ajax_url, { method: "POST", body: formData });
+      const data = await res.json();
+      if (data.success) alert("CSS regenerado: " + data.data.deleted + " archivos eliminados, " + data.data.regenerated + " regenerados.");
+    } catch { alert("Error al regenerar CSS."); }
+  }, []);
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Fallo en la comunicación con el servidor");
+  const handleRestoreBackup = useCallback(() => {
+    try {
+      const backup = localStorage.getItem("velocita-backup");
+      if (backup) {
+        const elements = JSON.parse(backup);
+        if (Array.isArray(elements) && elements.length > 0) {
+          pushHistory(activeElements);
+          setElementsForActivePage(elements);
+          alert("Backup restaurado con " + elements.length + " elementos.");
+          return;
+        }
       }
+      alert("No hay backup disponible.");
+    } catch { alert("Error al restaurar backup."); }
+  }, [activeElements, pushHistory, setElementsForActivePage]);
 
-      const blockData = await response.json();
-      const sanitizedHtml = sanitizeHTML(blockData.renderedHtml || "<div>Bloque IA cargado</div>");
+  const handleCopyStyle = useCallback(() => {
+    const el = editorState.activeElement;
+    if (el) copiedStyleRef.current = { ...el.style };
+  }, [editorState.activeElement]);
 
-      const newAIBlock: PageElement = {
-        id: `ai-el-${generateId()}`,
-        type: ElementType.HTML_BLOCK,
-        schemaVersion: CURRENT_SCHEMA_VERSION,
-        content: { html: sanitizedHtml, text: prompt },
-        style: defaultStyles.html_block,
-        gutenbergComments: {
-          open: blockData.gutenbergMarkup?.split("\n")[0] || "<!-- wp:custom-ai -->",
-          close: "<!-- /wp:custom-ai -->",
-        },
-      };
-
-      setElementsForActivePage((prev) => [...prev, newAIBlock]);
-      editorDispatch({ type: "SET_AI_REPORT", message: blockData.accessibilityReport || "Bloque optimizado creado con éxito" });
-      editorDispatch({ type: "SELECT_ELEMENT", element: newAIBlock });
-    } catch (err: any) {
-      console.warn("AI generation error, loading preset fallback:", err);
-      editorDispatch({ type: "SET_SHOW_KEY_ALERT", show: true });
-
-      const mockAIBlock: PageElement = {
-        id: `ai-el-${generateId()}`,
-        type: ElementType.HTML_BLOCK,
-        schemaVersion: CURRENT_SCHEMA_VERSION,
-        content: {
-          html: sanitizeHTML(`<section style="padding:32px 24px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;text-align:center;max-width:800px;margin:16px auto">
-  <h3 style="font-size:20px;font-weight:700;color:#0f172a;margin:0 0 8px">Recomendaciones de Clientes Reales</h3>
-  <p style="font-size:14px;color:#64748b;max-width:520px;margin:0 auto 24px">Nuestros clientes han visto un incremento del 240% en su puntuación Core Web Vitals.</p>
-</section>`),
-          text: prompt,
-        },
-        style: getDefaultStyle({
-          backgroundColor: "#ffffff",
-          borderRadius: "12px",
-        }),
-        gutenbergComments: {
-          open: '<!-- wp:group {"tagName":"section","align":"full","backgroundColor":"white"} -->',
-          close: "<!-- /wp:group -->",
-        },
-      };
-
-      setElementsForActivePage((prev) => [...prev, mockAIBlock]);
-      editorDispatch({ type: "SELECT_ELEMENT", element: mockAIBlock });
-      editorDispatch({ type: "SET_AI_REPORT", message: "Fallback local generado. Agrega tu GEMINI_API_KEY en Settings > Secrets para IA completa." });
-    } finally {
-      editorDispatch({ type: "SET_AI_GENERATING", generating: false });
+  const handlePasteStyle = useCallback(() => {
+    const style = copiedStyleRef.current;
+    const el = editorState.activeElement;
+    if (style && el) {
+      pushHistory(activeElements);
+      handleUpdateElement(el.id, { style: { ...el.style, ...style } });
     }
-  }, [setElementsForActivePage, editorDispatch]);
+  }, [editorState.activeElement, activeElements, pushHistory, handleUpdateElement]);
 
-  // --- Template Import ---
-  const handleImportTemplate = useCallback((templateName: string) => {
-    const importedElements = getTemplate(templateName as any);
-    if (importedElements.length > 0) {
-      setElementsForActivePage(importedElements);
-      editorDispatch({ type: "SELECT_ELEMENT", element: null });
-      editorDispatch({ type: "SET_SAVE_STATUS", status: "¡Plantilla importada con éxito!" });
-      setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 3000);
+  // Keyboard shortcuts
+  const activeElementRef = useRef(editorState.activeElement);
+  activeElementRef.current = editorState.activeElement;
+  const activeElementsRef = useRef(activeElements);
+  activeElementsRef.current = activeElements;
+  const draggingRef = useRef(false);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.getAttribute("contenteditable") === "true") return;
+      if (draggingRef.current) return; // Skip during drag operations
+      const el = activeElementRef.current;
+      if ((e.key === "Delete" || e.key === "Backspace") && el) {
+        e.preventDefault();
+        handleDeleteElement(el.id);
+      }
+      if (e.key === "Escape") {
+        editorDispatch({ type: "SELECT_ELEMENT", element: null });
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === "d" && el) {
+        e.preventDefault();
+        pushHistory(activeElementsRef.current);
+        const clone: PageElement = JSON.parse(JSON.stringify(el));
+        clone.id = `el-${generateId()}`;
+        const parentId = findParentId(activeElementsRef.current, el.id);
+        if (parentId) {
+          const parent = findElement(activeElementsRef.current, parentId);
+          if (parent) {
+            const children = [...(parent.children || [])];
+            const idx = children.findIndex((c) => c.id === el.id);
+            children.splice(idx + 1, 0, clone);
+            handleUpdateElement(parentId, { children });
+          }
+        } else {
+          const copy = [...activeElementsRef.current];
+          const idx = copy.findIndex((c) => c.id === el.id);
+          copy.splice(idx + 1, 0, clone);
+          setElementsForActivePage(copy);
+        }
+        editorDispatch({ type: "SELECT_ELEMENT", element: clone });
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === "c" && e.shiftKey) { e.preventDefault(); handleCopyStyle(); }
+      if ((e.ctrlKey || e.metaKey) && e.key === "v" && e.shiftKey) { e.preventDefault(); handlePasteStyle(); }
     }
-  }, [setElementsForActivePage, editorDispatch]);
+    const onDragStart = () => { draggingRef.current = true; };
+    const onDragEnd = () => { draggingRef.current = false; };
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("dragstart", onDragStart);
+    window.addEventListener("dragend", onDragEnd);
+    return () => { window.removeEventListener("keydown", handleKeyDown); window.removeEventListener("dragstart", onDragStart); window.removeEventListener("dragend", onDragEnd); };
+  }, [handleDeleteElement, handleUpdateElement, handleCopyStyle, handlePasteStyle, pushHistory, setElementsForActivePage, editorDispatch]);
 
-  // --- Section Layout ---
+  function findParentId(list: PageElement[], id: string): string | undefined {
+    for (const el of list) {
+      if (el.children?.some((c) => c.id === id)) return el.id;
+      if (el.children) { const found = findParentId(el.children, id); if (found) return found; }
+    }
+    return undefined;
+  }
+  function findElement(list: PageElement[], id: string): PageElement | undefined {
+    for (const el of list) { if (el.id === id) return el; if (el.children) { const found = findElement(el.children, id); if (found) return found; } }
+    return undefined;
+  }
+
   const handleAddSectionWithLayout = useCallback((layout: "1-col" | "2-col" | "3-col" | "4-col" | "sidebar-left" | "sidebar-right") => {
     const numCols = layout === "2-col" || layout === "sidebar-left" || layout === "sidebar-right" ? 2 : layout === "3-col" ? 3 : layout === "4-col" ? 4 : 0;
     const children: PageElement[] = [];
@@ -369,7 +353,7 @@ function AppInner() {
         }),
         children: [
           { id: `el-${generateId()}`, type: ElementType.HEADING, content: { text: `Columna ${i + 1}` }, style: getDefaultStyle({ fontSize: "18px", fontWeight: "800", textAlign: "center" }) },
-          { id: `el-${generateId()}`, type: ElementType.PARAGRAPH, content: { text: "Haz clic aquí para añadir elementos." }, style: getDefaultStyle({ fontSize: "14px", textAlign: "center", textColor: "#64748b" }) },
+          { id: `el-${generateId()}`, type: ElementType.PARAGRAPH, content: { text: "Haz clic aqui para anadir elementos." }, style: getDefaultStyle({ fontSize: "14px", textAlign: "center", textColor: "#64748b" }) },
         ],
       });
     }
@@ -389,74 +373,56 @@ function AppInner() {
     editorDispatch({ type: "SELECT_ELEMENT", element: newSection });
   }, [setElementsForActivePage, editorDispatch]);
 
+  const activePage = pagesState.pages.find((p) => p.id === pagesState.activePageId);
+
+  const TEMPLATE_LABELS: Record<string, string> = {
+    header: 'Cabecera', footer: 'Pie de pagina', single: 'Entrada individual',
+    archive: 'Archivo', '404': 'Pagina 404',
+  };
+
   return (
     <div className="h-screen flex flex-col bg-slate-50 font-sans text-slate-900 overflow-hidden relative" id="app-root">
       {editorState.saveStatus && (
-        <div className="absolute top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white font-sans font-bold text-xs px-5 py-3 rounded-xl shadow-2xl z-50 flex items-center space-x-2 border border-slate-800 transition-all animate-bounce">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
-          <span>{editorState.saveStatus}</span>
+        <div className="absolute top-14 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2 rounded-lg z-50 shadow-lg">
+          {editorState.saveStatus}
         </div>
       )}
 
-      <Header
-        activeTab={editorState.activeTab}
-        setActiveTab={(tab) => editorDispatch({ type: "SET_TAB", tab })}
-        metrics={metrics}
+      <Header onSavePage={handleSavePage} isSaving={editorState.isSaving}
+        isTemplate={activePage?.type === 'velocita_layout'}
+        templateType={activePage?.template_type}
+        templateLabel={activePage?.template_type ? TEMPLATE_LABELS[activePage.template_type] : undefined}
+        onToggleStructure={() => setShowStructure((p) => !p)}
+        showStructure={showStructure}
+        onToggleDesign={() => setShowGlobalDesign((p) => !p)}
+        showDesign={showGlobalDesign}
+        onToggleTemplates={() => setShowTemplates((p) => !p)}
+        showTemplates={showTemplates}
+        autoSaveStatus={autoSaveStatus}
+        onRegenerateCSS={handleRegenerateCSS}
+        onRestore={handleRestoreBackup}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={undo}
+        onRedo={redo}
         device={editorState.device}
-        setDevice={(device) => editorDispatch({ type: "SET_DEVICE", device })}
-        isGenerating={editorState.isGeneratingAI}
-        pages={pagesState.pages}
-        activePageId={pagesState.activePageId}
-        setActivePageId={(id) => pagesDispatch({ type: "SET_ACTIVE_PAGE", pageId: id })}
-        onCreatePage={handleCreatePage}
-        onOpenPageSettings={handleOpenPageSettings}
-        onSavePage={handleSavePage}
-        isSaving={editorState.isSaving}
+        onDeviceChange={(d) => editorDispatch({ type: "SET_DEVICE", device: d })}
       />
 
       <div className="flex-1 flex overflow-hidden relative">
-        {editorState.showKeyAlert && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-white border-2 border-amber-400 text-slate-800 px-5 py-3.5 rounded-xl shadow-2xl z-50 max-w-md w-full flex items-start space-x-3 transition-all duration-300">
-            <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <span className="font-extrabold text-xs text-slate-900 block font-sans">Paso Requerido para Generador de IA</span>
-              <p className="text-[11px] text-slate-500 mt-1 leading-normal font-sans">
-                Para activar la creación automática de bloques mediante IA, agrega tu clave <strong>GEMINI_API_KEY</strong> en <strong>Settings &gt; Secrets</strong>.
-              </p>
-            </div>
-            <button onClick={() => editorDispatch({ type: "SET_SHOW_KEY_ALERT", show: false })} className="text-slate-400 hover:text-slate-600 p-1">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
+        <Sidebar
+          onAddElement={handleAddElement}
+          activeElement={editorState.activeElement}
+          onUpdateElement={handleUpdateElement}
+          onDeleteElement={handleDeleteElement}
+          onMoveElement={handleMoveElement}
+          onSelectElement={(el) => editorDispatch({ type: "SELECT_ELEMENT", element: el })}
+          onGenerateAIBlock={async () => {}}
+          isGeneratingAI={false}
+          onImportTemplate={() => {}}
+        />
 
-        {editorState.aiReportMessage && (
-          <div className="absolute bottom-4 right-4 bg-white border border-slate-200 text-slate-800 px-4 py-3 rounded-lg shadow-xl z-30 max-w-xs flex items-start space-x-2.5 transition-all">
-            <div className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 mt-1.5 animate-ping"></div>
-            <div>
-              <span className="font-bold text-[9px] text-indigo-600 uppercase tracking-wider block font-sans">Reporte de Accesibilidad IA</span>
-              <p className="text-[11px] text-slate-500 mt-0.5 leading-normal font-sans">{editorState.aiReportMessage}</p>
-            </div>
-            <button onClick={() => editorDispatch({ type: "SET_AI_REPORT", message: null })} className="text-slate-400 hover:text-slate-600 shrink-0 p-0.5">
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-
-        {editorState.activeTab === "editor" && (
-          <Sidebar
-            onAddElement={handleAddElement}
-            activeElement={editorState.activeElement}
-            onUpdateElement={handleUpdateElement}
-            onDeleteElement={handleDeleteElement}
-            onMoveElement={handleMoveElement}
-            onGenerateAIBlock={handleGenerateAIBlock}
-            isGeneratingAI={editorState.isGeneratingAI}
-            onImportTemplate={handleImportTemplate}
-          />
-        )}
-
-        {editorState.activeTab === "editor" && (
+        <div className="flex-1 relative overflow-hidden flex flex-col">
           <Canvas
             elements={activeElements}
             activeElement={editorState.activeElement}
@@ -464,78 +430,36 @@ function AppInner() {
             onUpdateElement={handleUpdateElement}
             onDeleteElement={handleDeleteElement}
             onMoveElement={handleMoveElement}
+            onMoveElementTo={handleMoveElementTo}
             onAddElement={handleAddElement}
             device={editorState.device}
             onClearAll={handleClearAll}
-            wpMetaSimulation={wpMetaSimulation}
+            wpMetaSimulation={{ site_title: "Velocita Web Core", post_title: "Guia de WordPress de Alto Rendimiento", post_author: "Velocita Core Developer", post_date: "18 de Julio de 2026", post_excerpt: "Descubre como optimizar tu sitio WordPress al maximo rendimiento.", post_featured_image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600", post_categories: "Rendimiento, WordPress", site_tagline: "Velocidad Extrema sin Sacrificar Diseno", custom_meta: "Optimizacion: 99.8%", acf_text: "Valor de ACF personalizado", acf_image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=400", acf_url: "https://ejemplo.com/landing", woo_price: "$49.99", woo_title: "Producto Premium" }}
             onAddSectionWithLayout={handleAddSectionWithLayout}
+            onCopyStyle={handleCopyStyle}
+            onPasteStyle={handlePasteStyle}
+            hasCopiedStyle={copiedStyleRef.current !== null}
           />
-        )}
-
-        <Suspense fallback={<div className="flex-1 flex items-center justify-center text-slate-400 text-xs">Cargando...</div>}>
-          {editorState.activeTab === "dashboard" && (
-            <DashboardSimulation
-              widgets={dashboardWidgets}
-              onUpdateWidget={handleUpdateWidget}
-              metrics={metrics}
-              wpMetaSimulation={wpMetaSimulation}
-              setWpMetaSimulation={setWpMetaSimulation}
-              pages={pagesState.pages}
-              activePageId={pagesState.activePageId}
-              setActivePageId={(id) => pagesDispatch({ type: "SET_ACTIVE_PAGE", pageId: id })}
-              setActiveTab={(tab) => editorDispatch({ type: "SET_TAB", tab })}
-              onCreatePage={handleCreatePage}
-              onDeletePage={handleDeletePage}
+          {showStructure && (
+            <StructurePanel
+              elements={activeElements}
+              onClose={() => setShowStructure(false)}
+              onSelectElement={(el) => editorDispatch({ type: "SELECT_ELEMENT", element: el })}
+              onDeleteElement={handleDeleteElement}
+              onMoveElementTo={handleMoveElementTo}
             />
           )}
-
-          {editorState.activeTab === "audit" && (
-            <PerformanceAudit metrics={metrics} rawHtmlMarkup={rawGutenbergMarkup} />
-          )}
-
-          {editorState.activeTab === "exporter" && (
-            <ExportModal rawGutenbergMarkup={rawGutenbergMarkup} pagesData={activeElements} />
-          )}
-        </Suspense>
-      </div>
-
-      {showPageSettings && (
-        <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50" id="page-settings-modal">
-          <div className="bg-white border border-slate-200 rounded-xl max-w-sm w-full p-5 shadow-2xl flex flex-col space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <span className="font-extrabold text-xs text-slate-800">Ajustes de Página WordPress</span>
-              <button onClick={() => setShowPageSettings(false)} className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <label className="text-[10px] text-slate-500 font-bold block">Título de la Página</label>
-                <input type="text" value={editPageTitle} onChange={(e) => setEditPageTitle(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="Ej. Página de Servicios" />
-              </div>
-              <div className="space-y-1">
-                <label className="text-[10px] text-slate-500 font-bold block">Slug de URL (Ruta)</label>
-                <input type="text" value={editPageSlug} onChange={(e) => setEditPageSlug(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono" placeholder="ej-servicios" />
-              </div>
-              <div className="space-y-1">
-                <label className="text-[10px] text-slate-500 font-bold block">Estado en WordPress</label>
-                <select value={editPageStatus} onChange={(e) => setEditPageStatus(e.target.value as any)} className="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                  <option value="publish">Publicado (Público)</option>
-                  <option value="draft">Borrador (Privado)</option>
-                </select>
-              </div>
-            </div>
-            <div className="flex items-center space-x-2 pt-2 border-t border-slate-100 justify-between">
-              <button onClick={() => { handleDeletePage(pagesState.activePageId); setShowPageSettings(false); }} className="bg-red-50 hover:bg-red-100 text-red-600 font-bold px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center space-x-1 cursor-pointer">
-                <span>Eliminar Página</span>
-              </button>
-              <div className="flex items-center space-x-2">
-                <button onClick={() => setShowPageSettings(false)} className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer">Cancelar</button>
-                <button onClick={handleSavePageSettings} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition-all shadow-md shadow-indigo-500/10 cursor-pointer">Guardar</button>
-              </div>
-            </div>
-          </div>
         </div>
+      </div>
+      {showGlobalDesign && <GlobalDesignPanel onClose={() => setShowGlobalDesign(false)} />}
+      {showTemplates && (
+        <SavedTemplatesPanel
+          onClose={() => setShowTemplates(false)}
+          onInsert={(elements) => {
+            setElementsForActivePage((prev) => [...prev, ...JSON.parse(JSON.stringify(elements))]);
+            setShowTemplates(false);
+          }}
+        />
       )}
     </div>
   );

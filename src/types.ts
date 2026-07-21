@@ -11,6 +11,43 @@ export enum ElementType {
   STAT_CARD = "stat_card",
   POST_LIST = "post_list",
   HTML_BLOCK = "html_block",
+  SITE_LOGO = "site_logo",
+  DIVIDER = "divider",
+  SPACER = "spacer",
+  VIDEO = "video",
+  ICON_BOX = "icon_box",
+  TESTIMONIAL = "testimonial",
+  COUNTER = "counter",
+  ACCORDION = "accordion",
+  TABS = "tabs",
+  PROGRESS_BAR = "progress_bar",
+  ALERT = "alert",
+  PRICE_TABLE = "price_table",
+  FLIP_BOX = "flip_box",
+  STAR_RATING = "star_rating",
+  SHARING_BUTTONS = "sharing_buttons",
+  MENU_ANCHOR = "menu_anchor",
+  GOOGLE_MAPS = "google_maps",
+  CTA = "cta",
+  TEAM_MEMBER = "team_member",
+  COUNTDOWN = "countdown",
+  SOCIAL_ICONS = "social_icons",
+  AUDIO = "audio",
+  GALLERY = "gallery",
+  CAROUSEL = "carousel",
+  IMAGE_SLIDER = "image_slider",
+  FORM = "form",
+  LOGIN = "login",
+  TABLE_WIDGET = "table_widget",
+  BLOCKQUOTE = "blockquote",
+  SEARCH = "search",
+  BREADCRUMBS = "breadcrumbs",
+  SCROLL_TOP = "scroll_top",
+  WHATSAPP = "whatsapp",
+  NEWSLETTER = "newsletter",
+  PRODUCT_GRID = "product_grid",
+  ADD_TO_CART = "add_to_cart",
+  POPUP = "popup",
 }
 
 export interface ElementStyle {
@@ -31,6 +68,7 @@ export interface ElementStyle {
   borderWidth: string;
   borderColor: string;
   maxWidth: string;
+  contentWidth?: "boxed" | "full_width";
   columnsLayout?:
     | "1-col"
     | "2-col"
@@ -51,9 +89,76 @@ export interface ElementStyle {
   zIndex: string;
   overflow: "visible" | "hidden" | "auto" | "scroll";
   width: string;
+  minWidth: string;
   height: string;
+  maxHeight: string;
   minHeight: string;
   gap: string;
+
+  flexDirection?: string;
+  justifyContent?: string;
+  alignItems?: string;
+  alignSelf?: string;
+  flexWrap?: string;
+  order?: string;
+  flexGrow?: string;
+  flexShrink?: string;
+
+  backgroundImage?: string;
+  backgroundPosition?: string;
+  backgroundAttachment?: string;
+  backgroundRepeat?: string;
+  backgroundSize?: string;
+  backgroundOverlay?: string;
+  hoverBackgroundColor?: string;
+  hoverTransform?: string;
+  hoverBoxShadow?: string;
+  hoverOpacity?: string;
+
+  borderRadiusTopLeft?: string;
+  borderRadiusTopRight?: string;
+  borderRadiusBottomRight?: string;
+  borderRadiusBottomLeft?: string;
+  textShadow?: string;
+
+  transform?: string;
+  rotate?: string;
+  scale?: string;
+  translateX?: string;
+  translateY?: string;
+  skewX?: string;
+  skewY?: string;
+
+  filterBlur?: string;
+  filterBrightness?: string;
+  filterContrast?: string;
+  filterGrayscale?: string;
+  filterSepia?: string;
+
+  animationType?: "none" | "fadeIn" | "slideUp" | "slideDown" | "slideLeft" | "slideRight" | "zoomIn" | "zoomOut";
+  animationDuration?: string;
+  animationDelay?: string;
+
+  hiddenOn?: "none" | "tablet" | "mobile" | "tablet-mobile" | "desktop";
+  responsive?: { tablet?: Partial<ElementStyle>; mobile?: Partial<ElementStyle> };
+
+  motionSticky?: string;
+  motionStickyOffset?: string;
+  motionParallax?: string;
+  motionParallaxSpeed?: string;
+  motionEntrance?: "none" | "fade" | "slide-up" | "slide-left" | "slide-right" | "zoom";
+  motionEntranceOffset?: string;
+
+  shapeDividerTop?: "none" | "wave" | "triangle" | "curve" | "tilt" | "arrow";
+  shapeDividerBottom?: "none" | "wave" | "triangle" | "curve" | "tilt" | "arrow";
+  shapeDividerColor?: string;
+  sectionLink?: string;
+  backgroundVideo?: string;
+  alignContent?: string;
+  columnCount?: string;
+
+  htmlTag?: string;
+  cssId?: string;
   customCss: string;
   customClass: string;
 
@@ -67,15 +172,28 @@ export interface DynamicBinding {
     | "post_title"
     | "post_author"
     | "post_date"
+    | "post_excerpt"
+    | "post_featured_image"
+    | "post_categories"
+    | "post_tags"
     | "site_title"
-    | "custom_meta";
+    | "site_tagline"
+    | "current_year"
+    | "custom_meta"
+    | "acf_text"
+    | "acf_image"
+    | "acf_url"
+    | "woo_price"
+    | "woo_title";
   fallbackValue: string;
+  acfFieldName?: string;
 }
 
 export interface PageElement {
   id: string;
   type: ElementType;
   schemaVersion?: number;
+  globalId?: string;
   content: {
     text?: string;
     subtext?: string;
@@ -91,6 +209,12 @@ export interface PageElement {
     statSuffix?: string;
     bgColor?: string;
     gradient?: string;
+    webhookUrl?: string;
+    emailTo?: string;
+    emailSubject?: string;
+    redirectUrl?: string;
+    mailchimpList?: string;
+    steps?: number;
   };
   style: ElementStyle;
   dynamicBinding?: DynamicBinding;
@@ -106,8 +230,11 @@ export interface Page {
   title: string;
   slug: string;
   status: "publish" | "draft";
+  type?: string;
   elements: PageElement[];
   permalink: string;
+  template_type?: string;
+  template_conditions?: Array<{ type: string; rule: string; label: string }>;
 }
 
 export interface PerformanceMetrics {
