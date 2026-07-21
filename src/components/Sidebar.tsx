@@ -1,5 +1,6 @@
 import React, { useState, useCallback, memo, useEffect } from "react";
 import ContainerLayoutPanel from "./inspector/ContainerLayoutPanel";
+import { useWpMedia } from "../hooks/useWpMedia";
 import {
   Plus,
   Trash2,
@@ -503,52 +504,7 @@ function ContentTab({
       )}
 
       {element.type === ElementType.IMAGE && (
-        <>
-          <div className="space-y-1.5">
-            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              URL de la Imagen
-            </label>
-            <input
-              type="url"
-              value={element.content.url || ""}
-              onChange={(e) => updateContent({ url: e.target.value })}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              placeholder="https://..."
-            />
-            {element.content.url && (
-              <div className="mt-2 rounded-lg overflow-hidden border border-slate-200">
-                <img
-                  src={element.content.url}
-                  alt={element.content.alt || ""}
-                  className="w-full h-32 object-cover"
-                />
-              </div>
-            )}
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Texto Alternativo (alt)
-            </label>
-            <input
-              type="text"
-              value={element.content.alt || ""}
-              onChange={(e) => updateContent({ alt: e.target.value })}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              placeholder="Descripción de la imagen"
-            />
-          </div>
-          <SelectControl
-            label="Ajuste de imagen"
-            value={element.style.objectFit || "cover"}
-            onChange={(v) => updateStyle({ objectFit: v as any })}
-            options={[
-              { label: "Cubrir", value: "cover" },
-              { label: "Contener", value: "contain" },
-              { label: "Llenar", value: "fill" },
-              { label: "Sin escalar", value: "none" },
-            ]}
-          />
-        </>
+        <ImageUploadSection element={element} updateContent={updateContent} />
       )}
 
       {element.type === ElementType.STAT_CARD && (
@@ -1240,6 +1196,23 @@ function CollapsibleSection({
         </div>
       )}
     </div>
+  );
+}
+
+function ImageUploadSection({ element, updateContent }: any) {
+  const openMedia = useWpMedia((url) => updateContent({ url }));
+  return (
+    <>
+      <div className="space-y-1.5">
+        <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Imagen</label>
+        <div className="flex space-x-1">
+          <input type="text" value={element.content.url || ""} onChange={(e) => updateContent({ url: e.target.value })} className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="URL o subir archivo..." />
+          <button onClick={openMedia} className="px-3 bg-indigo-500 text-white text-xs font-medium rounded-lg hover:bg-indigo-600 cursor-pointer whitespace-nowrap">Subir</button>
+        </div>
+        {element.content.url && <div className="mt-2 rounded-lg overflow-hidden border border-slate-200"><img src={element.content.url} alt="" className="w-full h-32 object-cover" /></div>}
+      </div>
+      <div className="space-y-1.5"><label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Alt</label><input type="text" value={element.content.alt || ""} onChange={(e) => updateContent({ alt: e.target.value })} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="Descripcion" /></div>
+    </>
   );
 }
 
