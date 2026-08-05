@@ -11,6 +11,7 @@ interface CanvasProps {
   onSelectElement: (el: PageElement | null) => void;
   onUpdateElement: (id: string, updated: Partial<PageElement>) => void;
   onDeleteElement: (id: string) => void;
+  onDuplicateElement: (id: string) => void;
   onMoveElement: (id: string, direction: "up" | "down") => void;
   onMoveElementTo: (elementId: string, targetParentId: string | undefined, insertIndex: number) => void;
   device: "desktop" | "tablet" | "mobile";
@@ -44,6 +45,7 @@ function Canvas({
   onSelectElement,
   onUpdateElement,
   onDeleteElement,
+  onDuplicateElement,
   onMoveElement,
   onMoveElementTo,
   onAddElement,
@@ -167,6 +169,7 @@ function Canvas({
                 onSelectElement={onSelectElement}
                 onUpdateElement={onUpdateElement}
                 onDeleteElement={onDeleteElement}
+                onDuplicateElement={onDuplicateElement}
                 onMoveElement={onMoveElement}
                 onMoveElementTo={onMoveElementTo}
                 onContextMenu={handleContextMenu}
@@ -199,9 +202,7 @@ function Canvas({
           onAction={(action) => {
             if (action === "delete") onDeleteElement(contextMenu.element.id);
             else if (action === "duplicate") {
-              const clone = JSON.parse(JSON.stringify(contextMenu.element));
-              clone.id = `el-${crypto.randomUUID().replace(/-/g, "").substring(0, 12)}`;
-              onUpdateElement(contextMenu.element.id, { children: [...(contextMenu.element.children || []), clone] });
+              onDuplicateElement(contextMenu.element.id);
             } else if (action.startsWith("make_global:")) {
               const gid = action.replace("make_global:", "");
               if (gid !== "error") onUpdateElement(contextMenu.element.id, { globalId: gid });
@@ -226,6 +227,7 @@ interface RenderElementProps {
   onSelectElement: (el: PageElement) => void;
   onUpdateElement: (id: string, updated: Partial<PageElement>) => void;
   onDeleteElement: (id: string) => void;
+  onDuplicateElement?: (id: string) => void;
   onMoveElement: (id: string, direction: "up" | "down") => void;
   onMoveElementTo: (elementId: string, targetParentId: string | undefined, insertIndex: number) => void;
   onContextMenu: (e: React.MouseEvent, el: PageElement) => void;
@@ -244,7 +246,7 @@ interface RenderElementProps {
 }
 
 function RenderElement({
-  element, depth, activeElement, onSelectElement, onUpdateElement, onDeleteElement, onMoveElement, onMoveElementTo,
+  element, depth, activeElement, onSelectElement, onUpdateElement, onDeleteElement, onDuplicateElement, onMoveElement, onMoveElementTo,
   onContextMenu, editingId, setEditingId, wpMetaSimulation, dragOverId, setDragOverId, onDrop, onAddElement, calcInsertIndex,
   onCopyStyle, onPasteStyle, hasCopiedStyle, device,
 }: RenderElementProps) {
@@ -362,6 +364,7 @@ function RenderElement({
       case ElementType.SECTION: {
         const isGrid = s.columnsLayout && s.columnsLayout !== "1-col";
         const isFullWidth = s.contentWidth === "full_width";
+        const wrapWidth = isFullWidth ? "100%" : (s.maxWidth || "1200px");
         const gridStyle: React.CSSProperties = isGrid ? {
           display: "grid",
           gridTemplateColumns: (device && device !== "desktop") ? "1fr" : (s.columnsLayout === "2-col" ? "1fr 1fr" : s.columnsLayout === "3-col" ? "1fr 1fr 1fr" : s.columnsLayout === "4-col" ? "repeat(4, 1fr)" : s.columnsLayout === "sidebar-left" ? "1fr 2.5fr" : "2.5fr 1fr"),
@@ -375,9 +378,6 @@ function RenderElement({
           flexWrap: s.flexWrap as React.CSSProperties["flexWrap"],
           gap: s.gap || "24px",
         };
-        const wrapWidth = isFullWidth ? undefined
-          : (s.maxWidth && s.maxWidth !== "100%") ? s.maxWidth
-          : s.width || undefined;
         const isRow = !isGrid && ((s.flexDirection || "column") === "row" || (s.flexDirection || "column") === "row-reverse");
         const SectionTag: React.ElementType = s.htmlTag || "section";
 
@@ -387,7 +387,7 @@ function RenderElement({
             style={{
               width: "100%",
               maxWidth: wrapWidth,
-              margin: wrapWidth ? "0 auto" : undefined,
+              margin: "0 auto",
               ...gridStyle,
               minHeight: s.minHeight || undefined,
               height: s.height || undefined,
@@ -404,6 +404,7 @@ function RenderElement({
                 <div key={child.id} style={isRow ? { flex: "1 1 0%", minWidth: 0, minHeight: 0 } as React.CSSProperties : undefined}>
                   <RenderElement element={child} depth={depth + 1} activeElement={activeElement}
                     onSelectElement={onSelectElement} onUpdateElement={onUpdateElement} onDeleteElement={onDeleteElement}
+                    onDuplicateElement={onDuplicateElement}
                     onMoveElement={onMoveElement} onMoveElementTo={onMoveElementTo} onContextMenu={onContextMenu} editingId={editingId} setEditingId={setEditingId}
                     wpMetaSimulation={wpMetaSimulation} dragOverId={dragOverId} setDragOverId={setDragOverId}
                     onDrop={onDrop} onAddElement={onAddElement} calcInsertIndex={calcInsertIndex}
@@ -430,7 +431,7 @@ function RenderElement({
 
         return (
           <SectionTag
-            style={{ ...inlineStyle, pointerEvents: "auto", minHeight: s.minHeight || undefined, position: "relative", overflow: s.overflow !== "visible" ? s.overflow : (s.shapeDividerTop || s.shapeDividerBottom ? "hidden" : undefined) } as React.CSSProperties}
+            style={{ ...inlineStyle, width: "100%", maxWidth: "100%", pointerEvents: "auto", minHeight: s.minHeight || undefined, position: "relative", overflow: s.overflow !== "visible" ? s.overflow : (s.shapeDividerTop || s.shapeDividerBottom ? "hidden" : undefined) } as React.CSSProperties}
             onDragOver={handleDragOverLocal}
             onDragLeave={handleDragLeaveLocal}
             onDrop={handleDropLocal}
@@ -534,6 +535,7 @@ function RenderElement({
                     <div key={slide.id} style={{ minWidth: "100%", flexShrink: 0 }}>
                       <RenderElement element={slide} depth={depth + 1} activeElement={activeElement}
                         onSelectElement={onSelectElement} onUpdateElement={onUpdateElement} onDeleteElement={onDeleteElement}
+                        onDuplicateElement={onDuplicateElement}
                         onMoveElement={onMoveElement} onMoveElementTo={onMoveElementTo} onContextMenu={onContextMenu} editingId={editingId} setEditingId={setEditingId}
                         wpMetaSimulation={wpMetaSimulation} dragOverId={dragOverId} setDragOverId={setDragOverId}
                         onDrop={onDrop} onAddElement={onAddElement} calcInsertIndex={calcInsertIndex}
@@ -590,14 +592,281 @@ function RenderElement({
       case ElementType.PRODUCT_GRID:
         return <div style={{ ...inlineStyle, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "24px" } as React.CSSProperties}>{[1, 2, 3, 4].map((i) => <div key={i} style={{ background: "#fff", borderRadius: "8px", overflow: "hidden", border: "1px solid #e2e8f0" }}><div style={{ height: "180px", background: "#f1f5f9", display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8", fontSize: "12px" }}>Producto {i}</div><div style={{ padding: "16px" }}><h3 style={{ fontSize: "14px", fontWeight: "600", margin: "0 0 8px 0" }}>Producto {i}</h3><span style={{ fontSize: "16px", fontWeight: "700", color: "#6366f1" }}>$29.99</span></div></div>)}</div>;
       case ElementType.ADD_TO_CART:
-        return <div style={inlineStyle as React.CSSProperties}><button style={{ display: "inline-block", padding: "12px 24px", backgroundColor: "#6366f1", color: "#fff", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: "600", cursor: "pointer" }}>Anadir al carrito</button><span style={{ display: "block", marginTop: "4px", fontSize: "10px", color: "#94a3b8" }}>Selecciona un producto en la pestana Contenido</span></div>;
+        return <div style={inlineStyle as React.CSSProperties}><button style={{ display: "inline-block", padding: "12px 24px", backgroundColor: "#6366f1", color: "#fff", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: "600", cursor: "pointer" }}>Añadir al carrito</button><span style={{ display: "block", marginTop: "4px", fontSize: "10px", color: "#94a3b8" }}>Selecciona un producto en la pestaña Contenido</span></div>;
+      case ElementType.WC_PRODUCT_TITLE:
+        return <h1 style={{ ...inlineStyle, fontSize: s.fontSize || "28px", fontWeight: s.fontWeight || "800", color: s.textColor || "#0f172a", margin: "0 0 12px 0" } as React.CSSProperties}>{resolveText(element.content.text) || "Camiseta Premium Velocita"}</h1>;
+      case ElementType.WC_PRODUCT_PRICE:
+        return <div style={{ ...inlineStyle, fontSize: s.fontSize || "24px", fontWeight: "700", color: s.textColor || "#4f46e5", display: "flex", alignItems: "center", gap: "8px" } as React.CSSProperties}><span style={{ textDecoration: "line-through", color: "#94a3b8", fontSize: "16px", fontWeight: "400" }}>$49.99</span><span>$29.99</span></div>;
+      case ElementType.WC_PRODUCT_RATING:
+        return <div style={{ ...inlineStyle, display: "flex", alignItems: "center", gap: "6px", fontSize: "14px" } as React.CSSProperties}><span style={{ color: "#fbbf24" }}>★★★★★</span><span style={{ color: "#64748b", fontSize: "12px" }}>(12 valoraciones de clientes)</span></div>;
+      case ElementType.WC_PRODUCT_DESCRIPTION:
+        return <div style={{ ...inlineStyle, fontSize: s.fontSize || "14px", color: s.textColor || "#475569", lineHeight: "1.7" } as React.CSSProperties}>{element.content.text || "Camiseta deportiva ultra ligera confeccionada en algodón orgánico de alta densidad. Diseñada para ofrecer máxima respirabilidad y confort durante todo el día."}</div>;
+      case ElementType.WC_PRODUCT_GALLERY:
+        return (
+          <div style={{ ...inlineStyle, width: "100%" } as React.CSSProperties}>
+            <div style={{ width: "100%", height: "360px", background: "#f8fafc", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "12px" }}>
+              <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800" alt="Producto Principal" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            </div>
+            <div style={{ display: "flex", gap: "8px" }}>
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} style={{ width: "64px", height: "64px", borderRadius: "8px", border: i === 1 ? "2px solid #4f46e5" : "1px solid #e2e8f0", overflow: "hidden", background: "#f1f5f9" }}>
+                  <img src={`https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=200`} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      case ElementType.WC_PRODUCT_ADD_TO_CART:
+        return (
+          <div style={{ ...inlineStyle, display: "flex", flexDirection: "column", gap: "12px", background: "#f8fafc", padding: "16px", borderRadius: "12px", border: "1px solid #e2e8f0" } as React.CSSProperties}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+              <label style={{ fontSize: "11px", fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>Talla</label>
+              <select style={{ padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", background: "#fff" }}><option>M — Mediano</option><option>S — Pequeño</option><option>L — Grande</option></select>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", border: "1px solid #cbd5e1", borderRadius: "6px", overflow: "hidden", background: "#fff" }}>
+                <button style={{ padding: "8px 12px", border: "none", background: "#f1f5f9", cursor: "pointer" }}>-</button>
+                <input type="text" defaultValue="1" style={{ width: "36px", textAlign: "center", border: "none", fontSize: "13px" }} />
+                <button style={{ padding: "8px 12px", border: "none", background: "#f1f5f9", cursor: "pointer" }}>+</button>
+              </div>
+              <button style={{ flex: 1, padding: "12px 24px", background: s.backgroundColor || "#4f46e5", color: s.textColor || "#fff", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: "14px" }}>
+                Añadir al carrito
+              </button>
+            </div>
+          </div>
+        );
+      case ElementType.WC_PRODUCT_META:
+        return (
+          <div style={{ ...inlineStyle, fontSize: "12px", color: "#64748b", display: "flex", flexDirection: "column", gap: "4px", borderTop: "1px solid #e2e8f0", paddingTop: "12px" } as React.CSSProperties}>
+            <div><strong style={{ color: "#334155" }}>SKU:</strong> VEL-2026-PROD</div>
+            <div><strong style={{ color: "#334155" }}>Categoría:</strong> <span style={{ color: "#4f46e5" }}>Ropa Deportiva</span></div>
+            <div><strong style={{ color: "#334155" }}>Etiquetas:</strong> Premium, Algodón, Verano</div>
+          </div>
+        );
+      case ElementType.WC_PRODUCT_TABS:
+        return (
+          <div style={{ ...inlineStyle, border: "1px solid #e2e8f0", borderRadius: "12px", overflow: "hidden" } as React.CSSProperties}>
+            <div style={{ display: "flex", background: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
+              <button style={{ padding: "12px 20px", border: "none", background: "#fff", borderBottom: "2px solid #4f46e5", fontWeight: "700", color: "#4f46e5", cursor: "pointer", fontSize: "13px" }}>Descripción</button>
+              <button style={{ padding: "12px 20px", border: "none", background: "transparent", color: "#64748b", cursor: "pointer", fontSize: "13px" }}>Información adicional</button>
+              <button style={{ padding: "12px 20px", border: "none", background: "transparent", color: "#64748b", cursor: "pointer", fontSize: "13px" }}>Reseñas (12)</button>
+            </div>
+            <div style={{ padding: "20px", fontSize: "13px", color: "#475569", lineHeight: "1.7" }}>
+              Detalles extendidos del producto de WooCommerce. Incluye especificaciones técnicas, materiales de confección e instrucciones de lavado.
+            </div>
+          </div>
+        );
+      case ElementType.WC_RELATED_PRODUCTS:
+        return (
+          <div style={{ ...inlineStyle, width: "100%" } as React.CSSProperties}>
+            <h3 style={{ fontSize: "18px", fontWeight: "700", color: "#0f172a", marginBottom: "16px" }}>Productos Relacionados</h3>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "16px" }}>
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "12px" }}>
+                  <div style={{ height: "120px", background: "#f1f5f9", borderRadius: "6px", marginBottom: "8px" }} />
+                  <div style={{ fontSize: "12px", fontWeight: "600", color: "#1e293b" }}>Producto Relacionado {i}</div>
+                  <div style={{ fontSize: "13px", fontWeight: "700", color: "#4f46e5", marginTop: "4px" }}>$19.99</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      case ElementType.WC_BREADCRUMBS:
+        return (
+          <div style={{ ...inlineStyle, fontSize: "12px", color: "#64748b", display: "flex", gap: "6px", alignItems: "center" } as React.CSSProperties}>
+            <span>Inicio</span><span>/</span><span>Tienda</span><span>/</span><span>Ropa</span><span>/</span><span style={{ color: "#0f172a", fontWeight: "600" }}>Camiseta Premium</span>
+          </div>
+        );
+      case ElementType.WC_CART_PAGE:
+        return (
+          <div style={{ ...inlineStyle, display: "grid", gridTemplateColumns: "2fr 1fr", gap: "24px", width: "100%" } as React.CSSProperties}>
+            <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px" }}>
+              <h3 style={{ fontSize: "16px", fontWeight: "700", marginBottom: "16px" }}>Carrito de Compras (2 productos)</h3>
+              <table style={{ width: "100%", fontSize: "13px", textAlign: "left", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                    <th style={{ paddingBottom: "8px" }}>Producto</th>
+                    <th style={{ paddingBottom: "8px" }}>Precio</th>
+                    <th style={{ paddingBottom: "8px" }}>Cantidad</th>
+                    <th style={{ paddingBottom: "8px" }}>Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style={{ borderBottom: "1px solid #f1f5f9" }}>
+                    <td style={{ padding: "12px 0", fontWeight: "600" }}>Camiseta Premium Velocita</td>
+                    <td>$29.99</td>
+                    <td>1</td>
+                    <td style={{ fontWeight: "700" }}>$29.99</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", gap: "12px" }}>
+              <h3 style={{ fontSize: "16px", fontWeight: "700" }}>Totales del Carrito</h3>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}><span>Subtotal</span><span>$29.99</span></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "15px", fontWeight: "800", color: "#4f46e5", borderTop: "1px solid #cbd5e1", paddingTop: "8px" }}><span>Total</span><span>$29.99</span></div>
+              <button style={{ padding: "12px", background: "#4f46e5", color: "#fff", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: "13px", marginTop: "8px" }}>Finalizar Compra</button>
+            </div>
+          </div>
+        );
+      case ElementType.WC_CHECKOUT_PAGE:
+        return (
+          <div style={{ ...inlineStyle, display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: "24px", width: "100%" } as React.CSSProperties}>
+            <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", gap: "12px" }}>
+              <h3 style={{ fontSize: "16px", fontWeight: "700" }}>Detalles de Facturación</h3>
+              <input type="text" placeholder="Nombre completo" style={{ padding: "10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }} />
+              <input type="email" placeholder="Correo electrónico" style={{ padding: "10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }} />
+              <input type="text" placeholder="Dirección de envío" style={{ padding: "10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }} />
+            </div>
+            <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", gap: "12px" }}>
+              <h3 style={{ fontSize: "16px", fontWeight: "700" }}>Tu Pedido</h3>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}><span>Camiseta Premium x1</span><span>$29.99</span></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "15px", fontWeight: "800", color: "#4f46e5", borderTop: "1px solid #cbd5e1", paddingTop: "8px" }}><span>Total</span><span>$29.99</span></div>
+              <button style={{ padding: "12px", background: "#10b981", color: "#fff", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: "14px", marginTop: "8px" }}>Realizar el pedido</button>
+            </div>
+          </div>
+        );
+      case ElementType.WC_MINI_CART:
+        return (
+          <div style={{ ...inlineStyle, display: "inline-flex", alignItems: "center", gap: "8px", position: "relative" } as React.CSSProperties}>
+            <button style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "8px 14px", backgroundColor: s.backgroundColor || "#1e293b", color: s.textColor || "#ffffff", border: "none", borderRadius: s.borderRadius || "8px", fontWeight: "600", fontSize: "13px", cursor: "pointer", position: "relative" }}>
+              <span>🛍️</span>
+              {element.content.showSubtotal !== false && <span style={{ fontWeight: "700" }}>$29.99</span>}
+              {element.content.showBadge !== false && (
+                <span style={{ position: "absolute", top: "-6px", right: "-6px", backgroundColor: "#ef4444", color: "#ffffff", borderRadius: "9999px", width: "18px", height: "18px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px", fontWeight: "800" }}>
+                  2
+                </span>
+              )}
+            </button>
+          </div>
+        );
       case ElementType.POPUP:
         return <div style={{ ...inlineStyle, position: "relative", border: "2px dashed #818cf8", minHeight: "150px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" } as React.CSSProperties}>
           <span style={{ fontSize: "10px", color: "#818cf8", fontWeight: "600", textTransform: "uppercase", marginBottom: "4px" }}>Popup — Vista previa</span>
           <span style={{ fontSize: "11px", color: "#64748b" }}>{element.content.text || "Contenido del popup"}</span>
-          {element.children && element.children.length > 0 && <div style={{ marginTop: "8px", width: "100%" }}>{element.children.map((child) => <RenderElement key={child.id} element={child} depth={depth + 1} activeElement={activeElement} onSelectElement={onSelectElement} onUpdateElement={onUpdateElement} onDeleteElement={onDeleteElement} onMoveElement={onMoveElement} onMoveElementTo={onMoveElementTo} onContextMenu={onContextMenu} editingId={editingId} setEditingId={setEditingId} wpMetaSimulation={wpMetaSimulation} dragOverId={dragOverId} setDragOverId={setDragOverId} onDrop={onDrop} onAddElement={onAddElement} calcInsertIndex={calcInsertIndex} onCopyStyle={onCopyStyle} onPasteStyle={onPasteStyle} hasCopiedStyle={hasCopiedStyle} />)}</div>}
+          {element.children && element.children.length > 0 && <div style={{ marginTop: "8px", width: "100%" }}>{element.children.map((child) => <RenderElement key={child.id} element={child} depth={depth + 1} activeElement={activeElement} onSelectElement={onSelectElement} onUpdateElement={onUpdateElement} onDeleteElement={onDeleteElement} onDuplicateElement={onDuplicateElement} onMoveElement={onMoveElement} onMoveElementTo={onMoveElementTo} onContextMenu={onContextMenu} editingId={editingId} setEditingId={setEditingId} wpMetaSimulation={wpMetaSimulation} dragOverId={dragOverId} setDragOverId={setDragOverId} onDrop={onDrop} onAddElement={onAddElement} calcInsertIndex={calcInsertIndex} onCopyStyle={onCopyStyle} onPasteStyle={onPasteStyle} hasCopiedStyle={hasCopiedStyle} />)}</div>}
           <div style={{ position: "absolute", top: "8px", right: "12px", fontSize: "18px", color: "#94a3b8", cursor: "pointer" }}>&times;</div>
         </div>;
+      case ElementType.LOOP_GRID: {
+        const columns = element.content.loopColumns || "3";
+        const gap = element.content.loopGap || "20px";
+        const limit = Math.min(Math.max(element.content.queryLimit || 3, 1), 6);
+        const repeatCount = Math.max(limit, 1);
+
+        const gridStyle: React.CSSProperties = {
+          ...inlineStyle,
+          display: "grid",
+          gridTemplateColumns: `repeat(${columns}, 1fr)`,
+          gap: gap,
+          width: "100%",
+          position: "relative",
+          pointerEvents: "auto",
+        };
+
+        const hasChildren = element.children && element.children.length > 0;
+
+        return (
+          <div style={{ width: "100%" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px", padding: "4px 8px", background: "rgba(99, 102, 241, 0.08)", borderRadius: "6px", border: "1px solid rgba(99, 102, 241, 0.2)" }}>
+              <span style={{ fontSize: "10px", fontWeight: "700", color: "#4f46e5", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                Loop Grid — {element.content.queryPostType || "post"} ({repeatCount} items)
+              </span>
+              <span style={{ fontSize: "9px", color: "#64748b" }}>
+                Paginación: {element.content.paginationType || "none"}
+              </span>
+            </div>
+            
+            <div
+              style={gridStyle}
+              onDragOver={handleDragOverLocal}
+              onDragLeave={handleDragLeaveLocal}
+              onDrop={handleDropLocal}
+            >
+              {hasChildren ? (
+                Array.from({ length: repeatCount }).map((_, itemIndex) => (
+                  <div
+                    key={`loop-item-${itemIndex}`}
+                    style={{
+                      position: "relative",
+                      opacity: itemIndex === 0 ? 1 : 0.85,
+                      border: itemIndex === 0 ? "1px dashed rgba(99, 102, 241, 0.5)" : "1px solid transparent",
+                      borderRadius: "12px",
+                      padding: "4px",
+                    }}
+                  >
+                    {itemIndex === 0 && (
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: "-8px",
+                          right: "8px",
+                          fontSize: "8px",
+                          fontWeight: 800,
+                          backgroundColor: "#4f46e5",
+                          color: "#ffffff",
+                          padding: "1px 6px",
+                          borderRadius: "4px",
+                          zIndex: 10,
+                          textTransform: "uppercase",
+                        }}
+                      >
+                        Item 1 (Plantilla Base)
+                      </span>
+                    )}
+
+                    {element.children!.map((child) => (
+                      <RenderElement
+                        key={itemIndex === 0 ? child.id : `${child.id}-replica-${itemIndex}`}
+                        element={child}
+                        depth={depth + 1}
+                        activeElement={activeElement}
+                        onSelectElement={onSelectElement}
+                        onUpdateElement={onUpdateElement}
+                        onDeleteElement={onDeleteElement}
+                        onDuplicateElement={onDuplicateElement}
+                        onMoveElement={onMoveElement}
+                        onMoveElementTo={onMoveElementTo}
+                        onContextMenu={onContextMenu}
+                        editingId={editingId}
+                        setEditingId={setEditingId}
+                        wpMetaSimulation={wpMetaSimulation}
+                        dragOverId={dragOverId}
+                        setDragOverId={setDragOverId}
+                        onDrop={onDrop}
+                        onAddElement={onAddElement}
+                        calcInsertIndex={calcInsertIndex}
+                        onCopyStyle={onCopyStyle}
+                        onPasteStyle={onPasteStyle}
+                        hasCopiedStyle={hasCopiedStyle}
+                        device={device}
+                      />
+                    ))}
+                  </div>
+                ))
+              ) : (
+                <div style={{ gridColumn: "1 / -1", padding: "32px", textAlign: "center", border: "2px dashed #cbd5e1", borderRadius: "12px", color: "#94a3b8", fontSize: "12px" }}>
+                  Arrastra elementos aquí para construir la plantilla (Skin) de cada ítem del Loop
+                </div>
+              )}
+            </div>
+
+            {element.content.paginationType === "load_more" && (
+              <div style={{ textAlign: "center", marginTop: "16px" }}>
+                <button style={{ padding: "8px 20px", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "12px", fontWeight: "600", color: "#475569", cursor: "pointer" }}>
+                  Cargar más entradas (AJAX Simulación)
+                </button>
+              </div>
+            )}
+            {element.content.paginationType === "numeric" && (
+              <div style={{ display: "flex", justifyContent: "center", gap: "6px", marginTop: "16px" }}>
+                <span style={{ padding: "4px 10px", background: "#4f46e5", color: "#fff", borderRadius: "4px", fontSize: "11px", fontWeight: "700" }}>1</span>
+                <span style={{ padding: "4px 10px", background: "#f1f5f9", color: "#475569", borderRadius: "4px", fontSize: "11px" }}>2</span>
+                <span style={{ padding: "4px 10px", background: "#f1f5f9", color: "#475569", borderRadius: "4px", fontSize: "11px" }}>3</span>
+              </div>
+            )}
+          </div>
+        );
+      }
       case ElementType.CONTAINER: {
         const isGrid = s.columnsLayout && s.columnsLayout !== "1-col";
         const gs: React.CSSProperties = isGrid ? {
@@ -615,6 +884,7 @@ function RenderElement({
               <div key={child.id} style={((s.flexDirection || "column") === "row") ? { flex: "1 1 0%", minWidth: 0, minHeight: 0 } as React.CSSProperties : undefined}>
                 <RenderElement element={child} depth={depth + 1} activeElement={activeElement}
                   onSelectElement={onSelectElement} onUpdateElement={onUpdateElement} onDeleteElement={onDeleteElement}
+                  onDuplicateElement={onDuplicateElement}
                   onMoveElement={onMoveElement} onMoveElementTo={onMoveElementTo} onContextMenu={onContextMenu} editingId={editingId} setEditingId={setEditingId}
                   wpMetaSimulation={wpMetaSimulation} dragOverId={dragOverId} setDragOverId={setDragOverId}
                   onDrop={onDrop} onAddElement={onAddElement} calcInsertIndex={calcInsertIndex}

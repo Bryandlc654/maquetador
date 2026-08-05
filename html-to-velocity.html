@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML → Velocity Builder</title>
+<style>
+  :root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#334155;--muted:#94a3b8;--accent:#6366f1;--accent-hover:#4f46e5;--code-bg:#0f172a;--code-text:#e2e8f0;--input-bg:#fff}
+  .dark{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#64748b;--code-bg:#020617;--input-bg:#1e293b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+  header{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+  header h1{font-size:16px;font-weight:800;background:linear-gradient(135deg,#6366f1,#4f46e5);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  header .actions{display:flex;align-items:center;gap:8px}
+  .btn{padding:6px 16px;border:1px solid var(--border);border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;background:var(--card);color:var(--text)}
+  .btn:hover{background:var(--bg)}
+  .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn-primary:hover{background:var(--accent-hover)}
+  .btn-success{background:#10b981;color:#fff;border-color:#10b981}
+  .btn-success:hover{background:#059669}
+  .btn-sm{padding:4px 10px;font-size:10px}
+  .tabs{display:flex;gap:0;background:var(--card);border-bottom:1px solid var(--border);padding:0 24px}
+  .tab{padding:10px 16px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  main{flex:1;display:flex;overflow:hidden}
+  .panel{flex:1;padding:16px;display:flex;flex-direction:column;min-width:0}
+  .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .panel-header span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  textarea{flex:1;min-height:300px;padding:14px;font-family:'Fira Code',monospace;font-size:12px;border:1px solid var(--border);border-radius:8px;resize:none;outline:none;background:var(--input-bg);color:var(--text);transition:border-color .15s;width:100%}
+  textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+  .output-panel textarea{background:var(--code-bg);color:var(--code-text)}
+  #preview{flex:1;overflow:auto;padding:16px;background:#fff;border-radius:8px;border:1px solid var(--border)}
+  #dropzone{border:2px dashed var(--border);border-radius:8px;padding:24px;text-align:center;color:var(--muted);font-size:11px;cursor:pointer;transition:all .15s;margin-bottom:8px}
+  #dropzone.dragover{border-color:var(--accent);background:rgba(99,102,241,.05)}
+  #dropzone input{display:none}
+  .stats-bar{font-size:10px;color:var(--muted);display:flex;gap:12px;margin-top:6px;flex-wrap:wrap}
+  .stats-bar span{background:var(--bg);padding:2px 8px;border-radius:4px}
+  .divider{border-right:1px solid var(--border)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 20px;border-radius:8px;font-size:12px;z-index:100;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}
+  @media(max-width:768px){main{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+  <h1>HTML → Velocity Builder</h1>
+  <div class="actions">
+    <button class="btn" onclick="toggleTheme()" title="Cambiar tema">🌓</button>
+    <button class="btn" onclick="importJson()">Importar JSON</button>
+    <button class="btn btn-primary" onclick="convert()">Convertir</button>
+    <button class="btn btn-success" onclick="downloadJson()">Descargar JSON</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-panel="input-panel">HTML</div>
+  <div class="tab" data-panel="output-panel">JSON</div>
+  <div class="tab" data-panel="preview-panel">Preview</div>
+  <div class="tab" data-panel="tree-panel">Arbol</div>
+</div>
+
+<main>
+  <div class="panel" id="input-panel">
+    <div class="panel-header"><span>HTML de entrada</span><button class="btn btn-sm" onclick="document.getElementById('input').value=''">Limpiar</button></div>
+    <div id="dropzone" onclick="document.getElementById('fileInput').click()" ondragover="this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event)">
+      Arrastra un archivo .html o haz clic para cargar
+      <input type="file" id="fileInput" accept=".html,.htm" onchange="handleFile(event)">
+    </div>
+    <textarea id="input" placeholder="Pega tu HTML aqui..."><section style="background:#0f172a;padding:64px 24px">
+  <h2 style="color:#fff;font-size:48px;font-weight:900;text-align:center">Hero Section</h2>
+  <p style="color:#cbd5e1;font-size:18px;text-align:center;max-width:600px;margin:16px auto">Subtitulo del hero.</p>
+  <div style="display:flex;justify-content:center;gap:12px;margin-top:24px">
+    <a href="#" style="padding:12px 24px;background:#6366f1;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Empezar</a>
+    <a href="#" style="padding:12px 24px;background:transparent;color:#fff;border:2px solid #6366f1;border-radius:8px;text-decoration:none;font-weight:600">Saber Mas</a>
+  </div>
+</section></textarea>
+    <div class="stats-bar"><span>Tip: pega HTML de Elementor, Webflow o cualquier builder</span></div>
+  </div>
+
+  <div class="panel output-panel" id="output-panel" style="display:none">
+    <div class="panel-header"><span>JSON Velocity</span><button class="btn btn-sm btn-success" onclick="copyOutput()">Copiar</button></div>
+    <textarea id="output" readonly placeholder="El JSON aparecera aqui..."></textarea>
+    <div class="stats-bar" id="stats"></div>
+  </div>
+
+  <div class="panel" id="preview-panel" style="display:none">
+    <div class="panel-header"><span>Vista previa</span><button class="btn btn-sm" onclick="renderPreview()">Refrescar</button></div>
+    <div id="preview"><span style="color:#94a3b8;font-size:12px">Convierte HTML primero para ver la preview</span></div>
+  </div>
+
+  <div class="panel" id="tree-panel" style="display:none">
+    <div class="panel-header"><span>Arbol de elementos</span></div>
+    <div id="tree" style="flex:1;overflow:auto;font-size:11px;font-family:monospace;padding:8px"></div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// State
+let currentElements = [];
+let currentTab = 'input-panel';
+
+// Tab switching
+document.getElementById('tabs').addEventListener('click', function(e) {
+  if (e.target.classList.contains('tab')) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    currentTab = e.target.dataset.panel;
+    ['input-panel','output-panel','preview-panel','tree-panel'].forEach(id => {
+      document.getElementById(id).style.display = id === currentTab ? '' : 'none';
+    });
+  }
+});
+
+// Theme toggle
+function toggleTheme() {
+  document.documentElement.classList.toggle('dark');
+}
+
+// Toast
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); }
+
+// File handling
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) { document.getElementById('input').value = ev.target.result; convert(); };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  e.target.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) { const reader = new FileReader(); reader.onload = function(ev) { document.getElementById('input').value = ev.target.result; convert(); }; reader.readAsText(file); }
+}
+
+// Core converter
+function generateId() { return 'el-' + Math.random().toString(36).substring(2, 10); }
+
+const CSS_MAP = {
+  'background-color':'backgroundColor','background-image':'backgroundImage','color':'textColor',
+  'font-size':'fontSize','font-weight':'fontWeight','text-align':'textAlign',
+  'font-family':'fontFamily','line-height':'lineHeight','letter-spacing':'letterSpacing',
+  'text-transform':'textTransform','text-decoration':'textDecoration','opacity':'opacity',
+  'border-radius':'borderRadius','border-width':'borderWidth','border-color':'borderColor',
+  'border-style':'borderStyle','padding-top':'paddingTop','padding-bottom':'paddingBottom',
+  'padding-left':'paddingLeft','padding-right':'paddingRight','margin-top':'marginTop',
+  'margin-bottom':'marginBottom','margin-left':'marginLeft','margin-right':'marginRight',
+  'width':'width','max-width':'maxWidth','min-width':'minWidth','height':'height',
+  'max-height':'maxHeight','min-height':'minHeight','gap':'gap','box-shadow':'boxShadow',
+  'object-fit':'objectFit','position':'position','z-index':'zIndex','overflow':'overflow',
+  'flex-wrap':'flexWrap',
+};
+
+function parseStyle(el) {
+  const s = {};
+  if (!el.style) return s;
+  for (const [k, v] of Object.entries(CSS_MAP)) {
+    const val = el.style.getPropertyValue(k);
+    if (val && val !== '') s[v] = val;
+  }
+  // Flex direction
+  const fd = el.style.getPropertyValue('flex-direction');
+  if (fd) s.flexDirection = fd;
+  // Grid
+  if (el.style.getPropertyValue('display') === 'grid') {
+    const gtc = el.style.getPropertyValue('grid-template-columns');
+    if (gtc) {
+      const cols = gtc.split(' ').filter(c => c.includes('fr')).length;
+      s.columnsLayout = cols >= 4 ? '4-col' : cols === 3 ? '3-col' : '2-col';
+    }
+  }
+  // Justify/align
+  ['justify-content','align-items'].forEach(k => {
+    const v = el.style.getPropertyValue(k);
+    if (v) s[k.replace('-','') === 'justifycontent' ? 'justifyContent' : 'alignItems'] = v;
+  });
+  return s;
+}
+
+function detectType(el) {
+  const tag = el.tagName.toLowerCase();
+  const disp = el.style ? el.style.getPropertyValue('display') : '';
+  if (tag === 'section' || tag === 'header' || tag === 'footer' || tag === 'main' || tag === 'article' || tag === 'nav' || tag === 'aside') return 'section';
+  if (['h1','h2','h3','h4','h5','h6'].includes(tag)) return 'heading';
+  if (tag === 'p') return 'paragraph';
+  if (tag === 'span' && el.textContent.trim()) return 'paragraph';
+  if (tag === 'img') return 'image';
+  if (tag === 'video') return 'video';
+  if (tag === 'audio') return 'audio';
+  if (tag === 'hr') return 'divider';
+  if (tag === 'a' || tag === 'button') return 'button';
+  if (tag === 'form') return 'form';
+  if (tag === 'div') {
+    if (disp === 'flex' || disp === 'grid') return 'container';
+    if (el.children.length === 0 && el.textContent.trim()) return 'paragraph';
+    return 'section';
+  }
+  return 'section';
+}
+
+function nodeToEl(node, depth) {
+  if (depth > 30) return null;
+  if (node.nodeType === 3) {
+    const t = node.textContent.trim();
+    return t ? { id: generateId(), type: 'paragraph', content: { text: t }, style: {}, children: [] } : null;
+  }
+  if (node.nodeType !== 1) return null;
+
+  const type = detectType(node);
+  const tag = node.tagName.toLowerCase();
+  const el = { id: generateId(), type, content: {}, style: parseStyle(node), children: [] };
+
+  if (['heading','paragraph'].includes(type)) el.content.text = node.textContent.trim();
+  if (type === 'image') { el.content.url = node.getAttribute('src') || ''; el.content.alt = node.getAttribute('alt') || ''; }
+  if (type === 'video') { el.content.url = node.getAttribute('src') || (node.querySelector('source')?.getAttribute('src') || ''); }
+  if (type === 'audio') { el.content.url = node.getAttribute('src') || ''; }
+  if (type === 'button') { el.content.label = node.textContent.trim() || 'Boton'; el.content.linkUrl = node.getAttribute('href') || '#'; el.style.linkTarget = node.getAttribute('target') || '_self'; }
+  if (type === 'heading') el.style.htmlTag = tag;
+  if (['section','container'].includes(type)) el.content = {};
+
+  for (const child of node.childNodes) {
+    const c = nodeToEl(child, depth + 1);
+    if (c) el.children.push(c);
+  }
+  return el;
+}
+
+function convert() {
+  const html = document.getElementById('input').value;
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString('<div>' + html + '</div>', 'text/html');
+    const elements = [];
+    for (const child of doc.body.childNodes) {
+      const el = nodeToEl(child, 0);
+      if (el) elements.push(el);
+    }
+    if (!elements.length) { showToast('No se encontraron elementos HTML'); return; }
+    currentElements = elements;
+    document.getElementById('output').value = JSON.stringify(elements, null, 2);
+    const count = countEls(elements);
+    const types = countTypes(elements);
+    document.getElementById('stats').innerHTML = '<span>'+count+' elementos</span>' + Object.entries(types).map(([k,v]) => '<span>'+v+' '+k+'</span>').join('');
+    renderTree();
+    renderPreview();
+    showToast(count + ' elementos convertidos');
+  } catch(e) { showToast('Error: ' + e.message); }
+}
+
+function countEls(els) { let c = 0; for (const el of els) { c++; if (el.children) c += countEls(el.children); } return c; }
+function countTypes(els) { const t = {}; for (const el of els) { t[el.type] = (t[el.type]||0)+1; if (el.children) Object.assign(t, countTypes(el.children)); } return t; }
+
+// Tree view
+function renderTree() {
+  const tree = document.getElementById('tree');
+  tree.innerHTML = '';
+  function render(els, depth) {
+    for (const el of els) {
+      const colors = { section:'#6366f1', heading:'#10b981', paragraph:'#f59e0b', button:'#3b82f6', image:'#8b5cf6', video:'#ec4899', container:'#06b6d4', html_block:'#64748b', divider:'#94a3b8' };
+      const icon = { section:'⊞', heading:'H', paragraph:'¶', button:'→', image:'🖼', video:'▶', container:'▣', html_block:'<>', divider:'—' };
+      const c = colors[el.type] || '#94a3b8';
+      const i = icon[el.type] || '?';
+      const div = document.createElement('div');
+      div.style.cssText = `padding:3px 0 3px ${depth*16}px;color:${c};cursor:pointer;font-size:11px`;
+      div.textContent = i + ' ' + el.type + (el.content.text ? ': ' + el.content.text.substring(0,40) : '');
+      div.onclick = function() { document.getElementById('output').value = JSON.stringify(el, null, 2); document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.querySelector('[data-panel="output-panel"]').classList.add('active'); currentTab='output-panel'; ['input-panel','output-panel','preview-panel','tree-panel'].forEach(id => { document.getElementById(id).style.display = id === 'output-panel' ? '' : 'none'; }); };
+      tree.appendChild(div);
+      if (el.children) render(el.children, depth + 1);
+    }
+  }
+  render(currentElements, 0);
+}
+
+// Preview renderer
+function renderPreview() {
+  const preview = document.getElementById('preview');
+  if (!currentElements.length) { preview.innerHTML = '<span style="color:#94a3b8;font-size:12px">Convierte HTML primero</span>'; return; }
+  function renderEl(el) {
+    const s = el.style;
+    const cssProps = [];
+    if (s.backgroundColor) cssProps.push('background:'+s.backgroundColor);
+    if (s.textColor) cssProps.push('color:'+s.textColor);
+    if (s.fontSize) cssProps.push('font-size:'+s.fontSize);
+    if (s.paddingTop) cssProps.push('padding:'+[s.paddingTop,s.paddingRight||'0',s.paddingBottom||'0',s.paddingLeft||'0'].join(' '));
+    if (s.marginTop) cssProps.push('margin:'+[s.marginTop,s.marginRight||'0',s.marginBottom||'0',s.marginLeft||'0'].join(' '));
+    if (s.maxWidth) cssProps.push('max-width:'+s.maxWidth);
+    if (s.borderRadius) cssProps.push('border-radius:'+s.borderRadius);
+    const style = cssProps.length ? ' style="'+cssProps.join(';')+'"' : '';
+
+    switch(el.type) {
+      case 'section': case 'container': {
+        const fd = s.flexDirection === 'row' ? 'display:flex;flex-direction:row;gap:'+(s.gap||'24px') : '';
+        return '<div'+style+' style="'+fd+'">'+(el.children||[]).map(renderEl).join('')+'</div>';
+      }
+      case 'heading': return '<h2'+style+'>'+(el.content.text||'')+'</h2>';
+      case 'paragraph': return '<p'+style+'>'+(el.content.text||'')+'</p>';
+      case 'button': return '<a href="'+el.content.linkUrl+'"'+style+' style="display:inline-block;text-decoration:none">'+(el.content.label||'')+'</a>';
+      case 'image': return '<img src="'+el.content.url+'" alt="'+el.content.alt+'" style="max-width:100%;border-radius:'+(s.borderRadius||'0')+'" />';
+      default: return (el.children||[]).map(renderEl).join('');
+    }
+  }
+  preview.innerHTML = currentElements.map(renderEl).join('');
+}
+
+// Actions
+function copyOutput() { const o = document.getElementById('output'); o.select(); document.execCommand('copy'); showToast('JSON copiado'); }
+function downloadJson() { if (!currentElements.length) return convert(); const blob = new Blob([JSON.stringify(currentElements, null, 2)], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'velocity-elements.json'; a.click(); showToast('JSON descargado'); }
+function importJson() { const input = document.createElement('input'); input.type = 'file'; input.accept = '.json'; input.onchange = function(e) { const reader = new FileReader(); reader.onload = function(ev) { currentElements = JSON.parse(ev.target.result); document.getElementById('output').value = JSON.stringify(currentElements, null, 2); renderTree(); renderPreview(); showToast('JSON importado'); }; reader.readAsText(e.target.files[0]); }; input.click(); }
+
+// Initial
+convert();
+</script>
+</body>
+</html>

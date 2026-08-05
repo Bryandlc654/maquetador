@@ -1,5 +1,6 @@
 import React, { useState, useCallback, memo, useEffect } from "react";
 import ContainerLayoutPanel from "./inspector/ContainerLayoutPanel";
+import { QueryBuilderPanel } from "./inspector/QueryBuilderPanel";
 import { useWpMedia } from "../hooks/useWpMedia";
 import {
   Plus,
@@ -25,6 +26,11 @@ import {
   List,
   LayoutGrid,
   LayoutTemplate,
+  ShoppingBag,
+  ShoppingCart,
+  CreditCard,
+  Tag,
+  Star,
 } from "lucide-react";
 import { ElementType, PageElement } from "../types";
 import { generateId, defaultStyles } from "../data";
@@ -32,6 +38,7 @@ import { getDefaultStyle } from "../utils/styleBuilder";
 import ColorPicker from "./inspector/ColorPicker";
 import SpacingControl from "./inspector/SpacingControl";
 import FontSelector from "./inspector/FontSelector";
+import { DynamicTagPicker } from "./inspector/DynamicTagPicker";
 import SelectControl from "./inspector/SelectControl";
 import AlignmentControl from "./inspector/AlignmentControl";
 import {
@@ -231,11 +238,27 @@ function WidgetsPanel({
     { title: "Estructura", items: [{ type: ElementType.SECTION, label: "Seccion", desc: "Contenedor flexible", icon: LayoutGrid },{ type: ElementType.CONTAINER, label: "Container", desc: "Flex/Grid puro", icon: LayoutGrid },{ type: ElementType.CAROUSEL, label: "Carrusel", desc: "Slider", icon: LayoutTemplate },{ type: ElementType.DIVIDER, label: "Separador", desc: "Linea", icon: Layers },{ type: ElementType.SPACER, label: "Espaciador", desc: "Espacio", icon: Layers },{ type: ElementType.MENU_ANCHOR, label: "Anchor", desc: "Ancla", icon: Hash }] },
     { title: "Texto", items: [{ type: ElementType.HEADING, label: "Encabezado", desc: "H1-H6", icon: Type },{ type: ElementType.PARAGRAPH, label: "Parrafo", desc: "Texto", icon: Type },{ type: ElementType.ICON_BOX, label: "Icono+Texto", desc: "Icono", icon: Layers },{ type: ElementType.ACCORDION, label: "Acordeon", desc: "FAQ", icon: ChevronDown },{ type: ElementType.TABS, label: "Pestanas", desc: "Tabs", icon: Layers },{ type: ElementType.CTA, label: "CTA", desc: "Accion", icon: Link2 },{ type: ElementType.BLOCKQUOTE, label: "Cita", desc: "Quote", icon: Type }] },
     { title: "Medios", items: [{ type: ElementType.BUTTON, label: "Boton", desc: "Link", icon: Link2 },{ type: ElementType.IMAGE, label: "Imagen", desc: "Foto", icon: ImageIcon },{ type: ElementType.IMAGE_SLIDER, label: "Slider", desc: "Slider img", icon: Layers },{ type: ElementType.VIDEO, label: "Video", desc: "Video", icon: Code },{ type: ElementType.AUDIO, label: "Audio", desc: "Audio", icon: Code },{ type: ElementType.GALLERY, label: "Galeria", desc: "Grid", icon: ImageIcon },{ type: ElementType.SITE_LOGO, label: "Logo", desc: "Logo", icon: ImageIcon },{ type: ElementType.FLIP_BOX, label: "Flip Box", desc: "3D", icon: Layers }] },
-    { title: "Dinamicos", items: [{ type: ElementType.STAT_CARD, label: "Estadistica", desc: "Metrica", icon: BarChart3 },{ type: ElementType.COUNTER, label: "Contador", desc: "Numero", icon: Hash },{ type: ElementType.PROGRESS_BAR, label: "Progreso", desc: "%", icon: BarChart3 },{ type: ElementType.STAR_RATING, label: "Rating", desc: "Estrellas", icon: BarChart3 },{ type: ElementType.COUNTDOWN, label: "Countdown", desc: "Cuenta atras", icon: BarChart3 },{ type: ElementType.TESTIMONIAL, label: "Testimonio", desc: "Cita", icon: Type },{ type: ElementType.PRICE_TABLE, label: "Precios", desc: "Plan", icon: Hash },{ type: ElementType.TEAM_MEMBER, label: "Equipo", desc: "Persona", icon: Type },{ type: ElementType.POST_LIST, label: "Blog", desc: "Posts", icon: List },{ type: ElementType.HTML_BLOCK, label: "HTML", desc: "Codigo", icon: Code }] },
+    { title: "Dinamicos", items: [{ type: ElementType.STAT_CARD, label: "Estadistica", desc: "Metrica", icon: BarChart3 },{ type: ElementType.COUNTER, label: "Contador", desc: "Numero", icon: Hash },{ type: ElementType.PROGRESS_BAR, label: "Progreso", desc: "%", icon: BarChart3 },{ type: ElementType.STAR_RATING, label: "Rating", desc: "Estrellas", icon: BarChart3 },{ type: ElementType.COUNTDOWN, label: "Countdown", desc: "Cuenta atras", icon: BarChart3 },{ type: ElementType.TESTIMONIAL, label: "Testimonio", desc: "Cita", icon: Type },{ type: ElementType.PRICE_TABLE, label: "Precios", desc: "Plan", icon: Hash },{ type: ElementType.TEAM_MEMBER, label: "Equipo", desc: "Persona", icon: Type },{ type: ElementType.POST_LIST, label: "Blog", desc: "Posts", icon: List },{ type: ElementType.LOOP_GRID, label: "Loop Grid", desc: "Rejilla dinamica", icon: LayoutGrid },{ type: ElementType.HTML_BLOCK, label: "HTML", desc: "Codigo", icon: Code }] },
     { title: "Utilidades", items: [{ type: ElementType.ALERT, label: "Alerta", desc: "Aviso", icon: Type },{ type: ElementType.SOCIAL_ICONS, label: "Redes", desc: "Social", icon: Link2 },{ type: ElementType.SHARING_BUTTONS, label: "Compartir", desc: "Share", icon: Link2 },{ type: ElementType.GOOGLE_MAPS, label: "Maps", desc: "Mapa", icon: ExternalLink }] },
     { title: "Formularios", items: [{ type: ElementType.FORM, label: "Formulario", desc: "Form", icon: Type },{ type: ElementType.LOGIN, label: "Login", desc: "Acceso", icon: Type },{ type: ElementType.NEWSLETTER, label: "Newsletter", desc: "Email", icon: Type },{ type: ElementType.SEARCH, label: "Busqueda", desc: "Search", icon: Type },{ type: ElementType.TABLE_WIDGET, label: "Tabla", desc: "Datos", icon: List }] },
     { title: "Navegacion", items: [{ type: ElementType.BREADCRUMBS, label: "Breadcrumbs", desc: "Ruta", icon: Type },{ type: ElementType.SCROLL_TOP, label: "ScrollTop", desc: "Arriba", icon: Type },{ type: ElementType.WHATSAPP, label: "WhatsApp", desc: "Chat", icon: Link2 }] },
-    { title: "WooCommerce", items: [{ type: ElementType.PRODUCT_GRID, label: "Productos", desc: "WC Grid", icon: Layers },{ type: ElementType.ADD_TO_CART, label: "Add2Cart", desc: "Carrito", icon: Link2 }] },
+    { title: "WooCommerce", items: [
+      { type: ElementType.PRODUCT_GRID, label: "Productos", desc: "WC Grid", icon: LayoutGrid },
+      { type: ElementType.WC_PRODUCT_TITLE, label: "Título Producto", desc: "Title", icon: Type },
+      { type: ElementType.WC_PRODUCT_PRICE, label: "Precio Producto", desc: "Price", icon: Tag },
+      { type: ElementType.WC_PRODUCT_RATING, label: "Rating Producto", desc: "Rating", icon: Star },
+      { type: ElementType.WC_PRODUCT_DESCRIPTION, label: "Descripción WC", desc: "Desc", icon: Type },
+      { type: ElementType.WC_PRODUCT_GALLERY, label: "Galería Producto", desc: "Gallery", icon: ImageIcon },
+      { type: ElementType.WC_PRODUCT_ADD_TO_CART, label: "Form Add to Cart", desc: "Formulario", icon: ShoppingCart },
+      { type: ElementType.ADD_TO_CART, label: "Botón Carrito", desc: "Simple", icon: ShoppingCart },
+      { type: ElementType.WC_PRODUCT_META, label: "Meta Producto", desc: "SKU/Cat", icon: Tag },
+      { type: ElementType.WC_PRODUCT_TABS, label: "Pestañas WC", desc: "Tabs", icon: Layers },
+      { type: ElementType.WC_RELATED_PRODUCTS, label: "Relacionados", desc: "Related", icon: ShoppingBag },
+      { type: ElementType.WC_BREADCRUMBS, label: "Breadcrumbs WC", desc: "Ruta", icon: Type },
+      { type: ElementType.WC_CART_PAGE, label: "Página Carrito", desc: "Cart Page", icon: ShoppingCart },
+      { type: ElementType.WC_CHECKOUT_PAGE, label: "Página Checkout", desc: "Pago Page", icon: CreditCard },
+      { type: ElementType.WC_MINI_CART, label: "Carrito Flotante", desc: "Mini-Cart Drawer", icon: ShoppingBag },
+    ] },
     { title: "Popups", items: [{ type: ElementType.POPUP, label: "Popup", desc: "Modal", icon: Layers }] },
   ];
 
@@ -459,15 +482,22 @@ function ContentTab({
       {(element.type === ElementType.HEADING ||
         element.type === ElementType.PARAGRAPH) && (
         <div className="space-y-1.5">
-          <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Texto
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+              Texto
+            </label>
+            <DynamicTagPicker
+              onSelectTag={(tag) =>
+                updateContent({ text: (element.content.text || "") + tag })
+              }
+            />
+          </div>
           <textarea
             value={element.content.text || ""}
             onChange={(e) => updateContent({ text: e.target.value })}
             rows={3}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
-            placeholder="Escribe tu texto..."
+            placeholder="Escribe tu texto o elige una etiqueta dinámica..."
           />
         </div>
       )}
@@ -475,9 +505,16 @@ function ContentTab({
       {element.type === ElementType.BUTTON && (
         <>
           <div className="space-y-1.5">
-            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Etiqueta del Botón
-            </label>
+            <div className="flex items-center justify-between">
+              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+                Etiqueta del Botón
+              </label>
+              <DynamicTagPicker
+                onSelectTag={(tag) =>
+                  updateContent({ label: (element.content.label || "") + tag })
+                }
+              />
+            </div>
             <input
               type="text"
               value={element.content.label || ""}
@@ -487,9 +524,16 @@ function ContentTab({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              URL del Enlace
-            </label>
+            <div className="flex items-center justify-between">
+              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+                URL del Enlace
+              </label>
+              <DynamicTagPicker
+                onSelectTag={(tag) =>
+                  updateContent({ linkUrl: (element.content.linkUrl || "") + tag })
+                }
+              />
+            </div>
             <input
               type="url"
               value={element.content.linkUrl || ""}
@@ -561,40 +605,12 @@ function ContentTab({
         </>
       )}
 
-      {element.type === ElementType.POST_LIST && (
-        <>
-          <div className="space-y-1.5">
-            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Categoría
-            </label>
-            <input
-              type="text"
-              value={element.content.queryCategory || ""}
-              onChange={(e) =>
-                updateContent({ queryCategory: e.target.value })
-              }
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              placeholder="Rendimiento"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Cantidad de Posts
-            </label>
-            <input
-              type="number"
-              value={element.content.queryLimit || 3}
-              onChange={(e) =>
-                updateContent({
-                  queryLimit: parseInt(e.target.value) || 3,
-                })
-              }
-              min={1}
-              max={20}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"
-            />
-          </div>
-        </>
+      {(element.type === ElementType.POST_LIST || element.type === ElementType.LOOP_GRID) && (
+        <QueryBuilderPanel
+          element={element}
+          updateContent={updateContent}
+          updateStyle={updateStyle}
+        />
       )}
 
       {element.type === ElementType.HTML_BLOCK && (
@@ -609,6 +625,185 @@ function ContentTab({
             className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-emerald-400 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
             placeholder="<div>Tu HTML aquí</div>"
           />
+        </div>
+      )}
+
+      {(element.type === ElementType.FORM || element.type === ElementType.NEWSLETTER) && (
+        <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+          <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+            Integración de CRM / Email Marketing
+          </span>
+          <SelectControl
+            label="Plataforma CRM"
+            value={element.content.crmProvider || "none"}
+            onChange={(v) => updateContent({ crmProvider: v as any })}
+            options={[
+              { label: "Ninguna (Solo Email / Webhook)", value: "none" },
+              { label: "Mailchimp", value: "mailchimp" },
+              { label: "ConvertKit", value: "convertkit" },
+              { label: "ActiveCampaign", value: "activecampaign" },
+              { label: "Brevo (Sendinblue)", value: "brevo" },
+            ]}
+          />
+          {element.content.crmProvider === "mailchimp" && (
+            <div className="space-y-1.5">
+              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+                ID de Lista Mailchimp
+              </label>
+              <input
+                type="text"
+                value={element.content.mailchimpList || ""}
+                onChange={(e) => updateContent({ mailchimpList: e.target.value })}
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
+                placeholder="ej: a1b2c3d4"
+              />
+            </div>
+          )}
+          {element.content.crmProvider === "convertkit" && (
+            <div className="space-y-1.5">
+              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+                ID de Formulario ConvertKit
+              </label>
+              <input
+                type="text"
+                value={element.content.convertkitFormId || ""}
+                onChange={(e) => updateContent({ convertkitFormId: e.target.value })}
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
+                placeholder="ej: 1234567"
+              />
+            </div>
+          )}
+          {element.content.crmProvider === "activecampaign" && (
+            <div className="space-y-1.5">
+              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+                ID de Lista ActiveCampaign
+              </label>
+              <input
+                type="text"
+                value={element.content.activecampaignListId || ""}
+                onChange={(e) => updateContent({ activecampaignListId: e.target.value })}
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
+                placeholder="ej: 1"
+              />
+            </div>
+          )}
+          {element.content.crmProvider === "brevo" && (
+            <div className="space-y-1.5">
+              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+                ID de Lista Brevo (Sendinblue)
+              </label>
+              <input
+                type="text"
+                value={element.content.brevoListId || ""}
+                onChange={(e) => updateContent({ brevoListId: e.target.value })}
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
+                placeholder="ej: 2"
+              />
+            </div>
+          )}
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+              URL de Webhook (Zapier / Make)
+            </label>
+            <input
+              type="url"
+              value={element.content.webhookUrl || ""}
+              onChange={(e) => updateContent({ webhookUrl: e.target.value })}
+              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
+              placeholder="https://hooks.zapier.com/..."
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+              Email Destino
+            </label>
+            <input
+              type="email"
+              value={element.content.emailTo || ""}
+              onChange={(e) => updateContent({ emailTo: e.target.value })}
+              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700"
+              placeholder="admin@misitio.com"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+              URL de Redirección
+            </label>
+            <input
+              type="url"
+              value={element.content.redirectUrl || ""}
+              onChange={(e) => updateContent({ redirectUrl: e.target.value })}
+              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700"
+              placeholder="/gracias"
+            />
+          </div>
+        </div>
+      )}
+
+      {element.type === ElementType.WC_MINI_CART && (
+        <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+          <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+            Ajustes del Carrito Flotante (Mini-Cart)
+          </span>
+          <SelectControl
+            label="Icono del Carrito"
+            value={element.content.cartIcon || "shopping-bag"}
+            onChange={(v) => updateContent({ cartIcon: v as any })}
+            options={[
+              { label: "Bolsa de Compras", value: "shopping-bag" },
+              { label: "Carrito de Compras", value: "shopping-cart" },
+              { label: "Cesta", value: "basket" },
+            ]}
+          />
+          <SelectControl
+            label="Posición del Panel Off-Canvas"
+            value={element.content.drawerPosition || "right"}
+            onChange={(v) => updateContent({ drawerPosition: v as any })}
+            options={[
+              { label: "Derecha", value: "right" },
+              { label: "Izquierda", value: "left" },
+            ]}
+          />
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-700">Mostrar Contador (Badge)</span>
+            <input
+              type="checkbox"
+              checked={element.content.showBadge !== false}
+              onChange={(e) => updateContent({ showBadge: e.target.checked })}
+              className="accent-indigo-600 rounded cursor-pointer"
+            />
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-700">Mostrar Subtotal en Cabecera</span>
+            <input
+              type="checkbox"
+              checked={element.content.showSubtotal !== false}
+              onChange={(e) => updateContent({ showSubtotal: e.target.checked })}
+              className="accent-indigo-600 rounded cursor-pointer"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+              Texto Botón "Ver Carrito"
+            </label>
+            <input
+              type="text"
+              value={element.content.cartButtonText || "Ver Carrito"}
+              onChange={(e) => updateContent({ cartButtonText: e.target.value })}
+              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+              Texto Botón "Finalizar Compra"
+            </label>
+            <input
+              type="text"
+              value={element.content.checkoutButtonText || "Finalizar Compra"}
+              onChange={(e) => updateContent({ checkoutButtonText: e.target.value })}
+              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700"
+            />
+          </div>
         </div>
       )}
 
@@ -970,6 +1165,72 @@ function AdvancedTab({
           min={-100}
           max={9999}
         />
+      </div>
+
+      {/* Motion Effects & Scroll Animations */}
+      <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+        <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block flex items-center gap-1">
+          <Sparkles className="w-3 h-3 text-indigo-500" />
+          Efectos de Movimiento y Animación
+        </span>
+        <SelectControl
+          label="Animación de Entrada"
+          value={s.animationType || "none"}
+          onChange={(v) => updateStyle({ animationType: v as any })}
+          options={[
+            { label: "Ninguna", value: "none" },
+            { label: "Aparecer (Fade In)", value: "fadeIn" },
+            { label: "Deslizar Arriba (Slide Up)", value: "slideUp" },
+            { label: "Deslizar Abajo (Slide Down)", value: "slideDown" },
+            { label: "Deslizar Izquierda (Slide Left)", value: "slideLeft" },
+            { label: "Deslizar Derecha (Slide Right)", value: "slideRight" },
+            { label: "Zoom In", value: "zoomIn" },
+            { label: "Zoom Out", value: "zoomOut" },
+          ]}
+        />
+        {s.animationType && s.animationType !== "none" && (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-1">
+                  Duración (ms)
+                </label>
+                <input
+                  type="number"
+                  min={100}
+                  max={5000}
+                  step={100}
+                  value={parseInt(s.animationDuration || "800", 10)}
+                  onChange={(e) => updateStyle({ animationDuration: e.target.value + "ms" })}
+                  className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-mono"
+                />
+              </div>
+              <div>
+                <label className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-1">
+                  Retardo / Delay (ms)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={5000}
+                  step={100}
+                  value={parseInt(s.animationDelay || "0", 10)}
+                  onChange={(e) => updateStyle({ animationDelay: e.target.value + "ms" })}
+                  className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-mono"
+                />
+              </div>
+            </div>
+            <SelectControl
+              label="Activación (Trigger)"
+              value={s.animationTrigger || "load"}
+              onChange={(v) => updateStyle({ animationTrigger: v as any })}
+              options={[
+                { label: "Al Cargar la Página", value: "load" },
+                { label: "Al Hacer Scroll (Viewport Enter)", value: "viewport" },
+              ]}
+            />
+          </>
+        )}
       </div>
 
       <SelectControl

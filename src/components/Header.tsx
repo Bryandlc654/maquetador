@@ -1,5 +1,5 @@
 import React from "react";
-import { Gauge, LayoutTemplate, ListTree, Undo2, Redo2, Monitor, Tablet, Smartphone, Palette, FolderOpen, RefreshCw, History } from "lucide-react";
+import { Gauge, LayoutTemplate, ListTree, Undo2, Redo2, Monitor, Tablet, Smartphone, Palette, FolderOpen, RefreshCw, History, FileJson } from "lucide-react";
 
 interface HeaderProps {
   onSavePage: () => Promise<void>;
@@ -19,9 +19,12 @@ interface HeaderProps {
   showDesign?: boolean;
   onToggleTemplates?: () => void;
   showTemplates?: boolean;
+  onToggleConditions?: () => void;
+  showConditions?: boolean;
   autoSaveStatus?: "idle" | "saving" | "saved";
   onRegenerateCSS?: () => void;
   onRestore?: () => void;
+  onImportJson?: () => void;
 }
 
 const TEMPLATE_COLORS: Record<string, string> = {
@@ -32,7 +35,7 @@ const TEMPLATE_COLORS: Record<string, string> = {
   "404": "bg-red-100 text-red-700",
 };
 
-export default function Header({ onSavePage, isSaving, isTemplate, templateType, templateLabel, onToggleStructure, showStructure, canUndo, canRedo, onUndo, onRedo, device, onDeviceChange, onToggleDesign, showDesign, onToggleTemplates, showTemplates, autoSaveStatus, onRegenerateCSS, onRestore }: HeaderProps) {
+export default function Header({ onSavePage, isSaving, isTemplate, templateType, templateLabel, onToggleStructure, showStructure, canUndo, canRedo, onUndo, onRedo, device, onDeviceChange, onToggleDesign, showDesign, onToggleTemplates, showTemplates, onToggleConditions, showConditions, autoSaveStatus, onRegenerateCSS, onRestore, onImportJson }: HeaderProps) {
   return (
     <header className="bg-white border-b border-slate-100 h-12 flex items-center justify-between px-3 shrink-0 relative z-10" id="velocita-header">
       <div className="flex items-center space-x-3">
@@ -81,7 +84,14 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
           <FolderOpen className="w-3.5 h-3.5" />
           <span>Plantillas</span>
         </button>
+        {onToggleConditions && (
+          <button onClick={onToggleConditions} className={`flex items-center space-x-1 px-2 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${showConditions ? "bg-indigo-100 text-indigo-700" : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"}`}>
+            <LayoutTemplate className="w-3.5 h-3.5" />
+            <span>Condiciones</span>
+          </button>
+        )}
         {onRestore && <button onClick={onRestore} className="flex items-center space-x-1 px-2 py-1 rounded text-xs font-medium text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer" title="Restaurar backup"><History className="w-3.5 h-3.5" /><span>Restaurar</span></button>}
+        {onImportJson && <button onClick={onImportJson} className="flex items-center space-x-1 px-2 py-1 rounded text-xs font-medium text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer" title="Importar JSON"><FileJson className="w-3.5 h-3.5" /><span>Importar</span></button>}
       </div>
 
       <div className="flex items-center space-x-2">

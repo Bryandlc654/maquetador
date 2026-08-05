@@ -48,6 +48,8 @@ export function buildInlineStyle(s: ElementStyle): React.CSSProperties {
   if (s.height) css.height = s.height;
   if (s.minHeight) css.minHeight = s.minHeight;
   if (s.maxHeight) css.maxHeight = s.maxHeight;
+  if (s.objectFit) css.objectFit = s.objectFit;
+  if (s.aspectRatio) css.aspectRatio = s.aspectRatio;
   if (s.gap) css.gap = s.gap;
   if (s.flexDirection) css.flexDirection = s.flexDirection as any;
   if (s.justifyContent) css.justifyContent = s.justifyContent;

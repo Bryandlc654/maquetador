@@ -51,4 +51,6 @@ export function initWidgetRegistry() {
   registerWidget({ type: ElementType.SCROLL_TOP, label: "Scroll Top", desc: "Boton volver arriba", group: "Navegacion", icon: "Type", defaultContent: {} });
   registerWidget({ type: ElementType.WHATSAPP, label: "WhatsApp", desc: "Boton flotante", group: "Navegacion", icon: "Link2", defaultContent: {} });
   registerWidget({ type: ElementType.BLOCKQUOTE, label: "Cita", desc: "Cita textual", group: "Navegacion", icon: "Type", defaultContent: {} });
+  // WooCommerce
+  registerWidget({ type: ElementType.WC_MINI_CART, label: "Carrito Flotante (Mini-Cart)", desc: "Panel desplegable de WooCommerce", group: "WooCommerce", icon: "ShoppingBag", defaultContent: { cartIcon: "shopping-bag", showBadge: true, showSubtotal: true, drawerPosition: "right", checkoutButtonText: "Finalizar Compra", cartButtonText: "Ver Carrito" } });
 }

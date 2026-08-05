@@ -49,6 +49,20 @@ export enum ElementType {
   ADD_TO_CART = "add_to_cart",
   POPUP = "popup",
   CONTAINER = "container",
+  LOOP_GRID = "loop_grid",
+  WC_PRODUCT_TITLE = "wc_product_title",
+  WC_PRODUCT_PRICE = "wc_product_price",
+  WC_PRODUCT_RATING = "wc_product_rating",
+  WC_PRODUCT_DESCRIPTION = "wc_product_description",
+  WC_PRODUCT_GALLERY = "wc_product_gallery",
+  WC_PRODUCT_ADD_TO_CART = "wc_product_add_to_cart",
+  WC_PRODUCT_META = "wc_product_meta",
+  WC_PRODUCT_TABS = "wc_product_tabs",
+  WC_RELATED_PRODUCTS = "wc_related_products",
+  WC_CART_PAGE = "wc_cart_page",
+  WC_CHECKOUT_PAGE = "wc_checkout_page",
+  WC_BREADCRUMBS = "wc_breadcrumbs",
+  WC_MINI_CART = "wc_mini_cart",
 }
 
 export interface ElementStyle {
@@ -139,6 +153,7 @@ export interface ElementStyle {
   animationType?: "none" | "fadeIn" | "slideUp" | "slideDown" | "slideLeft" | "slideRight" | "zoomIn" | "zoomOut";
   animationDuration?: string;
   animationDelay?: string;
+  animationTrigger?: "load" | "viewport";
 
   hiddenOn?: "none" | "tablet" | "mobile" | "tablet-mobile" | "desktop";
   responsive?: { tablet?: Partial<ElementStyle>; mobile?: Partial<ElementStyle> };
@@ -165,6 +180,7 @@ export interface ElementStyle {
 
   linkTarget: "_self" | "_blank";
   objectFit: "cover" | "contain" | "fill" | "none" | "scale-down";
+  aspectRatio?: string;
 }
 
 export interface DynamicBinding {
@@ -206,6 +222,16 @@ export interface PageElement {
     html?: string;
     queryCategory?: string;
     queryLimit?: number;
+    queryPostType?: string;
+    queryTaxonomy?: string;
+    queryTerm?: string;
+    queryOrderBy?: "date" | "title" | "modified" | "rand" | "menu_order" | "comment_count";
+    queryOrder?: "DESC" | "ASC";
+    queryOffset?: number;
+    paginationType?: "none" | "numeric" | "load_more";
+    loopLayout?: "grid" | "carousel";
+    loopColumns?: "1" | "2" | "3" | "4" | "6";
+    loopGap?: string;
     statValue?: string;
     statSuffix?: string;
     bgColor?: string;
@@ -215,7 +241,17 @@ export interface PageElement {
     emailSubject?: string;
     redirectUrl?: string;
     mailchimpList?: string;
+    crmProvider?: "none" | "mailchimp" | "convertkit" | "activecampaign" | "brevo";
+    convertkitFormId?: string;
+    activecampaignListId?: string;
+    brevoListId?: string;
     steps?: number;
+    cartIcon?: "shopping-bag" | "shopping-cart" | "basket";
+    showBadge?: boolean;
+    showSubtotal?: boolean;
+    drawerPosition?: "right" | "left";
+    checkoutButtonText?: string;
+    cartButtonText?: string;
   };
   style: ElementStyle;
   dynamicBinding?: DynamicBinding;

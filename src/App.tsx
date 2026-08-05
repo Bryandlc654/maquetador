@@ -6,6 +6,9 @@ import Canvas from "./components/Canvas";
 import StructurePanel from "./components/StructurePanel";
 import { GlobalDesignPanel } from "./components/inspector/GlobalDesignPanel";
 import { SavedTemplatesPanel } from "./components/SavedTemplatesPanel";
+import { DisplayConditionsModal } from "./components/DisplayConditionsModal";
+import { PopupTriggersModal } from "./components/PopupTriggersModal";
+import { RevisionsModal } from "./components/RevisionsModal";
 import { initWidgetRegistry } from "./utils/initWidgets";
 import { doAction } from "./utils/hooks";
 import { ElementType, PageElement, CURRENT_SCHEMA_VERSION } from "./types";
@@ -14,10 +17,115 @@ import { getDefaultStyle } from "./utils/styleBuilder";
 
 initWidgetRegistry();
 
+
+// HTML-to-Velocity converter (used by import)
+function convertHtmlToVelocity(html: string): any[] {
+  const div = document.createElement("div");
+  div.innerHTML = html.trim();
+  const id = () => "el-" + Math.random().toString(36).substring(2, 10);
+
+  function getType(el: HTMLElement): string {
+    const tag = el.tagName.toLowerCase();
+    if (tag === "section" || tag === "header" || tag === "footer" || tag === "main" || tag === "article" || tag === "nav" || tag === "aside") return "section";
+    if (["h1","h2","h3","h4","h5","h6"].includes(tag)) return "heading";
+    if (tag === "p") return "paragraph";
+    if (tag === "span" && el.textContent && el.textContent.trim()) return "paragraph";
+    if (tag === "img") return "image";
+    if (tag === "video") return "video";
+    if (tag === "audio") return "audio";
+    if (tag === "hr") return "divider";
+    if (tag === "a" || tag === "button") return "button";
+    if (tag === "form") return "form";
+    if (tag === "div") {
+      const s = el.getAttribute("style") || "";
+      if (s.includes("display:flex") || s.includes("display: flex")) return "container";
+      if (s.includes("display:grid") || s.includes("display: grid")) return "container";
+      if (el.children.length === 0 && el.textContent && el.textContent.trim()) return "paragraph";
+      return "section";
+    }
+    return "section";
+  }
+
+  function parseStyle(el: HTMLElement): any {
+    const raw = el.getAttribute("style") || "";
+    if (!raw.trim()) return {};
+    const s: any = {};
+    const map: Record<string,string> = {
+      "background-color":"backgroundColor","color":"textColor","font-size":"fontSize",
+      "font-weight":"fontWeight","text-align":"textAlign","font-family":"fontFamily",
+      "line-height":"lineHeight","border-radius":"borderRadius","border-width":"borderWidth",
+      "border-color":"borderColor","border-style":"borderStyle","padding-top":"paddingTop",
+      "padding-bottom":"paddingBottom","padding-left":"paddingLeft","padding-right":"paddingRight",
+      "margin-top":"marginTop","margin-bottom":"marginBottom","margin-left":"marginLeft",
+      "margin-right":"marginRight","width":"width","max-width":"maxWidth","height":"height",
+      "min-height":"minHeight","gap":"gap","opacity":"opacity","box-shadow":"boxShadow",
+      "flex-direction":"flexDirection","justify-content":"justifyContent","align-items":"alignItems",
+      "flex-wrap":"flexWrap","position":"position","overflow":"overflow","z-index":"zIndex",
+      "object-fit":"objectFit","text-decoration":"textDecoration","text-transform":"textTransform",
+    };
+    for (const prop of raw.split(";")) {
+      const parts = prop.split(":").map(p => p.trim());
+      if (parts.length < 2) continue;
+      const key = parts[0];
+      const val = parts.slice(1).join(":");
+      if (key === "display" && (val === "flex" || val === "grid")) continue;
+      if (key === "background" && val && !val.includes("url")) { s.backgroundColor = val; continue; }
+      if (map[key]) s[map[key]] = val;
+    }
+    return s;
+  }
+
+  function convert(node: ChildNode, depth: number): any {
+    if (depth > 25) return null;
+    if (node.nodeType === 3) {
+      const t = node.textContent?.trim();
+      return t ? { id: id(), type: "paragraph", content: { text: t }, style: {}, children: [] } : null;
+    }
+    if (node.nodeType !== 1) return null;
+    const el = node as HTMLElement;
+    const type = getType(el);
+    const vel: any = { id: id(), type, content: {}, style: parseStyle(el), children: [] };
+    const tag = el.tagName.toLowerCase();
+    if (["heading","paragraph"].includes(type)) vel.content.text = el.textContent?.trim() || "";
+    if (type === "heading") vel.style.htmlTag = tag;
+    if (type === "image") { vel.content.url = el.getAttribute("src") || ""; vel.content.alt = el.getAttribute("alt") || ""; }
+    if (type === "video") vel.content.url = el.getAttribute("src") || "";
+    if (type === "audio") vel.content.url = el.getAttribute("src") || "";
+    if (type === "button") { vel.content.label = el.textContent?.trim() || "Boton"; vel.content.linkUrl = el.getAttribute("href") || "#"; vel.style.linkTarget = el.getAttribute("target") || "_self"; }
+    for (const child of node.childNodes) { const c = convert(child, depth + 1); if (c) vel.children.push(c); }
+    return vel;
+  }
+
+  const elements: any[] = [];
+  for (const child of Array.from(div.children)) {
+    // Unwrap unnecessary outer divs: if a div only wraps a single element, use that element directly
+    const el = child as HTMLElement;
+    if (el.tagName === "DIV" && el.children.length === 1 && !el.getAttribute("style")) {
+      const converted = convert(el.children[0] as ChildNode, 0);
+      if (converted) elements.push(converted);
+    } else {
+      const converted = convert(child as ChildNode, 0);
+      if (converted) elements.push(converted);
+    }
+  }
+  return elements;
+}
+function cloneWithNewIds(el: PageElement): PageElement {
+  const newId = `el-${crypto.randomUUID().replace(/-/g, "").substring(0, 12)}`;
+  return {
+    ...el,
+    id: newId,
+    children: el.children?.map(cloneWithNewIds),
+  };
+}
+
 function AppInner() {
   const [showStructure, setShowStructure] = useState(false);
   const [showGlobalDesign, setShowGlobalDesign] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
+  const [showConditions, setShowConditions] = useState(false);
+  const [showRevisions, setShowRevisions] = useState(false);
+  const [showPopupTriggers, setShowPopupTriggers] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const copiedStyleRef = useRef<Partial<PageElement["style"]> | null>(null);
   const {
@@ -107,12 +215,65 @@ function AppInner() {
         subtext: type === ElementType.ICON_BOX ? "Descripcion breve del servicio o caracteristica." : type === ElementType.TESTIMONIAL ? "Maria Garcia" : type === ElementType.ACCORDION ? "Respuesta a la pregunta frecuente con informacion detallada." : type === ElementType.ALERT ? "Detalles adicionales del mensaje informativo." : type === ElementType.PRICE_TABLE ? "Caracteristica 1, Caracteristica 2, Caracteristica 3" : type === ElementType.FLIP_BOX ? "Texto trasero al hacer hover." : type === ElementType.CTA ? "Descripcion del llamado a la accion." : type === ElementType.TEAM_MEMBER ? "CEO & Fundador" : type === ElementType.BLOCKQUOTE ? "Steve Jobs" : type === ElementType.NEWSLETTER ? "Recibe las ultimas noticias y actualizaciones." : type === ElementType.LOGIN ? "Accede a tu cuenta" : type === ElementType.FORM ? "Completa el formulario y te contactaremos." : undefined,
         statValue: type === ElementType.STAT_CARD ? "100" : type === ElementType.COUNTER ? "1500" : type === ElementType.PROGRESS_BAR ? "75" : type === ElementType.STAR_RATING ? "5" : type === ElementType.PRICE_TABLE ? "29" : undefined,
         statSuffix: type === ElementType.STAT_CARD ? "%" : type === ElementType.COUNTER ? "+" : type === ElementType.PRICE_TABLE ? "$" : undefined,
-        queryCategory: type === ElementType.POST_LIST ? "Rendimiento" : undefined,
-        queryLimit: type === ElementType.POST_LIST ? 3 : undefined,
+        queryCategory: type === ElementType.POST_LIST || type === ElementType.LOOP_GRID ? "" : undefined,
+        queryLimit: type === ElementType.POST_LIST || type === ElementType.LOOP_GRID ? 3 : undefined,
+        queryPostType: type === ElementType.LOOP_GRID ? "post" : undefined,
+        queryOrderBy: type === ElementType.LOOP_GRID ? "date" : undefined,
+        queryOrder: type === ElementType.LOOP_GRID ? "DESC" : undefined,
+        queryOffset: type === ElementType.LOOP_GRID ? 0 : undefined,
+        loopLayout: type === ElementType.LOOP_GRID ? "grid" : undefined,
+        loopColumns: type === ElementType.LOOP_GRID ? "3" : undefined,
+        loopGap: type === ElementType.LOOP_GRID ? "20px" : undefined,
+        paginationType: type === ElementType.LOOP_GRID ? "none" : undefined,
         html: type === ElementType.HTML_BLOCK ? "<div style='padding:16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;color:#166534;text-align:center'>Bloque HTML personalizado</div>" : undefined,
       },
       style: getDefaultStyle(baseStyle),
-      children: type === ElementType.CAROUSEL ? [{ id: `el-${generateId()}`, type: ElementType.SECTION, content: {}, style: getDefaultStyle({ minHeight: "200px", backgroundColor: "#6366f1", paddingTop: "60px", paddingBottom: "60px", borderRadius: "0px" }), children: [{ id: `el-${generateId()}`, type: ElementType.HEADING, content: { text: "Diapositiva 1" }, style: getDefaultStyle({ fontSize: "28px", fontWeight: "800", textAlign: "center", textColor: "#ffffff" }) }, { id: `el-${generateId()}`, type: ElementType.PARAGRAPH, content: { text: "Contenido de la diapositiva." }, style: getDefaultStyle({ fontSize: "16px", textAlign: "center", textColor: "rgba(255,255,255,0.8)" }) }] }] : undefined,
+      children: type === ElementType.CAROUSEL ? [{ id: `el-${generateId()}`, type: ElementType.SECTION, content: {}, style: getDefaultStyle({ minHeight: "200px", backgroundColor: "#6366f1", paddingTop: "60px", paddingBottom: "60px", borderRadius: "0px" }), children: [{ id: `el-${generateId()}`, type: ElementType.HEADING, content: { text: "Diapositiva 1" }, style: getDefaultStyle({ fontSize: "28px", fontWeight: "800", textAlign: "center", textColor: "#ffffff" }) }, { id: `el-${generateId()}`, type: ElementType.PARAGRAPH, content: { text: "Contenido de la diapositiva." }, style: getDefaultStyle({ fontSize: "16px", textAlign: "center", textColor: "rgba(255,255,255,0.8)" }) }] }] : type === ElementType.LOOP_GRID ? [{
+        id: `el-${generateId()}`,
+        type: ElementType.CONTAINER,
+        content: {},
+        style: getDefaultStyle({
+          backgroundColor: "#ffffff",
+          borderRadius: "12px",
+          paddingTop: "16px",
+          paddingBottom: "16px",
+          paddingLeft: "16px",
+          paddingRight: "16px",
+          borderWidth: "1px",
+          borderColor: "#e2e8f0",
+          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
+          flexDirection: "column",
+        }),
+        children: [
+          {
+            id: `el-${generateId()}`,
+            type: ElementType.IMAGE,
+            content: { url: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800", alt: "Post Thumbnail" },
+            dynamicBinding: { enabled: true, fieldKey: "post_featured_image", fallbackValue: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800" },
+            style: getDefaultStyle({ borderRadius: "8px", height: "180px", objectFit: "cover", width: "100%", marginBottom: "12px" }),
+          },
+          {
+            id: `el-${generateId()}`,
+            type: ElementType.HEADING,
+            content: { text: "Título de la publicación" },
+            dynamicBinding: { enabled: true, fieldKey: "post_title", fallbackValue: "Título de la publicación" },
+            style: getDefaultStyle({ fontSize: "18px", fontWeight: "700", textAlign: "left", textColor: "#0f172a", marginBottom: "8px" }),
+          },
+          {
+            id: `el-${generateId()}`,
+            type: ElementType.PARAGRAPH,
+            content: { text: "Extracto optimizado de la entrada para mostrar contenido dinámico." },
+            dynamicBinding: { enabled: true, fieldKey: "post_excerpt", fallbackValue: "Extracto optimizado de la entrada..." },
+            style: getDefaultStyle({ fontSize: "13px", textColor: "#64748b", textAlign: "left", lineHeight: "1.5", marginBottom: "12px" }),
+          },
+          {
+            id: `el-${generateId()}`,
+            type: ElementType.BUTTON,
+            content: { label: "Leer artículo", linkUrl: "#" },
+            style: getDefaultStyle({ fontSize: "12px", backgroundColor: "#4f46e5", textColor: "#ffffff", borderRadius: "6px", paddingTop: "8px", paddingBottom: "8px", paddingLeft: "14px", paddingRight: "14px" }),
+          },
+        ],
+      }] : undefined,
     };
 
     const insertAt = (list: PageElement[], pid?: string, idx?: number): PageElement[] => {
@@ -152,6 +313,30 @@ function AppInner() {
     setElementsForActivePage((prev) => deleteElementRecursive(prev, id));
     editorDispatch({ type: "DELETE_ELEMENT", id });
   }, [activeElements, pushHistory, setElementsForActivePage, editorDispatch]);
+
+  const handleDuplicateElement = useCallback((id: string) => {
+    try { localStorage.setItem("velocita-backup", JSON.stringify(activeElements)); } catch {}
+    pushHistory(activeElements);
+    const el = findElement(activeElementsRef.current, id);
+    if (!el) return;
+    const clone = cloneWithNewIds(el);
+    const parentId = findParentId(activeElementsRef.current, el.id);
+    if (parentId) {
+      const parent = findElement(activeElementsRef.current, parentId);
+      if (parent) {
+        const children = [...(parent.children || [])];
+        const idx = children.findIndex((c) => c.id === el.id);
+        children.splice(idx + 1, 0, clone);
+        handleUpdateElement(parentId, { children });
+      }
+    } else {
+      const copy = [...activeElementsRef.current];
+      const idx = copy.findIndex((c) => c.id === el.id);
+      copy.splice(idx + 1, 0, clone);
+      setElementsForActivePage(copy);
+    }
+    editorDispatch({ type: "SELECT_ELEMENT", element: clone });
+  }, [activeElements, pushHistory, handleUpdateElement, setElementsForActivePage, editorDispatch]);
 
   const handleMoveElement = useCallback((id: string, direction: "up" | "down") => {
     pushHistory(activeElements);
@@ -255,6 +440,34 @@ function AppInner() {
       }
       alert("No hay backup disponible.");
     } catch { alert("Error al restaurar backup."); }
+  }, [activeElements, pushHistory, setElementsForActivePage]);
+
+  const handleImportJson = useCallback(() => {
+    const raw = prompt("Pega el JSON de Velocity Builder o HTML directo:");
+    if (!raw) return;
+    try {
+      let elements: any[];
+      if (raw.trim().startsWith("<")) {
+        elements = convertHtmlToVelocity(raw);
+        if (!elements.length) { alert("No se encontraron elementos HTML validos."); return; }
+      } else {
+        elements = JSON.parse(raw);
+        if (!Array.isArray(elements)) { alert("El JSON debe ser un array de elementos."); return; }
+      }
+      function mergeDefaults(el: any) {
+        el.style = { ...getDefaultStyle(), ...(el.style || {}) };
+        if (!el.type || typeof el.type !== "string") el.type = "section";
+        el.id = el.id || `el-${generateId()}`;
+        if (el.children) el.children.forEach(mergeDefaults);
+        return el;
+      }
+      const cleaned = elements.map(mergeDefaults);
+      pushHistory(activeElements);
+      setElementsForActivePage(cleaned);
+      // Force ensure first element is selected so user sees the structure
+      if (cleaned.length > 0) editorDispatch({ type: "SELECT_ELEMENT", element: cleaned[0] });
+      setTimeout(() => setAutoSaveStatus("saved"), 500);
+    } catch { alert("Formato invalido. Pega JSON o HTML."); }
   }, [activeElements, pushHistory, setElementsForActivePage]);
 
   const handleCopyStyle = useCallback(() => {
@@ -398,9 +611,12 @@ function AppInner() {
         showDesign={showGlobalDesign}
         onToggleTemplates={() => setShowTemplates((p) => !p)}
         showTemplates={showTemplates}
+        onToggleConditions={() => setShowConditions((p) => !p)}
+        showConditions={showConditions}
         autoSaveStatus={autoSaveStatus}
         onRegenerateCSS={handleRegenerateCSS}
-        onRestore={handleRestoreBackup}
+        onRestore={() => setShowRevisions(true)}
+        onImportJson={handleImportJson}
         canUndo={canUndo}
         canRedo={canRedo}
         onUndo={undo}
@@ -429,6 +645,7 @@ function AppInner() {
             onSelectElement={(el) => editorDispatch({ type: "SELECT_ELEMENT", element: el })}
             onUpdateElement={handleUpdateElement}
             onDeleteElement={handleDeleteElement}
+            onDuplicateElement={handleDuplicateElement}
             onMoveElement={handleMoveElement}
             onMoveElementTo={handleMoveElementTo}
             onAddElement={handleAddElement}
@@ -459,6 +676,33 @@ function AppInner() {
             setElementsForActivePage((prev) => [...prev, ...JSON.parse(JSON.stringify(elements))]);
             setShowTemplates(false);
           }}
+        />
+      )}
+      {showConditions && (
+        <DisplayConditionsModal
+          isOpen={showConditions}
+          onClose={() => setShowConditions(false)}
+          postId={pagesState.activePageId}
+          initialType={activePage?.template_type || 'header'}
+          initialConditions={[]}
+        />
+      )}
+      {showRevisions && (
+        <RevisionsModal
+          isOpen={showRevisions}
+          onClose={() => setShowRevisions(false)}
+          postId={pagesState.activePageId}
+          onRestoreElements={(restoredElements) => {
+            setElementsForActivePage(() => restoredElements);
+            setShowRevisions(false);
+          }}
+        />
+      )}
+      {showPopupTriggers && (
+        <PopupTriggersModal
+          isOpen={showPopupTriggers}
+          onClose={() => setShowPopupTriggers(false)}
+          postId={pagesState.activePageId}
         />
       )}
     </div>
