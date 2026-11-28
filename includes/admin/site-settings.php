@@ -1,0 +1,312 @@
+<?php
+/**
+ * Velocita Builder - site-settings
+ *
+ * Modulo extraido de velocita-builder.php. No editar el bootstrap para
+ * cambios de logica: cada seccion vive aqui.
+ */
+
+/* ==========================================================================
+   P0-11 SITE SETTINGS (single screen)
+   ========================================================================== */
+
+function velocita_builder_site_settings_menu() {
+	add_submenu_page(
+		'velocita-builder',
+		'Ajustes del sitio',
+		'Ajustes del sitio',
+		'manage_options',
+		'velocita-site-settings',
+		'velocita_builder_render_site_settings_page'
+	);
+}
+add_action( 'admin_menu', 'velocita_builder_site_settings_menu', 26 );
+
+function velocita_builder_site_color_value( $design, $key, $fallback = '#000000' ) {
+	foreach ( $design['colors'] as $color ) {
+		if ( $color['key'] === $key ) {
+			return $color['value'];
+		}
+	}
+	return $fallback;
+}
+
+function velocita_builder_render_site_settings_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	$notice = '';
+	if ( isset( $_POST['velocita_site_settings'] ) && check_admin_referer( 'velocita_site_settings_nonce' ) ) {
+		$current = velocita_builder_get_design_system();
+		$design  = $current;
+
+		$logo_id    = isset( $_POST['site_logo_id'] ) ? intval( $_POST['site_logo_id'] ) : 0;
+		$favicon_id = isset( $_POST['site_favicon_id'] ) ? intval( $_POST['site_favicon_id'] ) : 0;
+		$design['site']['logoId']    = $logo_id;
+		$design['site']['logoUrl']   = $logo_id > 0 ? ( wp_get_attachment_image_url( $logo_id, 'full' ) ?: '' ) : '';
+		$design['site']['faviconId'] = $favicon_id;
+		$design['site']['faviconUrl'] = $favicon_id > 0 ? ( wp_get_attachment_image_url( $favicon_id, 'full' ) ?: '' ) : '';
+		$design['site']['contentWidth'] = sanitize_text_field( wp_unslash( $_POST['site_content_width'] ?? '1200px' ) );
+		$design['site']['tabletBreakpoint'] = sanitize_text_field( wp_unslash( $_POST['site_tablet_bp'] ?? '768' ) );
+		$design['site']['mobileBreakpoint'] = sanitize_text_field( wp_unslash( $_POST['site_mobile_bp'] ?? '480' ) );
+		$design['site']['globalCss'] = wp_unslash( $_POST['site_global_css'] ?? '' );
+		$design['site']['globalJsHead'] = wp_unslash( $_POST['site_global_js_head'] ?? '' );
+		$design['site']['globalJsBody'] = wp_unslash( $_POST['site_global_js_body'] ?? '' );
+		$design['site']['pageTransition'] = array(
+			'enabled'  => ! empty( $_POST['site_transition_enabled'] ),
+			'style'    => sanitize_key( wp_unslash( $_POST['site_transition_style'] ?? 'fade' ) ),
+			'duration' => intval( $_POST['site_transition_duration'] ?? 500 ),
+			'entry'    => ! empty( $_POST['site_transition_entry'] ),
+			'exit'     => ! empty( $_POST['site_transition_exit'] ),
+		);
+		$design['site']['maintenance'] = array(
+			'enabled'       => ! empty( $_POST['site_maintenance_enabled'] ),
+			'mode'          => sanitize_key( wp_unslash( $_POST['site_maintenance_mode'] ?? 'maintenance' ) ),
+			'pageId'        => intval( $_POST['site_maintenance_page'] ?? 0 ),
+			'excludeAdmins' => ! empty( $_POST['site_maintenance_exclude_admins'] ),
+		);
+
+		$font_key = sanitize_key( wp_unslash( $_POST['site_body_font'] ?? 'system' ) );
+		$font_keys = wp_list_pluck( $design['fontOptions'], 'key' );
+		if ( in_array( $font_key, $font_keys, true ) ) {
+			$design['fonts']['body'] = $font_key;
+		}
+		$design['themeStyle']['body']['fontSize'] = sanitize_text_field( wp_unslash( $_POST['site_body_size'] ?? '16px' ) );
+		$design['themeStyle']['body']['lineHeight'] = sanitize_text_field( wp_unslash( $_POST['site_body_line_height'] ?? '1.6' ) );
+
+		$color_inputs = array(
+			'primary'    => sanitize_text_field( wp_unslash( $_POST['site_color_primary'] ?? '#4f46e5' ) ),
+			'text'       => sanitize_text_field( wp_unslash( $_POST['site_color_text'] ?? '#0f172a' ) ),
+			'background' => sanitize_text_field( wp_unslash( $_POST['site_color_background'] ?? '#ffffff' ) ),
+		);
+		foreach ( $design['colors'] as &$color ) {
+			if ( isset( $color_inputs[ $color['key'] ] ) ) {
+				$color['value'] = $color_inputs[ $color['key'] ];
+			}
+		}
+		unset( $color );
+
+		$old_widths = velocita_get_breakpoint_widths();
+		$clean = velocita_builder_sanitize_design_system( $design, $current );
+		update_option( 'velocita_design_system', wp_json_encode( $clean ), false );
+
+		if ( ! empty( $logo_id ) && wp_attachment_is_image( $logo_id ) ) {
+			set_theme_mod( 'custom_logo', $logo_id );
+		} else {
+			remove_theme_mod( 'custom_logo' );
+		}
+		if ( ! empty( $favicon_id ) && wp_attachment_is_image( $favicon_id ) ) {
+			update_option( 'site_icon', $favicon_id );
+		} else {
+			delete_option( 'site_icon' );
+		}
+
+		$breakpoints = velocita_get_breakpoints();
+		foreach ( $breakpoints as &$breakpoint ) {
+			if ( 'tablet' === $breakpoint['name'] ) {
+				$breakpoint['width'] = intval( $clean['site']['tabletBreakpoint'] );
+			}
+			if ( 'mobile' === $breakpoint['name'] ) {
+				$breakpoint['width'] = intval( $clean['site']['mobileBreakpoint'] );
+			}
+		}
+		unset( $breakpoint );
+		update_option( 'velocita_breakpoints', wp_json_encode( $breakpoints ), false );
+
+		if ( $old_widths !== velocita_get_breakpoint_widths() ) {
+			velocita_builder_regenerate_all_css();
+		}
+
+		velocita_builder_log_audit( 'save_site_settings', 0, 'Ajustes del sitio' );
+		$notice = '<div class="notice notice-success is-dismissible"><p>Ajustes del sitio guardados y CSS global actualizado.</p></div>';
+	}
+
+	$design = velocita_builder_get_design_system();
+	$body_font = $design['fonts']['body'] ?? 'system';
+	$primary = velocita_builder_site_color_value( $design, 'primary', '#4f46e5' );
+	$text = velocita_builder_site_color_value( $design, 'text', '#0f172a' );
+	$background = velocita_builder_site_color_value( $design, 'background', '#ffffff' );
+	$logo_url = $design['site']['logoUrl'] ?? '';
+	$favicon_url = $design['site']['faviconUrl'] ?? '';
+	$maintenance = isset( $design['site']['maintenance'] ) && is_array( $design['site']['maintenance'] )
+		? $design['site']['maintenance']
+		: array( 'enabled' => false, 'mode' => 'maintenance', 'pageId' => 0, 'excludeAdmins' => true );
+	$maintenance_pages = get_posts( array(
+		'post_type'      => 'page',
+		'post_status'    => 'publish',
+		'posts_per_page' => 200,
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+	) );
+
+	wp_enqueue_media();
+	?>
+	<div class="wrap">
+		<h1>Ajustes del sitio</h1>
+		<p>Una sola pantalla alimenta el CSS global: identidad, tipografía base, colores, breakpoints y CSS personalizado.</p>
+		<?php echo $notice; ?>
+		<form method="post">
+			<?php wp_nonce_field( 'velocita_site_settings_nonce' ); ?>
+			<input type="hidden" name="velocita_site_settings" value="1" />
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row">Logo del sitio</th>
+					<td>
+						<input type="hidden" id="velocita-logo-id" name="site_logo_id" value="<?php echo esc_attr( $design['site']['logoId'] ); ?>" />
+						<button type="button" class="button" data-vb-media="logo">Seleccionar logo</button>
+						<button type="button" class="button-link" data-vb-clear="logo" style="margin-left:8px;color:#b91c1c">Quitar</button>
+						<div style="margin-top:8px"><img id="velocita-logo-preview" src="<?php echo esc_url( $logo_url ); ?>" alt="" style="max-height:60px;<?php echo $logo_url ? '' : 'display:none'; ?>" /></div>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Favicon</th>
+					<td>
+						<input type="hidden" id="velocita-favicon-id" name="site_favicon_id" value="<?php echo esc_attr( $design['site']['faviconId'] ); ?>" />
+						<button type="button" class="button" data-vb-media="favicon">Seleccionar favicon</button>
+						<button type="button" class="button-link" data-vb-clear="favicon" style="margin-left:8px;color:#b91c1c">Quitar</button>
+						<div style="margin-top:8px"><img id="velocita-favicon-preview" src="<?php echo esc_url( $favicon_url ); ?>" alt="" style="max-height:40px;<?php echo $favicon_url ? '' : 'display:none'; ?>" /></div>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="site-content-width">Ancho de contenido</label></th>
+					<td><input id="site-content-width" type="text" name="site_content_width" class="regular-text" value="<?php echo esc_attr( $design['site']['contentWidth'] ); ?>" placeholder="1200px" /></td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="site-body-font">Fuente base</label></th>
+					<td>
+						<select id="site-body-font" name="site_body_font">
+							<?php foreach ( $design['fontOptions'] as $font ) : ?>
+								<option value="<?php echo esc_attr( $font['key'] ); ?>" <?php selected( $body_font, $font['key'] ); ?>><?php echo esc_html( $font['label'] ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Tamaño y línea base</th>
+					<td>
+						<input type="text" name="site_body_size" value="<?php echo esc_attr( $design['themeStyle']['body']['fontSize'] ); ?>" class="small-text" />
+						<input type="text" name="site_body_line_height" value="<?php echo esc_attr( $design['themeStyle']['body']['lineHeight'] ); ?>" class="small-text" />
+						<p class="description">Tamaño (16px) y altura de línea (1.6).</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Colores base</th>
+					<td>
+						<label>Primario <input type="color" name="site_color_primary" value="<?php echo esc_attr( $primary ); ?>" /></label>
+						<label style="margin-left:12px">Texto <input type="color" name="site_color_text" value="<?php echo esc_attr( $text ); ?>" /></label>
+						<label style="margin-left:12px">Fondo <input type="color" name="site_color_background" value="<?php echo esc_attr( $background ); ?>" /></label>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Breakpoints</th>
+					<td>
+						<label>Tablet <input type="number" min="240" max="2000" name="site_tablet_bp" value="<?php echo esc_attr( $design['site']['tabletBreakpoint'] ); ?>" class="small-text" /> px</label>
+						<label style="margin-left:12px">Móvil <input type="number" min="240" max="2000" name="site_mobile_bp" value="<?php echo esc_attr( $design['site']['mobileBreakpoint'] ); ?>" class="small-text" /> px</label>
+						<p class="description">Se sincronizan con la opción de Breakpoints y el CSS generado.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="site-global-css">CSS global</label></th>
+					<td>
+						<textarea id="site-global-css" name="site_global_css" rows="12" class="large-text code" spellcheck="false" placeholder=":root { --mi-token: #4f46e5; }"><?php echo esc_textarea( $design['site']['globalCss'] ); ?></textarea>
+						<p class="description">Se inyecta al final del CSS base del editor y del frontend. No incluyas etiquetas &lt;style&gt;.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="site-global-js-head">JavaScript global en &lt;head&gt;</label></th>
+					<td>
+						<textarea id="site-global-js-head" name="site_global_js_head" rows="8" class="large-text code" spellcheck="false" placeholder="window.miConfig = { modo: 'produccion' };"><?php echo esc_textarea( $design['site']['globalJsHead'] ?? '' ); ?></textarea>
+						<p class="description">Se imprime dentro de una etiqueta &lt;script&gt; en el &lt;head&gt; del frontend. No incluyas etiquetas &lt;script&gt;.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="site-global-js-body">JavaScript global antes de &lt;/body&gt;</label></th>
+					<td>
+						<textarea id="site-global-js-body" name="site_global_js_body" rows="8" class="large-text code" spellcheck="false" placeholder="document.addEventListener('DOMContentLoaded', function () { /* ... */ });"><?php echo esc_textarea( $design['site']['globalJsBody'] ?? '' ); ?></textarea>
+						<p class="description">Se imprime antes de &lt;/body&gt;. Solo los usuarios con permiso de edición de tema pueden modificarlo; se ejecuta para todos los visitantes.</p>
+					</td>
+				</tr>
+				<?php $transition = isset( $design['site']['pageTransition'] ) ? $design['site']['pageTransition'] : array( 'enabled' => false, 'style' => 'fade', 'duration' => 500, 'entry' => true, 'exit' => true ); ?>
+				<tr>
+					<th scope="row">Transiciones de página</th>
+					<td>
+						<p><label><input type="checkbox" name="site_transition_enabled" value="1" <?php checked( ! empty( $transition['enabled'] ) ); ?> /> Activar transiciones entre páginas</label></p>
+						<p>
+							<label>Estilo
+								<select name="site_transition_style">
+									<?php foreach ( array( 'fade' => 'Fundido', 'slide' => 'Deslizar', 'scale' => 'Escalar', 'blur' => 'Desenfoque', 'wipe' => 'Barrido' ) as $style_value => $style_label ) : ?>
+										<option value="<?php echo esc_attr( $style_value ); ?>" <?php selected( $transition['style'] ?? 'fade', $style_value ); ?>><?php echo esc_html( $style_label ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</label>
+							<label style="margin-left:12px">Duración
+								<input type="number" min="100" max="3000" step="50" name="site_transition_duration" value="<?php echo esc_attr( $transition['duration'] ?? 500 ); ?>" class="small-text" /> ms
+							</label>
+						</p>
+						<p>
+							<label><input type="checkbox" name="site_transition_entry" value="1" <?php checked( ! isset( $transition['entry'] ) || ! empty( $transition['entry'] ) ); ?> /> Entrada</label>
+							<label style="margin-left:12px"><input type="checkbox" name="site_transition_exit" value="1" <?php checked( ! isset( $transition['exit'] ) || ! empty( $transition['exit'] ) ); ?> /> Salida</label>
+						</p>
+						<p class="description">Se aplica al navegar entre páginas del sitio. Respeta la preferencia de movimiento reducido del usuario.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Mantenimiento / Próximamente</th>
+					<td>
+						<p><label><input type="checkbox" name="site_maintenance_enabled" value="1" <?php checked( ! empty( $maintenance['enabled'] ) ); ?> /> Activar página de mantenimiento o próximamente</label></p>
+						<p>
+							<label>Modo
+								<select name="site_maintenance_mode">
+									<option value="maintenance" <?php selected( $maintenance['mode'] ?? 'maintenance', 'maintenance' ); ?>>Mantenimiento (503)</option>
+									<option value="coming_soon" <?php selected( $maintenance['mode'] ?? 'maintenance', 'coming_soon' ); ?>>Próximamente (200)</option>
+								</select>
+							</label>
+							<label style="margin-left:12px">Página
+								<select name="site_maintenance_page">
+									<option value="0">Contenido por defecto</option>
+									<?php foreach ( $maintenance_pages as $maintenance_page ) : ?>
+										<option value="<?php echo esc_attr( $maintenance_page->ID ); ?>" <?php selected( (int) ( $maintenance['pageId'] ?? 0 ), (int) $maintenance_page->ID ); ?>><?php echo esc_html( get_the_title( $maintenance_page ) ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</label>
+						</p>
+						<p><label><input type="checkbox" name="site_maintenance_exclude_admins" value="1" <?php checked( ! isset( $maintenance['excludeAdmins'] ) || ! empty( $maintenance['excludeAdmins'] ) ); ?> /> Excluir administradores</label></p>
+						<p class="description">Los visitantes verán la página seleccionada. Los administradores seguirán viendo el sitio normal si la exclusión está activa.</p>
+					</td>
+				</tr>
+			</table>
+			<?php submit_button( 'Guardar ajustes del sitio' ); ?>
+		</form>
+	</div>
+	<script>
+	(function(){
+		function pick(kind){
+			var frame = wp.media({ title: 'Seleccionar ' + kind, button: { text: 'Usar imagen' }, multiple: false });
+			frame.on('select', function(){
+				var attachment = frame.state().get('selection').first().toJSON();
+				var input = document.getElementById(kind === 'logo' ? 'velocita-logo-id' : 'velocita-favicon-id');
+				var preview = document.getElementById(kind === 'logo' ? 'velocita-logo-preview' : 'velocita-favicon-preview');
+				input.value = attachment.id;
+				preview.src = attachment.url;
+				preview.style.display = 'block';
+			});
+			frame.open();
+		}
+		document.querySelectorAll('[data-vb-media]').forEach(function(button){
+			button.addEventListener('click', function(){ pick(button.getAttribute('data-vb-media')); });
+		});
+		document.querySelectorAll('[data-vb-clear]').forEach(function(button){
+			button.addEventListener('click', function(){
+				var kind = button.getAttribute('data-vb-clear');
+				document.getElementById(kind === 'logo' ? 'velocita-logo-id' : 'velocita-favicon-id').value = '';
+				var preview = document.getElementById(kind === 'logo' ? 'velocita-logo-preview' : 'velocita-favicon-preview');
+				preview.src = '';
+				preview.style.display = 'none';
+			});
+		});
+	})();
+	</script>
+	<?php
+}
+

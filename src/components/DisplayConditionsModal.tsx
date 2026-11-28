@@ -19,6 +19,7 @@ interface DisplayConditionsModalProps {
 export const RULE_OPTIONS = [
   { group: 'General', items: [
     { value: 'entire_site', label: 'Toda la Web (Global)' },
+    { value: 'search', label: 'Resultados de Búsqueda' },
     { value: '404', label: 'Página de Error 404' },
   ]},
   { group: 'Singulares / Páginas Individuales', items: [
@@ -28,6 +29,8 @@ export const RULE_OPTIONS = [
   ]},
   { group: 'Archivos', items: [
     { value: 'archive:post', label: 'Página de Blog / Entradas' },
+    { value: 'archive:category', label: 'Categorías' },
+    { value: 'archive:post_tag', label: 'Etiquetas' },
     { value: 'archive:product', label: 'Página de Tienda WooCommerce' },
     { value: 'archive:product_cat', label: 'Categorías de Producto WooCommerce' },
     { value: 'archive:product_tag', label: 'Etiquetas de Producto WooCommerce' },
@@ -38,6 +41,43 @@ export const RULE_OPTIONS = [
     { value: 'page:account', label: 'Página Mi Cuenta' },
   ]},
 ];
+
+function buildRuleOptions() {
+  const groups = RULE_OPTIONS.map((group) => ({ ...group, items: [...group.items] }));
+  const config = typeof window !== 'undefined' ? (window as any).velocita_wp_config : null;
+  const postTypes: Array<{ name: string; label: string }> = Array.isArray(config?.theme_archives?.post_types)
+    ? config.theme_archives.post_types
+    : [];
+  const taxonomies: Array<{ name: string; label: string }> = Array.isArray(config?.theme_archives?.taxonomies)
+    ? config.theme_archives.taxonomies
+    : [];
+
+  const singularGroup = groups.find((group) => group.group.startsWith('Singulares'));
+  const archiveGroup = groups.find((group) => group.group === 'Archivos');
+  if (singularGroup) {
+    for (const type of postTypes) {
+      const value = `singular:${type.name}`;
+      if (!singularGroup.items.some((item) => item.value === value)) {
+        singularGroup.items.push({ value, label: type.label });
+      }
+    }
+  }
+  if (archiveGroup) {
+    for (const type of postTypes) {
+      const value = `archive:post_type:${type.name}`;
+      if (!archiveGroup.items.some((item) => item.value === value)) {
+        archiveGroup.items.push({ value, label: `Archivo: ${type.label}` });
+      }
+    }
+    for (const taxonomy of taxonomies) {
+      const value = `archive:taxonomy:${taxonomy.name}`;
+      if (!archiveGroup.items.some((item) => item.value === value)) {
+        archiveGroup.items.push({ value, label: `Taxonomía: ${taxonomy.label}` });
+      }
+    }
+  }
+  return groups;
+}
 
 export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
   isOpen,
@@ -51,6 +91,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
   const [conditions, setConditions] = useState<DisplayConditionRule[]>(initialConditions);
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
+  const ruleOptions = buildRuleOptions();
 
   useEffect(() => {
     setTemplateType(initialType);
@@ -90,8 +131,9 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
       }
 
       // Call WP AJAX to save layout meta if in WP environment
-      const wpApiSettings = (window as any).velocitaData;
-      if (wpApiSettings && wpApiSettings.ajaxUrl) {
+      const wpApiSettings = (window as any).velocitaData || (window as any).velocita_wp_config;
+      const ajaxUrl = wpApiSettings && (wpApiSettings.ajax_url || wpApiSettings.ajaxUrl);
+      if (wpApiSettings && ajaxUrl) {
         const formData = new FormData();
         formData.append('action', 'velocita_save_layout_conditions');
         formData.append('nonce', wpApiSettings.nonce || '');
@@ -99,7 +141,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
         formData.append('template_type', templateType);
         formData.append('conditions', JSON.stringify(conditions));
 
-        const res = await fetch(wpApiSettings.ajaxUrl, {
+        const res = await fetch(ajaxUrl, {
           method: 'POST',
           body: formData,
         });
@@ -160,7 +202,13 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
                 { value: 'header', label: 'Cabecera (Header)' },
                 { value: 'footer', label: 'Pie de Página (Footer)' },
                 { value: 'single', label: 'Entrada Individual' },
+                { value: 'single_product', label: 'Producto Individual' },
                 { value: 'archive', label: 'Página de Archivo' },
+                { value: 'shop', label: 'Tienda WooCommerce' },
+                { value: 'cart', label: 'Carrito' },
+                { value: 'checkout', label: 'Checkout' },
+                { value: 'account', label: 'Mi Cuenta' },
+                { value: 'search', label: 'Resultados de Búsqueda' },
                 { value: '404', label: 'Página Error 404' },
                 { value: 'popup', label: 'Popup Modal' },
               ].map((item) => (
@@ -232,7 +280,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
                       }
                       className="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                     >
-                      {RULE_OPTIONS.map((grp) => (
+                      {ruleOptions.map((grp) => (
                         <optgroup key={grp.group} label={grp.group}>
                           {grp.items.map((opt) => (
                             <option key={opt.value} value={opt.value}>

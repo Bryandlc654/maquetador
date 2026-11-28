@@ -1,128 +1,500 @@
-import React, { useState, useEffect } from "react";
-import { X, Plus, Trash2, FolderOpen } from "lucide-react";
-import { PageElement } from "../types";
-import { generateId } from "../data";
+import React, { useMemo, useRef, useState } from "react";
+import {
+  Copy,
+  Download,
+  Eye,
+  FolderOpen,
+  Layers,
+  Link2,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
+import type { PageElement, SavedTemplate, TemplateKind } from "../types";
+import { buildInlineStyle } from "../utils/styleBuilder";
+import {
+  resolveTemplateElements,
+  useTemplatesStore,
+} from "../store/templatesStore";
 
-interface SavedTemplate {
-  id: string;
-  name: string;
-  elements: PageElement[];
-  createdAt: string;
-}
-
-const STORAGE_KEY = "velocita-saved-templates";
-
+/** Compatibilidad: guarda una plantilla de elemento desde el menu contextual. */
 export function useSavedTemplates() {
-  const isWP = !!(typeof window !== "undefined" && (window as any).velocita_wp_config);
-  const [templates, setTemplates] = useState<SavedTemplate[]>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [];
-    } catch { return []; }
-  });
-  const [loaded, setLoaded] = useState(false);
+  const templates = useTemplatesStore((state) => state.templates);
+  const saveTemplate = useTemplatesStore((state) => state.saveTemplate);
+  const deleteTemplate = useTemplatesStore((state) => state.deleteTemplate);
+  const renameTemplate = useTemplatesStore((state) => state.updateTemplate);
 
-  // Sync from WordPress CPT
-  useEffect(() => {
-    if (!isWP) { setLoaded(true); return; }
-    const wpConfig = (window as any).velocita_wp_config;
-    const formData = new FormData();
-    formData.append("action", "velocita_list_templates");
-    formData.append("nonce", wpConfig.nonce);
-    fetch(wpConfig.ajax_url, { method: "POST", body: formData })
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.data?.templates)) {
-          setTemplates(data.data.templates);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.data.templates));
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoaded(true));
-  }, [isWP]);
-
-  useEffect(() => {
-    if (!isWP) localStorage.setItem(STORAGE_KEY, JSON.stringify(templates));
-  }, [templates, isWP]);
-
-  const saveTemplate = async (name: string, elements: PageElement[]) => {
-    if (isWP) {
-      const wpConfig = (window as any).velocita_wp_config;
-      const formData = new FormData();
-      formData.append("action", "velocita_save_template");
-      formData.append("nonce", wpConfig.nonce);
-      formData.append("name", name);
-      formData.append("elements", JSON.stringify(elements));
-      try {
-        const res = await fetch(wpConfig.ajax_url, { method: "POST", body: formData });
-        const data = await res.json();
-        if (data.success) {
-          const tmpl: SavedTemplate = { id: data.data.id, name: data.data.name, elements: JSON.parse(JSON.stringify(elements)), createdAt: new Date().toISOString() };
-          setTemplates([tmpl, ...templates]);
-          return tmpl;
-        }
-      } catch {}
-    }
-    const tmpl: SavedTemplate = { id: generateId(), name: name || "Plantilla sin nombre", elements: JSON.parse(JSON.stringify(elements)), createdAt: new Date().toISOString() };
-    setTemplates([tmpl, ...templates]);
-    return tmpl;
+  return {
+    templates,
+    saveTemplate: (name: string, elements: PageElement[]) =>
+      saveTemplate({ name, elements, kind: elements.length > 1 ? "section" : "element" }),
+    deleteTemplate,
+    renameTemplate: (id: string, name: string) => renameTemplate(id, { name }),
   };
-
-  const deleteTemplate = async (id: string) => {
-    if (isWP) {
-      const wpConfig = (window as any).velocita_wp_config;
-      const formData = new FormData();
-      formData.append("action", "velocita_delete_template");
-      formData.append("nonce", wpConfig.nonce);
-      formData.append("id", id);
-      try { await fetch(wpConfig.ajax_url, { method: "POST", body: formData }); } catch {}
-    }
-    setTemplates(templates.filter((t) => t.id !== id));
-  };
-
-  const renameTemplate = (id: string, name: string) => {
-    setTemplates(templates.map((t) => t.id === id ? { ...t, name } : t));
-  };
-
-  return { templates, saveTemplate, deleteTemplate, renameTemplate };
 }
 
-export function SavedTemplatesPanel({ onClose, onInsert }: { onClose: () => void; onInsert: (elements: PageElement[]) => void }) {
-  const { templates, saveTemplate, deleteTemplate } = useSavedTemplates();
-  const [newName, setNewName] = useState("");
+function PreviewElement({ element, depth = 0 }: { element: PageElement; depth?: number }) {
+  if (!element || depth > 5) return null;
+  const style = buildInlineStyle(element.style || ({} as PageElement["style"]));
+  const children = element.children?.map((child) => (
+    <React.Fragment key={child.id}>
+      <PreviewElement element={child} depth={depth + 1} />
+    </React.Fragment>
+  ));
+
+  switch (element.type) {
+    case "section":
+    case "container":
+      return (
+        <div style={{ ...style, padding: style.padding || "8px", minHeight: "20px" }}>
+          {children?.length ? children : <div style={{ height: "24px", background: "#f1f5f9", borderRadius: "4px" }} />}
+        </div>
+      );
+    case "heading":
+      return <div style={{ ...style, fontSize: (element.style?.fontSize as string) || "20px", fontWeight: 700 }}>{element.content.text || "Titulo"}</div>;
+    case "paragraph":
+      return <p style={{ ...style, margin: 0, fontSize: (element.style?.fontSize as string) || "13px" }}>{element.content.text || "Parrafo"}</p>;
+    case "button":
+      return (
+        <span style={{ display: "inline-block", padding: "6px 12px", background: (element.style?.backgroundColor as string) || "#4f46e5", color: "#fff", borderRadius: "6px", fontSize: "11px" }}>
+          {element.content.label || "Boton"}
+        </span>
+      );
+    case "image":
+    case "image_slider":
+      return <img src={element.content.url || "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=400"} alt="" style={{ width: "100%", maxHeight: "120px", objectFit: "cover", borderRadius: "6px" }} />;
+    default:
+      return (
+        <div style={{ ...style, border: "1px dashed #e2e8f0", borderRadius: "4px", padding: "6px", fontSize: "9px", color: "#64748b", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
+          {element.content.text || element.content.label || element.type.replace(/_/g, " ")}
+        </div>
+      );
+  }
+}
+
+function TemplatePreview({ template, large = false }: { template: SavedTemplate; large?: boolean }) {
+  const elements = template.elements.slice(0, 6);
+  return (
+    <div
+      style={{
+        background: "#f8fafc",
+        border: "1px solid #e2e8f0",
+        borderRadius: large ? "12px" : "8px",
+        padding: large ? "16px" : "6px",
+        maxHeight: large ? "62vh" : "110px",
+        overflow: "hidden",
+        height: large ? undefined : "110px",
+      }}
+    >
+      {elements.map((element) => (
+        <React.Fragment key={element.id}>
+          <PreviewElement element={element} />
+        </React.Fragment>
+      ))}
+      {template.elements.length > 6 && (
+        <div style={{ fontSize: "9px", color: "#94a3b8", marginTop: "4px" }}>
+          +{template.elements.length - 6} bloque(s)
+        </div>
+      )}
+    </div>
+  );
+}
+
+const FIELD_CLASS =
+  "w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500";
+const LABEL_CLASS =
+  "block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1";
+
+const KIND_LABELS: Record<TemplateKind, string> = {
+  page: "Página completa",
+  section: "Sección",
+  element: "Elemento",
+};
+
+export function SavedTemplatesPanel({
+  onClose,
+  onInsert,
+  pageElements = [],
+  selection = [],
+  onInsertLinked,
+  onEditTemplate,
+  onExportKit,
+  onImportKit,
+  canExport = true,
+}: {
+  onClose: () => void;
+  onInsert: (elements: PageElement[]) => void;
+  pageElements?: PageElement[];
+  selection?: PageElement[];
+  onInsertLinked?: (template: SavedTemplate) => void;
+  onEditTemplate?: (templateId: string) => void;
+  onExportKit?: () => void;
+  onImportKit?: (file: File) => void;
+  canExport?: boolean;
+}) {
+  const templates = useTemplatesStore((state) => state.templates);
+  const saveTemplate = useTemplatesStore((state) => state.saveTemplate);
+  const deleteTemplate = useTemplatesStore((state) => state.deleteTemplate);
+
+  const [search, setSearch] = useState("");
+  const [kindFilter, setKindFilter] = useState<"all" | TemplateKind>("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [preview, setPreview] = useState<SavedTemplate | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveKind, setSaveKind] = useState<TemplateKind>("section");
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("");
+  const [tags, setTags] = useState("");
+  const [description, setDescription] = useState("");
+  const importRef = useRef<HTMLInputElement>(null);
+
+  const categories = useMemo(
+    () => Array.from(new Set(templates.map((template) => template.category || "").filter(Boolean))).sort(),
+    [templates],
+  );
+
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return templates.filter((template) => {
+      if (kindFilter !== "all" && template.kind !== kindFilter) return false;
+      if (categoryFilter !== "all" && (template.category || "") !== categoryFilter) return false;
+      if (!term) return true;
+      return (
+        template.name.toLowerCase().includes(term) ||
+        (template.description || "").toLowerCase().includes(term) ||
+        (template.tags || []).join(" ").toLowerCase().includes(term)
+      );
+    });
+  }, [templates, search, kindFilter, categoryFilter]);
+
+  const saveElements = saveKind === "page" ? pageElements : selection;
+  const canSave = saveElements.length > 0 && name.trim().length > 0;
+
+  const handleSave = async () => {
+    if (!canSave) return;
+    setSaving(true);
+    await saveTemplate({
+      name: name.trim(),
+      elements: saveElements,
+      kind: saveKind,
+      category,
+      tags,
+      description,
+    });
+    setSaving(false);
+    setName("");
+    setTags("");
+    setDescription("");
+  };
+
+  const handleExportTemplate = (template: SavedTemplate) => {
+    const blob = new Blob(
+      [JSON.stringify({ format: "velocita-template", version: 1, template }, null, 2)],
+      { type: "application/json" },
+    );
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `velocita-${template.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportTemplates = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const incoming: any[] = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed.templates)
+          ? parsed.templates
+          : parsed.template
+            ? [parsed.template]
+            : [];
+      for (const item of incoming) {
+        const template = item.template || item;
+        if (!template || !Array.isArray(template.elements)) continue;
+        await saveTemplate({
+          name: template.name || "Plantilla importada",
+          elements: template.elements,
+          kind: template.kind || "section",
+          category: template.category || "",
+          tags: template.tags || [],
+          description: template.description || "",
+        });
+      }
+    } catch {
+      window.alert("No se pudo importar el archivo de plantillas.");
+    }
+  };
 
   return (
-    <div className="fixed inset-0 z-40 bg-black/30 flex items-center justify-center" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-96 max-h-[70vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-4 h-10 border-b border-slate-100 bg-slate-50 shrink-0">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 pt-12"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div className="flex max-h-[84vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-3">
           <div className="flex items-center space-x-2">
-            <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
-            <span className="text-xs font-semibold text-slate-700">Plantillas guardadas</span>
-          </div>
-          <button onClick={onClose} className="p-1 rounded hover:bg-slate-200 text-slate-400 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
-        </div>
-        <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
-          {templates.length === 0 ? (
-            <div className="text-xs text-slate-400 text-center py-8">
-              No hay plantillas guardadas.<br />
-              Guarda secciones o elementos desde el menu contextual.
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600">
+              <FolderOpen className="h-4 w-4" />
             </div>
-          ) : (
-            templates.map((t) => (
-              <div key={t.id} className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-slate-50 group border border-slate-100">
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-medium text-slate-700 truncate">{t.name}</div>
-                  <div className="text-[9px] text-slate-400">{t.elements.length} elemento{t.elements.length !== 1 ? "s" : ""} &bull; {new Date(t.createdAt).toLocaleDateString()}</div>
+            <div>
+              <h2 className="text-sm font-bold text-slate-800">Biblioteca de plantillas</h2>
+              <p className="text-[10px] text-slate-500">
+                Páginas, secciones y elementos. Inserta una copia o una plantilla enlazada.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={onExportKit} className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">
+              <Download className="h-3 w-3" /> Kit
+            </button>
+            <button type="button" onClick={() => importRef.current?.click()} className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">
+              <Upload className="h-3 w-3" /> Importar
+            </button>
+            <input
+              ref={importRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void handleImportTemplates(file);
+                event.target.value = "";
+              }}
+            />
+            <button type="button" onClick={onClose} className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_1fr]">
+          <div className="flex flex-col border-r border-slate-100">
+            <div className="space-y-2 border-b border-slate-100 p-3">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Guardar como plantilla</div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label className={LABEL_CLASS}>Tipo</label>
+                  <select value={saveKind} onChange={(event) => setSaveKind(event.target.value as TemplateKind)} className={FIELD_CLASS}>
+                    <option value="section">Sección</option>
+                    <option value="element">Elemento</option>
+                    <option value="page">Página completa</option>
+                  </select>
                 </div>
-                <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100">
-                  <button onClick={() => { onInsert(t.elements); onClose(); }} className="px-2 py-0.5 text-[10px] bg-indigo-500 text-white rounded hover:bg-indigo-600 cursor-pointer">Insertar</button>
-                  <button onClick={() => deleteTemplate(t.id)} className="p-1 rounded text-slate-400 hover:text-red-500 cursor-pointer"><Trash2 className="w-3 h-3" /></button>
+                <div>
+                  <label className={LABEL_CLASS}>Categoría</label>
+                  <input value={category} onChange={(event) => setCategory(event.target.value)} className={FIELD_CLASS} placeholder="Hero, CTA..." />
                 </div>
               </div>
-            ))
-          )}
+              <div>
+                <label className={LABEL_CLASS}>Nombre</label>
+                <input value={name} onChange={(event) => setName(event.target.value)} className={FIELD_CLASS} placeholder="Nombre de la plantilla" />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Etiquetas (coma)</label>
+                <input value={tags} onChange={(event) => setTags(event.target.value)} className={FIELD_CLASS} placeholder="hero, oscuro, landing" />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Descripción</label>
+                <textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={2} className={`${FIELD_CLASS} resize-none`} />
+              </div>
+              <p className="text-[9px] text-slate-400">
+                {saveKind === "page"
+                  ? `${pageElements.length} bloque(s) de la página actual.`
+                  : `${selection.length} elemento(s) seleccionado(s) en el canvas.`}
+              </p>
+              <button
+                type="button"
+                onClick={() => void handleSave()}
+                disabled={!canSave || saving}
+                className="flex w-full items-center justify-center gap-1 rounded-lg bg-indigo-600 px-2 py-2 text-[10px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
+              >
+                <Plus className="h-3 w-3" />
+                {saving ? "Guardando..." : "Guardar plantilla"}
+              </button>
+            </div>
+
+            <div className="space-y-1.5 p-3">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />
+                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar..." className={`${FIELD_CLASS} pl-7`} />
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <select value={kindFilter} onChange={(event) => setKindFilter(event.target.value as typeof kindFilter)} className={FIELD_CLASS}>
+                  <option value="all">Todos los tipos</option>
+                  <option value="page">Páginas</option>
+                  <option value="section">Secciones</option>
+                  <option value="element">Elementos</option>
+                </select>
+                <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className={FIELD_CLASS}>
+                  <option value="all">Todas</option>
+                  {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+                </select>
+              </div>
+              <p className="text-[9px] text-slate-400">{filtered.length} de {templates.length} plantilla(s)</p>
+            </div>
+          </div>
+
+          <div className="min-h-0 overflow-y-auto p-4">
+            {filtered.length === 0 ? (
+              <div className="flex h-full flex-col items-center justify-center py-16 text-center text-[11px] text-slate-400">
+                <Layers className="mb-2 h-8 w-8 text-slate-300" />
+                No hay plantillas con estos filtros.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {filtered.map((template) => (
+                  <div key={template.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                    <button type="button" onClick={() => setPreview(template)} className="block w-full text-left">
+                      <TemplatePreview template={template} />
+                    </button>
+                    <div className="space-y-1.5 p-2.5">
+                      <div className="flex items-start justify-between gap-1">
+                        <div className="min-w-0">
+                          <div className="truncate text-[12px] font-semibold text-slate-800">{template.name}</div>
+                          <div className="text-[9px] text-slate-400">
+                            {KIND_LABELS[template.kind || "section"]}
+                            {template.category ? ` · ${template.category}` : ""}
+                          </div>
+                        </div>
+                        <button type="button" onClick={() => setPreview(template)} className="rounded p-1 text-slate-400 hover:text-indigo-600" title="Vista previa">
+                          <Eye className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      {template.tags?.length ? (
+                        <div className="flex flex-wrap gap-1">
+                          {template.tags.map((tag) => (
+                            <span key={tag} className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[8px] text-slate-500">#{tag}</span>
+                          ))}
+                        </div>
+                      ) : null}
+                      <div className="flex flex-wrap items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onInsert(resolveTemplateElements(template));
+                            onClose();
+                          }}
+                          className="flex items-center gap-1 rounded-lg bg-indigo-600 px-2 py-1 text-[9px] font-semibold text-white hover:bg-indigo-700"
+                        >
+                          <Copy className="h-3 w-3" /> Insertar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onInsertLinked?.(template);
+                            onClose();
+                          }}
+                          className="flex items-center gap-1 rounded-lg border border-indigo-200 px-2 py-1 text-[9px] font-semibold text-indigo-700 hover:bg-indigo-50"
+                          title="Insertar plantilla enlazada"
+                        >
+                          <Link2 className="h-3 w-3" /> Enlazar
+                        </button>
+                        <button type="button" onClick={() => onEditTemplate?.(template.id)} className="rounded-lg border border-slate-200 p-1 text-slate-500 hover:border-indigo-300 hover:text-indigo-600" title="Editar original">
+                          <Pencil className="h-3 w-3" />
+                        </button>
+                        {canExport && (
+                          <button type="button" onClick={() => handleExportTemplate(template)} className="rounded-lg border border-slate-200 p-1 text-slate-500 hover:border-indigo-300 hover:text-indigo-600" title="Exportar JSON">
+                            <Download className="h-3 w-3" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm(`Eliminar la plantilla "${template.name}"?`)) void deleteTemplate(template.id);
+                          }}
+                          className="rounded-lg border border-slate-200 p-1 text-slate-400 hover:border-red-200 hover:text-red-500"
+                          title="Eliminar"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-2.5">
+          <div className="flex items-center gap-1">
+            {onExportKit && (
+              <button type="button" onClick={onExportKit} className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800">
+                Exportar kit completo
+              </button>
+            )}
+            {onImportKit && (
+              <label className="cursor-pointer text-[10px] font-semibold text-slate-500 hover:text-slate-700">
+                Importar kit
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) onImportKit(file);
+                    event.target.value = "";
+                  }}
+                />
+              </label>
+            )}
+          </div>
+          <button type="button" onClick={onClose} className="rounded-lg bg-slate-900 px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">
+            Listo
+          </button>
         </div>
       </div>
+
+      {preview && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 p-4" onClick={(event) => { if (event.target === event.currentTarget) setPreview(null); }}>
+          <div className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
+              <div>
+                <div className="text-[12px] font-bold text-slate-800">{preview.name}</div>
+                <div className="text-[9px] text-slate-400">{KIND_LABELS[preview.kind || "section"]} · {preview.elements.length} bloque(s)</div>
+              </div>
+              <button type="button" onClick={() => setPreview(null)} className="rounded p-1 text-slate-400 hover:bg-slate-100">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="overflow-y-auto p-4">
+              <TemplatePreview template={preview} large />
+            </div>
+            <div className="flex items-center justify-end gap-1 border-t border-slate-100 bg-slate-50 px-4 py-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onInsert(resolveTemplateElements(preview));
+                  setPreview(null);
+                  onClose();
+                }}
+                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-indigo-700"
+              >
+                Insertar copia
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onInsertLinked?.(preview);
+                  setPreview(null);
+                  onClose();
+                }}
+                className="rounded-lg border border-indigo-200 px-3 py-1.5 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-50"
+              >
+                Insertar enlazada
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

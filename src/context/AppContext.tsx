@@ -1,13 +1,32 @@
-import React, { createContext, useContext, useReducer, useMemo, useCallback, useRef, useEffect, type ReactNode } from "react";
+import React, { createContext, useContext, useMemo, useCallback, useRef, useEffect, type ReactNode } from "react";
 import { PageElement, ElementType, WPAdminWidget, CURRENT_SCHEMA_VERSION } from "../types";
-import { pagesReducer, type PagesState, type PagesAction } from "../reducers/pagesReducer";
-import { editorReducer, type EditorState, type EditorAction, updateElementRecursive, deleteElementRecursive } from "../reducers/editorReducer";
+import { type PagesState, type PagesAction } from "../state/pages";
+import { type EditorState, type EditorAction, updateElementRecursive, deleteElementRecursive } from "../state/editor";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { generateId, defaultStyles, startingDemoElements, initialDashboardWidgets } from "../data";
 import { getDefaultStyle } from "../utils/styleBuilder";
 import { migrateElements } from "../utils/migrations";
 
+import { useSelectionStore } from "../store/selectionStore";
+import { useCanvasStore } from "../store/canvasStore";
+import { useHistoryStore } from "../store/historyStore";
+import { useUIStore } from "../store/uiStore";
+import { usePagesStore } from "../store/pagesStore";
+import { SnapshotCommand } from "../core/commands/SnapshotCommand";
+
 const MAX_HISTORY = 50;
+
+function findElementById(list: PageElement[], id: string): PageElement | undefined {
+  for (const el of list) {
+    if (el.id === id) return el;
+    if (el.children) {
+      const found = findElementById(el.children, id);
+      if (found) return found;
+    }
+  }
+  return undefined;
+}
+
 
 interface WPPageData {
   id: string;
@@ -19,16 +38,26 @@ interface WPPageData {
   permalink?: string;
   template_type?: string;
   template_conditions?: Array<{ type: string; rule: string; label: string }>;
+  layout?: "default" | "canvas" | "full_width";
+  hideTitle?: boolean;
+  pageTemplate?: string;
+  featuredImageId?: number;
+  featuredImageUrl?: string;
+  popup_triggers?: Record<string, any>;
+  popup_enabled?: boolean;
+  customCss?: string;
+  customJsHead?: string;
+  customJsBody?: string;
 }
 
 function getInitialPages(): PagesState {
   const isWP = typeof window !== "undefined" && (window as any).velocita_wp_config !== undefined;
-
   if (isWP) {
     const wpConfig = (window as any).velocita_wp_config;
     const pages: PagesState["pages"] = wpConfig.saved_pages.map((p: WPPageData) => {
-      let elements = Array.isArray(p.elements) ? p.elements : startingDemoElements;
-
+      // Never inject demo content into a real WordPress page: invalid or
+      // missing JSON must simply start empty.
+      let elements = Array.isArray(p.elements) ? p.elements : [];
       const isNewPage = p.id.startsWith("page-") || p.id === "default-home";
       if (isNewPage && elements.length === 0) {
         try {
@@ -37,34 +66,39 @@ function getInitialPages(): PagesState {
             const parsed = JSON.parse(backup);
             if (Array.isArray(parsed) && parsed.length > 0) {
               elements = parsed;
-              console.debug(`[Velocita] Elementos restaurados desde localStorage para ${p.id}`);
             }
           }
         } catch { /* ignore parse errors */ }
       }
-
       return {
         id: p.id,
         title: p.title,
         slug: p.slug,
-        status: (p.status || "publish") as "publish" | "draft",
+        status: (p.status || "publish") as "publish" | "draft" | "private" | "pending",
         type: p.type || "page",
         elements: migrateElements(elements),
         permalink: p.permalink || "",
         template_type: p.template_type,
         template_conditions: p.template_conditions,
+        layout: p.layout || "default",
+        hideTitle: !!p.hideTitle,
+        pageTemplate: p.pageTemplate || "default",
+        featuredImageId: p.featuredImageId || 0,
+        featuredImageUrl: p.featuredImageUrl || "",
+        popup_triggers: p.popup_triggers,
+        popup_enabled: p.popup_enabled,
+        customCss: p.customCss || "",
+        customJsHead: p.customJsHead || "",
+        customJsBody: p.customJsBody || "",
       };
     });
-
     const params = new URLSearchParams(window.location.search);
     const urlPostId = params.get("velocita_post_id");
     const activeId = urlPostId && pages.some((p) => String(p.id) === String(urlPostId))
       ? String(urlPostId)
       : pages[0]?.id || "page-home";
-
     return { pages, activePageId: activeId };
   }
-
   return {
     pages: [
       {
@@ -75,6 +109,11 @@ function getInitialPages(): PagesState {
         type: "page",
         elements: migrateElements(startingDemoElements),
         permalink: "https://ejemplo.com/inicio",
+        layout: "default",
+        hideTitle: false,
+        pageTemplate: "default",
+        featuredImageId: 0,
+        featuredImageUrl: "",
       },
       {
         id: "page-about",
@@ -119,6 +158,11 @@ function getInitialPages(): PagesState {
           },
         ]),
         permalink: "https://ejemplo.com/sobre-nosotros",
+        layout: "default",
+        hideTitle: false,
+        pageTemplate: "default",
+        featuredImageId: 0,
+        featuredImageUrl: "",
       },
     ],
     activePageId: "page-home",
@@ -144,7 +188,7 @@ interface AppContextValue {
   setDashboardWidgets: React.Dispatch<React.SetStateAction<WPAdminWidget[]>>;
   wpMetaSimulation: WPMeta;
   setWpMetaSimulation: React.Dispatch<React.SetStateAction<WPMeta>>;
-  pushHistory: (elements: PageElement[]) => void;
+  pushHistory: (elements?: PageElement[]) => void;
   undo: () => void;
   redo: () => void;
   canUndo: boolean;
@@ -161,28 +205,15 @@ export function useAppContext(): AppContextValue {
   return ctx;
 }
 
-const isWP = typeof window !== "undefined" && (window as any).velocita_wp_config !== undefined;
-
 export function AppProvider({ children }: { children: ReactNode }) {
   const initialPages = useMemo(() => getInitialPages(), []);
 
-  const [pagesState, pagesDispatch] = useReducer(
-    pagesReducer,
-    initialPages
-  );
-
-  const [editorState, editorDispatch] = useReducer(editorReducer, {
-    activeElement: null,
-    device: "desktop",
-    activeTab: "editor",
-    isGeneratingAI: false,
-    aiReportMessage: null,
-    showKeyAlert: false,
-    isSaving: false,
-    saveStatus: null,
-    historyPast: [],
-    historyFuture: [],
-  });
+  // Zustand stores
+  const selection = useSelectionStore();
+  const canvas = useCanvasStore();
+  const history = useHistoryStore();
+  const ui = useUIStore();
+  const pagesStore = usePagesStore();
 
   const [dashboardWidgets, setDashboardWidgets] = useLocalStorage<WPAdminWidget[]>(
     "velocita-widgets",
@@ -200,75 +231,142 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   );
 
-  const activeElements = useMemo(() => {
-    const activePage = pagesState.pages.find((p) => p.id === pagesState.activePageId);
-    return activePage ? activePage.elements : [];
-  }, [pagesState.pages, pagesState.activePageId]);
+  // Initialize pages once
+  useEffect(() => {
+    if (pagesStore.pages.length === 0) {
+      pagesStore.setPages(initialPages.pages);
+      pagesStore.setActivePage(initialPages.activePageId);
+      const active = initialPages.pages.find(p => p.id === initialPages.activePageId);
+      if (active) canvas.setElements(active.elements);
+    }
+  }, []);
+
+  // Sync back elements to pagesStore when canvas changes. Empty canvases are
+  // meaningful (a page can be cleared), so do not skip them.
+  useEffect(() => {
+    if (pagesStore.activePageId) {
+      pagesStore.setPageElements(pagesStore.activePageId, canvas.elements);
+    }
+  }, [canvas.elements, pagesStore.activePageId]);
+
+  // Derived state to maintain compatibility with existing consumers
+  const pagesState: PagesState = {
+    pages: pagesStore.pages.length > 0 ? pagesStore.pages : initialPages.pages,
+    activePageId: pagesStore.activePageId || initialPages.activePageId
+  };
+
+  const editorState: EditorState = {
+    activeElement: selection.activeElement
+      ? findElementById(canvas.elements, selection.activeElement.id) || null
+      : null,
+    selectedIds: selection.selectedIds,
+    device: ui.device,
+    activeTab: ui.activeTab,
+    isGeneratingAI: ui.isGeneratingAI,
+    aiReportMessage: ui.aiReportMessage,
+    showKeyAlert: ui.showKeyAlert,
+    isSaving: ui.isSaving,
+    saveStatus: ui.saveStatus,
+    isDirty: ui.isDirty,
+    historyPast: history.past,
+    historyFuture: history.future,
+  };
+
+  const activeElements = canvas.elements;
+
+  const pagesDispatch = useCallback((action: PagesAction) => {
+    const store = usePagesStore.getState();
+    switch (action.type) {
+      case "SET_PAGES": store.setPages(action.pages); break;
+      case "ADD_PAGE":
+        store.addPage(action.page);
+        canvas.setElements(action.page.elements);
+        break;
+      case "DELETE_PAGE": {
+        store.deletePage(action.pageId);
+        const activeId = usePagesStore.getState().activePageId;
+        const activePage = usePagesStore.getState().pages.find(p => p.id === activeId);
+        if (activePage) canvas.setElements(activePage.elements);
+        break;
+      }
+      case "UPDATE_PAGE": store.updatePage(action.pageId, action.updates); break;
+      case "SET_ACTIVE_PAGE": {
+        store.setActivePage(action.pageId);
+        const page = usePagesStore.getState().pages.find(p => p.id === action.pageId);
+        if (page) canvas.setElements(page.elements);
+        break;
+      }
+      case "SET_PAGE_ELEMENTS":
+        store.setPageElements(action.pageId, action.elements);
+        if (usePagesStore.getState().activePageId === action.pageId) canvas.setElements(action.elements);
+        break;
+    }
+  }, [canvas]);
+
+  const editorDispatch = useCallback((action: EditorAction) => {
+    switch (action.type) {
+      case "SELECT_ELEMENT": selection.setActiveElement(action.element); break;
+      case "UPDATE_ELEMENT": canvas.updateElement(action.id, action.updated); ui.setDirty(true); break;
+      case "DELETE_ELEMENT": canvas.deleteElement(action.id); ui.setDirty(true); break;
+      case "MOVE_ELEMENT": canvas.moveElement(action.id, action.direction); ui.setDirty(true); break;
+      case "DUPLICATE_ELEMENT": canvas.duplicateElement(action.id); ui.setDirty(true); break;
+      case "SET_DEVICE": ui.setDevice(action.device); break;
+      case "SET_TAB": ui.setActiveTab(action.tab); break;
+      case "SET_AI_GENERATING": useUIStore.setState({ isGeneratingAI: action.generating }); break;
+      case "SET_AI_REPORT": useUIStore.setState({ aiReportMessage: action.message }); break;
+      case "SET_SHOW_KEY_ALERT": useUIStore.setState({ showKeyAlert: action.show }); break;
+      case "SET_SAVING": ui.setSaving(action.saving); break;
+      case "SET_SAVE_STATUS": ui.setSaveStatus(action.status); break;
+      case "SET_DIRTY": ui.setDirty(action.dirty); break;
+      case "SET_HISTORY": 
+        useHistoryStore.setState({ past: action.past, future: action.future }); 
+        break;
+      case "UNDO": break;
+      case "REDO": break;
+    }
+  }, [selection, canvas, ui, history]);
 
   const setElementsForActivePage = useCallback(
     (newElements: PageElement[] | ((prev: PageElement[]) => PageElement[])) => {
-      const updated = typeof newElements === "function" ? newElements(activeElements) : newElements;
-      pagesDispatch({ type: "SET_PAGE_ELEMENTS", pageId: pagesState.activePageId, elements: updated });
-      editorDispatch({ type: "SET_DIRTY", dirty: true });
+      // Always read the latest tree from the store. Sequential calls inside a
+      // single tick (multi-delete, bulk insertions...) must not overwrite each
+      // other with a stale closure value.
+      const current = useCanvasStore.getState().elements;
+      const updated = typeof newElements === "function" ? newElements(current) : newElements;
+      useCanvasStore.getState().setElements(updated);
+      useUIStore.getState().setDirty(true);
     },
-    [pagesState.activePageId, activeElements, pagesDispatch, editorDispatch]
+    []
   );
 
   const pushHistory = useCallback(
-    (elements: PageElement[]) => {
-      const newPast = [...editorState.historyPast, elements].slice(-MAX_HISTORY);
-      editorDispatch({
-        type: "SET_HISTORY",
-        past: newPast,
-        future: [],
-      });
+    (_elements?: PageElement[]) => {
+      // Callers invoke pushHistory *before* mutating the tree, so the current
+      // store snapshot is the correct "before" state. Stored commands only
+      // need to remember the previous state; redo captures the after state.
+      const snapshot = useCanvasStore.getState().elements;
+      const cmd = new SnapshotCommand(snapshot);
+      history.executeCommand(cmd);
     },
-    [editorState.historyPast, editorDispatch]
+    [history]
   );
 
   const undo = useCallback(() => {
-    if (editorState.historyPast.length === 0) return;
-    const previous = editorState.historyPast[editorState.historyPast.length - 1];
-    const newPast = editorState.historyPast.slice(0, -1);
-    const newFuture = [activeElements, ...editorState.historyFuture].slice(0, MAX_HISTORY);
-
-    pagesDispatch({
-      type: "SET_PAGE_ELEMENTS",
-      pageId: pagesState.activePageId,
-      elements: previous,
-    });
-    editorDispatch({
-      type: "SET_HISTORY",
-      past: newPast,
-      future: newFuture,
-    });
-    editorDispatch({ type: "SET_DIRTY", dirty: true });
-  }, [editorState.historyPast, editorState.historyFuture, activeElements, pagesState.activePageId, pagesDispatch, editorDispatch]);
+    history.undo();
+    ui.setDirty(true);
+  }, [history, ui]);
 
   const redo = useCallback(() => {
-    if (editorState.historyFuture.length === 0) return;
-    const next = editorState.historyFuture[0];
-    const newFuture = editorState.historyFuture.slice(1);
-    const newPast = [...editorState.historyPast, activeElements].slice(-MAX_HISTORY);
+    history.redo();
+    ui.setDirty(true);
+  }, [history, ui]);
 
-    pagesDispatch({
-      type: "SET_PAGE_ELEMENTS",
-      pageId: pagesState.activePageId,
-      elements: next,
-    });
-    editorDispatch({
-      type: "SET_HISTORY",
-      past: newPast,
-      future: newFuture,
-    });
-    editorDispatch({ type: "SET_DIRTY", dirty: true });
-  }, [editorState.historyPast, editorState.historyFuture, activeElements, pagesState.activePageId, pagesDispatch, editorDispatch]);
+  const canUndo = history.past.length > 0;
+  const canRedo = history.future.length > 0;
 
   const pagesStateRef = useRef(pagesState);
   pagesStateRef.current = pagesState;
 
-  // Helper: direct synchronous localStorage write (bypasses React batching).
-  // Critical for beforeunload and manual save where we MUST persist NOW.
   const syncWriteToStorage = useCallback((state: PagesState) => {
     try {
       const serialized = JSON.stringify(state);
@@ -277,8 +375,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       console.warn("[Velocita] Error sync localStorage:", e);
     }
   }, []);
-
-  // useLayoutEffect runs synchronously after DOM mutations but before paint.
 
   React.useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -304,7 +400,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       autosaveTimerRef.current = null;
       const current = pagesStateRef.current;
       const page = current.pages.find((p) => p.id === current.activePageId);
-      if (!page) return;
+      if (!page || page.id.startsWith("component-") || page.id.startsWith("template-")) return;
 
       const snapshot = JSON.stringify(page.elements);
       if (snapshot === lastSavedSnapshotRef.current) return;
@@ -329,12 +425,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
             .then((data) => {
               if (data.success || data.success === undefined) {
                 markSaved();
-                console.debug("[Velocita] Auto-guardado REST exitoso");
-              } else {
-                console.warn("[Velocita] Auto-guardado REST falló:", data);
               }
             })
-            .catch((err) => console.warn("[Velocita] Auto-guardado REST error:", err));
+            .catch(() => {});
         } else {
           const formData = new FormData();
           formData.append("action", "velocita_autosave");
@@ -344,14 +437,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
           fetch(wpConfig.ajax_url, { method: "POST", body: formData })
             .then((r) => r.json())
             .then((data) => {
-              if (data.success) {
-                markSaved();
-                console.debug("[Velocita] Auto-guardado AJAX exitoso");
-              } else {
-                console.warn("[Velocita] Auto-guardado AJAX falló:", data.data?.message);
-              }
+              if (data.success) markSaved();
             })
-            .catch((err) => console.warn("[Velocita] Auto-guardado AJAX error:", err));
+            .catch(() => {});
         }
       }
     }, 2000);
@@ -371,12 +459,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     function handleBeforeUnload(e: BeforeUnloadEvent) {
       const hasPendingAutosave = autosaveTimerRef.current !== null;
       if (hasPendingAutosave) {
-        // Synchronously save to localStorage before the tab closes.
-        // React state setters may not flush in time, so write directly.
         const current = pagesStateRef.current;
         syncWriteToStorage(current);
-
-        // Also flush any per-page element backup
         const page = current.pages.find((p) => p.id === current.activePageId);
         if (page) {
           try {
@@ -431,7 +515,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       dashboardWidgets, wpMetaSimulation,
       pagesDispatch, editorDispatch, setDashboardWidgets, setWpMetaSimulation,
       pushHistory, undo, redo, markAsSaved, persistPages,
-      editorState.historyPast.length, editorState.historyFuture.length,
     ]
   );
 
@@ -439,4 +522,3 @@ export function AppProvider({ children }: { children: ReactNode }) {
 }
 
 export { AppContext, updateElementRecursive, deleteElementRecursive };
-

@@ -6,7 +6,10 @@
   "scripts": {
     "build:wp": "vite build --config vite.wp.config.ts",
     "build": "vite build --config vite.wp.config.ts",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "verify:principles": "node scripts/verify-principles.mjs",
+    "verify": "npm run lint && npm run verify:principles",
+    "package:wp": "npm run build:wp && node scripts/package-wp.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",
@@ -15,9 +18,11 @@
     "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "vite": "^6.2.3"
+    "vite": "^6.2.3",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@types/node": "^26.1.2",
     "typescript": "~5.8.2",
     "vite": "^6.2.3"
   }

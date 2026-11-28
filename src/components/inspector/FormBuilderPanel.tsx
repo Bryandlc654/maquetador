@@ -1,0 +1,343 @@
+import React, { useState } from "react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import type { FormField, FormFieldType, PageElement } from "../../types";
+
+const FIELD_TYPES: Array<{ value: FormFieldType; label: string }> = [
+  { value: "text", label: "Texto" },
+  { value: "email", label: "Email" },
+  { value: "tel", label: "Telefono" },
+  { value: "textarea", label: "Textarea" },
+  { value: "select", label: "Select" },
+  { value: "radio", label: "Radio" },
+  { value: "checkbox", label: "Checkbox" },
+  { value: "date", label: "Fecha" },
+  { value: "number", label: "Numero" },
+  { value: "file", label: "Archivo" },
+  { value: "hidden", label: "Hidden" },
+];
+
+const DEFAULT_LABEL: Record<FormFieldType, string> = {
+  text: "Nombre",
+  email: "Email",
+  tel: "Telefono",
+  textarea: "Mensaje",
+  select: "Asunto",
+  radio: "Opcion",
+  checkbox: "Acepto las condiciones",
+  date: "Fecha",
+  number: "Cantidad",
+  file: "Archivo",
+  hidden: "Campo oculto",
+};
+
+const inputClass =
+  "w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500";
+const labelClass =
+  "block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1";
+
+function slug(value: string, fallback: string): string {
+  return (
+    value
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "") || fallback
+  );
+}
+
+export function FormBuilderPanel({
+  element,
+  updateContent,
+}: {
+  element: PageElement;
+  updateContent: (partial: Partial<PageElement["content"]>) => void;
+}) {
+  const fields = element.content.formFields || [];
+  const steps = element.content.formSteps || [];
+  const stepCount = Math.max(
+    1,
+    ...fields.map((field) => Math.max(1, field.step || 1)),
+    steps.length || 1,
+  );
+  const [newType, setNewType] = useState<FormFieldType>("text");
+  const [showSettings, setShowSettings] = useState(false);
+
+  const setFields = (next: FormField[]) => updateContent({ formFields: next });
+  const updateField = (id: string, patch: Partial<FormField>) =>
+    setFields(fields.map((field) => (field.id === id ? { ...field, ...patch } : field)));
+
+  const addField = () => {
+    const base = DEFAULT_LABEL[newType];
+    const index = fields.length + 1;
+    const field: FormField = {
+      id: `f-${Date.now().toString(36)}`,
+      type: newType,
+      label: base,
+      name: slug(base, `campo_${index}`),
+      placeholder: "",
+      required: newType !== "hidden",
+      width: "100",
+      step: 1,
+      options: ["select", "radio"].includes(newType) ? ["Opcion 1", "Opcion 2"] : undefined,
+      accept: newType === "file" ? "image/*,.pdf" : undefined,
+    };
+    setFields([...fields, field]);
+  };
+
+  const removeField = (id: string) => setFields(fields.filter((field) => field.id !== id));
+
+  const moveField = (id: string, direction: -1 | 1) => {
+    const index = fields.findIndex((field) => field.id === id);
+    if (index === -1) return;
+    const target = index + direction;
+    if (target < 0 || target >= fields.length) return;
+    const next = [...fields];
+    const [item] = next.splice(index, 1);
+    next.splice(target, 0, item);
+    setFields(next);
+  };
+
+  const setStepCount = (count: number) => {
+    const safe = Math.max(1, Math.min(6, count));
+    const nextSteps = Array.from({ length: safe }, (_, index) => steps[index] || { title: `Paso ${index + 1}`, description: "" });
+    updateContent({
+      formSteps: nextSteps,
+      formFields: fields.map((field) => ({ ...field, step: Math.min(safe, Math.max(1, field.step || 1)) })),
+    });
+  };
+
+  const updateStep = (index: number, patch: { title?: string; description?: string }) => {
+    const next = Array.from({ length: stepCount }, (_, i) => steps[i] || { title: `Paso ${i + 1}`, description: "" });
+    next[index] = { ...next[index], ...patch };
+    updateContent({ formSteps: next });
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-[11px] font-bold text-slate-800">Constructor de formulario</h3>
+          <p className="text-[9px] text-slate-500">Campos, pasos y acciones.</p>
+        </div>
+        <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[9px] font-bold text-indigo-700">
+          {fields.length} campos
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1">
+        <select
+          value={newType}
+          onChange={(event) => setNewType(event.target.value as FormFieldType)}
+          className={inputClass}
+        >
+          {FIELD_TYPES.map((type) => (
+            <option key={type.value} value={type.value}>{type.label}</option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={addField}
+          className="flex shrink-0 items-center gap-1 rounded-lg bg-indigo-600 px-2 py-1.5 text-[10px] font-semibold text-white hover:bg-indigo-700"
+        >
+          <Plus className="h-3 w-3" /> Campo
+        </button>
+      </div>
+
+      {fields.length === 0 && (
+        <p className="rounded-lg border border-dashed border-slate-200 p-3 text-center text-[10px] text-slate-400">
+          Anade el primer campo para empezar.
+        </p>
+      )}
+
+      <div className="space-y-2">
+        {fields.map((field, index) => (
+          <div key={field.id} className="rounded-lg border border-slate-200 bg-white p-2">
+            <div className="mb-1 flex items-center justify-between gap-1">
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-slate-500">
+                {FIELD_TYPES.find((type) => type.value === field.type)?.label || field.type}
+              </span>
+              <div className="flex items-center gap-0.5">
+                <button type="button" onClick={() => moveField(field.id, -1)} disabled={index === 0} className="rounded p-0.5 text-slate-400 hover:text-indigo-600 disabled:opacity-30" title="Subir">
+                  <ArrowUp className="h-3 w-3" />
+                </button>
+                <button type="button" onClick={() => moveField(field.id, 1)} disabled={index === fields.length - 1} className="rounded p-0.5 text-slate-400 hover:text-indigo-600 disabled:opacity-30" title="Bajar">
+                  <ArrowDown className="h-3 w-3" />
+                </button>
+                <button type="button" onClick={() => removeField(field.id)} className="rounded p-0.5 text-slate-400 hover:bg-red-50 hover:text-red-500" title="Eliminar">
+                  <Trash2 className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              <div>
+                <label className={labelClass}>Etiqueta</label>
+                <input value={field.label} onChange={(event) => updateField(field.id, { label: event.target.value })} className={inputClass} />
+              </div>
+              <div>
+                <label className={labelClass}>Nombre interno</label>
+                <input value={field.name} onChange={(event) => updateField(field.id, { name: slug(event.target.value, field.id) })} className={inputClass} />
+              </div>
+              <div>
+                <label className={labelClass}>Tipo</label>
+                <select
+                  value={field.type}
+                  onChange={(event) => {
+                    const type = event.target.value as FormFieldType;
+                    updateField(field.id, {
+                      type,
+                      options: ["select", "radio"].includes(type) ? field.options || ["Opcion 1", "Opcion 2"] : field.options,
+                      accept: type === "file" ? field.accept || "image/*,.pdf" : field.accept,
+                    });
+                  }}
+                  className={inputClass}
+                >
+                  {FIELD_TYPES.map((type) => (
+                    <option key={type.value} value={type.value}>{type.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className={labelClass}>Ancho</label>
+                <select value={field.width || "100"} onChange={(event) => updateField(field.id, { width: event.target.value as FormField["width"] })} className={inputClass}>
+                  <option value="100">100%</option>
+                  <option value="50">50%</option>
+                  <option value="33">33%</option>
+                </select>
+              </div>
+              {!["hidden", "checkbox", "radio", "file"].includes(field.type) && (
+                <div className="col-span-2">
+                  <label className={labelClass}>Placeholder</label>
+                  <input value={field.placeholder || ""} onChange={(event) => updateField(field.id, { placeholder: event.target.value })} className={inputClass} />
+                </div>
+              )}
+              {field.type === "file" && (
+                <div className="col-span-2">
+                  <label className={labelClass}>Tipos aceptados (accept)</label>
+                  <input value={field.accept || ""} onChange={(event) => updateField(field.id, { accept: event.target.value })} className={inputClass} placeholder="image/*,.pdf" />
+                </div>
+              )}
+              {["select", "radio"].includes(field.type) && (
+                <div className="col-span-2">
+                  <label className={labelClass}>Opciones (una por linea)</label>
+                  <textarea
+                    value={(field.options || []).join("\n")}
+                    onChange={(event) => updateField(field.id, { options: event.target.value.split("\n").map((item) => item.trim()).filter(Boolean) })}
+                    rows={3}
+                    className={`${inputClass} resize-none font-mono`}
+                  />
+                </div>
+              )}
+              <div>
+                <label className={labelClass}>Paso</label>
+                <select value={String(field.step || 1)} onChange={(event) => updateField(field.id, { step: Number(event.target.value) })} className={inputClass}>
+                  {Array.from({ length: stepCount }, (_, i) => (
+                    <option key={i} value={String(i + 1)}>Paso {i + 1}</option>
+                  ))}
+                </select>
+              </div>
+              <label className="mt-4 flex items-center gap-1 text-[10px] text-slate-600">
+                <input type="checkbox" checked={!!field.required} onChange={(event) => updateField(field.id, { required: event.target.checked })} />
+                Obligatorio
+              </label>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pasos</span>
+          <select value={String(stepCount)} onChange={(event) => setStepCount(Number(event.target.value))} className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px]">
+            {[1, 2, 3, 4, 5, 6].map((value) => (
+              <option key={value} value={String(value)}>{value} paso(s)</option>
+            ))}
+          </select>
+        </div>
+        <div className="mt-2 space-y-1.5">
+          {Array.from({ length: stepCount }, (_, index) => {
+            const step = steps[index] || { title: `Paso ${index + 1}`, description: "" };
+            return (
+              <div key={index} className="grid grid-cols-2 gap-1.5">
+                <input value={step.title || ""} onChange={(event) => updateStep(index, { title: event.target.value })} className={inputClass} placeholder={`Titulo paso ${index + 1}`} />
+                <input value={step.description || ""} onChange={(event) => updateStep(index, { description: event.target.value })} className={inputClass} placeholder="Descripcion" />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setShowSettings((value) => !value)}
+        className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50"
+      >
+        {showSettings ? "Ocultar ajustes de envio" : "Ajustes de envio y post-envio"}
+      </button>
+
+      {showSettings && (
+        <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-2">
+          <div>
+            <label className={labelClass}>Texto del boton</label>
+            <input value={element.content.formSubmitLabel || ""} onChange={(event) => updateContent({ formSubmitLabel: event.target.value })} className={inputClass} placeholder="Enviar formulario" />
+          </div>
+          <div>
+            <label className={labelClass}>Mensaje de exito</label>
+            <input value={element.content.formSuccessMessage || ""} onChange={(event) => updateContent({ formSuccessMessage: event.target.value })} className={inputClass} />
+          </div>
+          <div className="rounded-lg border border-slate-100 p-2">
+            <label className="flex items-center gap-1 text-[10px] font-semibold text-slate-700">
+              <input
+                type="checkbox"
+                checked={element.content.formPopup?.enabled !== false}
+                onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), enabled: event.target.checked } })}
+              />
+              Mostrar popup de confirmacion
+            </label>
+            {element.content.formPopup?.enabled !== false && (
+              <div className="mt-1.5 space-y-1.5">
+                <input value={element.content.formPopup?.title || ""} onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), title: event.target.value } })} className={inputClass} placeholder="Titulo del popup" />
+                <textarea value={element.content.formPopup?.message || ""} onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), message: event.target.value } })} rows={2} className={`${inputClass} resize-none`} placeholder="Mensaje del popup" />
+              </div>
+            )}
+          </div>
+          <div className="rounded-lg border border-slate-100 p-2">
+            <label className="flex items-center gap-1 text-[10px] font-semibold text-slate-700">
+              <input
+                type="checkbox"
+                checked={element.content.formConfirmation?.enabled !== false}
+                onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), enabled: event.target.checked } })}
+              />
+              Enviar email de confirmacion al usuario
+            </label>
+            {element.content.formConfirmation?.enabled !== false && (
+              <div className="mt-1.5 space-y-1.5">
+                <input value={element.content.formConfirmation?.subject || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), subject: event.target.value } })} className={inputClass} placeholder="Asunto" />
+                <textarea value={element.content.formConfirmation?.message || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), message: event.target.value } })} rows={3} className={`${inputClass} resize-none`} placeholder="Hola {name}, gracias..." />
+                <p className="text-[8px] text-slate-400">Variables: {"{name}"}, {"{email}"}, {"{site}"}.</p>
+              </div>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <label className="flex items-center gap-1 text-[10px] text-slate-600">
+              <input type="checkbox" checked={element.content.formRecaptcha !== false} onChange={(event) => updateContent({ formRecaptcha: event.target.checked })} />
+              reCAPTCHA v3
+            </label>
+            <label className="flex items-center gap-1 text-[10px] text-slate-600">
+              <input type="checkbox" checked={element.content.formHoneypot !== false} onChange={(event) => updateContent({ formHoneypot: event.target.checked })} />
+              Honeypot
+            </label>
+          </div>
+          <div>
+            <label className={labelClass}>Tamano maximo de archivo (MB)</label>
+            <input type="number" min={1} max={25} value={element.content.formMaxFileSize || 5} onChange={(event) => updateContent({ formMaxFileSize: Number(event.target.value) })} className={inputClass} />
+          </div>
+          <p className="text-[9px] text-slate-500">
+            Email destino, webhook, redirect y CRM se configuran en la seccion CRM de abajo.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,902 @@
+<?php
+/**
+ * Velocita Builder - forms
+ *
+ * Modulo extraido de velocita-builder.php. No editar el bootstrap para
+ * cambios de logica: cada seccion vive aqui.
+ */
+
+/* ==========================================================================
+   ADVANCED FORMS � Submission, Webhooks, Email, Redirect, Multi-step
+   ========================================================================== */
+
+// Helper: Validar URL externa previniendo SSRF hacia IPs privadas/redes internas
+function velocita_builder_validate_external_url( $url ) {
+	if ( empty( $url ) ) return false;
+	$validated = wp_http_validate_url( $url );
+	if ( ! $validated ) return false;
+
+	$host = strtolower( (string) parse_url( $validated, PHP_URL_HOST ) );
+	if ( empty( $host ) || $host === 'localhost' || $host === '127.0.0.1' || $host === '::1' ) {
+		return false;
+	}
+
+	$ip = gethostbyname( $host );
+	if ( $ip && $ip !== $host ) {
+		if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) === false ) {
+			return false;
+		}
+	}
+
+	return $validated;
+}
+
+// Helper: Registro de Auditoría de Seguridad
+function velocita_builder_log_audit( $action, $post_id = 0, $details = '' ) {
+	$user = wp_get_current_user();
+	$log_entry = array(
+		'timestamp' => current_time( 'mysql' ),
+		'user_id'   => $user->ID,
+		'user_login'=> $user->user_login ? $user->user_login : 'anonymous',
+		'action'    => sanitize_text_field( $action ),
+		'post_id'   => intval( $post_id ),
+		'details'   => sanitize_text_field( $details ),
+		'ip'        => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '0.0.0.0',
+	);
+
+	$logs = get_option( '_velocita_audit_logs', array() );
+	if ( ! is_array( $logs ) ) $logs = array();
+
+	array_unshift( $logs, $log_entry );
+	if ( count( $logs ) > 100 ) {
+		$logs = array_slice( $logs, 0, 100 );
+	}
+
+	update_option( '_velocita_audit_logs', $logs, false );
+	do_action( 'velocita_builder_audit_log', $log_entry );
+}
+
+// Helper: Rate limiting para peticiones AJAX de administración
+function velocita_builder_check_authenticated_rate_limit( $action = 'builder_action', $max_requests = 40, $period_seconds = 60 ) {
+	$user_id = get_current_user_id();
+	if ( $user_id <= 0 ) return;
+
+	$key     = 'velocita_rl_' . $action . '_' . $user_id;
+	$current = (int) get_transient( $key );
+
+	if ( $current >= $max_requests ) {
+		wp_send_json_error( array( 'message' => 'Límite de solicitudes de edición excedido. Por favor espera un minuto.' ), 429 );
+	}
+
+	set_transient( $key, $current + 1, $period_seconds );
+}
+
+// AJAX: Process form submission
+function velocita_builder_submissions_table() {
+	global $wpdb;
+	return $wpdb->prefix . 'velocita_form_submissions';
+}
+
+function velocita_builder_maybe_create_submissions_table() {
+	if ( '1' === get_option( 'velocita_submissions_db_version' ) ) {
+		return;
+	}
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$table   = velocita_builder_submissions_table();
+	$charset = $wpdb->get_charset_collate();
+	$sql     = "CREATE TABLE {$table} (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		form_id varchar(80) NOT NULL DEFAULT '',
+		post_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		form_name varchar(190) NOT NULL DEFAULT '',
+		data longtext NULL,
+		files longtext NULL,
+		email varchar(190) NOT NULL DEFAULT '',
+		ip varchar(64) NOT NULL DEFAULT '',
+		user_agent varchar(255) NOT NULL DEFAULT '',
+		status varchar(20) NOT NULL DEFAULT 'new',
+		created_at datetime NOT NULL,
+		PRIMARY KEY  (id),
+		KEY form_id (form_id),
+		KEY created_at (created_at)
+	) {$charset};";
+	dbDelta( $sql );
+	update_option( 'velocita_submissions_db_version', '1', false );
+}
+add_action( 'init', 'velocita_builder_maybe_create_submissions_table', 5 );
+
+function velocita_builder_form_field_types() {
+	return array( 'text', 'email', 'tel', 'textarea', 'select', 'radio', 'checkbox', 'date', 'number', 'file', 'hidden' );
+}
+
+function velocita_builder_sanitize_form_fields( $input ) {
+	$allowed = velocita_builder_form_field_types();
+	$fields  = array();
+	$names   = array();
+	if ( ! is_array( $input ) ) {
+		return $fields;
+	}
+
+	foreach ( $input as $index => $field ) {
+		if ( ! is_array( $field ) ) {
+			continue;
+		}
+		$type = isset( $field['type'] ) ? sanitize_key( $field['type'] ) : 'text';
+		if ( ! in_array( $type, $allowed, true ) ) {
+			$type = 'text';
+		}
+		$label = isset( $field['label'] ) ? sanitize_text_field( $field['label'] ) : '';
+		$name  = isset( $field['name'] ) ? sanitize_key( $field['name'] ) : '';
+		if ( $name === '' ) {
+			$name = 'campo_' . ( $index + 1 );
+		}
+		while ( isset( $names[ $name ] ) ) {
+			$name .= '_2';
+		}
+		$names[ $name ] = true;
+
+		$options = array();
+		if ( isset( $field['options'] ) && is_array( $field['options'] ) ) {
+			foreach ( $field['options'] as $option ) {
+				$option = sanitize_text_field( $option );
+				if ( $option !== '' ) {
+					$options[] = $option;
+				}
+			}
+		}
+
+		$width = isset( $field['width'] ) ? (string) $field['width'] : '100';
+		if ( ! in_array( $width, array( '100', '50', '33' ), true ) ) {
+			$width = '100';
+		}
+		$step = isset( $field['step'] ) ? max( 1, min( 6, intval( $field['step'] ) ) ) : 1;
+
+		$fields[] = array(
+			'id'           => isset( $field['id'] ) ? sanitize_key( $field['id'] ) : 'f-' . ( $index + 1 ),
+			'type'         => $type,
+			'label'        => $label !== '' ? $label : ucfirst( $name ),
+			'name'         => $name,
+			'placeholder'  => isset( $field['placeholder'] ) ? sanitize_text_field( $field['placeholder'] ) : '',
+			'required'     => ! empty( $field['required'] ),
+			'width'        => $width,
+			'options'      => $options,
+			'defaultValue' => isset( $field['defaultValue'] ) ? sanitize_text_field( $field['defaultValue'] ) : '',
+			'accept'       => isset( $field['accept'] ) ? sanitize_text_field( $field['accept'] ) : '',
+			'help'         => isset( $field['help'] ) ? sanitize_text_field( $field['help'] ) : '',
+			'step'         => $step,
+		);
+	}
+
+	return $fields;
+}
+
+function velocita_builder_insert_submission( $form_id, $post_id, $form_name, $data, $files, $email ) {
+	global $wpdb;
+	$table = velocita_builder_submissions_table();
+	$wpdb->insert(
+		$table,
+		array(
+			'form_id'    => substr( (string) $form_id, 0, 80 ),
+			'post_id'    => intval( $post_id ),
+			'form_name'  => substr( (string) $form_name, 0, 190 ),
+			'data'       => wp_json_encode( $data ),
+			'files'      => wp_json_encode( $files ),
+			'email'      => substr( (string) $email, 0, 190 ),
+			'ip'         => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '',
+			'user_agent' => isset( $_SERVER['HTTP_USER_AGENT'] ) ? substr( sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ), 0, 255 ) : '',
+			'status'     => 'new',
+			'created_at' => current_time( 'mysql' ),
+		),
+		array( '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' )
+	);
+	return (int) $wpdb->insert_id;
+}
+
+function velocita_builder_submission_value_label( $field, $value ) {
+	$label = isset( $field['label'] ) ? $field['label'] : ( isset( $field['name'] ) ? $field['name'] : '' );
+	return $label;
+}
+
+// AJAX: Process form submission
+function velocita_builder_submit_form() {
+	check_ajax_referer( 'velocita_form_action', 'vb_form_nonce' );
+
+	// 1. Anti-Spam Honeypot Check
+	if ( ! empty( $_POST['vb_hp_check'] ) ) {
+		// Trap silencioso para bots
+		wp_send_json_success( array( 'message' => 'Formulario enviado correctamente.' ) );
+	}
+
+	// 2. IP Rate Limiting (Máx 5 envíos por minuto por IP)
+	$ip       = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '0.0.0.0';
+	$rl_key   = 'velocita_form_rl_' . md5( $ip );
+	$rl_count = (int) get_transient( $rl_key );
+	if ( $rl_count >= 5 ) {
+		wp_send_json_error( array( 'message' => 'Demasiados envíos desde tu IP. Por favor espera un minuto antes de reintentar.' ), 429 );
+	}
+	set_transient( $rl_key, $rl_count + 1, 60 );
+
+	$element_id = isset( $_POST['vb_element_id'] ) ? sanitize_text_field( wp_unslash( $_POST['vb_element_id'] ) ) : '';
+	$post_id    = isset( $_POST['vb_post_id'] ) ? intval( $_POST['vb_post_id'] ) : 0;
+
+	// Find element config (pagina actual o plantilla/header/footer con el formulario).
+	$config = velocita_builder_find_form_config( $element_id, $post_id );
+
+	$fields = velocita_builder_sanitize_form_fields( isset( $config['formFields'] ) ? $config['formFields'] : array() );
+
+	// P0-08: reCAPTCHA v3 (solo si hay claves configuradas).
+	$recaptcha_enabled = ! isset( $config['formRecaptcha'] ) || false !== $config['formRecaptcha'];
+	$recaptcha_secret  = get_option( 'velocita_recaptcha_secret_key', '' );
+	$recaptcha_site    = get_option( 'velocita_recaptcha_site_key', '' );
+	if ( $recaptcha_enabled && $recaptcha_secret !== '' && $recaptcha_site !== '' ) {
+		$token = isset( $_POST['vb_recaptcha'] ) ? sanitize_text_field( wp_unslash( $_POST['vb_recaptcha'] ) ) : '';
+		if ( $token === '' ) {
+			wp_send_json_error( array( 'message' => 'No se pudo verificar el captcha. Recarga la pagina e intenta de nuevo.' ) );
+		}
+		$verify = wp_remote_post(
+			'https://www.google.com/recaptcha/api/siteverify',
+			array(
+				'body'    => array(
+					'secret'   => $recaptcha_secret,
+					'response' => $token,
+					'remoteip' => $ip,
+				),
+				'timeout' => 8,
+			)
+		);
+		if ( ! is_wp_error( $verify ) ) {
+			$verify_body = json_decode( wp_remote_retrieve_body( $verify ), true );
+			if ( empty( $verify_body['success'] ) || ( isset( $verify_body['score'] ) && floatval( $verify_body['score'] ) < 0.4 ) ) {
+				wp_send_json_error( array( 'message' => 'La verificacion anti-spam ha fallado. Intenta de nuevo.' ) );
+			}
+		}
+	}
+
+	// Archivos (si hay campos de tipo file).
+	$files_data = array();
+	if ( ! empty( $_FILES ) ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		$max_mb = isset( $config['formMaxFileSize'] ) ? max( 1, intval( $config['formMaxFileSize'] ) ) : 5;
+		foreach ( $fields as $field ) {
+			if ( 'file' !== $field['type'] ) {
+				continue;
+			}
+			$key = 'vb_field_' . $field['name'];
+			if ( empty( $_FILES[ $key ] ) || ! isset( $_FILES[ $key ]['error'] ) || UPLOAD_ERR_NO_FILE === $_FILES[ $key ]['error'] ) {
+				continue;
+			}
+			if ( UPLOAD_ERR_OK !== $_FILES[ $key ]['error'] ) {
+				wp_send_json_error( array( 'message' => 'No se pudo subir el archivo. Intenta de nuevo.' ) );
+			}
+			if ( $_FILES[ $key ]['size'] > $max_mb * 1024 * 1024 ) {
+				wp_send_json_error( array( 'message' => 'El archivo supera el limite de ' . $max_mb . ' MB.' ) );
+			}
+			$upload = wp_handle_upload(
+				$_FILES[ $key ],
+				array(
+					'test_form' => false,
+					'mimes'     => array(
+						'jpg|jpeg|jpe' => 'image/jpeg',
+						'png'          => 'image/png',
+						'gif'          => 'image/gif',
+						'webp'         => 'image/webp',
+						'pdf'          => 'application/pdf',
+						'doc'          => 'application/msword',
+						'docx'         => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+						'xls'          => 'application/vnd.ms-excel',
+						'xlsx'         => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+					),
+				)
+			);
+			if ( isset( $upload['error'] ) ) {
+				wp_send_json_error( array( 'message' => sanitize_text_field( $upload['error'] ) ) );
+			}
+			$files_data[ $field['name'] ] = esc_url_raw( $upload['url'] );
+		}
+	}
+
+	$form_data    = array();
+	$display_data = array();
+
+	if ( ! empty( $fields ) ) {
+		foreach ( $fields as $field ) {
+			$key   = 'vb_field_' . $field['name'];
+			$value = '';
+			if ( isset( $_POST[ $key ] ) ) {
+				$raw = wp_unslash( $_POST[ $key ] );
+				if ( is_array( $raw ) ) {
+					$value = implode( ', ', array_map( 'sanitize_text_field', $raw ) );
+				} else {
+					$value = sanitize_textarea_field( $raw );
+				}
+			}
+			if ( isset( $files_data[ $field['name'] ] ) ) {
+				$value = $files_data[ $field['name'] ];
+			}
+
+			if ( ! empty( $field['required'] ) && '' === $value && 'hidden' !== $field['type'] ) {
+				wp_send_json_error( array( 'message' => 'El campo "' . $field['label'] . '" es obligatorio.' ) );
+			}
+			if ( $value !== '' ) {
+				if ( 'email' === $field['type'] && ! is_email( $value ) ) {
+					wp_send_json_error( array( 'message' => 'El email introducido no es valido.' ) );
+				}
+				if ( 'tel' === $field['type'] && ! preg_match( '/^[0-9+()\-\s.]{6,30}$/', $value ) ) {
+					wp_send_json_error( array( 'message' => 'El telefono no es valido.' ) );
+				}
+				if ( 'number' === $field['type'] && ! is_numeric( $value ) ) {
+					wp_send_json_error( array( 'message' => 'El campo "' . $field['label'] . '" debe ser numerico.' ) );
+				}
+			}
+
+			$form_data[ $field['name'] ]    = $value;
+			$display_data[ $field['label'] ] = $value;
+		}
+	} else {
+		foreach ( $_POST as $key => $value ) {
+			if ( strpos( $key, 'vb_field_' ) === 0 ) {
+				$form_data[ substr( $key, 9 ) ] = sanitize_text_field( wp_unslash( $value ) );
+			}
+		}
+		$display_data = $form_data;
+	}
+
+	if ( empty( $form_data ) ) {
+		wp_send_json_error( array( 'message' => 'No hay datos del formulario.' ) );
+	}
+
+	$form_email = '';
+	foreach ( $fields as $field ) {
+		if ( 'email' === $field['type'] && ! empty( $form_data[ $field['name'] ] ) ) {
+			$form_email = sanitize_email( $form_data[ $field['name'] ] );
+			break;
+		}
+	}
+	if ( ! $form_email ) {
+		$form_email = isset( $form_data['email'] ) ? sanitize_email( $form_data['email'] ) : ( isset( $form_data['correo'] ) ? sanitize_email( $form_data['correo'] ) : '' );
+	}
+
+	// Guardar submission en WordPress.
+	$form_name = isset( $config['text'] ) ? sanitize_text_field( $config['text'] ) : 'Formulario';
+	$submission_id = velocita_builder_insert_submission( $element_id, $post_id, $form_name, array( 'fields' => $fields, 'values' => $display_data, 'raw' => $form_data ), $files_data, $form_email );
+
+	// 3. Webhook (Zapier/Make) con prevención SSRF
+	$webhook_url = ! empty( $config['webhookUrl'] ) ? esc_url_raw( $config['webhookUrl'] ) : '';
+	if ( $webhook_url && velocita_builder_validate_external_url( $webhook_url ) ) {
+		wp_remote_post( $webhook_url, array( 'body' => $form_data, 'timeout' => 10 ) );
+	}
+
+	// Email notification
+	$email_to = ! empty( $config['emailTo'] ) ? sanitize_email( $config['emailTo'] ) : get_option( 'admin_email' );
+	if ( $email_to ) {
+		$subject = ! empty( $config['emailSubject'] ) ? sanitize_text_field( $config['emailSubject'] ) : 'Nuevo formulario de ' . get_bloginfo( 'name' );
+		$body = '';
+		foreach ( $display_data as $k => $v ) { $body .= $k . ': ' . $v . "\n"; }
+		if ( ! empty( $files_data ) ) {
+			foreach ( $files_data as $file_name => $file_url ) {
+				$body .= $file_name . ': ' . $file_url . "\n";
+			}
+		}
+		wp_mail( $email_to, $subject, $body );
+	}
+
+	// Email de confirmacion al usuario.
+	if ( $form_email && ( ! isset( $config['formConfirmation']['enabled'] ) || false !== $config['formConfirmation']['enabled'] ) ) {
+		$confirmation = isset( $config['formConfirmation'] ) && is_array( $config['formConfirmation'] ) ? $config['formConfirmation'] : array();
+		$name_value = '';
+		foreach ( $fields as $field ) {
+			if ( in_array( $field['type'], array( 'text' ), true ) && ! empty( $form_data[ $field['name'] ] ) ) {
+				$name_value = $form_data[ $field['name'] ];
+				break;
+			}
+		}
+		$subject = ! empty( $confirmation['subject'] ) ? sanitize_text_field( $confirmation['subject'] ) : 'Hemos recibido tu mensaje';
+		$message = ! empty( $confirmation['message'] ) ? wp_kses_post( $confirmation['message'] ) : 'Hola {name}, gracias por contactar con ' . get_bloginfo( 'name' ) . '.';
+		$message = str_replace(
+			array( '{name}', '{email}', '{site}' ),
+			array( $name_value, $form_email, get_bloginfo( 'name' ) ),
+			$message
+		);
+		wp_mail( $form_email, $subject, wp_strip_all_tags( $message ) );
+	}
+
+	// Mailchimp integration
+	$mc_api   = get_option( 'velocita_mailchimp_api_key', '' );
+	$mc_list  = ! empty( $config['mailchimpList'] ) ? sanitize_text_field( $config['mailchimpList'] ) : '';
+	$form_email = isset( $form_data['email'] ) ? $form_data['email'] : ( isset( $form_data['correo'] ) ? $form_data['correo'] : '' );
+
+	if ( $mc_api && $mc_list && $form_email ) {
+		$dc = explode( '-', $mc_api ); $dc = end( $dc );
+		wp_remote_post( 'https://' . $dc . '.api.mailchimp.com/3.0/lists/' . $mc_list . '/members', array(
+			'headers' => array( 'Authorization' => 'apikey ' . $mc_api, 'Content-Type' => 'application/json' ),
+			'body'    => json_encode( array( 'email_address' => $form_email, 'status' => 'subscribed', 'merge_fields' => array( 'FNAME' => $form_data['nombre'] ?? '', 'LNAME' => $form_data['apellido'] ?? '' ) ) ),
+			'timeout' => 10,
+		) );
+	}
+
+	// ConvertKit integration
+	$ck_api     = get_option( 'velocita_convertkit_api_key', '' );
+	$ck_form_id = ! empty( $config['convertkitFormId'] ) ? sanitize_text_field( $config['convertkitFormId'] ) : '';
+	if ( $ck_api && $ck_form_id && $form_email ) {
+		wp_remote_post( 'https://api.convertkit.com/v3/forms/' . rawurlencode( $ck_form_id ) . '/subscribe', array(
+			'headers' => array( 'Content-Type' => 'application/json' ),
+			'body'    => json_encode( array(
+				'api_key'    => $ck_api,
+				'email'      => $form_email,
+				'first_name' => $form_data['nombre'] ?? '',
+			) ),
+			'timeout' => 10,
+		) );
+	}
+
+	// ActiveCampaign integration
+	$ac_url     = rtrim( get_option( 'velocita_ac_api_url', '' ), '/' );
+	$ac_key     = get_option( 'velocita_ac_api_key', '' );
+	$ac_list_id = ! empty( $config['activecampaignListId'] ) ? intval( $config['activecampaignListId'] ) : 0;
+	if ( $ac_url && $ac_key && $form_email ) {
+		$contact_res = wp_remote_post( $ac_url . '/api/3/contacts', array(
+			'headers' => array( 'Api-Token' => $ac_key, 'Content-Type' => 'application/json' ),
+			'body'    => json_encode( array(
+				'contact' => array(
+					'email'     => $form_email,
+					'firstName' => $form_data['nombre'] ?? '',
+					'lastName'  => $form_data['apellido'] ?? '',
+				),
+			) ),
+			'timeout' => 10,
+		) );
+		if ( $ac_list_id > 0 && ! is_wp_error( $contact_res ) ) {
+			$c_body = json_decode( wp_remote_retrieve_body( $contact_res ), true );
+			$cid    = $c_body['contact']['id'] ?? 0;
+			if ( $cid ) {
+				wp_remote_post( $ac_url . '/api/3/contactLists', array(
+					'headers' => array( 'Api-Token' => $ac_key, 'Content-Type' => 'application/json' ),
+					'body'    => json_encode( array(
+						'contactList' => array(
+							'list'    => $ac_list_id,
+							'contact' => $cid,
+							'status'  => 1,
+						),
+					) ),
+					'timeout' => 10,
+				) );
+			}
+		}
+	}
+
+	// Brevo (Sendinblue) integration
+	$brevo_key     = get_option( 'velocita_brevo_api_key', '' );
+	$brevo_list_id = ! empty( $config['brevoListId'] ) ? intval( $config['brevoListId'] ) : 0;
+	if ( $brevo_key && $form_email ) {
+		$brevo_body = array(
+			'email'         => $form_email,
+			'updateEnabled' => true,
+			'attributes'    => array(
+				'FIRSTNAME' => $form_data['nombre'] ?? '',
+				'LASTNAME'  => $form_data['apellido'] ?? '',
+			),
+		);
+		if ( $brevo_list_id > 0 ) {
+			$brevo_body['listIds'] = array( $brevo_list_id );
+		}
+		wp_remote_post( 'https://api.brevo.com/v3/contacts', array(
+			'headers' => array( 'api-key' => $brevo_key, 'Content-Type' => 'application/json' ),
+			'body'    => json_encode( $brevo_body ),
+			'timeout' => 10,
+		) );
+	}
+
+	// 4. Redirect URL seguro
+	$redirect_raw = ! empty( $config['redirectUrl'] ) ? esc_url_raw( $config['redirectUrl'] ) : '';
+	$redirect = '';
+	if ( $redirect_raw ) {
+		if ( strpos( $redirect_raw, '/' ) === 0 || velocita_builder_validate_external_url( $redirect_raw ) ) {
+			$redirect = $redirect_raw;
+		}
+	}
+
+	$success_message = ! empty( $config['formSuccessMessage'] ) ? sanitize_text_field( $config['formSuccessMessage'] ) : 'Formulario enviado correctamente.';
+	$popup = array( 'enabled' => false, 'title' => '', 'message' => '' );
+	if ( isset( $config['formPopup']['enabled'] ) && false !== $config['formPopup']['enabled'] ) {
+		$popup = array(
+			'enabled' => true,
+			'title'   => ! empty( $config['formPopup']['title'] ) ? sanitize_text_field( $config['formPopup']['title'] ) : 'Mensaje enviado',
+			'message' => ! empty( $config['formPopup']['message'] ) ? sanitize_text_field( $config['formPopup']['message'] ) : $success_message,
+		);
+	}
+
+	wp_send_json_success(
+		array(
+			'message'       => $success_message,
+			'redirect'      => $redirect,
+			'popup'         => $popup,
+			'submission_id' => $submission_id,
+		)
+	);
+}
+add_action( 'wp_ajax_velocita_submit_form', 'velocita_builder_submit_form' );
+add_action( 'wp_ajax_nopriv_velocita_submit_form', 'velocita_builder_submit_form' );
+
+// Helper: find element by ID in tree
+function velocita_builder_find_element( $elements, $id ) {
+	foreach ( $elements as $el ) {
+		if ( isset( $el['id'] ) && $el['id'] === $id ) return $el;
+		if ( ! empty( $el['children'] ) ) { $found = velocita_builder_find_element( $el['children'], $id ); if ( $found ) return $found; }
+	}
+	return null;
+}
+
+function velocita_builder_find_form_config( $element_id, $post_id ) {
+	$meta = get_post_meta( $post_id, '_velocita_elements_json', true );
+	if ( ! empty( $meta ) ) {
+		$parsed = velocita_builder_decode_json_value( $meta );
+		$found  = is_array( $parsed ) ? velocita_builder_find_element( $parsed, $element_id ) : null;
+		if ( $found && isset( $found['content'] ) ) {
+			return $found['content'];
+		}
+	}
+
+	// Formularios dentro de plantillas (header/footer/popups) no viven en la pagina actual.
+	$candidates = get_posts(
+		array(
+			'post_type'        => array( 'page', 'post', 'velocita_layout', 'velocita_popup' ),
+			'post_status'      => 'any',
+			'numberposts'      => 200,
+			'meta_key'         => '_velocita_elements_json',
+			'suppress_filters' => true,
+		)
+	);
+	foreach ( $candidates as $candidate ) {
+		$candidate_meta = get_post_meta( $candidate->ID, '_velocita_elements_json', true );
+		$parsed = velocita_builder_decode_json_value( $candidate_meta );
+		if ( ! is_array( $parsed ) ) {
+			continue;
+		}
+		$found = velocita_builder_find_element( $parsed, $element_id );
+		if ( $found && isset( $found['content'] ) ) {
+			return $found['content'];
+		}
+	}
+
+	return array();
+}
+
+// Mailchimp settings page
+function velocita_builder_mailchimp_settings() {
+	add_options_page( 'Velocita Forms', 'Velocita Forms', 'manage_options', 'velocita-forms', function() {
+		if ( isset( $_POST['velocita_mailchimp_api_key'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'velocita_forms_save' ) ) {
+			update_option( 'velocita_mailchimp_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_mailchimp_api_key'] ) ) );
+			echo '<div class="updated"><p>Configuracion guardada.</p></div>';
+		}
+		$api_key = get_option( 'velocita_mailchimp_api_key', '' );
+		echo '<div class="wrap"><h1>Velocita Forms � Configuracion</h1>';
+		echo '<form method="post"><table class="form-table"><tr><th>Mailchimp API Key</th><td><input type="text" name="velocita_mailchimp_api_key" value="' . esc_attr( $api_key ) . '" class="regular-text" placeholder="xxxxxxxx-usXX" /></td></tr></table>';
+		wp_nonce_field( 'velocita_forms_save' );
+		echo '<p class="submit"><input type="submit" class="button-primary" value="Guardar"></p></form></div>';
+	} );
+}
+add_action( 'admin_menu', 'velocita_builder_mailchimp_settings' );
+
+// Localize AJAX URL + nonce for frontend forms
+function velocita_builder_form_script() {
+	if ( is_admin() ) return;
+	// Only load the form handler when a Form widget can actually render.
+	if ( ! velocita_builder_context_has_widget( 'form' ) ) return;
+
+	$site_key = get_option( 'velocita_recaptcha_site_key', '' );
+	if ( $site_key !== '' ) {
+		wp_enqueue_script(
+			'velocita-recaptcha',
+			'https://www.google.com/recaptcha/api.js?render=' . rawurlencode( $site_key ),
+			array(),
+			null,
+			true
+		);
+	}
+
+	wp_register_script( 'velocita-forms', false );
+	wp_enqueue_script( 'velocita-forms' );
+	wp_add_inline_script( 'velocita-forms', '
+		(function(){
+			var ajax="' . esc_js( admin_url( 'admin-ajax.php' ) ) . '";
+			function fieldName(el){return el.name||"";}
+			function showStep(form,index){
+				var steps=form.querySelectorAll(".vb-form-step");
+				if(!steps.length)return;
+				index=Math.max(0,Math.min(steps.length-1,index));
+				for(var i=0;i<steps.length;i++){
+					steps[i].style.display=i===index?"block":"none";
+					steps[i].classList.toggle("is-active",i===index);
+				}
+				form.setAttribute("data-current-step",String(index));
+				var focus=steps[index].querySelector("input:not([type=hidden]),select,textarea");
+				if(focus){try{focus.focus({preventScroll:true});}catch(e){}}
+			}
+			function validateStep(step){
+				if(!step)return true;
+				var fields=step.querySelectorAll("input,select,textarea");
+				for(var i=0;i<fields.length;i++){
+					var field=fields[i];
+					if(field.type==="hidden"||field.disabled)continue;
+					if(!field.checkValidity()){field.reportValidity();return false;}
+				}
+				return true;
+			}
+			function setMessage(form,text,type){
+				var box=form.querySelector(".vb-form-message");
+				if(!box)return;
+				box.textContent=text||"";
+				box.style.color=type==="error"?"#dc2626":(type==="success"?"#15803d":"#475569");
+			}
+			function closePopup(){
+				var popup=document.querySelector(".vb-form-popup-overlay");
+				if(popup)popup.remove();
+				document.documentElement.classList.remove("vb-form-no-scroll");
+			}
+			function openPopup(config,fallbackMessage){
+				if(!config||!config.enabled)return false;
+				closePopup();
+				var overlay=document.createElement("div");
+				overlay.className="vb-form-popup-overlay";
+				overlay.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px";
+				var box=document.createElement("div");
+				box.style.cssText="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:28px;box-shadow:0 30px 80px rgba(15,23,42,.35);text-align:center;font-family:inherit";
+				var title=document.createElement("h3");
+				title.style.cssText="margin:0 0 8px;font-size:20px;color:#0f172a";
+				title.textContent=config.title||"Mensaje enviado";
+				var message=document.createElement("p");
+				message.style.cssText="margin:0 0 18px;font-size:14px;line-height:1.6;color:#475569";
+				message.textContent=config.message||fallbackMessage||"";
+				var button=document.createElement("button");
+				button.type="button";
+				button.textContent="Cerrar";
+				button.style.cssText="background:#4f46e5;color:#fff;border:0;border-radius:8px;padding:10px 20px;font-weight:600;cursor:pointer";
+				button.addEventListener("click",closePopup);
+				box.appendChild(title);box.appendChild(message);box.appendChild(button);
+				overlay.appendChild(box);
+				overlay.addEventListener("click",function(event){if(event.target===overlay)closePopup();});
+				document.body.appendChild(overlay);
+				document.documentElement.classList.add("vb-form-no-scroll");
+				button.focus();
+				return true;
+			}
+			document.addEventListener("keydown",function(event){if(event.key==="Escape")closePopup();});
+			document.addEventListener("click",function(event){
+				var next=event.target.closest(".vb-form-next");
+				var prev=event.target.closest(".vb-form-prev");
+				if(!next&&!prev)return;
+				event.preventDefault();
+				var form=(next||prev).closest(".vb-form");
+				if(!form)return;
+				var current=parseInt(form.getAttribute("data-current-step")||"0",10);
+				var steps=form.querySelectorAll(".vb-form-step");
+				if(next && !validateStep(steps[current]))return;
+				showStep(form,current+(next?1:-1));
+			});
+			document.addEventListener("submit",function(event){
+				var form=event.target.closest("form.vb-form");
+				if(!form)return;
+				event.preventDefault();
+
+				// Validar todos los pasos antes de enviar.
+				var steps=form.querySelectorAll(".vb-form-step");
+				for(var i=0;i<steps.length;i++){
+					if(!validateStep(steps[i])){showStep(form,i);return;}
+				}
+
+				var button=form.querySelector("button[type=submit]");
+				var original=button?button.textContent:"Enviar";
+				if(button){button.disabled=true;button.textContent="Enviando...";}
+				setMessage(form,"","");
+				function send(extra){
+					var data=new FormData(form);
+					data.append("action","velocita_submit_form");
+					if(extra)data.append("vb_recaptcha",extra);
+					fetch(ajax,{method:"POST",body:data,credentials:"same-origin"})
+						.then(function(response){return response.json().then(function(body){return {status:response.status,body:body};});})
+						.then(function(result){
+							var body=result.body||{};
+							if(!body.success){
+								setMessage(form,(body.data&&body.data.message)||"No se pudo enviar el formulario.","error");
+								return;
+							}
+							var payload=body.data||{};
+							form.reset();
+							showStep(form,0);
+							if(payload.redirect){window.location.href=payload.redirect;return;}
+							var popup=null;
+							try{popup=JSON.parse(form.getAttribute("data-popup")||"null");}catch(e){}
+							if(!openPopup(popup,payload.message)){
+								setMessage(form,payload.message||"Formulario enviado correctamente.","success");
+							}
+						})
+						.catch(function(){setMessage(form,"Error de conexion. Intenta de nuevo.","error");})
+						.finally(function(){if(button){button.disabled=false;button.textContent=original;}});
+				}
+
+				if(form.getAttribute("data-recaptcha")&&window.grecaptcha&&form.getAttribute("data-sitekey")){
+					var key=form.getAttribute("data-sitekey");
+					try{
+						grecaptcha.ready(function(){
+							grecaptcha.execute(key,{action:"velocita_form"}).then(send).catch(function(){send("");});
+						});
+					}catch(e){send("");}
+				}else{
+					send("");
+				}
+			},true);
+		})();
+	' );
+}
+add_action( 'wp_enqueue_scripts', 'velocita_builder_form_script' );
+
+function velocita_builder_render_form_widget( $el, $children_html, $base_class, $resolve_text, $post_id ) {
+	$content = isset( $el['content'] ) && is_array( $el['content'] ) ? $el['content'] : array();
+	$el_id   = isset( $el['id'] ) ? sanitize_html_class( $el['id'] ) : 'form';
+	$title   = isset( $content['text'] ) ? esc_html( $content['text'] ) : 'Formulario';
+	$desc    = isset( $content['subtext'] ) ? wp_kses_post( $content['subtext'] ) : '';
+	$fields  = velocita_builder_sanitize_form_fields( isset( $content['formFields'] ) ? $content['formFields'] : array() );
+
+	if ( empty( $fields ) ) {
+		$fields = array(
+			array( 'id' => 'f-nombre', 'type' => 'text', 'label' => 'Nombre', 'name' => 'nombre', 'placeholder' => '', 'required' => true, 'width' => '50', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
+			array( 'id' => 'f-email', 'type' => 'email', 'label' => 'Email', 'name' => 'email', 'placeholder' => '', 'required' => true, 'width' => '50', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
+			array( 'id' => 'f-telefono', 'type' => 'tel', 'label' => 'Telefono', 'name' => 'telefono', 'placeholder' => '', 'required' => false, 'width' => '50', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
+			array( 'id' => 'f-mensaje', 'type' => 'textarea', 'label' => 'Mensaje', 'name' => 'mensaje', 'placeholder' => '', 'required' => true, 'width' => '100', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
+		);
+	}
+
+	$max_step = 1;
+	foreach ( $fields as $field ) {
+		$max_step = max( $max_step, intval( $field['step'] ) );
+	}
+	$step_configs = isset( $content['formSteps'] ) && is_array( $content['formSteps'] ) ? $content['formSteps'] : array();
+	$step_count   = max( 1, min( 6, max( $max_step, count( $step_configs ), ! empty( $content['steps'] ) ? intval( $content['steps'] ) : 1 ) ) );
+	$submit_label = ! empty( $content['formSubmitLabel'] ) ? $content['formSubmitLabel'] : ( ! empty( $content['label'] ) ? $content['label'] : 'Enviar' );
+	$success      = ! empty( $content['formSuccessMessage'] ) ? $content['formSuccessMessage'] : 'Formulario enviado correctamente.';
+	$redirect     = ! empty( $content['redirectUrl'] ) ? esc_url_raw( $content['redirectUrl'] ) : '';
+	$honeypot     = ! isset( $content['formHoneypot'] ) || false !== $content['formHoneypot'];
+	$site_key     = get_option( 'velocita_recaptcha_site_key', '' );
+	$recaptcha    = ( ! isset( $content['formRecaptcha'] ) || false !== $content['formRecaptcha'] ) && $site_key !== '';
+	$popup        = array(
+		'enabled' => isset( $content['formPopup']['enabled'] ) && false !== $content['formPopup']['enabled'],
+		'title'   => isset( $content['formPopup']['title'] ) ? $content['formPopup']['title'] : 'Mensaje enviado',
+		'message' => isset( $content['formPopup']['message'] ) ? $content['formPopup']['message'] : $success,
+	);
+
+	$form_id = 'vb-form-' . $el_id;
+	$html    = '<div class="' . esc_attr( $base_class ) . '">';
+	if ( ! empty( $content['text'] ) ) {
+		$html .= '<h3 style="font-size:20px;font-weight:700;margin:0 0 6px 0">' . $title . '</h3>';
+	}
+	if ( $desc !== '' ) {
+		$html .= '<p style="font-size:13px;color:#64748b;margin:0 0 16px 0">' . $desc . '</p>';
+	}
+
+	$html .= '<form id="' . esc_attr( $form_id ) . '" class="vb-form" method="post" enctype="multipart/form-data" data-vb-form data-current-step="0" data-steps="' . $step_count . '" data-success="' . esc_attr( $success ) . '" data-redirect="' . esc_attr( $redirect ) . '" data-popup="' . esc_attr( wp_json_encode( $popup ) ) . '"' . ( $recaptcha ? ' data-recaptcha="1" data-sitekey="' . esc_attr( $site_key ) . '"' : '' ) . '>';
+	$html .= '<input type="hidden" name="action" value="velocita_submit_form">';
+	$html .= '<input type="hidden" name="vb_element_id" value="' . esc_attr( $el_id ) . '">';
+	$html .= '<input type="hidden" name="vb_post_id" value="' . intval( $post_id ) . '">';
+	$html .= wp_nonce_field( 'velocita_form_action', 'vb_form_nonce', true, false );
+	if ( $honeypot ) {
+		$html .= '<input type="text" name="vb_hp_check" value="" tabindex="-1" autocomplete="off" style="position:absolute !important;left:-9999px !important;width:1px;height:1px;opacity:0" aria-hidden="true">';
+	}
+
+	for ( $step = 1; $step <= $step_count; $step++ ) {
+		$step_fields = array_values( array_filter( $fields, function( $field ) use ( $step ) { return intval( $field['step'] ) === $step; } ) );
+		$config      = isset( $step_configs[ $step - 1 ] ) && is_array( $step_configs[ $step - 1 ] ) ? $step_configs[ $step - 1 ] : array();
+		$html .= '<div class="vb-form-step' . ( 1 === $step ? ' is-active' : '' ) . '" data-step="' . $step . '"' . ( 1 === $step ? '' : ' style="display:none"' ) . '>';
+		if ( $step_count > 1 ) {
+			$html .= '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-bottom:4px"><span>Paso ' . $step . ' de ' . $step_count . '</span><span>' . esc_html( isset( $config['title'] ) ? $config['title'] : '' ) . '</span></div><div style="height:5px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="height:100%;width:' . round( ( $step / $step_count ) * 100 ) . '%;background:#6366f1"></div></div></div>';
+		}
+		if ( ! empty( $config['description'] ) ) {
+			$html .= '<p style="font-size:11px;color:#64748b;margin:0 0 12px">' . esc_html( $config['description'] ) . '</p>';
+		}
+		$html .= '<div class="vb-form-grid" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px 12px">';
+		foreach ( $step_fields as $field ) {
+			$html .= velocita_builder_render_form_field( $field );
+		}
+		$html .= '</div>';
+
+		if ( $step_count > 1 ) {
+			$html .= '<div style="display:flex;gap:8px;margin-top:14px">';
+			if ( $step > 1 ) {
+				$html .= '<button type="button" class="vb-form-prev" style="padding:9px 16px;background:#e2e8f0;color:#334155;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Anterior</button>';
+			}
+			if ( $step < $step_count ) {
+				$html .= '<button type="button" class="vb-form-next" style="margin-left:auto;padding:9px 16px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Siguiente</button>';
+			}
+			$html .= '</div>';
+		}
+
+		if ( $step === $step_count ) {
+			$html .= '<button type="submit" class="vb-form-submit" style="width:100%;margin-top:14px;padding:11px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">' . esc_html( $submit_label ) . '</button>';
+			$html .= '<div class="vb-form-message" role="status" aria-live="polite" style="margin-top:10px;font-size:12px"></div>';
+		}
+		$html .= '</div>';
+	}
+
+	$html .= '</form></div>';
+	return $html;
+}
+
+function velocita_builder_render_form_field( $field ) {
+	$type        = isset( $field['type'] ) ? $field['type'] : 'text';
+	$label       = isset( $field['label'] ) ? $field['label'] : '';
+	$name        = isset( $field['name'] ) ? $field['name'] : 'campo';
+	$input_name  = 'vb_field_' . $name;
+	$required    = ! empty( $field['required'] );
+	$placeholder = isset( $field['placeholder'] ) ? $field['placeholder'] : '';
+	$options     = isset( $field['options'] ) && is_array( $field['options'] ) ? $field['options'] : array();
+	$width       = isset( $field['width'] ) ? $field['width'] : '100';
+	$span        = '50' === $width ? 6 : ( '33' === $width ? 4 : 12 );
+	$help        = isset( $field['help'] ) ? $field['help'] : '';
+	$default     = isset( $field['defaultValue'] ) ? $field['defaultValue'] : '';
+	$accept      = isset( $field['accept'] ) ? $field['accept'] : '';
+	$req         = $required ? ' required' : '';
+	$req_mark    = $required ? '<span style="color:#ef4444"> *</span>' : '';
+	$input_style = 'width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;box-sizing:border-box;background:#fff;color:#0f172a';
+	$label_style = 'font-size:12px;font-weight:600;display:block;margin-bottom:4px;color:#475569';
+
+	$html = '<div class="vb-form-field" data-field="' . esc_attr( $name ) . '" data-type="' . esc_attr( $type ) . '" style="grid-column:span ' . $span . '">';
+
+	if ( 'hidden' === $type ) {
+		$html .= '<input type="hidden" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( $default ) . '">';
+		$html .= '</div>';
+		return $html;
+	}
+
+	if ( 'checkbox' === $type ) {
+		$html .= '<label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#334155;padding-top:4px">';
+		$html .= '<input type="checkbox" name="' . esc_attr( $input_name ) . '" value="1"' . ( $required ? ' required' : '' ) . ' style="margin-top:2px">';
+		$html .= '<span>' . esc_html( $label ) . $req_mark . '</span></label>';
+		if ( $help ) {
+			$html .= '<p style="font-size:10px;color:#94a3b8;margin:4px 0 0">' . esc_html( $help ) . '</p>';
+		}
+		$html .= '</div>';
+		return $html;
+	}
+
+	$html .= '<label style="' . esc_attr( $label_style ) . '">' . esc_html( $label ) . $req_mark . '</label>';
+
+	if ( 'textarea' === $type ) {
+		$html .= '<textarea name="' . esc_attr( $input_name ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $req . ' style="' . esc_attr( $input_style ) . ';min-height:90px;resize:vertical">' . esc_textarea( $default ) . '</textarea>';
+	} elseif ( 'select' === $type ) {
+		$html .= '<select name="' . esc_attr( $input_name ) . '"' . $req . ' style="' . esc_attr( $input_style ) . '">';
+		$html .= '<option value="">' . esc_html( $placeholder !== '' ? $placeholder : 'Selecciona...' ) . '</option>';
+		foreach ( $options as $option ) {
+			$html .= '<option value="' . esc_attr( $option ) . '"' . selected( $default, $option, false ) . '>' . esc_html( $option ) . '</option>';
+		}
+		$html .= '</select>';
+	} elseif ( 'radio' === $type ) {
+		$html .= '<div class="vb-form-options" style="display:flex;flex-wrap:wrap;gap:12px;padding:2px 0">';
+		foreach ( $options as $option ) {
+			$html .= '<label style="display:flex;align-items:center;gap:5px;font-size:12px;color:#334155"><input type="radio" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( $option ) . '"' . ( $default === $option ? ' checked' : '' ) . $req . '> ' . esc_html( $option ) . '</label>';
+		}
+		$html .= '</div>';
+	} elseif ( 'file' === $type ) {
+		$html .= '<input type="file" name="' . esc_attr( $input_name ) . '"' . ( $accept !== '' ? ' accept="' . esc_attr( $accept ) . '"' : '' ) . $req . ' style="' . esc_attr( $input_style ) . ';padding:7px">';
+	} else {
+		$input_type = in_array( $type, array( 'email', 'tel', 'date', 'number' ), true ) ? $type : 'text';
+		$html .= '<input type="' . esc_attr( $input_type ) . '" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( $default ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $req . ' style="' . esc_attr( $input_style ) . '">';
+	}
+
+	if ( $help ) {
+		$html .= '<p style="font-size:10px;color:#94a3b8;margin:4px 0 0">' . esc_html( $help ) . '</p>';
+	}
+	$html .= '</div>';
+	return $html;
+}
+
+// Multi-step form support: update form renderer
+function velocita_builder_update_form_renderer() {
+	// Re-register form widget con campos configurables y multi-step real.
+	if ( isset( $GLOBALS['velocita_widget_registry']['form'] ) ) {
+		$GLOBALS['velocita_widget_registry']['form'] = 'velocita_builder_render_form_widget';
+	}
+}
+add_action( 'init', 'velocita_builder_update_form_renderer', 30 );
+
+
+

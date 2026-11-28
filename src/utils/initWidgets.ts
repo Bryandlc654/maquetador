@@ -1,56 +1,100 @@
-import { registerWidget } from "../utils/widgetRegistry";
+import { ComponentRegistry } from "../core/registry/ComponentRegistry";
 import { ElementType } from "../types";
 
 export function initWidgetRegistry() {
-  // Estructura
-  registerWidget({ type: ElementType.SECTION, label: "Seccion", desc: "Contenedor flexible", group: "Estructura", icon: "LayoutGrid", defaultContent: {} });
-  registerWidget({ type: ElementType.CAROUSEL, label: "Carrusel", desc: "Slider con diapositivas", group: "Estructura", icon: "LayoutTemplate", defaultContent: {} });
-  registerWidget({ type: ElementType.DIVIDER, label: "Separador", desc: "Linea divisoria", group: "Estructura", icon: "Minus", defaultContent: {} });
-  registerWidget({ type: ElementType.SPACER, label: "Espaciador", desc: "Espacio vertical", group: "Estructura", icon: "MoveVertical", defaultContent: {} });
-  registerWidget({ type: ElementType.MENU_ANCHOR, label: "Menu Anchor", desc: "Ancla de navegacion", group: "Estructura", icon: "Anchor", defaultContent: {} });
-  // Texto
-  registerWidget({ type: ElementType.HEADING, label: "Encabezado", desc: "Titulo H1-H6", group: "Texto", icon: "Type", defaultContent: { text: "Encabezado" } });
-  registerWidget({ type: ElementType.PARAGRAPH, label: "Parrafo", desc: "Bloque de texto", group: "Texto", icon: "Type", defaultContent: { text: "Texto de ejemplo." } });
-  registerWidget({ type: ElementType.ICON_BOX, label: "Icono + Texto", desc: "Icono con titulo", group: "Texto", icon: "Box", defaultContent: {} });
-  registerWidget({ type: ElementType.ACCORDION, label: "Acordeon", desc: "FAQ plegable", group: "Texto", icon: "ChevronDown", defaultContent: {} });
-  registerWidget({ type: ElementType.TABS, label: "Pestanas", desc: "Contenido por tabs", group: "Texto", icon: "LayoutList", defaultContent: {} });
-  registerWidget({ type: ElementType.CTA, label: "Call to Action", desc: "Llamado a la accion", group: "Texto", icon: "Megaphone", defaultContent: {} });
+  // Basicos / texto
+  ComponentRegistry.register({ type: ElementType.HEADING, name: "Titulo", label: "Titulo", desc: "Encabezado H1-H6", group: "Texto", icon: "Type", defaultContent: { text: "Titulo" } });
+  ComponentRegistry.register({ type: ElementType.PARAGRAPH, name: "Parrafo", label: "Parrafo", desc: "Texto de parrafo", group: "Texto", icon: "Type", defaultContent: { text: "Texto de parrafo" } });
+  ComponentRegistry.register({ type: ElementType.BLOCKQUOTE, name: "Cita", label: "Cita", desc: "Cita destacada", group: "Texto", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.BUTTON, name: "Boton", label: "Boton", desc: "Boton de accion", group: "Texto", icon: "Link2", defaultContent: {} });
   // Medios
-  registerWidget({ type: ElementType.BUTTON, label: "Boton", desc: "Enlace accionable", group: "Medios", icon: "Link2", defaultContent: { label: "Boton" } });
-  registerWidget({ type: ElementType.IMAGE, label: "Imagen", desc: "Imagen lazy loading", group: "Medios", icon: "Image", defaultContent: {} });
-  registerWidget({ type: ElementType.IMAGE_SLIDER, label: "Slider Imagenes", desc: "Carrusel de imagenes", group: "Medios", icon: "SlidersHorizontal", defaultContent: {} });
-  registerWidget({ type: ElementType.VIDEO, label: "Video", desc: "Reproductor HTML5", group: "Medios", icon: "Video", defaultContent: {} });
-  registerWidget({ type: ElementType.AUDIO, label: "Audio", desc: "Reproductor de audio", group: "Medios", icon: "Music", defaultContent: {} });
-  registerWidget({ type: ElementType.GALLERY, label: "Galeria", desc: "Cuadricula de imagenes", group: "Medios", icon: "Images", defaultContent: {} });
-  registerWidget({ type: ElementType.SITE_LOGO, label: "Site Logo", desc: "Logo del sitio", group: "Medios", icon: "Image", defaultContent: {} });
-  registerWidget({ type: ElementType.FLIP_BOX, label: "Flip Box", desc: "Efecto hover 3D", group: "Medios", icon: "Rotate3D", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.IMAGE, name: "Imagen", label: "Imagen", desc: "Imagen con enlace", group: "Medios", icon: "Image", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.VIDEO, name: "Video", label: "Video", desc: "Video responsive", group: "Medios", icon: "Image", defaultContent: {} });
+  // Estructura
+  ComponentRegistry.register({ type: ElementType.SECTION, name: "Seccion", label: "Seccion", desc: "Contenedor flexible", group: "Estructura", icon: "LayoutGrid", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.CONTAINER, name: "Container", label: "Container", desc: "Flex/Grid puro", group: "Estructura", icon: "LayoutGrid", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.TEMPLATE, name: "Plantilla enlazada", label: "Plantilla enlazada", desc: "Template widget", group: "Estructura", icon: "LayoutTemplate", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.CAROUSEL, name: "Carrusel", label: "Carrusel", desc: "Slider con diapositivas", group: "Estructura", icon: "LayoutTemplate", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.DIVIDER, name: "Separador", label: "Separador", desc: "Linea divisoria", group: "Estructura", icon: "Minus", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.SPACER, name: "Espaciador", label: "Espaciador", desc: "Espacio vertical", group: "Estructura", icon: "MoveVertical", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.MENU_ANCHOR, name: "Menu Anchor", label: "Menu Anchor", desc: "Ancla de navegacion", group: "Estructura", icon: "Anchor", defaultContent: {} });
+  // Texto
+  ComponentRegistry.register({ type: ElementType.ICON_BOX, name: "Icono + Texto", label: "Icono + Texto", desc: "Icono con titulo", group: "Texto", icon: "Box", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.ACCORDION, name: "Acordeon", label: "Acordeon", desc: "FAQ plegable", group: "Texto", icon: "ChevronDown", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.TABS, name: "Pestanas", label: "Pestanas", desc: "Contenido por tabs", group: "Texto", icon: "LayoutList", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.CTA, name: "Call to Action", label: "Call to Action", desc: "Llamado a la accion", group: "Texto", icon: "Megaphone", defaultContent: {} });
+  // Medios
+  ComponentRegistry.register({ type: ElementType.IMAGE_SLIDER, name: "Slider Imagenes", label: "Slider Imagenes", desc: "Carrusel de imagenes", group: "Medios", icon: "SlidersHorizontal", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.AUDIO, name: "Audio", label: "Audio", desc: "Reproductor de audio", group: "Medios", icon: "Music", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.GALLERY, name: "Galeria", label: "Galeria", desc: "Cuadricula de imagenes", group: "Medios", icon: "Images", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.SITE_LOGO, name: "Site Logo", label: "Site Logo", desc: "Logo del sitio", group: "Medios", icon: "Image", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.FLIP_BOX, name: "Flip Box", label: "Flip Box", desc: "Efecto hover 3D", group: "Medios", icon: "Rotate3D", defaultContent: {} });
   // Dinamicos
-  registerWidget({ type: ElementType.STAT_CARD, label: "Estadistica", desc: "Metrica destacada", group: "Dinamicos", icon: "BarChart3", defaultContent: { statValue: "100" } });
-  registerWidget({ type: ElementType.COUNTER, label: "Contador", desc: "Contador numerico", group: "Dinamicos", icon: "Hash", defaultContent: { statValue: "1500" } });
-  registerWidget({ type: ElementType.PROGRESS_BAR, label: "Barra Progreso", desc: "Porcentaje", group: "Dinamicos", icon: "Activity", defaultContent: { statValue: "75" } });
-  registerWidget({ type: ElementType.STAR_RATING, label: "Rating", desc: "Estrellas valoracion", group: "Dinamicos", icon: "Star", defaultContent: { statValue: "5" } });
-  registerWidget({ type: ElementType.COUNTDOWN, label: "Cuenta Regresiva", desc: "Countdown", group: "Dinamicos", icon: "Clock", defaultContent: {} });
-  registerWidget({ type: ElementType.TESTIMONIAL, label: "Testimonio", desc: "Cita de cliente", group: "Dinamicos", icon: "MessageCircle", defaultContent: {} });
-  registerWidget({ type: ElementType.PRICE_TABLE, label: "Tabla de Precios", desc: "Plan con precio", group: "Dinamicos", icon: "DollarSign", defaultContent: {} });
-  registerWidget({ type: ElementType.TEAM_MEMBER, label: "Miembro Equipo", desc: "Foto y cargo", group: "Dinamicos", icon: "User", defaultContent: {} });
-  registerWidget({ type: ElementType.POST_LIST, label: "Lista de Posts", desc: "Listado dinamico", group: "Dinamicos", icon: "List", defaultContent: {} });
-  registerWidget({ type: ElementType.HTML_BLOCK, label: "HTML", desc: "Bloque HTML personalizado", group: "Dinamicos", icon: "Code", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.STAT_CARD, name: "Estadistica", label: "Estadistica", desc: "Metrica destacada", group: "Dinamicos", icon: "BarChart3", defaultContent: { statValue: "100" } });
+  ComponentRegistry.register({ type: ElementType.COUNTER, name: "Contador", label: "Contador", desc: "Contador numerico", group: "Dinamicos", icon: "Hash", defaultContent: { statValue: "1500" } });
+  ComponentRegistry.register({ type: ElementType.PROGRESS_BAR, name: "Barra Progreso", label: "Barra Progreso", desc: "Porcentaje", group: "Dinamicos", icon: "Activity", defaultContent: { statValue: "75" } });
+  ComponentRegistry.register({ type: ElementType.STAR_RATING, name: "Rating", label: "Rating", desc: "Estrellas valoracion", group: "Dinamicos", icon: "Star", defaultContent: { statValue: "5" } });
+  ComponentRegistry.register({ type: ElementType.COUNTDOWN, name: "Cuenta Regresiva", label: "Cuenta Regresiva", desc: "Countdown", group: "Dinamicos", icon: "Clock", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.TESTIMONIAL, name: "Testimonio", label: "Testimonio", desc: "Cita de cliente", group: "Dinamicos", icon: "MessageCircle", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.PRICE_TABLE, name: "Tabla de Precios", label: "Tabla de Precios", desc: "Plan con precio", group: "Dinamicos", icon: "DollarSign", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.TEAM_MEMBER, name: "Miembro Equipo", label: "Miembro Equipo", desc: "Foto y cargo", group: "Dinamicos", icon: "User", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.POST_LIST, name: "Lista de Posts", label: "Lista de Posts", desc: "Listado dinamico", group: "Dinamicos", icon: "List", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.LOOP_GRID, name: "Loop Grid", label: "Loop Grid", desc: "Rejilla dinamica", group: "Dinamicos", icon: "LayoutGrid", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.HTML_BLOCK, name: "HTML", label: "HTML", desc: "Bloque HTML personalizado", group: "Dinamicos", icon: "Code", defaultContent: {} });
   // Utilidades
-  registerWidget({ type: ElementType.ALERT, label: "Alerta", desc: "Mensaje informativo", group: "Utilidades", icon: "AlertTriangle", defaultContent: {} });
-  registerWidget({ type: ElementType.SOCIAL_ICONS, label: "Redes Sociales", desc: "Iconos sociales", group: "Utilidades", icon: "Share2", defaultContent: {} });
-  registerWidget({ type: ElementType.SHARING_BUTTONS, label: "Compartir", desc: "Botones compartir", group: "Utilidades", icon: "Share2", defaultContent: {} });
-  registerWidget({ type: ElementType.GOOGLE_MAPS, label: "Google Maps", desc: "Mapa embebido", group: "Utilidades", icon: "Map", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.ALERT, name: "Alerta", label: "Alerta", desc: "Mensaje informativo", group: "Utilidades", icon: "AlertTriangle", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.SOCIAL_ICONS, name: "Redes Sociales", label: "Redes Sociales", desc: "Iconos sociales", group: "Utilidades", icon: "Share2", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.SHARING_BUTTONS, name: "Botones Compartir", label: "Botones Compartir", desc: "Compartir en redes", group: "Utilidades", icon: "Share2", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.GOOGLE_MAPS, name: "Google Maps", label: "Google Maps", desc: "Mapa interactivo", group: "Utilidades", icon: "ExternalLink", defaultContent: {} });
+  // Navegación
+  ComponentRegistry.register({ type: ElementType.MENU, name: "Menu", label: "Menu", desc: "Navegacion WordPress", group: "Navegacion", icon: "Menu", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.BREADCRUMBS, name: "Breadcrumbs", label: "Breadcrumbs", desc: "Ruta", group: "Navegacion", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.SCROLL_TOP, name: "ScrollTop", label: "ScrollTop", desc: "Arriba", group: "Navegacion", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WHATSAPP, name: "WhatsApp", label: "WhatsApp", desc: "Chat", group: "Navegacion", icon: "Link2", defaultContent: {} });
+  // Theme Builder
+  ComponentRegistry.register({ type: ElementType.POST_TITLE, name: "Titulo de entrada", label: "Titulo", desc: "Titulo del post actual", group: "Tema", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.POST_CONTENT, name: "Contenido de entrada", label: "Contenido", desc: "Contenido del post", group: "Tema", icon: "FileText", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.POST_EXCERPT, name: "Extracto", label: "Extracto", desc: "Extracto del post", group: "Tema", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.POST_FEATURED_IMAGE, name: "Imagen destacada", label: "Imagen destacada", desc: "Thumbnail del post", group: "Tema", icon: "Image", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.POST_INFO, name: "Info de entrada", label: "Info", desc: "Fecha, autor y categorias", group: "Tema", icon: "Info", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.POST_COMMENTS, name: "Comentarios", label: "Comentarios", desc: "Comentarios del post", group: "Tema", icon: "MessageCircle", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.POST_NAVIGATION, name: "Navegacion de entradas", label: "Navegacion", desc: "Anterior / siguiente", group: "Tema", icon: "ArrowLeftRight", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.AUTHOR_BOX, name: "Autor", label: "Author Box", desc: "Biografia del autor", group: "Tema", icon: "User", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.ARCHIVE_POSTS, name: "Posts de archivo", label: "Archive Posts", desc: "Listado del archivo", group: "Tema", icon: "List", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.PORTFOLIO, name: "Portfolio", label: "Portfolio", desc: "Rejilla de proyectos", group: "Tema", icon: "LayoutGrid", defaultContent: {} });
+
   // Formularios
-  registerWidget({ type: ElementType.FORM, label: "Formulario", desc: "Formulario contacto", group: "Formularios", icon: "Type", defaultContent: {} });
-  registerWidget({ type: ElementType.LOGIN, label: "Login", desc: "Acceso", group: "Formularios", icon: "Type", defaultContent: {} });
-  registerWidget({ type: ElementType.NEWSLETTER, label: "Newsletter", desc: "Suscripcion email", group: "Formularios", icon: "Type", defaultContent: {} });
-  registerWidget({ type: ElementType.SEARCH, label: "Busqueda", desc: "Barra de busqueda", group: "Formularios", icon: "Type", defaultContent: {} });
-  registerWidget({ type: ElementType.TABLE_WIDGET, label: "Tabla", desc: "Tabla de datos", group: "Formularios", icon: "List", defaultContent: {} });
-  // Navegacion
-  registerWidget({ type: ElementType.BREADCRUMBS, label: "Breadcrumbs", desc: "Ruta navegacion", group: "Navegacion", icon: "Type", defaultContent: {} });
-  registerWidget({ type: ElementType.SCROLL_TOP, label: "Scroll Top", desc: "Boton volver arriba", group: "Navegacion", icon: "Type", defaultContent: {} });
-  registerWidget({ type: ElementType.WHATSAPP, label: "WhatsApp", desc: "Boton flotante", group: "Navegacion", icon: "Link2", defaultContent: {} });
-  registerWidget({ type: ElementType.BLOCKQUOTE, label: "Cita", desc: "Cita textual", group: "Navegacion", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.FORM, name: "Formulario", label: "Formulario", desc: "Formulario de contacto", group: "Formularios", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.LOGIN, name: "Login", label: "Login", desc: "Formulario de acceso", group: "Formularios", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.NEWSLETTER, name: "Newsletter", label: "Newsletter", desc: "Formulario de suscripcion", group: "Formularios", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.SEARCH, name: "Busqueda", label: "Busqueda", desc: "Buscador global", group: "Formularios", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.TABLE_WIDGET, name: "Tabla", label: "Tabla", desc: "Datos tabulares", group: "Formularios", icon: "List", defaultContent: {} });
+  // Popups
+  ComponentRegistry.register({ type: ElementType.POPUP, name: "Popup", label: "Popup", desc: "Ventana emergente", group: "Popups", icon: "Layers", defaultContent: {} });
+  
   // WooCommerce
-  registerWidget({ type: ElementType.WC_MINI_CART, label: "Carrito Flotante (Mini-Cart)", desc: "Panel desplegable de WooCommerce", group: "WooCommerce", icon: "ShoppingBag", defaultContent: { cartIcon: "shopping-bag", showBadge: true, showSubtotal: true, drawerPosition: "right", checkoutButtonText: "Finalizar Compra", cartButtonText: "Ver Carrito" } });
+  ComponentRegistry.register({ type: ElementType.PRODUCT_GRID, name: "Productos Grid", label: "Productos", desc: "Rejilla WC", group: "WooCommerce", icon: "LayoutGrid", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_TITLE, name: "Título Producto", label: "Título Producto", desc: "Titulo", group: "WooCommerce", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_PRICE, name: "Precio Producto", label: "Precio Producto", desc: "Precio", group: "WooCommerce", icon: "Tag", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_RATING, name: "Rating Producto", label: "Rating Producto", desc: "Valoracion", group: "WooCommerce", icon: "Star", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_DESCRIPTION, name: "Descripción WC", label: "Descripción WC", desc: "Descripcion", group: "WooCommerce", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_GALLERY, name: "Galería Producto", label: "Galería Producto", desc: "Imagenes", group: "WooCommerce", icon: "ImageIcon", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_ADD_TO_CART, name: "Form Add to Cart", label: "Form Add to Cart", desc: "Formulario de compra", group: "WooCommerce", icon: "ShoppingCart", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.ADD_TO_CART, name: "Botón Carrito", label: "Botón Carrito", desc: "Boton simple", group: "WooCommerce", icon: "ShoppingCart", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_META, name: "Meta Producto", label: "Meta Producto", desc: "SKU / Categorias", group: "WooCommerce", icon: "Tag", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_TABS, name: "Pestañas WC", label: "Pestañas WC", desc: "Pestanas", group: "WooCommerce", icon: "Layers", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_RELATED_PRODUCTS, name: "Relacionados", label: "Relacionados", desc: "Relacionados", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_BREADCRUMBS, name: "Breadcrumbs WC", label: "Breadcrumbs WC", desc: "Ruta", group: "WooCommerce", icon: "Type", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_CART_PAGE, name: "Página Carrito", label: "Página Carrito", desc: "Cart Page", group: "WooCommerce", icon: "ShoppingCart", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_CHECKOUT_PAGE, name: "Página Checkout", label: "Página Checkout", desc: "Pago Page", group: "WooCommerce", icon: "CreditCard", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_MINI_CART, name: "Carrito Flotante", label: "Carrito Flotante", desc: "Mini-Cart Drawer", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_NOTICES, name: "Avisos Woo", label: "Avisos Woo", desc: "Notices de WooCommerce", group: "WooCommerce", icon: "Zap", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_ACCOUNT_PAGE, name: "Mi Cuenta", label: "Mi Cuenta", desc: "Área de cliente", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_STOCK, name: "Stock Producto", label: "Stock Producto", desc: "Disponibilidad y unidades", group: "WooCommerce", icon: "Hash", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_ADDITIONAL_INFO, name: "Información Adicional", label: "Información Adicional", desc: "Atributos del producto", group: "WooCommerce", icon: "List", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PURCHASE_SUMMARY, name: "Resumen de Compra", label: "Resumen de Compra", desc: "Totales de carrito o checkout", group: "WooCommerce", icon: "CreditCard", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_MENU_CART, name: "Carrito de Menú", label: "Carrito de Menú", desc: "Icono de carrito para navegación", group: "WooCommerce", icon: "ShoppingCart", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_CATEGORIES, name: "Categorías de Producto", label: "Categorías de Producto", desc: "Listado de categorías WC", group: "WooCommerce", icon: "LayoutGrid", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_CROSS_SELLS, name: "Cross-sells", label: "Cross-sells", desc: "Productos complementarios", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.WC_UPSELLS, name: "Upsells", label: "Upsells", desc: "Productos recomendados", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
 }

@@ -59,25 +59,11 @@ export const RevisionsModal: React.FC<RevisionsModalProps> = ({
           setMessage(data.data?.message || 'No se encontraron revisiones anteriores.');
         }
       } else {
-        // Fallback mock revisions for local demo
-        const mock: RevisionItem[] = [
-          {
-            id: 101,
-            date: 'Hace 10 minutos (21 Julio 2026 10:15)',
-            author: 'Administrador',
-            elementsCount: 8,
-            elements: [],
-          },
-          {
-            id: 100,
-            date: 'Ayer (20 Julio 2026 18:30)',
-            author: 'Editor Principal',
-            elementsCount: 6,
-            elements: [],
-          },
-        ];
-        setRevisions(mock);
-        setSelectedId(101);
+        // Standalone/demo mode has no WordPress revision store. Do not fake
+        // revisions: restoring a fake entry would silently wipe the canvas.
+        setRevisions([]);
+        setSelectedId(null);
+        setMessage('Las revisiones se guardan en WordPress. No hay revisiones disponibles en modo demo.');
       }
     } catch (err) {
       setMessage('Error de conexión al obtener revisiones.');

@@ -13,6 +13,7 @@ export default defineConfig({
   build: {
     outDir: "dist-wp",
     emptyOutDir: true,
+    cssCodeSplit: false,
     // Code splitting strategy:
     // - Admin: single JS bundle (velocita-builder.js) = React + lucide + app
     // - Frontend: ZERO JavaScript. Pure PHP rendering via velocita-builder.php

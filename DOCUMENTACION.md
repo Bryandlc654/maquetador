@@ -180,75 +180,88 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 ```
 velocita-builder/
 │
-├── velocita-builder.php              # Nucleo del plugin (2200+ lineas)
-│   ├── Admin menu + pagina           # add_menu_page → velocita_builder_render_app()
-│   ├── Asset enqueue                 # admin_enqueue_scripts → JS bundle + wp_localize_script
-│   ├── CPT registro                  # velocita_layout + velocita_template + velocita_global_widget
-│   ├── Widget renderers (44)         # velocita_register_widget() para cada tipo
-│   ├── CSS engine                    # style_to_css() + generate_css_from_elements()
-│   ├── Frontend render               # the_content filter → velocita_builder_frontend_render()
-│   ├── CSS file manager              # save_css_file() + enqueue_public_assets()
-│   ├── AJAX handlers (9)             # save/autosave/delete/templates/global/regenerate
-│   ├── REST API                      # GET/POST/DELETE para autosave externo
-│   ├── Template system               # template_include filter + condiciones
-│   ├── Row actions                   # "Editar con Velocita" en lista de paginas
-│   ├── Custom KSES                   # SVG + iframe + video + audio tags permitidos
-│   └── CSS cleanup                   # before_delete_post hook
+├── velocita-builder.php              # Bootstrap: header WP + constantes + requires (~40 lineas)
 │
-├── velocita-builder.js               # Bundle React compilado (Vite, IIFE, ~416KB)
+├── includes/                         # Modulos PHP del plugin
+│   ├── admin/
+│   │   ├── menu.php                  # Menu, roles, enqueue y CPT base
+│   │   ├── dashboard.php             # Pantalla de inicio del plugin
+│   │   ├── site-settings.php         # Ajustes globales del sitio
+│   │   └── breakpoints.php           # Breakpoints configurables
+│   ├── render/
+│   │   ├── css-generator.php         # style_to_css() + generate_css_from_elements()
+│   │   ├── widgets.php               # velocita_register_widget() para cada tipo
+│   │   └── frontend.php              # the_content filter + assets publicos
+│   ├── ajax.php                      # Save/autosave, REST, delete/list/duplicate y row actions
+│   ├── templates.php                 # Theme Builder y condiciones
+│   ├── templates-cpt.php             # CPT de plantillas y global widgets
+│   ├── forms.php                     # Form submissions, webhooks, email y multi-step
+│   ├── forms-admin.php               # Submissions y CRM en admin
+│   ├── popups.php                    # Popup builder
+│   ├── woocommerce.php               # Widgets WooCommerce condicionales
+│   ├── design-system.php             # Design system y enqueue del editor
+│   ├── global-classes.php            # Clases globales
+│   ├── variables.php                 # Variables --vb-*
+│   ├── components.php                # Componentes y widgets globales
+│   ├── menus.php                     # Menu / navigation
+│   ├── maintenance.php               # Maintenance / coming soon
+│   ├── settings-save.php             # Guardado de diseno, clases y variables
+│   ├── kses.php                      # KSES propio y limpieza CSS
+│   └── ...
+│
 ├── template-velocita.php             # Template override full-page
 ├── template-velocita-full.php        # Template header/footer wrapper
-├── vite.wp.config.ts                 # Configuracion de Vite para WP
-├── DOCUMENTACION.md                  # Este archivo
-│
-├── dist-wp/                          # Output de Vite build
-│   ├── velocita-builder.js
-│   └── index.html
-│
-├── plugin-test/velocita-builder/     # Copia deploy-ready
+├── template-velocita-page-full.php   # Template de pagina completa
+├── template-velocita-maintenance.php # Template standalone de mantenimiento
+├── assets/                           # JS vanilla de frontend (motion, interactions, transitions)
+├── dist-wp/                          # Output de Vite build (JS editor + CSS)
+├── dist-plugin/                      # ZIP generado por `npm run package:wp` (ignorado por git)
+├── scripts/
+│   ├── verify-principles.mjs         # Guardrails estaticos
+│   └── package-wp.mjs                # Empaquetado instalable sin copia duplicada
 │
 └── src/                              # Codigo fuente React/TypeScript
     │
     ├── App.tsx                        # Punto de entrada, handlers CRUD, keyboard shortcuts
-    ├── types.ts                       # Enums + Interfaces (ElementType, ElementStyle, PageElement)
-    ├── data.ts                        # defaultStyles (44 widgets), generateWPBlockMarkup
+    ├── main.tsx                       # Montaje, hidratacion de stores y plugins
+    ├── types.ts                       # Enums + Interfaces
+    ├── data.ts                        # defaultStyles y generateWPBlockMarkup
     │
-    ├── components/                    # Componentes React
-    │   ├── Header.tsx                 # Barra superior (undo, redo, device, save, CSS regen)
-    │   ├── Sidebar.tsx                # Panel lateral (widgets + inspector 3 tabs)
-    │   ├── Canvas.tsx                 # Area de edicion (RenderElement, 44 renderContent)
-    │   ├── StructurePanel.tsx         # Arbol de elementos flotante (DnD, select, delete)
-    │   ├── SavedTemplatesPanel.tsx    # Panel de plantillas (localStorage + WP sync)
-    │   ├── ExportModal.tsx            # Exportar a bloques Gutenberg
-    │   │
-    │   └── inspector/                 # Controles del panel de inspeccion
-    │       ├── ColorPicker.tsx        # Selector de color con presets + global colors
-    │       ├── ImageCropper.tsx       # Modal recorte de imagen (Canvas API)
-    │       ├── GlobalDesignPanel.tsx  # Sistema de diseno global (colores + fuentes)
-    │       ├── SelectControl.tsx      # Select generico
-    │       ├── SpacingControl.tsx     # Control de espaciado con presets
-    │       ├── FontSelector.tsx       # Selector de fuentes tipograficas
-    │       └── AlignmentControl.tsx   # Control de alineacion (left/center/right/justify)
+    ├── components/
+    │   ├── Canvas.tsx                 # Renderer unico de widgets nativos
+    │   ├── Sidebar.tsx                # Paleta + inspector
+    │   ├── widgets/
+    │   │   ├── FormPreview.tsx        # Preview interactivo del formulario
+    │   │   └── ThemePreviews.tsx      # Menu y widgets dinamicos de tema
+    │   └── inspector/                 # Controles del inspector
+    │
+    ├── state/                         # Tipos de estado y helpers de arbol
+    │   ├── pages.ts                   # Page / PagesState / PagesAction
+    │   └── editor.ts                  # EditorState / EditorAction / helpers
+    │
+    ├── store/                         # Zustand (fuente unica de estado)
+    │   ├── canvasStore.ts
+    │   ├── pagesStore.ts
+    │   ├── selectionStore.ts
+    │   ├── uiStore.ts
+    │   └── ... (theme, classes, variables, components, templates, globals...)
     │
     ├── context/
-    │   └── AppContext.tsx             # Estado global (pages, editor, history, undo/redo, autosave)
+    │   └── AppContext.tsx             # Fachada de compatibilidad sobre los stores
     │
-    ├── reducers/
-    │   ├── editorReducer.ts           # SET_DEVICE, SELECT_ELEMENT, SET_HISTORY, etc.
-    │   └── pagesReducer.ts            # SET_PAGE_ELEMENTS, UPDATE_PAGE, etc.
-    │
-    ├── hooks/
-    │   ├── useLocalStorage.ts         # Hook localStorage con serializacion JSON
-    │   └── useWpMedia.ts              # Bridge wp.media() nativa de WordPress
-    │
-    └── utils/
-        ├── styleBuilder.ts            # buildInlineStyle() + getDefaultStyle()
-        ├── hooks.ts                   # Sistema middleware (addAction / addFilter)
-        ├── widgetRegistry.ts          # API de registro de widgets extensible
-        ├── initWidgets.ts             # Registro de los 44 widgets en el registry
-        ├── sanitize.ts                # Sanitizador HTML para el editor
-        └── migrations.ts              # Migracion de esquema de elementos
+    ├── hooks/                         # useLocalStorage, useWpMedia
+    ├── core/                          # Registry de plugins, comandos, clipboard, propiedades
+    └── utils/                         # styleBuilder, initWidgets, sanitize, customAttributes
 ```
+
+**Estado:** los stores de Zustand son la fuente unica. `AppContext` mantiene la API
+histórica (`editorState`, `editorDispatch`, `pagesDispatch`) sin duplicar datos ni
+reducers. Los widgets nativos se renderizan en `Canvas.tsx`; `FormPreview` y
+`ThemePreviews` son componentes de presentacion y el `ComponentRegistry` queda
+reservado a plugins de terceros.
+
+**Empaquetado:** `npm run package:wp` compila, monta un staging temporal y genera
+`dist-plugin/velocita-builder.zip`. No se versiona ninguna copia del plugin.
 
 ---
 
@@ -440,7 +453,7 @@ ElementStyle (JSON en memoria)
   │
   └──► style_to_css($style, $id) → string CSS  [FRONTEND PHP]
        • $map: 57 entradas (paddingTop → padding-top, etc.)
-       • $prefix: --vb-{id}-{key} para CSS variables
+       • $prefix: --vb-{id}-{key} para CSS variables (opt-in con el filtro `velocita_emit_css_variables`)
        • backgroundImage: gradient → esc_attr(); url → url(esc_attr())
        • boxShadow + backgroundOverlay combinados
 ```
@@ -519,8 +532,8 @@ function velocita_builder_style_to_css($style, $id = '') {
       } else {
         $value = esc_attr($style[$key]);
       }
-      // CSS Variables
-      if ($id !== '') {
+      // CSS Variables (opt-in: false por defecto para no duplicar propiedades)
+      if ($id !== '' && apply_filters('velocita_emit_css_variables', false, $style, $id)) {
         $css .= '--vb-' . sanitize_html_class($id) . '-' . $key . ':' . $value . ';';
       }
       $css .= $prop . ':' . $value . ';';

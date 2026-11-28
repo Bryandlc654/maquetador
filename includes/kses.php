@@ -1,0 +1,159 @@
+<?php
+/**
+ * Velocita Builder - kses
+ *
+ * Modulo extraido de velocita-builder.php. No editar el bootstrap para
+ * cambios de logica: cada seccion vive aqui.
+ */
+
+/* ==========================================================================
+   CUSTOM KSES + CSS CLEANUP
+   ========================================================================== */
+
+// Custom wp_kses allowed tags (SVG + iframe support)
+function velocita_builder_allowed_html() {
+	$allowed = wp_kses_allowed_html( 'post' );
+	// Allow iframe (YouTube, Vimeo, Google Maps)
+	$allowed['iframe'] = array(
+		'src'             => true, 'width' => true, 'height' => true,
+		'frameborder'    => true, 'allow' => true, 'allowfullscreen' => true,
+		'loading'        => true, 'referrerpolicy' => true,
+		'style'          => true, 'title' => true, 'sandbox' => true,
+	);
+	// Allow SVG elements
+	$allowed['svg'] = array(
+		'xmlns'    => true, 'width' => true, 'height' => true,
+		'viewBox'  => true, 'fill' => true, 'stroke' => true,
+		'class'    => true, 'id' => true, 'style' => true,
+	);
+	$allowed['path'] = array( 'd' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true );
+	$allowed['circle'] = array( 'cx' => true, 'cy' => true, 'r' => true, 'fill' => true, 'stroke' => true );
+	$allowed['rect'] = array( 'x' => true, 'y' => true, 'width' => true, 'height' => true, 'rx' => true, 'fill' => true );
+	$allowed['line'] = array( 'x1' => true, 'y1' => true, 'x2' => true, 'y2' => true, 'stroke' => true );
+	$allowed['polygon'] = array( 'points' => true, 'fill' => true );
+	$allowed['g'] = array( 'transform' => true, 'fill' => true, 'stroke' => true );
+	$allowed['defs'] = array();
+	$allowed['use'] = array( 'href' => true );
+	$allowed['video'] = array(
+		'src' => true, 'controls' => true, 'autoplay' => true,
+		'loop' => true, 'muted' => true, 'poster' => true,
+		'width' => true, 'height' => true, 'style' => true, 'class' => true,
+	);
+	$allowed['source'] = array( 'src' => true, 'type' => true );
+	$allowed['audio'] = array(
+		'src' => true, 'controls' => true, 'autoplay' => true,
+		'loop' => true, 'muted' => true, 'style' => true, 'class' => true,
+	);
+	// P1-06: rich text inline/block formatting.
+	foreach ( array( 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'mark', 'code', 'sub', 'sup' ) as $rich_tag ) {
+		if ( ! isset( $allowed[ $rich_tag ] ) ) {
+			$allowed[ $rich_tag ] = array( 'class' => true );
+		}
+	}
+	if ( isset( $allowed['a'] ) && is_array( $allowed['a'] ) ) {
+		$allowed['a']['href']   = true;
+		$allowed['a']['title']  = true;
+		$allowed['a']['target'] = true;
+		$allowed['a']['rel']    = true;
+	}
+	return $allowed;
+}
+
+// Helper: Validar dominio de iframe embebido contra lista blanca
+function velocita_builder_is_allowed_embed_domain( $url ) {
+	if ( empty( $url ) ) return false;
+	
+	// Si el usuario tiene la capacidad 'unfiltered_html', permitir cualquier dominio
+	if ( current_user_can( 'unfiltered_html' ) ) {
+		return true;
+	}
+
+	$host = strtolower( (string) parse_url( $url, PHP_URL_HOST ) );
+	if ( empty( $host ) ) return false;
+
+	$site_host = strtolower( (string) parse_url( get_home_url(), PHP_URL_HOST ) );
+	if ( $host === $site_host || ( strlen( $host ) > strlen( $site_host ) && substr( $host, -strlen( '.' . $site_host ) ) === '.' . $site_host ) ) {
+		return true;
+	}
+
+	$allowed_hosts = array(
+		'youtube.com',
+		'www.youtube.com',
+		'youtube-nocookie.com',
+		'www.youtube-nocookie.com',
+		'youtu.be',
+		'vimeo.com',
+		'player.vimeo.com',
+		'google.com',
+		'www.google.com',
+		'maps.google.com',
+		'spotify.com',
+		'open.spotify.com',
+		'soundcloud.com',
+		'w.soundcloud.com',
+		'dailymotion.com',
+		'www.dailymotion.com',
+	);
+
+	foreach ( $allowed_hosts as $allowed ) {
+		if ( $host === $allowed || ( strlen( $host ) > strlen( $allowed ) && substr( $host, -strlen( '.' . $allowed ) ) === '.' . $allowed ) ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+// Override sanitization in element content to use custom allowed tags + iframe domain whitelist & sandboxing
+function velocita_builder_kses( $content ) {
+	$sanitized = wp_kses( $content, velocita_builder_allowed_html() );
+	if ( strpos( $sanitized, '<iframe' ) !== false ) {
+		$sanitized = preg_replace_callback( '/<iframe(\s+[^>]*)>/i', function( $matches ) {
+			$tag_inside = $matches[1];
+			// Extract src
+			if ( preg_match( '/src=["\']([^"\']+)["\']/i', $tag_inside, $src_match ) ) {
+				$url = $src_match[1];
+				if ( ! velocita_builder_is_allowed_embed_domain( $url ) ) {
+					$tag_inside = str_replace( $src_match[1], 'about:blank', $tag_inside );
+				}
+			}
+			// Enforce sandbox attribute if missing and not unfiltered_html
+			if ( ! current_user_can( 'unfiltered_html' ) && strpos( strtolower( $tag_inside ), 'sandbox=' ) === false ) {
+				$tag_inside .= ' sandbox="allow-scripts allow-same-origin allow-popups allow-forms"';
+			}
+			return '<iframe' . $tag_inside . '>';
+		}, $sanitized );
+	}
+	return $sanitized;
+}
+
+// Update the sanitize elements function to use custom kses
+function velocita_builder_sanitize_text_field( $text ) {
+	return velocita_builder_kses( $text );
+}
+
+// CSS file cleanup on page delete
+function velocita_builder_delete_css_file( $post_id, $delete_elements = true ) {
+	global $wp_filesystem;
+	if ( empty( $wp_filesystem ) ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Filesystem();
+	}
+
+	$css_path = get_post_meta( $post_id, '_velocita_css_path', true );
+	if ( ! empty( $css_path ) ) {
+		$upload_dir = wp_upload_dir();
+		$full_path  = $upload_dir['basedir'] . '/' . $css_path;
+		if ( $wp_filesystem->exists( $full_path ) ) {
+			$wp_filesystem->delete( $full_path );
+		}
+	}
+	delete_post_meta( $post_id, '_velocita_css_path' );
+	if ( $delete_elements ) {
+		delete_post_meta( $post_id, '_velocita_elements_json' );
+	}
+}
+add_action( 'before_delete_post', 'velocita_builder_delete_css_file' );
+
+
+

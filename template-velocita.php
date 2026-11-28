@@ -14,7 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php wp_head(); ?>
 	<style>
 		html, body { margin: 0; padding: 0; min-height: 100vh; }
-		body { font-family: system-ui, -apple-system, sans-serif; }
 	</style>
 </head>
 <body <?php body_class(); ?>>
@@ -24,7 +23,16 @@ if ( function_exists( 'wp_body_open' ) ) {
 }
 ?>
 <div id="velocita-template-root">
-	<?php velocita_builder_render_override_content(); ?>
+	<?php
+	if ( isset( $GLOBALS['velocita_override_elements'] ) ) {
+		velocita_builder_render_override_content();
+	} elseif ( have_posts() ) {
+		while ( have_posts() ) {
+			the_post();
+			the_content();
+		}
+	}
+	?>
 </div>
 <?php wp_footer(); ?>
 </body>

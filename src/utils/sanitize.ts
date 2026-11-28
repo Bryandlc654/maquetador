@@ -81,8 +81,94 @@ function stripTags(html: string): string {
   return html.replace(/<[^>]*>/g, "");
 }
 
-export function sanitizeHTML(html: string): string {
+const RICH_INLINE_TAGS = new Set([
+  "strong", "b", "em", "i", "u", "s", "strike", "mark", "code", "sub", "sup", "br", "a", "span",
+]);
+
+const RICH_BLOCK_TAGS = new Set(["p", "div", "blockquote", "ul", "ol", "li"]);
+
+const RICH_DANGEROUS_TAGS = new Set([
+  "script", "style", "iframe", "object", "embed", "form", "input", "textarea", "select", "option", "button", "svg", "math",
+]);
+
+/**
+ * Sanitizes user-authored rich text. Only formatting tags survive; links are
+ * validated and every style/event attribute is removed. Lists can be disabled
+ * for elements whose HTML tag cannot legally contain them (e.g. headings).
+ */
+export function sanitizeRichText(html: string, allowLists = true): string {
   if (!html || typeof html !== "string") return "";
+
+  if (typeof document === "undefined") {
+    let fallback = sanitizeHTML(html);
+    if (!allowLists) {
+      fallback = fallback.replace(/<\/?(?:ul|ol|li|p|div|blockquote)\b[^>]*>/gi, "");
+    }
+    return fallback;
+  }
+
+  const root = document.createElement("div");
+  root.innerHTML = html;
+
+  const walk = (node: Node) => {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === Node.TEXT_NODE) continue;
+      if (child.nodeType !== Node.ELEMENT_NODE) {
+        child.parentNode?.removeChild(child);
+        continue;
+      }
+
+      const element = child as HTMLElement;
+      const tag = element.tagName.toLowerCase();
+
+      if (RICH_DANGEROUS_TAGS.has(tag)) {
+        element.remove();
+        continue;
+      }
+
+      const allowed = RICH_INLINE_TAGS.has(tag) || (allowLists && RICH_BLOCK_TAGS.has(tag));
+      if (!allowed) {
+        walk(element);
+        const parent = element.parentNode;
+        if (parent) {
+          while (element.firstChild) parent.insertBefore(element.firstChild, element);
+          element.remove();
+        }
+        continue;
+      }
+
+      for (const attribute of Array.from(element.attributes)) {
+        const name = attribute.name.toLowerCase();
+        const keep = tag === "a" && ["href", "title", "target", "rel"].includes(name);
+        if (!keep) element.removeAttribute(attribute.name);
+      }
+
+      if (tag === "a") {
+        const href = sanitizeUrl(element.getAttribute("href") || "");
+        if (!href) {
+          const parent = element.parentNode;
+          if (parent) {
+            while (element.firstChild) parent.insertBefore(element.firstChild, element);
+            element.remove();
+          }
+          continue;
+        }
+        element.setAttribute("href", href);
+        const target = element.getAttribute("target");
+        if (target && target !== "_blank" && target !== "_self") element.removeAttribute("target");
+        if (element.getAttribute("target") === "_blank") element.setAttribute("rel", "noopener noreferrer");
+        else if (element.hasAttribute("rel")) element.removeAttribute("rel");
+      }
+
+      walk(element);
+    }
+  };
+
+  walk(root);
+  return root.innerHTML.trim();
+}
+
+export function sanitizeHTML(html: string): string {  if (!html || typeof html !== "string") return "";
 
   let decoded = decodeHtmlEntities(html);
   let result = "";

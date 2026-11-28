@@ -3,6 +3,28 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
+// El registro de componentes queda reservado a plugins de terceros. Los
+// widgets nativos se renderizan en Canvas (un unico sistema).
+
+// Initialize Plugin API and test plugin
+import './core/plugins/PluginManager';
+import './plugins/demoPlugin';
+import { hydrateThemeFromConfig } from './store/themeStore';
+import { hydrateClassesFromConfig } from './store/classesStore';
+import { hydrateVariablesFromConfig } from './store/variablesStore';
+import { hydrateComponentsFromConfig } from './store/componentsStore';
+import { hydrateGlobalsFromConfig } from './store/globalsStore';
+import { hydrateTemplatesFromConfig } from './store/templatesStore';
+import { hydrateLoopItemsFromConfig } from './store/loopItemsStore';
+
+hydrateThemeFromConfig();
+hydrateClassesFromConfig();
+hydrateVariablesFromConfig();
+hydrateComponentsFromConfig();
+hydrateGlobalsFromConfig();
+hydrateTemplatesFromConfig();
+hydrateLoopItemsFromConfig();
+
 const container = document.getElementById('root') || document.getElementById('velocita-builder-root');
 if (!container) {
   throw new Error("No se encontró el contenedor con ID 'root' o 'velocita-builder-root' para montar la aplicación React.");

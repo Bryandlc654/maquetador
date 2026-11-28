@@ -1,8 +1,14 @@
 node_modules/
 build/
 dist/
+dist-plugin/
 coverage/
+.build/
+plugin-test/
 .DS_Store
 *.log
+*.zip
+fix-*.cjs
+test-converter.cjs
 .env*
 !.env.example

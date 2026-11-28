@@ -4,7 +4,8 @@ import {
   WPAdminWidget,
   PerformanceMetrics,
 } from "./types";
-import { getDefaultStyle } from "./utils/styleBuilder";
+import { getDefaultStyle, buildInlineStyle } from "./utils/styleBuilder";
+import { sanitizeHTML } from "./utils/sanitize";
 
 export const generateId = (): string => {
   if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -19,42 +20,43 @@ export const defaultStyles = {
     paddingBottom: "64px",
     paddingLeft: "24px",
     paddingRight: "24px",
-    backgroundColor: "#f8fafc",
-    maxWidth: "1200px",
+    backgroundColor: "var(--velocita-surface)",
+    maxWidth: "var(--velocita-content-width)",
     borderRadius: "0px",
   }),
   heading: getDefaultStyle({
     paddingTop: "8px",
     paddingBottom: "16px",
     textAlign: "center",
-    textColor: "#0f172a",
-    fontSize: "36px",
-    fontWeight: "800",
-    lineHeight: "1.2",
+    textColor: "var(--velocita-heading-color)",
+    fontSize: "var(--velocita-h2-size)",
+    fontWeight: "var(--velocita-heading-weight)",
+    fontFamily: "var(--velocita-heading-font)",
+    lineHeight: "var(--velocita-heading-line-height)",
     htmlTag: "h2",
   }),
   paragraph: getDefaultStyle({
     paddingTop: "8px",
     paddingBottom: "16px",
     textAlign: "center",
-    textColor: "#475569",
+    textColor: "var(--velocita-body-color)",
     fontSize: "18px",
     maxWidth: "720px",
     lineHeight: "1.7",
   }),
   button: getDefaultStyle({
-    paddingTop: "12px",
-    paddingBottom: "12px",
-    paddingLeft: "24px",
-    paddingRight: "24px",
+    paddingTop: "var(--velocita-button-padding-y)",
+    paddingBottom: "var(--velocita-button-padding-y)",
+    paddingLeft: "var(--velocita-button-padding-x)",
+    paddingRight: "var(--velocita-button-padding-x)",
     marginTop: "16px",
     marginBottom: "16px",
     textAlign: "center",
-    backgroundColor: "#059669",
-    textColor: "#ffffff",
-    borderRadius: "8px",
-    fontSize: "16px",
-    fontWeight: "600",
+    backgroundColor: "var(--velocita-button-background)",
+    textColor: "var(--velocita-button-color)",
+    borderRadius: "var(--velocita-button-radius)",
+    fontSize: "var(--velocita-button-size)",
+    fontWeight: "var(--velocita-button-weight)",
     maxWidth: "fit-content",
   }),
   image: getDefaultStyle({
@@ -201,6 +203,27 @@ export const defaultStyles = {
   add_to_cart: getDefaultStyle({ paddingTop: "12px", paddingBottom: "12px", textAlign: "center" }),
   popup: getDefaultStyle({ backgroundColor: "#ffffff", borderRadius: "16px", maxWidth: "600px", paddingTop: "32px", paddingBottom: "32px", paddingLeft: "24px", paddingRight: "24px" }),
   container: getDefaultStyle({ flexDirection: "column", gap: "24px", maxWidth: "100%" }),
+  component: getDefaultStyle({ flexDirection: "column", maxWidth: "100%" }),
+  template: getDefaultStyle({ flexDirection: "column", maxWidth: "100%" }),
+  menu: getDefaultStyle({
+    fontSize: "15px",
+    fontWeight: "600",
+    textColor: "var(--velocita-body-color)",
+    gap: "24px",
+    paddingTop: "8px",
+    paddingBottom: "8px",
+    maxWidth: "100%",
+  }),
+  post_title: getDefaultStyle({ htmlTag: "h1", fontSize: "36px", fontWeight: "800", lineHeight: "1.2", marginBottom: "12px", maxWidth: "100%" }),
+  post_content: getDefaultStyle({ fontSize: "16px", lineHeight: "1.75", maxWidth: "100%" }),
+  post_excerpt: getDefaultStyle({ fontSize: "16px", lineHeight: "1.7", maxWidth: "100%" }),
+  post_featured_image: getDefaultStyle({ maxWidth: "100%", marginBottom: "16px" }),
+  post_info: getDefaultStyle({ fontSize: "13px", textColor: "var(--velocita-muted)", marginBottom: "14px", maxWidth: "100%" }),
+  post_comments: getDefaultStyle({ maxWidth: "100%", marginTop: "24px" }),
+  post_navigation: getDefaultStyle({ maxWidth: "100%", marginTop: "24px" }),
+  author_box: getDefaultStyle({ maxWidth: "100%", marginTop: "24px" }),
+  archive_posts: getDefaultStyle({ maxWidth: "100%" }),
+  portfolio: getDefaultStyle({ maxWidth: "100%" }),
 };
 
 export const initialDashboardWidgets: WPAdminWidget[] = [
@@ -511,6 +534,27 @@ export function calculateMetrics(elements: PageElement[]): PerformanceMetrics {
 export function generateWPBlockMarkup(elements: PageElement[]): string {
   let markup = "";
 
+  // Build a declaration block from an ElementStyle, dropping empty values so
+  // the exported Gutenberg markup never contains "undefined".
+  function cssString(style: Partial<PageElement["style"]>, extra: Record<string, string | number | undefined> = {}): string {
+    const css: Record<string, string | number> = { ...(buildInlineStyle(style as PageElement["style"]) as Record<string, any>) };
+    Object.entries(extra).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") css[key] = value;
+    });
+    return Object.entries(css)
+      .filter(([, value]) => value !== undefined && value !== null && value !== "" && value !== "undefined")
+      .map(([key, value]) => `${key.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase())}:${value}`)
+      .join(";");
+  }
+
+  function escAttr(value: unknown): string {
+    return String(value === undefined || value === null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
   function serializeNode(node: PageElement): string {
     let output = "";
     const s = node.style;
@@ -520,20 +564,25 @@ export function generateWPBlockMarkup(elements: PageElement[]): string {
       case ElementType.SECTION: {
         const isGrid =
           s.columnsLayout && s.columnsLayout !== "1-col";
-        const innerGridClass = isGrid
-          ? s.columnsLayout === "2-col"
-            ? "grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch"
-            : s.columnsLayout === "3-col"
-              ? "grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
-              : s.columnsLayout === "4-col"
-                ? "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-stretch"
-                : s.columnsLayout === "sidebar-left"
-                  ? "grid grid-cols-1 md:grid-cols-[1fr_2.5fr] gap-6 items-start"
-                  : "grid grid-cols-1 md:grid-cols-[2.5fr_1fr] gap-6 items-start"
-          : "flex flex-col";
+        const gridCols =
+          s.columnsLayout === "2-col" ? "1fr 1fr"
+            : s.columnsLayout === "3-col" ? "1fr 1fr 1fr"
+              : s.columnsLayout === "4-col" ? "repeat(4, 1fr)"
+                : s.columnsLayout === "sidebar-left" ? "1fr 2.5fr"
+                  : "2.5fr 1fr";
+        const innerStyle = cssString({}, {
+          display: isGrid ? "grid" : "flex",
+          gridTemplateColumns: isGrid ? gridCols : undefined,
+          flexDirection: isGrid ? undefined : (s.flexDirection || "column"),
+          alignItems: s.alignItems || "stretch",
+          justifyContent: isGrid ? undefined : s.justifyContent,
+          gap: s.gap || "24px",
+          maxWidth: "80rem",
+          margin: "0 auto",
+        });
         output += `<!-- wp:group {"tagName":"section","align":"full","className":"${customClasses}"} -->\n`;
-        output += `<section class="wp-block-group alignfull ${customClasses}" style="background-color:${s.backgroundColor};color:${s.textColor};padding:${s.paddingTop} ${s.paddingRight} ${s.paddingBottom} ${s.paddingLeft};margin:${s.marginTop} ${s.marginRight} ${s.marginBottom} ${s.marginLeft}">\n`;
-        output += `  <div class="wp-block-group__inner-container max-w-7xl mx-auto ${innerGridClass}" style="gap:${s.gap || "24px"}">\n`;
+        output += `<section class="wp-block-group alignfull ${customClasses}" style="${cssString(s)}">\n`;
+        output += `  <div class="wp-block-group__inner-container" style="${innerStyle}">\n`;
         if (node.children) {
           node.children.forEach((child) => {
             output +=
@@ -548,43 +597,43 @@ export function generateWPBlockMarkup(elements: PageElement[]): string {
       }
 
       case ElementType.HEADING:
-        output += `<!-- wp:heading {"align":"${s.textAlign}","className":"${customClasses}"} -->\n`;
-        output += `<h2 class="wp-block-heading ${customClasses}" style="font-size:${s.fontSize};font-weight:${s.fontWeight};color:${s.textColor};text-align:${s.textAlign};font-family:${s.fontFamily};line-height:${s.lineHeight};letter-spacing:${s.letterSpacing};text-transform:${s.textTransform};text-decoration:${s.textDecoration};opacity:${s.opacity};padding:${s.paddingTop} ${s.paddingRight} ${s.paddingBottom} ${s.paddingLeft}">${node.content.text || "Encabezado"}</h2>\n`;
+        output += `<!-- wp:heading {"align":"${escAttr(s.textAlign)}","className":"${customClasses}"} -->\n`;
+        output += `<h2 class="wp-block-heading ${customClasses}" style="${cssString(s)}">${sanitizeHTML(node.content.text || "Encabezado")}</h2>\n`;
         output += `<!-- /wp:heading -->`;
         break;
 
       case ElementType.PARAGRAPH:
-        output += `<!-- wp:paragraph {"align":"${s.textAlign}","className":"${customClasses}"} -->\n`;
-        output += `<p class="${customClasses}" style="font-size:${s.fontSize};color:${s.textColor};text-align:${s.textAlign};font-family:${s.fontFamily};line-height:${s.lineHeight};max-width:${s.maxWidth};opacity:${s.opacity};padding:${s.paddingTop} ${s.paddingRight} ${s.paddingBottom} ${s.paddingLeft}">${node.content.text || "Lorem ipsum dolor sit amet."}</p>\n`;
+        output += `<!-- wp:paragraph {"align":"${escAttr(s.textAlign)}","className":"${customClasses}"} -->\n`;
+        output += `<p class="${customClasses}" style="${cssString(s)}">${sanitizeHTML(node.content.text || "Lorem ipsum dolor sit amet.")}</p>\n`;
         output += `<!-- /wp:paragraph -->`;
         break;
 
       case ElementType.BUTTON:
-        output += `<!-- wp:buttons {"align":"${s.textAlign}"} -->\n`;
-        output += `<div class="wp-block-buttons align-${s.textAlign}">\n`;
+        output += `<!-- wp:buttons {"align":"${escAttr(s.textAlign)}"} -->\n`;
+        output += `<div class="wp-block-buttons align-${escAttr(s.textAlign)}">\n`;
         output += `  <!-- wp:button {"className":"${customClasses}"} -->\n`;
-        output += `  <div class="wp-block-button"><a class="wp-block-button__link ${customClasses}" href="${node.content.linkUrl || "#"}" target="${s.linkTarget || "_self"}" style="background-color:${s.backgroundColor};color:${s.textColor};font-size:${s.fontSize};font-weight:${s.fontWeight};font-family:${s.fontFamily};border-radius:${s.borderRadius};padding:${s.paddingTop} ${s.paddingRight} ${s.paddingBottom} ${s.paddingLeft};text-decoration:${s.textDecoration};opacity:${s.opacity}">${node.content.label || "Botón"}</a></div>\n`;
+        output += `  <div class="wp-block-button"><a class="wp-block-button__link ${customClasses}" href="${escAttr(node.content.linkUrl || "#")}" target="${escAttr(s.linkTarget || "_self")}" style="${cssString(s)}">${escAttr(node.content.label || "Botón")}</a></div>\n`;
         output += `  <!-- /wp:button -->\n</div>\n<!-- /wp:buttons -->`;
         break;
 
       case ElementType.IMAGE:
         output += `<!-- wp:image {"sizeSlug":"large","className":"${customClasses}"} -->\n`;
-        output += `<figure class="wp-block-image size-large ${customClasses}" style="text-align:${s.textAlign};border-radius:${s.borderRadius};max-width:${s.maxWidth};padding:${s.paddingTop} ${s.paddingRight} ${s.paddingBottom} ${s.paddingLeft};opacity:${s.opacity}">\n`;
-        output += `  <img src="${node.content.url || "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800"}" alt="${node.content.alt || "Velocita optimized lazy-loaded image"}" loading="lazy" referrerPolicy="no-referrer" style="object-fit:${s.objectFit};width:${s.width || "100%"};height:${s.height || "auto"};border-radius:${s.borderRadius}" />\n`;
+        output += `<figure class="wp-block-image size-large ${customClasses}" style="${cssString(s)}">\n`;
+        output += `  <img src="${escAttr(node.content.url || "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800")}" alt="${escAttr(node.content.alt || "Velocita optimized lazy-loaded image")}" loading="lazy" referrerPolicy="no-referrer" style="${cssString({ objectFit: s.objectFit, width: s.width || "100%", height: s.height || "auto", borderRadius: s.borderRadius })}" />\n`;
         output += `</figure>\n<!-- /wp:image -->`;
         break;
 
       case ElementType.STAT_CARD:
-        output += `<!-- wp:velocita/stat-card {"title":"${node.content.text}","value":"${node.content.statValue}","suffix":"${node.content.statSuffix}"} -->\n`;
-        output += `<div class="velocita-stat-card ${customClasses}" style="background-color:${s.backgroundColor};color:${s.textColor};border-radius:${s.borderRadius};border:${s.borderWidth} ${s.borderStyle} ${s.borderColor};padding:${s.paddingTop} ${s.paddingRight} ${s.paddingBottom} ${s.paddingLeft};text-align:${s.textAlign}">\n`;
-        output += `  <span class="block text-xs uppercase tracking-wider" style="opacity:0.6">${node.content.text || "Métrica"}</span>\n`;
-        output += `  <span class="block" style="font-size:${s.fontSize};font-weight:${s.fontWeight}">${node.content.statValue || "0"}<span style="color:#10b981">${node.content.statSuffix || ""}</span></span>\n`;
+        output += `<!-- wp:velocita/stat-card {"title":"${escAttr(node.content.text)}","value":"${escAttr(node.content.statValue)}","suffix":"${escAttr(node.content.statSuffix)}"} -->\n`;
+        output += `<div class="velocita-stat-card ${customClasses}" style="${cssString(s)}">\n`;
+        output += `  <span class="block text-xs uppercase tracking-wider" style="opacity:0.6">${escAttr(node.content.text || "Métrica")}</span>\n`;
+        output += `  <span class="block" style="${cssString({ fontSize: s.fontSize, fontWeight: s.fontWeight })}">${escAttr(node.content.statValue || "0")}<span style="color:#10b981">${escAttr(node.content.statSuffix || "")}</span></span>\n`;
         output += `</div>\n<!-- /wp:velocita/stat-card -->`;
         break;
 
       case ElementType.POST_LIST:
-        output += `<!-- wp:latest-posts {"postsToShow":${node.content.queryLimit || 3},"displayPostDate":true,"className":"${customClasses}"} -->\n`;
-        output += `<div class="wp-block-latest-posts ${customClasses}" style="max-width:${s.maxWidth}">\n`;
+        output += `<!-- wp:latest-posts {"postsToShow":${Number(node.content.queryLimit) || 3},"displayPostDate":true,"className":"${customClasses}"} -->\n`;
+        output += `<div class="wp-block-latest-posts ${customClasses}" style="${cssString(s)}">\n`;
         output += `  <ul class="wp-block-latest-posts__list">\n`;
         output += `    <li><a href="#">Artículos del blog</a><time>Publicado recientemente</time></li>\n`;
         output += `  </ul>\n</div>\n<!-- /wp:latest-posts -->`;

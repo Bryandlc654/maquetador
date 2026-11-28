@@ -1,4 +1,4 @@
-import type { ElementStyle } from "../types";
+import type { ElementStyle, GlobalClass } from "../types";
 import type React from "react";
 
 export function buildInlineStyle(s: ElementStyle): React.CSSProperties {
@@ -228,8 +228,7 @@ export const POSITION_OPTIONS = [
 ];
 
 export function getDefaultStyle(overrides?: Partial<ElementStyle>): ElementStyle {
-  return {
-    paddingTop: "0px",
+  return {    paddingTop: "0px",
     paddingBottom: "0px",
     paddingLeft: "0px",
     paddingRight: "0px",
@@ -239,14 +238,14 @@ export function getDefaultStyle(overrides?: Partial<ElementStyle>): ElementStyle
     marginRight: "0px",
     textAlign: "left",
     backgroundColor: "transparent",
-    textColor: "#1e293b",
+    textColor: "var(--velocita-body-color)",
     borderRadius: "0px",
     fontSize: "16px",
     fontWeight: "400",
     borderWidth: "0px",
     borderColor: "transparent",
     maxWidth: "100%",
-    fontFamily: "system-ui, -apple-system, sans-serif",
+    fontFamily: "var(--velocita-body-font)",
     lineHeight: "1.5",
     letterSpacing: "normal",
     textTransform: "none",
@@ -272,3 +271,166 @@ export function getDefaultStyle(overrides?: Partial<ElementStyle>): ElementStyle
     ...overrides,
   };
 }
+
+/**
+ * P0-04: claves que nunca se consideran "estilos locales" para el sistema de
+ * prioridad (no son propiedades visuales).
+ */
+export const NON_OVERRIDABLE_STYLE_KEYS = new Set<string>([
+  "classes",
+  "localClass",
+  "localOverrides",
+  "customClass",
+  "customCss",
+  "cssId",
+  "htmlTag",
+  "hiddenOn",
+  "responsive",
+  "hover",
+  "active",
+  "focus",
+  "visited",
+  "checked",
+  "linkTarget",
+  "sectionLink",
+  "sectionLinkTarget",
+  "animationType",
+  "animationDuration",
+  "animationDelay",
+  "animationTrigger",
+  "motionSticky",
+  "motionStickyOffset",
+  "motionParallax",
+  "motionParallaxSpeed",
+  "motionParallaxAxis",
+  "motionEntrance",
+  "motionEntranceOffset",
+  "motionScrollVertical",
+  "motionScrollHorizontal",
+  "motionScrollRotate",
+  "motionScrollScale",
+  "motionScrollBlur",
+  "motionScrollOpacity",
+  "motionMouseTilt",
+  "motionMouseTrack",
+  "motionScrollSnap",
+  "motionScrollSnapAxis",
+  "motionScrollSnapAlign",
+  "motionMobile",
+  "shapeDividerTop",
+  "shapeDividerBottom",
+  "shapeDividerColor",
+  "shapeDividerHeight",
+  "backgroundVideo",
+  "backgroundVideoFallback",
+  "columnsLayout",
+  "contentWidth",
+]);
+
+/**
+ * Propiedades cuyo valor aporta una clase (global o local) asignada al
+ * elemento. Esas propiedades dejan de aplicarse como estilo inline salvo que
+ * el usuario las haya sobrescrito localmente.
+ */
+export function getClassControlledKeys(
+  style: Partial<ElementStyle>,
+  classes: GlobalClass[],
+): Set<string> {
+  const controlled = new Set<string>();
+  const assigned = Array.isArray(style.classes) ? style.classes : [];
+  for (const id of assigned) {
+    const cls = classes.find((item) => item.id === id);
+    if (!cls) continue;
+    for (const key of Object.keys(cls.styles)) controlled.add(key);
+  }
+  if (style.localClass?.styles) {
+    for (const key of Object.keys(style.localClass.styles)) controlled.add(key);
+  }
+  return controlled;
+}
+
+/**
+ * Estilos de las clases asignadas, en orden de prioridad (las posteriores
+ * ganan). No incluye el estilo propio del elemento.
+ */
+export function getMergedClassStyles(
+  style: Partial<ElementStyle>,
+  classes: GlobalClass[],
+): Partial<ElementStyle> {
+  const merged: Partial<ElementStyle> = {};
+  const assigned = new Set(Array.isArray(style.classes) ? style.classes : []);
+  // Se respeta el orden del manager (prioridad), no el orden en el elemento.
+  for (const cls of classes) {
+    if (!assigned.has(cls.id)) continue;
+    Object.assign(merged, cls.styles);
+  }
+  if (style.localClass?.styles) {
+    Object.assign(merged, style.localClass.styles);
+  }
+  return merged;
+}
+
+/** Objeto de estilo efectivo (sin clases), antes de convertirlo a inline. */
+export function getEffectiveStyleObject(
+  style: ElementStyle,
+  classes: GlobalClass[],
+  localDeviceKeys: string[] = [],
+): Partial<ElementStyle> {
+  const controlled = getClassControlledKeys(style, classes);
+  const overrides = new Set(style.localOverrides || []);
+  const deviceLocal = new Set(localDeviceKeys);
+  const filtered: Record<string, unknown> = { ...style };
+  for (const key of controlled) {
+    if (overrides.has(key) || deviceLocal.has(key)) continue;
+    delete filtered[key];
+  }
+  return filtered as unknown as Partial<ElementStyle>;
+}
+
+/**
+ * Estilo inline que incluye las clases. Se usa en descendientes internos
+ * (por ejemplo el <a> de un boton), donde el CSS de la clase del wrapper no
+ * llega por herencia.
+ */
+export function buildClassComputedInlineStyle(
+  style: ElementStyle,
+  classes: GlobalClass[],
+  localDeviceKeys: string[] = [],
+): React.CSSProperties {
+  const merged = {
+    ...getMergedClassStyles(style, classes),
+    ...getEffectiveStyleObject(style, classes, localDeviceKeys),
+  };
+  return buildInlineStyle(merged as ElementStyle);
+}
+
+/**
+ * Estilo inline efectivo: aplica la prioridad local > clase local > clase
+ * global. Las claves controladas por clases se omiten del inline para que el
+ * CSS de la clase (emitido una sola vez) pueda aplicarse.
+ */
+export function buildEffectiveInlineStyle(
+  style: ElementStyle,
+  classes: GlobalClass[],
+  localDeviceKeys: string[] = [],
+): React.CSSProperties {
+  const controlled = getClassControlledKeys(style, classes);
+  if (controlled.size === 0) return buildInlineStyle(style);
+  return buildInlineStyle(
+    getEffectiveStyleObject(style, classes, localDeviceKeys) as ElementStyle,
+  );
+}
+
+/** Marca propiedades editadas a mano como prioridad local. */
+export function mergeLocalOverrides(
+  style: ElementStyle,
+  patch: Partial<ElementStyle>,
+): string[] {
+  const current = new Set(style.localOverrides || []);
+  for (const key of Object.keys(patch)) {
+    if (NON_OVERRIDABLE_STYLE_KEYS.has(key)) continue;
+    current.add(key);
+  }
+  return Array.from(current);
+}
+
