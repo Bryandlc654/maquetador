@@ -1,45 +1,35 @@
-import React, { useMemo, useCallback, useState, useRef, useEffect, lazy, Suspense } from "react";
-import { AppProvider, useAppContext, updateElementRecursive, deleteElementRecursive } from "./context/AppContext";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { initWidgetRegistry } from "./utils/initWidgets";
 import { useUIStore } from "./store/uiStore";
-import { usePagesStore } from "./store/pagesStore";
-import { useThemeStore } from "./store/themeStore";
-import { themeVariablesCSS, themeStyleCSS, siteGlobalCSS, customFontsCSS } from "./store/themeStore";
-import { useClassesStore, globalClassesCSS } from "./store/classesStore";
-import { useVariablesStore, variablesDeclarations } from "./store/variablesStore";
-import { useComponentsStore, expandComponentInstance } from "./store/componentsStore";import { useGlobalsStore } from "./store/globalsStore";
-
+import { ClipboardEngine } from "./core/clipboard/ClipboardEngine";
 import { useTemplatesStore } from "./store/templatesStore";
-import type { SavedTemplate } from "./types";
+import { CURRENT_SCHEMA_VERSION, ElementType, Page, PageElement, PageStatus, type SavedTemplate } from "./types";
+import { AppProvider, deleteElementRecursive, useAppContext } from "./context/AppContext";
 import { useSelectionStore } from "./store/selectionStore";
+import { defaultStyles, generateId, generateWPBlockMarkup } from "./data";
+import { syncEditorPageUrl } from "./utils/editorUrl";
+import { getDefaultStyle, mergeLocalOverrides } from "./utils/styleBuilder";
+import { doAction } from "./utils/hooks";
 import { useCanvasStore } from "./store/canvasStore";
 import { useHistoryStore } from "./store/historyStore";
 import { UpdateElementCommand } from "./core/commands/UpdateElementCommand";
+import { appendChildrenRecursive, cloneWithNewIds, collectAllIds, collectTopLevelSelected, deleteElementsRecursive, duplicateElementsRecursive, isNestableElement, moveElementsRecursive, normalizeImportedElements } from "./utils/elementTree";
+import { convertHtmlToVelocity } from "./utils/htmlToVelocity";
 import { getTemplate, type TemplateName } from "./templates";
-import Header from "./components/Header";
-import Sidebar from "./components/Sidebar";
-import Canvas from "./components/Canvas";
-import StructurePanel from "./components/StructurePanel";
-
-
-
-
-
-
-
-
-
-
-import { Finder } from "./components/Finder";
+import { expandComponentInstance, useComponentsStore } from "./store/componentsStore";
+import { useGlobalsStore } from "./store/globalsStore";
+import { usePagesStore } from "./store/pagesStore";
+import { customFontsCSS, siteGlobalCSS, themeStyleCSS, themeVariablesCSS, useThemeStore } from "./store/themeStore";
+import { globalClassesCSS, useClassesStore } from "./store/classesStore";
+import { useVariablesStore, variablesDeclarations } from "./store/variablesStore";
 import { finderRegistry, type FinderCommand } from "./finder/FinderRegistry";
 import { ComponentRegistry } from "./core/registry/ComponentRegistry";
-import { ClipboardEngine } from "./core/clipboard/ClipboardEngine";
-import { initWidgetRegistry } from "./utils/initWidgets";
-import { doAction } from "./utils/hooks";
-import { ElementType, PageElement, Page, PageStatus, CURRENT_SCHEMA_VERSION } from "./types";
-import { generateId, defaultStyles, generateWPBlockMarkup } from "./data";
-import { getDefaultStyle } from "./utils/styleBuilder";
-import { mergeLocalOverrides } from "./utils/styleBuilder";
+import Header from "./components/Header";
+import Sidebar from "./components/Sidebar";
 import { sanitizePageCss } from "./utils/customAttributes";
+import Canvas from "./components/Canvas";
+import StructurePanel from "./components/StructurePanel";
+import { Finder } from "./components/Finder";
 
 // Modales y paneles que solo se usan al abrirlos: se cargan bajo demanda
 // para que el bundle inicial del editor sea mas ligero.
@@ -56,207 +46,6 @@ const PageSettingsModal = lazy(() => import("./components/PageSettingsModal").th
 const PageManagerModal = lazy(() => import("./components/PageManagerModal").then((m) => ({ default: m.PageManagerModal })));
 
 initWidgetRegistry();
-
-
-// HTML-to-Velocity converter (used by import)
-function convertHtmlToVelocity(html: string): any[] {
-  const div = document.createElement("div");
-  div.innerHTML = html.trim();
-  const id = () => "el-" + Math.random().toString(36).substring(2, 10);
-
-  function getType(el: HTMLElement): string {
-    const tag = el.tagName.toLowerCase();
-    if (tag === "section" || tag === "header" || tag === "footer" || tag === "main" || tag === "article" || tag === "nav" || tag === "aside") return "section";
-    if (["h1","h2","h3","h4","h5","h6"].includes(tag)) return "heading";
-    if (tag === "p") return "paragraph";
-    if (tag === "span" && el.textContent && el.textContent.trim()) return "paragraph";
-    if (tag === "img") return "image";
-    if (tag === "video") return "video";
-    if (tag === "audio") return "audio";
-    if (tag === "hr") return "divider";
-    if (tag === "a" || tag === "button") return "button";
-    if (tag === "form") return "form";
-    if (tag === "div") {
-      const s = el.getAttribute("style") || "";
-      if (s.includes("display:flex") || s.includes("display: flex")) return "container";
-      if (s.includes("display:grid") || s.includes("display: grid")) return "container";
-      if (el.children.length === 0 && el.textContent && el.textContent.trim()) return "paragraph";
-      return "section";
-    }
-    return "section";
-  }
-
-  function parseStyle(el: HTMLElement): any {
-    const raw = el.getAttribute("style") || "";
-    if (!raw.trim()) return {};
-    const s: any = {};
-    const map: Record<string,string> = {
-      "background-color":"backgroundColor","color":"textColor","font-size":"fontSize",
-      "font-weight":"fontWeight","text-align":"textAlign","font-family":"fontFamily",
-      "line-height":"lineHeight","border-radius":"borderRadius","border-width":"borderWidth",
-      "border-color":"borderColor","border-style":"borderStyle","padding-top":"paddingTop",
-      "padding-bottom":"paddingBottom","padding-left":"paddingLeft","padding-right":"paddingRight",
-      "margin-top":"marginTop","margin-bottom":"marginBottom","margin-left":"marginLeft",
-      "margin-right":"marginRight","width":"width","max-width":"maxWidth","height":"height",
-      "min-height":"minHeight","gap":"gap","opacity":"opacity","box-shadow":"boxShadow",
-      "flex-direction":"flexDirection","justify-content":"justifyContent","align-items":"alignItems",
-      "flex-wrap":"flexWrap","position":"position","overflow":"overflow","z-index":"zIndex",
-      "object-fit":"objectFit","text-decoration":"textDecoration","text-transform":"textTransform",
-    };
-    for (const prop of raw.split(";")) {
-      const parts = prop.split(":").map(p => p.trim());
-      if (parts.length < 2) continue;
-      const key = parts[0];
-      const val = parts.slice(1).join(":");
-      if (key === "display" && (val === "flex" || val === "grid")) continue;
-      if (key === "background" && val && !val.includes("url")) { s.backgroundColor = val; continue; }
-      if (map[key]) s[map[key]] = val;
-    }
-    return s;
-  }
-
-  function convert(node: ChildNode, depth: number): any {
-    if (depth > 25) return null;
-    if (node.nodeType === 3) {
-      const t = node.textContent?.trim();
-      return t ? { id: id(), type: "paragraph", content: { text: t }, style: {}, children: [] } : null;
-    }
-    if (node.nodeType !== 1) return null;
-    const el = node as HTMLElement;
-    const type = getType(el);
-    const vel: any = { id: id(), type, content: {}, style: parseStyle(el), children: [] };
-    const tag = el.tagName.toLowerCase();
-    if (["heading","paragraph"].includes(type)) vel.content.text = el.textContent?.trim() || "";
-    if (type === "heading") vel.style.htmlTag = tag;
-    if (type === "image") { vel.content.url = el.getAttribute("src") || ""; vel.content.alt = el.getAttribute("alt") || ""; }
-    if (type === "video") vel.content.url = el.getAttribute("src") || "";
-    if (type === "audio") vel.content.url = el.getAttribute("src") || "";
-    if (type === "button") { vel.content.label = el.textContent?.trim() || "Boton"; vel.content.linkUrl = el.getAttribute("href") || "#"; vel.style.linkTarget = el.getAttribute("target") || "_self"; }
-    for (const child of node.childNodes) { const c = convert(child, depth + 1); if (c) vel.children.push(c); }
-    return vel;
-  }
-
-  const elements: any[] = [];
-  for (const child of Array.from(div.children)) {
-    // Unwrap unnecessary outer divs: if a div only wraps a single element, use that element directly
-    const el = child as HTMLElement;
-    if (el.tagName === "DIV" && el.children.length === 1 && !el.getAttribute("style")) {
-      const converted = convert(el.children[0] as ChildNode, 0);
-      if (converted) elements.push(converted);
-    } else {
-      const converted = convert(child as ChildNode, 0);
-      if (converted) elements.push(converted);
-    }
-  }
-  return elements;
-}
-function cloneWithNewIds(el: PageElement): PageElement {
-  const newId = `el-${crypto.randomUUID().replace(/-/g, "").substring(0, 12)}`;
-  return {
-    ...el,
-    id: newId,
-    children: el.children?.map(cloneWithNewIds),
-  };
-}
-
-function isNestableElement(element: PageElement): boolean {
-  return [ElementType.SECTION, ElementType.CONTAINER, ElementType.COMPONENT].includes(element.type);
-}
-
-function collectTopLevelSelected(list: PageElement[], selected: Set<string>, insideSelected = false, out: PageElement[] = []): PageElement[] {
-  for (const element of list) {
-    const isSelected = selected.has(element.id);
-    if (isSelected && !insideSelected) out.push(element);
-    if (element.children?.length) {
-      collectTopLevelSelected(element.children, selected, insideSelected || isSelected, out);
-    }
-  }
-  return out;
-}
-
-function deleteElementsRecursive(list: PageElement[], ids: Set<string>): PageElement[] {
-  return list
-    .filter((element) => !ids.has(element.id))
-    .map((element) => (element.children?.length ? { ...element, children: deleteElementsRecursive(element.children, ids) } : element));
-}
-
-function duplicateElementsRecursive(list: PageElement[], ids: Set<string>, clones: PageElement[]): PageElement[] {
-  const result: PageElement[] = [];
-  for (const element of list) {
-    if (ids.has(element.id)) {
-      const clone = cloneWithNewIds(element);
-      clones.push(clone);
-      result.push(element, clone);
-      continue;
-    }
-    result.push(element.children?.length ? { ...element, children: duplicateElementsRecursive(element.children, ids, clones) } : element);
-  }
-  return result;
-}
-
-function moveElementsRecursive(list: PageElement[], ids: Set<string>, direction: "up" | "down"): PageElement[] {
-  const next = list.map((element) =>
-    element.children?.length ? { ...element, children: moveElementsRecursive(element.children, ids, direction) } : element,
-  );
-  if (direction === "up") {
-    for (let index = 1; index < next.length; index++) {
-      if (ids.has(next[index].id) && !ids.has(next[index - 1].id)) {
-        [next[index - 1], next[index]] = [next[index], next[index - 1]];
-      }
-    }
-  } else {
-    for (let index = next.length - 2; index >= 0; index--) {
-      if (ids.has(next[index].id) && !ids.has(next[index + 1].id)) {
-        [next[index], next[index + 1]] = [next[index + 1], next[index]];
-      }
-    }
-  }
-  return next;
-}
-
-function appendChildrenRecursive(list: PageElement[], parentId: string, children: PageElement[]): PageElement[] {
-  return list.map((element) => {
-    if (element.id === parentId) {
-      return { ...element, children: [...(element.children || []), ...children] };
-    }
-    return element.children?.length ? { ...element, children: appendChildrenRecursive(element.children, parentId, children) } : element;
-  });
-}
-
-function collectAllIds(list: PageElement[], out: string[] = []): string[] {
-  for (const element of list) {
-    out.push(element.id);
-    if (element.children?.length) collectAllIds(element.children, out);
-  }
-  return out;
-}
-
-function normalizeImportedElements(input: unknown): PageElement[] {
-  if (!Array.isArray(input)) return [];
-  return input.map((item: any) => ({
-    ...item,
-    id: item?.id || `el-${generateId()}`,
-    type: item?.type || "section",
-    content: item?.content && typeof item.content === "object" ? item.content : {},
-    style: getDefaultStyle({ ...(defaultStyles[item?.type] || {}), ...(item?.style || {}) }),
-    children: Array.isArray(item?.children) ? normalizeImportedElements(item.children) : undefined,
-  })) as PageElement[];
-}
-
-function syncEditorPageUrl(pageId?: string) {
-  if (typeof window === "undefined") return;
-  try {
-    const url = new URL(window.location.href);
-    if (pageId && !pageId.startsWith("page-") && pageId !== "default-home") {
-      url.searchParams.set("velocita_post_id", pageId);
-    } else {
-      url.searchParams.delete("velocita_post_id");
-    }
-    window.history.replaceState({}, "", url.toString());
-  } catch {
-    /* URL no disponible */
-  }
-}
 
 function AppInner() {
   const [showStructure, setShowStructure] = useState(false);

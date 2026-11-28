@@ -46,6 +46,28 @@ function check(name, fn) {
   }
 }
 
+/**
+ * Algunos componentes grandes se dividieron en modulos. Las comprobaciones
+ * leen el archivo principal junto con los modulos extraidos de el.
+ */
+const SPLIT_MODULES = {
+  "src/components/Sidebar.tsx": ["src/components/sidebar"],
+  "src/components/Canvas.tsx": ["src/components/canvas"],
+  "src/App.tsx": ["src/utils/elementTree.ts", "src/utils/htmlToVelocity.ts", "src/utils/editorUrl.ts"],
+};
+function readSourceGroup(rel) {
+  const parts = [fs.readFileSync(path.join(root, rel), "utf8")];
+  for (const extra of SPLIT_MODULES[rel] || []) {
+    const abs = path.join(root, extra);
+    if (fs.existsSync(abs) && fs.statSync(abs).isDirectory()) {
+      for (const f of fs.readdirSync(abs).sort()) if (/\.tsx?$/.test(f)) parts.push(fs.readFileSync(path.join(abs, f), "utf8"));
+    } else if (fs.existsSync(abs)) {
+      parts.push(fs.readFileSync(abs, "utf8"));
+    }
+  }
+  return parts.join("\n");
+}
+
 function functionBody(source, name) {
   const re = new RegExp(`function\\s+${name}\\s*\\([^)]*\\)\\s*\\{([\\s\\S]*?)\\n\\}`);
   const match = source.match(re);
@@ -263,8 +285,8 @@ check("9. Los scripts del editor y del frontend siguen usando hooks de WordPress
 });
 
 check("10. Responsive, undo/redo y revisiones siguen conectados", () => {
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   const history = fs.readFileSync(path.join(root, "src/store/historyStore.ts"), "utf8");
   if (!canvas.includes("responsiveOverrides")) throw new Error("Canvas no aplica overrides responsive");
   if (!sidebar.includes("device !== \"desktop\"")) throw new Error("Sidebar no guarda overrides por dispositivo");
@@ -345,7 +367,7 @@ check("13. P0-01 Page Settings está conectado", () => {
   }
   const modal = path.join(root, "src/components/PageSettingsModal.tsx");
   if (!fs.existsSync(modal)) throw new Error("no existe PageSettingsModal.tsx");
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   if (!app.includes("PageSettingsModal")) throw new Error("App no monta PageSettingsModal");
   if (!app.includes('formData.append("page_layout"')) throw new Error("save no envía page_layout");
   return "modelo + UI + save + frontend";
@@ -366,7 +388,7 @@ check("14. P0-02 Gestión de páginas está conectado", () => {
   }
   const modal = path.join(root, "src/components/PageManagerModal.tsx");
   if (!fs.existsSync(modal)) throw new Error("no existe PageManagerModal.tsx");
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   const store = fs.readFileSync(path.join(root, "src/context/AppContext.tsx"), "utf8");
   if (!app.includes("PageManagerModal")) throw new Error("App no monta PageManagerModal");
   if (!app.includes("handleSelectPage") || !app.includes("handleCreatePage")) {
@@ -400,7 +422,7 @@ check("15. P0-03 Design System está conectado", () => {
   }
   const themeStore = fs.readFileSync(path.join(root, "src/store/themeStore.ts"), "utf8");
   const panel = fs.readFileSync(path.join(root, "src/components/inspector/GlobalDesignPanel.tsx"), "utf8");
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   for (const token of ["themeVariablesCSS", "themeStyleCSS", "saveDesignSystemNow"]) {
     if (!themeStore.includes(token)) throw new Error(`themeStore sin ${token}`);
   }
@@ -472,7 +494,7 @@ check("16. P0-04 Clases globales están conectadas", () => {
     if (!managerSource.includes(token)) throw new Error(`ClassManagerModal sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   if (!sidebar.includes("Clases globales") || !sidebar.includes("elementClassIds")) {
     throw new Error("el inspector no permite asignar clases");
   }
@@ -480,7 +502,7 @@ check("16. P0-04 Clases globales están conectadas", () => {
     throw new Error("el inspector no soporta clase local / prioridad");
   }
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   if (!app.includes("globalClassesCSS") || !app.includes("ClassManagerModal")) {
     throw new Error("App no emite el CSS de clases o no monta el manager");
   }
@@ -542,7 +564,7 @@ check("17. P0-05 Variables globales están conectadas", () => {
     throw new Error("VariableApplier no aplica var(--vb-*)");
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   if (!sidebar.includes("VariableApplier") || !sidebar.includes("onManageVariables")) {
     throw new Error("el inspector no permite usar variables");
   }
@@ -571,7 +593,7 @@ check("17. P0-05 Variables globales están conectadas", () => {
     throw new Error("FontSelector no ofrece variables tipograficas");
   }
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   if (!app.includes("variablesDeclarations") || !app.includes("VariablesManagerModal")) {
     throw new Error("App no emite las variables o no monta el manager");
   }
@@ -639,12 +661,12 @@ check("18. P0-06 Componentes y global widgets están conectados", () => {
     if (!modalSource.includes(token)) throw new Error(`ComponentsManagerModal sin ${token}`);
   }
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   for (const token of ["ElementType.COMPONENT", "resolveComponentElements", "fillComponentSlots", "readOnly"]) {
     if (!canvas.includes(token)) throw new Error(`Canvas sin ${token}`);
   }
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   for (const token of [
     "handleInsertComponent",
     "handleInsertGlobal",
@@ -657,7 +679,7 @@ check("18. P0-06 Componentes y global widgets están conectados", () => {
     if (!app.includes(token)) throw new Error(`App sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["Instancia de componente", "Desvincular", "Sincronizar widget global", "Overrides de esta instancia"]) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin ${token}`);
   }
@@ -711,13 +733,13 @@ check("19. P0-07 Widget de menu está conectado", () => {
   const registry = fs.readFileSync(path.join(root, "src/utils/initWidgets.ts"), "utf8");
   if (!registry.includes("ElementType.MENU")) throw new Error("el menu no está registrado en initWidgets");
 
-  const canvasMenu = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvasMenu = readSourceGroup("src/components/Canvas.tsx");
   if (!canvasMenu.includes("MenuPreview")) throw new Error("Canvas no monta MenuPreview");
 
   const data = fs.readFileSync(path.join(root, "src/data.ts"), "utf8");
   if (!data.includes("menu: getDefaultStyle")) throw new Error("faltan estilos por defecto del menu");
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["Menu de WordPress", "Comportamiento movil", "Mega menu", "off-canvas"]) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin control de menu: ${token}`);
   }
@@ -773,10 +795,10 @@ check("20. P0-08 Form Builder está conectado", () => {
     if (!builderPanel.includes(token)) throw new Error(`FormBuilderPanel sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   if (!sidebar.includes("FormBuilderPanel")) throw new Error("el inspector no monta el FormBuilderPanel");
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   if (!app.includes("formFields") || !app.includes("formConfirmation")) {
     throw new Error("los formularios nuevos no traen campos por defecto");
   }
@@ -820,7 +842,7 @@ check("21. P0-09 Interactividad real de widgets", () => {
   }
   if (/React|react-dom/.test(js)) throw new Error("interactions.js no debe depender de React");
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   for (const token of [
     "setAccordionOpen",
     "setActiveTab",
@@ -832,7 +854,7 @@ check("21. P0-09 Interactividad real de widgets", () => {
     if (!canvas.includes(token)) throw new Error(`Canvas sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["URLs de imagenes", "Pestanas", "Fecha objetivo"]) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin control ${token}`);
   }
@@ -884,12 +906,12 @@ check("22. P0-10 Biblioteca de plantillas y kits", () => {
     if (!panel.includes(token)) throw new Error(`SavedTemplatesPanel sin ${token}`);
   }
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   if (!canvas.includes("ElementType.TEMPLATE") || !canvas.includes("resolveTemplateElements")) {
     throw new Error("Canvas no renderiza plantillas enlazadas");
   }
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   for (const token of ["handleInsertLinkedTemplate", "startTemplateEdit", "saveTemplateEdits", "handleExportKit", "handleImportKit"]) {
     if (!app.includes(token)) throw new Error(`App sin ${token}`);
   }
@@ -949,7 +971,7 @@ check("23. P0-11 Ajustes del sitio unificados", () => {
     if (!panel.includes(token)) throw new Error(`SiteSettingsPanel sin ${token}`);
   }
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   if (!app.includes("SiteSettingsPanel") || !app.includes("siteGlobalCSS")) {
     throw new Error("App no monta los ajustes del sitio o no inyecta el CSS global");
   }
@@ -1017,7 +1039,7 @@ check("24. P1-01 Theme Builder completo", () => {
   for (const token of ["PostTitle", "ArchivePreview", "AuthorBox", "ThemePreview"]) {
     if (!widgets.includes(token)) throw new Error(`ThemePreviews sin ${token}`);
   }
-  const canvasTheme = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvasTheme = readSourceGroup("src/components/Canvas.tsx");
   if (!canvasTheme.includes("ThemePreview")) throw new Error("Canvas no monta ThemePreview");
 
   const conditions = fs.readFileSync(path.join(root, "src/components/DisplayConditionsModal.tsx"), "utf8");
@@ -1029,10 +1051,10 @@ check("24. P1-01 Theme Builder completo", () => {
   if (!header.includes("onPreviewContextChange") || !header.includes("Vista: Búsqueda")) {
     throw new Error("el header no permite previsualizar por tipo de contenido");
   }
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   if (!app.includes("setPreviewContext")) throw new Error("App no conecta previewContext");
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["Mostrar en la info", "Ajustes de listado", "Columnas"]) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin ${token}`);
   }
@@ -1094,7 +1116,7 @@ check("25. P1-02 Loop Builder maduro", () => {
     if (!store.includes(token)) throw new Error(`loopItemsStore sin ${token}`);
   }
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   for (const token of ["Loop Carousel", "loopTemplateId", "loopAltPositions", "filtersEnabled", "emptyStateText"]) {
     if (!canvas.includes(token)) throw new Error(`Canvas sin ${token}`);
   }
@@ -1172,7 +1194,7 @@ check("26. P1-03 Popup Builder avanzado", () => {
     if (!manager.includes(token)) throw new Error(`PageManager sin ${token}`);
   }
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   for (const token of ["post_type", "initialConfig", "popup_triggers", "isPopupPage"]) {
     if (!app.includes(token)) throw new Error(`App sin ${token}`);
   }
@@ -1195,7 +1217,7 @@ check("27. P1-04 Finder global", () => {
     if (!finder.includes(token)) throw new Error(`Finder sin ${token}`);
   }
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   for (const token of ["showFinder", "finderRegistry", "FinderCommand", "ComponentRegistry.getAll", "setting:site", "action:save", "e.key === \"k\""]) {
     if (!app.includes(token)) throw new Error(`App sin ${token}`);
   }
@@ -1219,7 +1241,7 @@ check("28. P1-05 Multiselección + copiar/pegar elementos", () => {
     if (!clipboard.includes(token)) throw new Error(`ClipboardEngine sin ${token}`);
   }
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   for (const token of ["handleDeleteSelection", "handleDuplicateSelection", "handleMoveSelection", "handleCopySelection", "handlePasteElements", "collectTopLevelSelected", "duplicateElementsRecursive", "moveElementsRecursive"]) {
     if (!app.includes(token)) throw new Error(`App sin ${token}`);
   }
@@ -1227,7 +1249,7 @@ check("28. P1-05 Multiselección + copiar/pegar elementos", () => {
     if (!app.includes(token)) throw new Error(`atajos sin ${token}`);
   }
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   for (const token of ["isSelected", "data-selected", "bg-emerald-500"]) {
     if (!canvas.includes(token)) throw new Error(`Canvas sin ${token}`);
   }
@@ -1237,7 +1259,7 @@ check("28. P1-05 Multiselección + copiar/pegar elementos", () => {
     if (!structure.includes(token)) throw new Error(`StructurePanel sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["onDeleteSelection", "onDuplicateSelection", "onMoveSelection", "onCopySelection", "onPasteElements", "Múltiples elementos"]) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin ${token}`);
   }
@@ -1251,7 +1273,7 @@ check("29. P1-06 Editor de texto rico", () => {
     if (!sanitize.includes(token) && token !== "createLink") throw new Error(`sanitize.ts sin ${token}`);
   }
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   for (const token of ["sanitizeRichText", "vb-rich-toolbar", "insertUnorderedList", "insertOrderedList", "createLink", "underline", "applyRichAlign", "handleRichPaste", "handleRichKeyDown"]) {
     if (!canvas.includes(token)) throw new Error(`Canvas sin ${token}`);
   }
@@ -1261,7 +1283,7 @@ check("29. P1-06 Editor de texto rico", () => {
     if (!php.includes(token)) throw new Error(`PHP sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["Acepta HTML", "barra de formato"]) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin ${token}`);
   }
@@ -1285,7 +1307,7 @@ check("30. P1-07 Custom fonts + custom icons", () => {
     if (!picker.includes(token) && token !== "svgs") throw new Error(`IconPicker sin ${token}`);
   }
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   for (const token of ["customIcons", "element.content.iconId", "vb-icon-preview"]) {
     if (!canvas.includes(token)) throw new Error(`Canvas sin ${token}`);
   }
@@ -1295,7 +1317,7 @@ check("30. P1-07 Custom fonts + custom icons", () => {
     if (!php.includes(token)) throw new Error(`PHP sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   if (!sidebar.includes("IconPicker") || !sidebar.includes("iconId")) {
     throw new Error("Sidebar no conecta el selector de iconos");
   }
@@ -1309,12 +1331,12 @@ check("31. P1-08 Custom attributes + global/page code", () => {
     if (!types.includes(token)) throw new Error(`types.ts sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["Atributos personalizados", "isValidCustomAttributeName", "addCustomAttribute", "data-* / aria-*"]) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin ${token}`);
   }
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   for (const token of ["customAttributesToProps", "elementAttributes"]) {
     if (!canvas.includes(token)) throw new Error(`Canvas sin ${token}`);
   }
@@ -1329,7 +1351,7 @@ check("31. P1-08 Custom attributes + global/page code", () => {
     if (!pageSettings.includes(token)) throw new Error(`PageSettingsModal sin ${token}`);
   }
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   for (const token of ["page_custom_css", "page_custom_js_head", "page_custom_js_body", "sanitizePageCss"]) {
     if (!app.includes(token)) throw new Error(`App.tsx sin ${token}`);
   }
@@ -1365,7 +1387,7 @@ check("32. P1-09 Element states", () => {
     if (!types.includes(token)) throw new Error(`types.ts sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["INSPECTOR_STATE_TABS", '"focus"', '"visited"', '"checked"', "setStatePreview"]) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin ${token}`);
   }
@@ -1380,7 +1402,7 @@ check("32. P1-09 Element states", () => {
     if (!classes.includes(token)) throw new Error(`classesStore sin ${token}`);
   }
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   for (const token of ["statePreview", "stateOverride", "pseudoStateSelectors"]) {
     if (!canvas.includes(token)) throw new Error(`Canvas sin ${token}`);
   }
@@ -1399,7 +1421,7 @@ check("33. P1-10 Interactions engine", () => {
     if (!types.includes(token)) throw new Error(`types.ts sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["InteractionsPanel", '"interactions"', '"Acciones"']) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin ${token}`);
   }
@@ -1435,7 +1457,7 @@ check("34. P1-11 Motion effects completo", () => {
     if (!types.includes(token)) throw new Error(`types.ts sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["Efectos de scroll", "Efectos de ratón", "Scroll snap", "motionScrollVertical", "motionMouseTilt", "motionSticky", "motionParallax", "Aplicar efectos en móvil"]) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin ${token}`);
   }
@@ -1504,7 +1526,7 @@ check("36. P1-13 WooCommerce completo", () => {
     if (!registry.includes(token)) throw new Error(`initWidgets sin ${token}`);
   }
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   for (const token of ["WC_NOTICES", "WC_ACCOUNT_PAGE", "WC_PRODUCT_STOCK", "WC_PRODUCT_ADDITIONAL_INFO", "WC_PURCHASE_SUMMARY", "WC_MENU_CART", "WC_PRODUCT_CATEGORIES", "WC_CROSS_SELLS", "WC_UPSELLS"]) {
     if (!canvas.includes(token)) throw new Error(`Canvas sin ${token}`);
   }
@@ -1567,7 +1589,7 @@ check("37. P1-14 Role manager", () => {
     throw new Error("El código por página no exige permiso code");
   }
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   for (const token of ["capabilities", "export_can_use", "import_can_use", "advanced_can_edit", "capabilities.design", "capabilities.import", "capabilities.export"]) {
     if (!app.includes(token)) throw new Error(`App.tsx sin ${token}`);
   }
@@ -1577,7 +1599,7 @@ check("37. P1-14 Role manager", () => {
     if (!header.includes(token)) throw new Error(`Header sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["advanced_can_edit", "code_can_edit", "inspectorTabs", "canEditCode"]) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin ${token}`);
   }
@@ -1626,12 +1648,12 @@ check("38. P1-15 Maintenance / Coming soon", () => {
 });
 
 check("39. UX quick wins", () => {
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   for (const token of ["Buscar bloque o widget", "velocita-recent-widgets", "keepWidgetsOpenRef", "Seleccionado:", "Resultados (", "Recientes"]) {
     if (!sidebar.includes(token)) throw new Error(`Sidebar sin ${token}`);
   }
 
-  const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  const app = readSourceGroup("src/App.tsx");
   if (!/const statusToSave = activePage\.status === "draft" \? "publish"/.test(app)) {
     throw new Error("Publicar no fuerza el estado publish en borradores");
   }
@@ -1662,10 +1684,10 @@ check("40. Section widget completo", () => {
     if (!panel.includes(token)) throw new Error(`SectionPanel sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   if (!sidebar.includes("SectionPanel")) throw new Error("Sidebar no usa SectionPanel");
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   for (const token of ["shapeDividerHeight", "backgroundVideoFallback", "vb-section-overlay", "sectionLinkTarget"]) {
     if (!canvas.includes(token)) throw new Error(`Canvas sin ${token}`);
   }
@@ -1686,11 +1708,11 @@ check("41. Container widget completo", () => {
     if (!panel.includes(token)) throw new Error(`ContainerPanel sin ${token}`);
   }
 
-  const sidebar = fs.readFileSync(path.join(root, "src/components/Sidebar.tsx"), "utf8");
+  const sidebar = readSourceGroup("src/components/Sidebar.tsx");
   if (!sidebar.includes("ContainerPanel")) throw new Error("Sidebar no usa ContainerPanel");
   if (sidebar.includes("ContainerLayoutPanel")) throw new Error("Sidebar aun usa ContainerLayoutPanel");
 
-  const canvas = fs.readFileSync(path.join(root, "src/components/Canvas.tsx"), "utf8");
+  const canvas = readSourceGroup("src/components/Canvas.tsx");
   for (const token of ["vb-drop-container", "justifyItems", "rowGap", "columnGap", "contentWidth"]) {
     const section = canvas.slice(canvas.indexOf("case ElementType.CONTAINER"), canvas.indexOf("case ElementType.TEMPLATE"));
     if (!section.includes(token)) throw new Error(`Canvas Container sin ${token}`);
