@@ -1572,6 +1572,27 @@ function ContentTab({
         </div>
       )}
 
+      {element.type === ElementType.ADD_TO_CART && (
+        <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+          <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+            Botón Carrito
+          </span>
+          <label className="text-xs font-medium text-slate-700 block">ID del producto</label>
+          <input
+            type="number"
+            min={0}
+            value={element.content.productId || ""}
+            onChange={(e) => {
+              const id = parseInt(e.target.value, 10);
+              updateContent({ productId: Number.isFinite(id) && id > 0 ? id : undefined });
+            }}
+            placeholder="Vacío = producto actual"
+            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          />
+          <p className="text-[10px] text-slate-400">Déjalo vacío en plantillas de producto para usar el producto que se está viendo.</p>
+        </div>
+      )}
+
       {element.type === ElementType.WC_MENU_CART && (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">

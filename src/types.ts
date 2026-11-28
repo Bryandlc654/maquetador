@@ -548,6 +548,8 @@ export interface PageElement {
     brevoListId?: string;
     steps?: number;
     cartIcon?: "shopping-bag" | "shopping-cart" | "basket";
+    /** Boton carrito: ID del producto (vacio = producto actual). */
+    productId?: number;
     showBadge?: boolean;
     showSubtotal?: boolean;
     drawerPosition?: "right" | "left";

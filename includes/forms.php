@@ -198,6 +198,77 @@ function velocita_builder_submission_value_label( $field, $value ) {
 	return $label;
 }
 
+/**
+ * Carpeta privada para archivos subidos en formularios:
+ * uploads/velocita-private/forms/AAAA/MM, protegida con .htaccess.
+ */
+function velocita_builder_private_upload_dir( $dirs ) {
+	$base   = trailingslashit( $dirs['basedir'] ) . 'velocita-private';
+	$subdir = '/forms/' . gmdate( 'Y/m' );
+	velocita_builder_protect_private_dir( $base );
+	$dirs['subdir'] = '/velocita-private' . $subdir;
+	$dirs['path']   = $base . $subdir;
+	$dirs['url']    = trailingslashit( $dirs['baseurl'] ) . 'velocita-private' . $subdir;
+	return $dirs;
+}
+
+function velocita_builder_protect_private_dir( $base ) {
+	if ( ! wp_mkdir_p( $base ) ) {
+		return;
+	}
+	if ( ! file_exists( $base . '/.htaccess' ) ) {
+		@file_put_contents( $base . '/.htaccess', "# Velocita: acceso directo bloqueado\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n" );
+	}
+	if ( ! file_exists( $base . '/index.php' ) ) {
+		@file_put_contents( $base . '/index.php', "<?php // Silence is golden.\n" );
+	}
+}
+
+/**
+ * Ruta absoluta de un archivo de envio, solo si esta dentro de la carpeta
+ * privada (evita path traversal con datos manipulados en la BD).
+ */
+function velocita_builder_submission_file_abspath( $file ) {
+	if ( ! is_array( $file ) || empty( $file['path'] ) ) {
+		return '';
+	}
+	$uploads = trailingslashit( wp_upload_dir( null, false )['basedir'] );
+	$base    = wp_normalize_path( $uploads . 'velocita-private/' );
+	$real    = realpath( $uploads . $file['path'] );
+	$abs     = $real ? wp_normalize_path( $real ) : '';
+	return ( '' !== $abs && 0 === strpos( $abs, $base ) && is_file( $abs ) ) ? $abs : '';
+}
+
+/**
+ * Descarga protegida desde el admin: admin-post.php?action=velocita_submission_file
+ */
+function velocita_builder_download_submission_file() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Permisos insuficientes.', 'velocita-builder' ), 403 );
+	}
+	$sub_id = isset( $_GET['sub'] ) ? intval( $_GET['sub'] ) : 0;
+	$field  = isset( $_GET['field'] ) ? sanitize_text_field( wp_unslash( $_GET['field'] ) ) : '';
+	check_admin_referer( 'velocita_submission_file_' . $sub_id . '_' . $field );
+	global $wpdb;
+	$table = velocita_builder_submissions_table();
+	$row   = $wpdb->get_row( $wpdb->prepare( "SELECT files FROM {$table} WHERE id = %d", $sub_id ) );
+	$files = $row ? json_decode( (string) $row->files, true ) : array();
+	$file  = is_array( $files ) && isset( $files[ $field ] ) ? $files[ $field ] : null;
+	$abs   = velocita_builder_submission_file_abspath( $file );
+	if ( '' === $abs ) {
+		wp_die( esc_html__( 'Archivo no encontrado.', 'velocita-builder' ), 404 );
+	}
+	$type = wp_check_filetype( $abs );
+	nocache_headers();
+	header( 'Content-Type: ' . ( $type['type'] ? $type['type'] : 'application/octet-stream' ) );
+	header( 'Content-Disposition: attachment; filename="' . str_replace( '"', '', sanitize_file_name( $file['name'] ?? basename( $abs ) ) ) . '"' );
+	header( 'Content-Length: ' . filesize( $abs ) );
+	header( 'X-Content-Type-Options: nosniff' );
+	readfile( $abs );
+	exit;
+}
+add_action( 'admin_post_velocita_submission_file', 'velocita_builder_download_submission_file' );
+
 // AJAX: Process form submission
 function velocita_builder_submit_form() {
 	check_ajax_referer( 'velocita_form_action', 'vb_form_nonce' );
@@ -222,6 +293,10 @@ function velocita_builder_submit_form() {
 
 	// Find element config (pagina actual o plantilla/header/footer con el formulario).
 	$config = velocita_builder_find_form_config( $element_id, $post_id );
+	if ( empty( $config ) ) {
+		// Formulario inexistente o no publicado: no guardar ni enviar emails.
+		wp_send_json_error( array( 'message' => 'Este formulario no está disponible.' ), 404 );
+	}
 
 	$fields = velocita_builder_sanitize_form_fields( isset( $config['formFields'] ) ? $config['formFields'] : array() );
 
@@ -245,11 +320,18 @@ function velocita_builder_submit_form() {
 				'timeout' => 8,
 			)
 		);
-		if ( ! is_wp_error( $verify ) ) {
-			$verify_body = json_decode( wp_remote_retrieve_body( $verify ), true );
-			if ( empty( $verify_body['success'] ) || ( isset( $verify_body['score'] ) && floatval( $verify_body['score'] ) < 0.4 ) ) {
-				wp_send_json_error( array( 'message' => 'La verificacion anti-spam ha fallado. Intenta de nuevo.' ) );
-			}
+		// Falla cerrado: si Google no responde (timeout, error HTTP, JSON
+		// invalido) el envio se rechaza en vez de saltarse la verificacion.
+		if ( is_wp_error( $verify ) || 200 !== (int) wp_remote_retrieve_response_code( $verify ) ) {
+			wp_send_json_error( array( 'message' => 'No se pudo verificar el captcha en este momento. Intenta de nuevo en unos segundos.' ) );
+		}
+		$verify_body = json_decode( wp_remote_retrieve_body( $verify ), true );
+		if ( ! is_array( $verify_body ) || empty( $verify_body['success'] ) || ( isset( $verify_body['score'] ) && floatval( $verify_body['score'] ) < 0.4 ) ) {
+			wp_send_json_error( array( 'message' => 'La verificacion anti-spam ha fallado. Intenta de nuevo.' ) );
+		}
+		// El token debe ser de esta accion (evita reutilizar tokens de otros formularios/sitios).
+		if ( isset( $verify_body['action'] ) && 'velocita_form' !== $verify_body['action'] ) {
+			wp_send_json_error( array( 'message' => 'La verificacion anti-spam ha fallado. Intenta de nuevo.' ) );
 		}
 	}
 
@@ -272,10 +354,17 @@ function velocita_builder_submit_form() {
 			if ( $_FILES[ $key ]['size'] > $max_mb * 1024 * 1024 ) {
 				wp_send_json_error( array( 'message' => 'El archivo supera el limite de ' . $max_mb . ' MB.' ) );
 			}
+			// Privacidad: los archivos de visitantes (CV, documentos...) van a una
+			// carpeta protegida con nombre aleatorio y solo se descargan desde el admin.
+			add_filter( 'upload_dir', 'velocita_builder_private_upload_dir' );
+			$original_name = sanitize_file_name( wp_unslash( (string) $_FILES[ $key ]['name'] ) );
 			$upload = wp_handle_upload(
 				$_FILES[ $key ],
 				array(
-					'test_form' => false,
+					'test_form'                => false,
+					'unique_filename_callback' => function ( $dir, $name, $ext ) {
+						return strtolower( wp_generate_password( 32, false, false ) ) . strtolower( $ext );
+					},
 					'mimes'     => array(
 						'jpg|jpeg|jpe' => 'image/jpeg',
 						'png'          => 'image/png',
@@ -289,10 +378,15 @@ function velocita_builder_submit_form() {
 					),
 				)
 			);
+			remove_filter( 'upload_dir', 'velocita_builder_private_upload_dir' );
 			if ( isset( $upload['error'] ) ) {
 				wp_send_json_error( array( 'message' => sanitize_text_field( $upload['error'] ) ) );
 			}
-			$files_data[ $field['name'] ] = esc_url_raw( $upload['url'] );
+			$uploads_base = trailingslashit( wp_upload_dir( null, false )['basedir'] );
+			$files_data[ $field['name'] ] = array(
+				'path' => ltrim( str_replace( wp_normalize_path( $uploads_base ), '', wp_normalize_path( $upload['file'] ) ), '/' ),
+				'name' => $original_name,
+			);
 		}
 	}
 
@@ -312,7 +406,8 @@ function velocita_builder_submit_form() {
 				}
 			}
 			if ( isset( $files_data[ $field['name'] ] ) ) {
-				$value = $files_data[ $field['name'] ];
+				// Solo el nombre: la URL del archivo ya no es publica.
+				$value = $files_data[ $field['name'] ]['name'] . ' (adjunto)';
 			}
 
 			if ( ! empty( $field['required'] ) && '' === $value && 'hidden' !== $field['type'] ) {
@@ -373,12 +468,17 @@ function velocita_builder_submit_form() {
 		$subject = ! empty( $config['emailSubject'] ) ? sanitize_text_field( $config['emailSubject'] ) : 'Nuevo formulario de ' . get_bloginfo( 'name' );
 		$body = '';
 		foreach ( $display_data as $k => $v ) { $body .= $k . ': ' . $v . "\n"; }
-		if ( ! empty( $files_data ) ) {
-			foreach ( $files_data as $file_name => $file_url ) {
-				$body .= $file_name . ': ' . $file_url . "\n";
+		$attachments = array();
+		foreach ( $files_data as $file ) {
+			$abs = velocita_builder_submission_file_abspath( $file );
+			if ( $abs ) {
+				$attachments[] = $abs;
 			}
 		}
-		wp_mail( $email_to, $subject, $body );
+		if ( $attachments ) {
+			$body .= "\nLos archivos van adjuntos. Tambien puedes descargarlos en: " . admin_url( 'admin.php?page=velocita-submissions' ) . "\n";
+		}
+		wp_mail( $email_to, $subject, $body, '', $attachments );
 	}
 
 	// Email de confirmacion al usuario.
@@ -528,7 +628,12 @@ function velocita_builder_find_element( $elements, $id ) {
 }
 
 function velocita_builder_find_form_config( $element_id, $post_id ) {
-	$meta = get_post_meta( $post_id, '_velocita_elements_json', true );
+	// Endpoint publico: solo formularios de contenido publicado (o visible para
+	// el usuario actual). Un borrador no debe aceptar envios ni disparar emails.
+	$post = $post_id > 0 ? get_post( $post_id ) : null;
+	$meta = ( $post && ( is_post_publicly_viewable( $post ) || current_user_can( 'read_post', $post_id ) ) )
+		? get_post_meta( $post_id, '_velocita_elements_json', true )
+		: '';
 	if ( ! empty( $meta ) ) {
 		$parsed = velocita_builder_decode_json_value( $meta );
 		$found  = is_array( $parsed ) ? velocita_builder_find_element( $parsed, $element_id ) : null;
@@ -541,7 +646,7 @@ function velocita_builder_find_form_config( $element_id, $post_id ) {
 	$candidates = get_posts(
 		array(
 			'post_type'        => array( 'page', 'post', 'velocita_layout', 'velocita_popup' ),
-			'post_status'      => 'any',
+			'post_status'      => 'publish',
 			'numberposts'      => 200,
 			'meta_key'         => '_velocita_elements_json',
 			'suppress_filters' => true,

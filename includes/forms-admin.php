@@ -63,8 +63,15 @@ function velocita_builder_render_submissions_page() {
 			echo '<dt>' . esc_html( $label ) . '</dt><dd>' . nl2br( esc_html( $value ) ) . '</dd>';
 		}
 		if ( is_array( $files ) ) {
-			foreach ( $files as $file_name => $file_url ) {
-				echo '<dt>Archivo (' . esc_html( $file_name ) . ')</dt><dd class="vb-sub-files"><a href="' . esc_url( $file_url ) . '" target="_blank" rel="noopener">' . esc_html( $file_url ) . '</a></dd>';
+			foreach ( $files as $file_name => $file ) {
+				if ( is_array( $file ) ) {
+					// Archivo privado: descarga protegida (permiso + nonce).
+					$dl = wp_nonce_url( admin_url( 'admin-post.php?action=velocita_submission_file&sub=' . intval( $row->id ) . '&field=' . rawurlencode( $file_name ) ), 'velocita_submission_file_' . intval( $row->id ) . '_' . $file_name );
+					echo '<dt>Archivo (' . esc_html( $file_name ) . ')</dt><dd class="vb-sub-files"><a href="' . esc_url( $dl ) . '">' . esc_html( $file['name'] ?? 'Descargar' ) . '</a></dd>';
+				} else {
+					// Envios antiguos: URL publica en uploads.
+					echo '<dt>Archivo (' . esc_html( $file_name ) . ')</dt><dd class="vb-sub-files"><a href="' . esc_url( $file ) . '" target="_blank" rel="noopener">' . esc_html( $file ) . '</a> <em>(publico)</em></dd>';
+				}
 			}
 		}
 		echo '</dl><p style="margin:8px 0 0;font-size:11px;color:#94a3b8">IP: ' . esc_html( $row->ip ) . ' · ' . esc_html( $row->user_agent ) . '</p></details></td>';

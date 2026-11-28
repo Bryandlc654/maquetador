@@ -364,7 +364,9 @@ function velocita_builder_register_cpt() {
 			'not_found'     => 'No se encontraron plantillas guardadas',
 		),
 		'public'       => false,
-		'show_ui'      => true,
+		// Se gestionan desde el builder (antes se registraban dos veces y la
+		// segunda definicion, oculta, era la que se aplicaba).
+		'show_ui'      => false,
 		'show_in_menu' => 'velocita-builder',
 		'supports'     => array( 'title' ),
 		'capability_type' => 'post',
@@ -400,7 +402,7 @@ function velocita_builder_register_cpt() {
 			'not_found'     => 'No se encontraron widgets globales',
 		),
 		'public'       => false,
-		'show_ui'      => true,
+		'show_ui'      => false,
 		'show_in_menu' => 'velocita-builder',
 		'supports'     => array( 'title' ),
 		'capability_type' => 'post',

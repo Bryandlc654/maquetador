@@ -10,6 +10,33 @@
    WOOCOMMERCE WIDGETS (Conditional)
    ========================================================================== */
 
+/**
+ * Ejecuta una plantilla de WooCommerce con $product (y su post) como
+ * globales y los restaura despues. Antes se hacia "global $product;" tras
+ * resolver el producto, lo que SOBRESCRIBIA la variable local con el global
+ * vacio: fuera de una pagina de producto las plantillas recibian null
+ * (error fatal en la galeria, datos vacios o de otro producto en el resto).
+ */
+function velocita_builder_with_product( $product, $callback ) {
+	$prev_product = isset( $GLOBALS['product'] ) ? $GLOBALS['product'] : null;
+	$prev_post    = isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null;
+	$GLOBALS['product'] = $product;
+	$product_post = get_post( $product->get_id() );
+	if ( $product_post ) {
+		$GLOBALS['post'] = $product_post;
+		setup_postdata( $product_post );
+	}
+	try {
+		call_user_func( $callback );
+	} finally {
+		$GLOBALS['product'] = $prev_product;
+		$GLOBALS['post']    = $prev_post;
+		if ( $prev_post instanceof WP_Post ) {
+			setup_postdata( $prev_post );
+		}
+	}
+}
+
 // Helper: Get active WC Product
 if ( ! function_exists( 'velocita_get_current_product' ) ) {
 	function velocita_get_current_product( $post_id = 0 ) {
@@ -85,7 +112,9 @@ function velocita_builder_register_woo_widgets() {
 	// Add to Cart Button (Simple)
 	velocita_register_widget( 'add_to_cart', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
 		$content = isset( $el['content'] ) ? $el['content'] : array();
-		$product_id = ! empty( $content['queryLimit'] ) ? intval( $content['queryLimit'] ) : 0;
+		// productId es el campo propio; queryLimit se mantiene solo como respaldo
+		// para contenido antiguo que guardaba ahi el ID del producto.
+		$product_id = ! empty( $content['productId'] ) ? intval( $content['productId'] ) : ( ! empty( $content['queryLimit'] ) ? intval( $content['queryLimit'] ) : 0 );
 		if ( $product_id <= 0 ) {
 			$product = velocita_get_current_product( $post_id );
 			$product_id = $product ? $product->get_id() : 0;
@@ -115,8 +144,7 @@ function velocita_builder_register_woo_widgets() {
 		$product = velocita_get_current_product( $post_id );
 		ob_start();
 		if ( $product && function_exists( 'woocommerce_template_single_rating' ) ) {
-			global $product;
-			woocommerce_template_single_rating();
+			velocita_builder_with_product( $product, 'woocommerce_template_single_rating' );
 		} else {
 			echo '<div class="woocommerce-product-rating"><span class="star-rating">★★★★★</span> (12 valoraciones)</div>';
 		}
@@ -136,8 +164,7 @@ function velocita_builder_register_woo_widgets() {
 		$product = velocita_get_current_product( $post_id );
 		ob_start();
 		if ( $product && function_exists( 'woocommerce_show_product_images' ) ) {
-			global $product;
-			woocommerce_show_product_images();
+			velocita_builder_with_product( $product, 'woocommerce_show_product_images' );
 		} else {
 			echo '<div class="woocommerce-product-gallery"><img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800" style="width:100%;max-height:400px;object-fit:cover;border-radius:12px;" /></div>';
 		}
@@ -150,8 +177,7 @@ function velocita_builder_register_woo_widgets() {
 		$product = velocita_get_current_product( $post_id );
 		ob_start();
 		if ( $product && function_exists( 'woocommerce_template_single_add_to_cart' ) ) {
-			global $product;
-			woocommerce_template_single_add_to_cart();
+			velocita_builder_with_product( $product, 'woocommerce_template_single_add_to_cart' );
 		} else {
 			echo '<form class="cart"><button type="button" class="single_add_to_cart_button button alt" style="padding:12px 24px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-weight:700">Añadir al carrito</button></form>';
 		}
@@ -164,8 +190,7 @@ function velocita_builder_register_woo_widgets() {
 		$product = velocita_get_current_product( $post_id );
 		ob_start();
 		if ( $product && function_exists( 'woocommerce_template_single_meta' ) ) {
-			global $product;
-			woocommerce_template_single_meta();
+			velocita_builder_with_product( $product, 'woocommerce_template_single_meta' );
 		} else {
 			echo '<div class="product_meta"><span>SKU: VEL-001</span> | <span>Categoría: General</span></div>';
 		}
@@ -178,8 +203,7 @@ function velocita_builder_register_woo_widgets() {
 		$product = velocita_get_current_product( $post_id );
 		ob_start();
 		if ( $product && function_exists( 'woocommerce_output_product_data_tabs' ) ) {
-			global $product;
-			woocommerce_output_product_data_tabs();
+			velocita_builder_with_product( $product, 'woocommerce_output_product_data_tabs' );
 		} else {
 			echo '<div class="woocommerce-tabs"><ul class="tabs"><li><a href="#">Descripción</a></li></ul><div class="panel">Detalles del producto</div></div>';
 		}
@@ -192,8 +216,7 @@ function velocita_builder_register_woo_widgets() {
 		$product = velocita_get_current_product( $post_id );
 		ob_start();
 		if ( $product && function_exists( 'woocommerce_related_products' ) ) {
-			global $product;
-			woocommerce_related_products( array( 'posts_per_page' => 4, 'columns' => 4 ) );
+			velocita_builder_with_product( $product, function () { woocommerce_related_products( array( 'posts_per_page' => 4, 'columns' => 4 ) ); } );
 		} else {
 			echo '<div class="related products"><h2>Productos relacionados</h2></div>';
 		}

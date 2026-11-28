@@ -10,21 +10,8 @@
    TEMPLATES CPT + GLOBAL WIDGETS
    ========================================================================== */
 
-// Register velocita_template CPT for saved templates
-function velocita_builder_register_template_cpt() {
-	register_post_type( 'velocita_template', array(
-		'labels' => array( 'name' => 'Plantillas', 'singular_name' => 'Plantilla' ),
-		'public' => false, 'show_ui' => false, 'show_in_menu' => false,
-		'capability_type' => 'post', 'supports' => array( 'title' ),
-	) );
-
-	register_post_type( 'velocita_global_widget', array(
-		'labels' => array( 'name' => 'Widgets Globales', 'singular_name' => 'Widget Global' ),
-		'public' => false, 'show_ui' => false, 'show_in_menu' => false,
-		'capability_type' => 'post', 'supports' => array( 'title' ),
-	) );
-}
-add_action( 'init', 'velocita_builder_register_template_cpt', 10 );
+// velocita_template y velocita_global_widget se registran en
+// includes/admin/menu.php (velocita_builder_register_cpt).
 
 // AJAX: Save Theme Builder layout conditions
 function velocita_builder_ajax_save_layout_conditions() {
