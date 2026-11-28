@@ -15,8 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function velocita_builder_add_admin_menu() {
 	add_menu_page(
-		'Velocita Builder',
-		'Velocita Builder',
+		__( 'Velocita Builder', 'velocita-builder' ),
+		__( 'Velocita Builder', 'velocita-builder' ),
 		'edit_posts',
 		'velocita-builder',
 		'velocita_builder_render_app',
@@ -76,7 +76,29 @@ function velocita_builder_module_script_tag( $tag, $handle, $src ) {
 }
 
 
-function velocita_builder_enqueue_admin_assets( $hook ) {
+/**
+ * Diccionario de traducciones del editor para el idioma del usuario:
+ * languages/velocita-builder-{locale}.json ({ "texto original": "traduccion" }).
+ * Prueba el locale completo (es_PE) y luego el idioma (es).
+ */
+function velocita_builder_editor_translations() {
+	$locale = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
+	$dir    = VELOCITA_BUILDER_DIR . 'languages/';
+	$files  = array_unique( array( $locale, substr( $locale, 0, 2 ) ) );
+	foreach ( $files as $candidate ) {
+		$file = $dir . 'velocita-builder-' . sanitize_file_name( $candidate ) . '.json';
+		if ( is_readable( $file ) ) {
+			$data = json_decode( (string) file_get_contents( $file ), true );
+			if ( is_array( $data ) ) {
+				// Solo pares texto => texto.
+				return array_filter( $data, function ( $v, $k ) { return is_string( $k ) && is_string( $v ) && '' !== $v; }, ARRAY_FILTER_USE_BOTH );
+			}
+		}
+	}
+	return array();
+}
+
+function velocita_builder_enqueue_admin_assets( $hook ) {
 	if ( 'toplevel_page_velocita-builder' !== $hook ) {
 		return;
 	}
@@ -143,6 +165,12 @@ function velocita_builder_module_script_tag( $tag, $handle, $src ) {
 			'admin_url'   => admin_url(),
 		)
 	);
+
+	// Traducciones del editor (src/i18n.ts): diccionario del idioma del usuario.
+	$i18n = velocita_builder_editor_translations();
+	if ( $i18n ) {
+		wp_add_inline_script( 'velocita-builder-app', 'window.velocitaI18n = ' . wp_json_encode( $i18n ) . ';', 'before' );
+	}
 
 	// Full-screen mode: hide WordPress admin chrome
 	if ( isset( $_GET['velocita_fullscreen'] ) && $_GET['velocita_fullscreen'] === '1' ) {
@@ -271,7 +299,7 @@ function velocita_builder_get_saved_pages_data() {
 	if ( empty( $saved_pages ) ) {
 		$saved_pages[] = array(
 			'id'        => 'default-home',
-			'title'     => 'Pagina de Inicio Velocita',
+			'title'     => __( 'Pagina de Inicio Velocita', 'velocita-builder' ),
 			'slug'      => 'inicio-velocita',
 			'status'    => 'draft',
 			'type'      => 'page',

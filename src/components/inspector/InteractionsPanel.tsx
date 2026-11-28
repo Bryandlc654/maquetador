@@ -14,6 +14,7 @@ import type {
 } from "../../types";
 import { generateId } from "../../data";
 import { usePagesStore } from "../../store/pagesStore";
+import { __ } from "../../i18n";
 
 const fieldClass =
   "w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500";
@@ -123,7 +124,7 @@ function TargetControl({
             {option.label}
           </option>
         ))}
-        <option value="__custom__">Otro selector CSS…</option>
+        <option value="__custom__">{__("Otro selector CSS…")}</option>
       </select>
       {custom && (
         <input
@@ -192,14 +193,13 @@ export function InteractionsPanel({
       <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3">
         <div className="flex items-center gap-2">
           <Zap className="h-4 w-4 text-indigo-600" />
-          <h3 className="text-[11px] font-bold text-slate-800">Interacciones</h3>
+          <h3 className="text-[11px] font-bold text-slate-800">{__("Interacciones")}</h3>
           <span className="ml-auto rounded-full bg-white px-2 py-0.5 text-[9px] font-semibold text-indigo-600">
             {interactions.length}
           </span>
         </div>
         <p className="mt-1 text-[9px] leading-relaxed text-slate-500">
-          Añade acciones sin escribir código. Se ejecutan en el frontend con
-          JavaScript nativo y se guardan junto al elemento.
+          {__("Añade acciones sin escribir código. Se ejecutan en el frontend con JavaScript nativo y se guardan junto al elemento.")}
         </p>
       </div>
 
@@ -207,10 +207,10 @@ export function InteractionsPanel({
         <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-5 text-center">
           <MousePointerClick className="mx-auto mb-2 h-5 w-5 text-slate-400" />
           <p className="text-[10px] font-semibold text-slate-600">
-            Sin interacciones
+            {__("Sin interacciones")}
           </p>
           <p className="mt-1 text-[9px] leading-relaxed text-slate-400">
-            Ejemplo: al hacer clic en este botón, abrir un popup.
+            {__("Ejemplo: al hacer clic en este botón, abrir un popup.")}
           </p>
         </div>
       )}
@@ -239,14 +239,14 @@ export function InteractionsPanel({
                 type="button"
                 onClick={() => removeInteraction(interaction.id)}
                 className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-500"
-                title="Eliminar interacción"
+                title={__("Eliminar interacción")}
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
 
             <div>
-              <label className={labelClass}>Disparador</label>
+              <label className={labelClass}>{__("Disparador")}</label>
               <select
                 value={interaction.trigger}
                 onChange={(event) => {
@@ -268,7 +268,7 @@ export function InteractionsPanel({
             </div>
 
             <div>
-              <label className={labelClass}>Acción</label>
+              <label className={labelClass}>{__("Acción")}</label>
               <select
                 value={interaction.action}
                 onChange={(event) => {
@@ -294,7 +294,7 @@ export function InteractionsPanel({
 
             {interaction.action === "open_popup" && (
               <div>
-                <label className={labelClass}>Popup</label>
+                <label className={labelClass}>{__("Popup")}</label>
                 {popups.length > 0 ? (
                   <select
                     value={interaction.popupId || ""}
@@ -305,7 +305,7 @@ export function InteractionsPanel({
                     }
                     className={fieldClass}
                   >
-                    <option value="">Selecciona un popup…</option>
+                    <option value="">{__("Selecciona un popup…")}</option>
                     {popups.map((popup) => (
                       <option key={popup.value} value={popup.value}>
                         {popup.label}
@@ -314,8 +314,7 @@ export function InteractionsPanel({
                   </select>
                 ) : (
                   <p className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-[9px] leading-relaxed text-amber-800">
-                    No hay popups creados. Crea uno en Plantillas → Popups para
-                    poder abrirlo desde una interacción.
+                    {__("No hay popups creados. Crea uno en Plantillas → Popups para poder abrirlo desde una interacción.")}
                   </p>
                 )}
               </div>
@@ -341,7 +340,7 @@ export function InteractionsPanel({
               interaction.action,
             ) && (
               <div>
-                <label className={labelClass}>Clase CSS</label>
+                <label className={labelClass}>{__("Clase CSS")}</label>
                 <input
                   value={interaction.className || ""}
                   onChange={(event) =>
@@ -358,7 +357,7 @@ export function InteractionsPanel({
             {interaction.action === "play_animation" && (
               <div className="space-y-2">
                 <div>
-                  <label className={labelClass}>Animación</label>
+                  <label className={labelClass}>{__("Animación")}</label>
                   <select
                     value={interaction.animation || "fadeIn"}
                     onChange={(event) =>
@@ -378,7 +377,7 @@ export function InteractionsPanel({
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className={labelClass}>Duración</label>
+                    <label className={labelClass}>{__("Duración")}</label>
                     <input
                       value={interaction.duration || "0.6s"}
                       onChange={(event) =>
@@ -391,7 +390,7 @@ export function InteractionsPanel({
                     />
                   </div>
                   <div>
-                    <label className={labelClass}>Retardo</label>
+                    <label className={labelClass}>{__("Retardo")}</label>
                     <input
                       value={interaction.delay || "0s"}
                       onChange={(event) =>
@@ -419,7 +418,7 @@ export function InteractionsPanel({
                 className="rounded accent-indigo-600"
               />
               <span className="text-[9px] font-medium text-slate-600">
-                Ejecutar solo una vez
+                {__("Ejecutar solo una vez")}
               </span>
             </label>
           </div>
@@ -432,15 +431,13 @@ export function InteractionsPanel({
         className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-300 bg-indigo-50 px-3 py-2 text-[10px] font-semibold text-indigo-700 hover:border-indigo-400 hover:bg-indigo-100"
       >
         <Plus className="h-3.5 w-3.5" />
-        Añadir interacción
+        {__("Añadir interacción")}
       </button>
 
       <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[9px] leading-relaxed text-slate-500">
         <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
         <span>
-          Las interacciones de scroll se activan cuando el elemento entra en
-          pantalla. Las acciones de mostrar/ocultar y animación aceptan este
-          elemento u otro de la página.
+          {__("Las interacciones de scroll se activan cuando el elemento entra en pantalla. Las acciones de mostrar/ocultar y animación aceptan este elemento u otro de la página.")}
         </span>
       </div>
     </div>

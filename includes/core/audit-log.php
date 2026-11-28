@@ -118,7 +118,7 @@ add_action( 'velocita_builder_audit_purge', 'velocita_builder_run_audit_purge' )
 
 /* Pantalla de consulta. */
 function velocita_builder_audit_menu() {
-	add_submenu_page( 'velocita-builder', 'Auditoría', 'Auditoría', 'manage_options', 'velocita-audit', 'velocita_builder_render_audit_page' );
+	add_submenu_page( 'velocita-builder', __( 'Auditoría', 'velocita-builder' ), __( 'Auditoría', 'velocita-builder' ), 'manage_options', 'velocita-audit', 'velocita_builder_render_audit_page' );
 }
 
 add_action( 'admin_menu', 'velocita_builder_audit_menu', 25 );

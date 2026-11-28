@@ -307,12 +307,12 @@ function velocita_builder_render_template_widget( $el, $children_html, $base_cla
  */
 function velocita_builder_get_template_types() {
 	return array(
-		'header'  => array( 'label' => 'Cabecera', 'description' => 'Se muestra en la parte superior de todas las paginas que coincidan.' ),
-		'footer'  => array( 'label' => 'Pie de pagina', 'description' => 'Se muestra en la parte inferior de todas las paginas que coincidan.' ),
-		'single'  => array( 'label' => 'Entrada individual', 'description' => 'Reemplaza el contenido de entradas individuales (posts, pages).' ),
-		'archive' => array( 'label' => 'Archivo', 'description' => 'Reemplaza la pagina de archivo (categorias, etiquetas, etc.).' ),
-		'search'  => array( 'label' => 'Resultados de busqueda', 'description' => 'Reemplaza la pagina de resultados de busqueda.' ),
-		'404'     => array( 'label' => 'Pagina 404', 'description' => 'Reemplaza la pagina de error 404.' ),
+		'header'  => array( 'label' => __( 'Cabecera', 'velocita-builder' ), 'description' => __( 'Se muestra en la parte superior de todas las paginas que coincidan.', 'velocita-builder' ) ),
+		'footer'  => array( 'label' => __( 'Pie de pagina', 'velocita-builder' ), 'description' => __( 'Se muestra en la parte inferior de todas las paginas que coincidan.', 'velocita-builder' ) ),
+		'single'  => array( 'label' => __( 'Entrada individual', 'velocita-builder' ), 'description' => __( 'Reemplaza el contenido de entradas individuales (posts, pages).', 'velocita-builder' ) ),
+		'archive' => array( 'label' => __( 'Archivo', 'velocita-builder' ), 'description' => __( 'Reemplaza la pagina de archivo (categorias, etiquetas, etc.).', 'velocita-builder' ) ),
+		'search'  => array( 'label' => __( 'Resultados de busqueda', 'velocita-builder' ), 'description' => __( 'Reemplaza la pagina de resultados de busqueda.', 'velocita-builder' ) ),
+		'404'     => array( 'label' => __( 'Pagina 404', 'velocita-builder' ), 'description' => __( 'Reemplaza la pagina de error 404.', 'velocita-builder' ) ),
 	);
 }
 
@@ -725,7 +725,7 @@ function velocita_builder_ajax_save_layout_conditions() {
 	$conditions    = isset( $_POST['conditions'] ) ? wp_unslash( $_POST['conditions'] ) : '[]';
 
 	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para modificar las condiciones de esta plantilla.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para modificar las condiciones de esta plantilla.', 'velocita-builder' ) ) );
 	}
 
 	$allowed_types = array( 'header', 'footer', 'single', 'archive', 'search', '404', 'cart', 'checkout', 'account', 'shop', 'single_product', 'popup' );
@@ -752,7 +752,7 @@ function velocita_builder_ajax_save_layout_conditions() {
 	update_post_meta( $post_id, '_velocita_template_conditions', wp_slash( wp_json_encode( $clean ) ) );
 
 	velocita_builder_log_audit( 'save_layout_conditions', $post_id, $template_type );
-	wp_send_json_success( array( 'message' => 'Condiciones de visualización guardadas correctamente.' ) );
+	wp_send_json_success( array( 'message' => __( 'Condiciones de visualización guardadas correctamente.', 'velocita-builder' ) ) );
 }
 
 add_action( 'wp_ajax_velocita_save_layout_conditions', 'velocita_builder_ajax_save_layout_conditions' );

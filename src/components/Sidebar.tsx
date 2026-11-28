@@ -8,6 +8,7 @@ import { WidgetsPanel } from "./sidebar/WidgetsPanel";
 import { ArrowDown, ArrowUp, ClipboardPaste, Copy, Layers, Trash2 } from "lucide-react";
 import { InspectorPanel } from "./sidebar/InspectorPanel";
 import { AIPanel } from "./sidebar/AIPanel";
+import { __ } from "../i18n";
 
 interface SidebarProps {
   onAddElement: (type: ElementType | string) => void;
@@ -163,7 +164,7 @@ function Sidebar({
           return (
             <div className="flex flex-col items-center justify-center p-6 text-center text-slate-500 h-full">
               <Layers className="w-12 h-12 mb-3 text-indigo-300" />
-              <h3 className="text-sm font-semibold text-slate-700 mb-1">Múltiples elementos</h3>
+              <h3 className="text-sm font-semibold text-slate-700 mb-1">{__("Múltiples elementos")}</h3>
               <p className="text-xs mb-5">{selectedIds.length} elementos seleccionados</p>
               <div className="grid w-full max-w-[220px] grid-cols-2 gap-2">
                 <button
@@ -211,7 +212,7 @@ function Sidebar({
                 </button>
               </div>
               <p className="text-[10px] mt-5 opacity-70">
-                Ctrl/Cmd+C copiar · Ctrl/Cmd+V pegar · Alt+↑/↓ mover · Supr eliminar
+                {__("Ctrl/Cmd+C copiar · Ctrl/Cmd+V pegar · Alt+↑/↓ mover · Supr eliminar")}
               </p>
             </div>
           );

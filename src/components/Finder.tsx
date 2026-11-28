@@ -12,6 +12,7 @@ import {
   Zap,
 } from "lucide-react";
 import { finderRegistry, type FinderCategory } from "../finder/FinderRegistry";
+import { __ } from "../i18n";
 
 interface FinderProps {
   isOpen: boolean;
@@ -96,7 +97,7 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
       }}
       role="dialog"
       aria-modal="true"
-      aria-label="Buscador global"
+      aria-label={__("Buscador global")}
     >
       <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
@@ -106,9 +107,9 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Buscar páginas, entradas, plantillas, widgets o ajustes..."
+            placeholder={__("Buscar páginas, entradas, plantillas, widgets o ajustes...")}
             className="min-w-0 flex-1 border-0 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
-            aria-label="Buscar en Velocita"
+            aria-label={__("Buscar en Velocita")}
             autoComplete="off"
             spellCheck={false}
           />
@@ -121,7 +122,7 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
                 inputRef.current?.focus();
               }}
               className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              aria-label="Limpiar búsqueda"
+              aria-label={__("Limpiar búsqueda")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -132,11 +133,11 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        <div className="max-h-[56vh] overflow-y-auto p-2" role="listbox" aria-label="Resultados">
+        <div className="max-h-[56vh] overflow-y-auto p-2" role="listbox" aria-label={__("Resultados")}>
           {results.length === 0 ? (
             <div className="px-4 py-12 text-center text-sm text-slate-500">
               No hay resultados para <strong className="text-slate-700">“{query}”</strong>.
-              <p className="mt-1 text-xs text-slate-400">Prueba con una página, “sitio”, “popup” o el nombre de un widget.</p>
+              <p className="mt-1 text-xs text-slate-400">{__("Prueba con una página, “sitio”, “popup” o el nombre de un widget.")}</p>
             </div>
           ) : (
             results.map((command, index) => {

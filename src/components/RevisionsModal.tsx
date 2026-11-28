@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { History, RotateCcw, Clock, User, Shield, X, Check, FileText } from 'lucide-react';
 import { PageElement } from '../types';
+import { __ } from "../i18n";
 
 export interface RevisionItem {
   id: number;
@@ -127,8 +128,8 @@ export const RevisionsModal: React.FC<RevisionsModalProps> = ({
           <div className="flex items-center gap-2.5">
             <History className="w-5 h-5 text-amber-400" />
             <div>
-              <h3 className="font-bold text-base">Historial de Revisiones Nativas</h3>
-              <p className="text-xs text-slate-400">Restaura versiones anteriores guardadas por WordPress</p>
+              <h3 className="font-bold text-base">{__("Historial de Revisiones Nativas")}</h3>
+              <p className="text-xs text-slate-400">{__("Restaura versiones anteriores guardadas por WordPress")}</p>
             </div>
           </div>
           <button
@@ -144,16 +145,16 @@ export const RevisionsModal: React.FC<RevisionsModalProps> = ({
         <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
           {isLoading ? (
             <div className="p-8 text-center text-slate-500 text-xs font-medium">
-              Obteniendo revisiones de WordPress...
+              {__("Obteniendo revisiones de WordPress...")}
             </div>
           ) : revisions.length === 0 ? (
             <div className="p-8 text-center bg-slate-50 rounded-xl border border-slate-200 text-slate-500 text-xs">
-              No se encontraron revisiones anteriores para esta página.
+              {__("No se encontraron revisiones anteriores para esta página.")}
             </div>
           ) : (
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-                Selecciona la versión a restaurar:
+                {__("Selecciona la versión a restaurar:")}
               </label>
               {revisions.map((rev) => {
                 const selected = selectedId === rev.id;
@@ -209,7 +210,7 @@ export const RevisionsModal: React.FC<RevisionsModalProps> = ({
         <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
           <span className="text-[11px] text-slate-400 flex items-center gap-1">
             <Shield className="w-3.5 h-3.5 text-emerald-500" />
-            Revisiones oficiales de la base de datos de WordPress
+            {__("Revisiones oficiales de la base de datos de WordPress")}
           </span>
           <div className="flex gap-2">
             <button
@@ -217,7 +218,7 @@ export const RevisionsModal: React.FC<RevisionsModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition-colors"
             >
-              Cancelar
+              {__("Cancelar")}
             </button>
             <button
               type="button"

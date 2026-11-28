@@ -12,6 +12,7 @@ import type { ElementStyle } from "../../types";
 import { useWpMedia } from "../../hooks/useWpMedia";
 import ColorPicker from "./ColorPicker";
 import { PanelBlock as Block, SizeField, fieldClass, labelClass } from "./panelControls";
+import { __ } from "../../i18n";
 
 interface Props {
   style: ElementStyle;
@@ -52,10 +53,10 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
       <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3">
         <div className="flex items-center gap-2">
           <Boxes className="h-4 w-4 text-indigo-600" />
-          <h3 className="text-[11px] font-bold text-slate-800">Container</h3>
+          <h3 className="text-[11px] font-bold text-slate-800">{__("Container")}</h3>
         </div>
         <p className="mt-1 text-[9px] leading-relaxed text-slate-500">
-          Caja flexible para agrupar widgets con Flexbox o Grid, ancho propio y fondo.
+          {__("Caja flexible para agrupar widgets con Flexbox o Grid, ancho propio y fondo.")}
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <button
@@ -70,14 +71,14 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
             }
             className="rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[9px] font-semibold text-indigo-700 hover:bg-indigo-100"
           >
-            Caja centrada
+            {__("Caja centrada")}
           </button>
           <button
             type="button"
             onClick={() => updateStyle({ contentWidth: "full_width", maxWidth: "100%" })}
             className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[9px] font-semibold text-slate-600 hover:bg-slate-50"
           >
-            Ancho completo
+            {__("Ancho completo")}
           </button>
           <button
             type="button"
@@ -91,7 +92,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
             }
             className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[9px] font-semibold text-slate-600 hover:bg-slate-50"
           >
-            Fila
+            {__("Fila")}
           </button>
           <button
             type="button"
@@ -103,10 +104,10 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
         </div>
       </div>
 
-      <Block title="Layout" icon={LayoutGrid}>
+      <Block title={__("Layout")} icon={LayoutGrid}>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className={labelClass}>Estructura</label>
+            <label className={labelClass}>{__("Estructura")}</label>
             <select
               value={isGrid ? "grid" : "flex"}
               onChange={(event) =>
@@ -116,12 +117,12 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
               }
               className={fieldClass}
             >
-              <option value="flex">Flexbox</option>
-              <option value="grid">Grid</option>
+              <option value="flex">{__("Flexbox")}</option>
+              <option value="grid">{__("Grid")}</option>
             </select>
           </div>
           <div>
-            <label className={labelClass}>Ancho</label>
+            <label className={labelClass}>{__("Ancho")}</label>
             <select
               value={s.contentWidth === "full_width" ? "full" : "boxed"}
               onChange={(event) =>
@@ -131,8 +132,8 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
               }
               className={fieldClass}
             >
-              <option value="boxed">Caja</option>
-              <option value="full">Ancho completo</option>
+              <option value="boxed">{__("Caja")}</option>
+              <option value="full">{__("Ancho completo")}</option>
             </select>
           </div>
         </div>
@@ -140,14 +141,14 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
         <div className="grid grid-cols-2 gap-2">
           {s.contentWidth !== "full_width" && (
             <SizeField
-              label="Ancho máximo"
+              label={__("Ancho máximo")}
               value={s.maxWidth || "1200px"}
               units={["px", "%", "vw"]}
               onChange={(value) => updateStyle({ maxWidth: value })}
             />
           )}
           <SizeField
-            label="Altura mínima"
+            label={__("Altura mínima")}
             value={s.minHeight || "0px"}
             units={["px", "vh", "rem", "%"]}
             onChange={(value) => updateStyle({ minHeight: value })}
@@ -157,7 +158,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
         {isGrid ? (
           <>
             <div>
-              <label className={labelClass}>Columnas</label>
+              <label className={labelClass}>{__("Columnas")}</label>
               <select
                 value={s.columnsLayout || "2-col"}
                 onChange={(event) =>
@@ -168,59 +169,59 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
                 <option value="2-col">2 columnas</option>
                 <option value="3-col">3 columnas</option>
                 <option value="4-col">4 columnas</option>
-                <option value="sidebar-left">Sidebar izquierda</option>
-                <option value="sidebar-right">Sidebar derecha</option>
+                <option value="sidebar-left">{__("Sidebar izquierda")}</option>
+                <option value="sidebar-right">{__("Sidebar derecha")}</option>
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className={labelClass}>Alinear ítems</label>
+                <label className={labelClass}>{__("Alinear ítems")}</label>
                 <select
                   value={s.alignItems || "stretch"}
                   onChange={(event) => updateStyle({ alignItems: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="stretch">Estirar</option>
-                  <option value="start">Inicio</option>
-                  <option value="center">Centro</option>
-                  <option value="end">Fin</option>
+                  <option value="stretch">{__("Estirar")}</option>
+                  <option value="start">{__("Inicio")}</option>
+                  <option value="center">{__("Centro")}</option>
+                  <option value="end">{__("Fin")}</option>
                 </select>
               </div>
               <div>
-                <label className={labelClass}>Justificar ítems</label>
+                <label className={labelClass}>{__("Justificar ítems")}</label>
                 <select
                   value={s.justifyItems || "stretch"}
                   onChange={(event) => updateStyle({ justifyItems: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="stretch">Estirar</option>
-                  <option value="start">Inicio</option>
-                  <option value="center">Centro</option>
-                  <option value="end">Fin</option>
+                  <option value="stretch">{__("Estirar")}</option>
+                  <option value="start">{__("Inicio")}</option>
+                  <option value="center">{__("Centro")}</option>
+                  <option value="end">{__("Fin")}</option>
                 </select>
               </div>
             </div>
             <div>
-              <label className={labelClass}>Alinear contenido</label>
+              <label className={labelClass}>{__("Alinear contenido")}</label>
               <select
                 value={s.alignContent || "normal"}
                 onChange={(event) => updateStyle({ alignContent: event.target.value })}
                 className={fieldClass}
               >
-                <option value="normal">Normal</option>
-                <option value="start">Inicio</option>
-                <option value="center">Centro</option>
-                <option value="end">Fin</option>
-                <option value="space-between">Entre</option>
-                <option value="space-around">Alrededor</option>
-                <option value="stretch">Estirar</option>
+                <option value="normal">{__("Normal")}</option>
+                <option value="start">{__("Inicio")}</option>
+                <option value="center">{__("Centro")}</option>
+                <option value="end">{__("Fin")}</option>
+                <option value="space-between">{__("Entre")}</option>
+                <option value="space-around">{__("Alrededor")}</option>
+                <option value="stretch">{__("Estirar")}</option>
               </select>
             </div>
           </>
         ) : (
           <>
             <div>
-              <label className={labelClass}>Dirección</label>
+              <label className={labelClass}>{__("Dirección")}</label>
               <div className="grid grid-cols-4 gap-1">
                 {DIRECTIONS.map(([value, symbol, title]) => (
                   <button
@@ -241,62 +242,62 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className={labelClass}>Justificar</label>
+                <label className={labelClass}>{__("Justificar")}</label>
                 <select
                   value={s.justifyContent || "flex-start"}
                   onChange={(event) => updateStyle({ justifyContent: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="flex-start">Inicio</option>
-                  <option value="center">Centro</option>
-                  <option value="flex-end">Fin</option>
-                  <option value="space-between">Entre</option>
-                  <option value="space-around">Alrededor</option>
-                  <option value="space-evenly">Uniforme</option>
+                  <option value="flex-start">{__("Inicio")}</option>
+                  <option value="center">{__("Centro")}</option>
+                  <option value="flex-end">{__("Fin")}</option>
+                  <option value="space-between">{__("Entre")}</option>
+                  <option value="space-around">{__("Alrededor")}</option>
+                  <option value="space-evenly">{__("Uniforme")}</option>
                 </select>
               </div>
               <div>
-                <label className={labelClass}>Alinear ítems</label>
+                <label className={labelClass}>{__("Alinear ítems")}</label>
                 <select
                   value={s.alignItems || "stretch"}
                   onChange={(event) => updateStyle({ alignItems: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="stretch">Estirar</option>
-                  <option value="flex-start">Inicio</option>
-                  <option value="center">Centro</option>
-                  <option value="flex-end">Fin</option>
-                  <option value="baseline">Base</option>
+                  <option value="stretch">{__("Estirar")}</option>
+                  <option value="flex-start">{__("Inicio")}</option>
+                  <option value="center">{__("Centro")}</option>
+                  <option value="flex-end">{__("Fin")}</option>
+                  <option value="baseline">{__("Base")}</option>
                 </select>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className={labelClass}>Alinear contenido</label>
+                <label className={labelClass}>{__("Alinear contenido")}</label>
                 <select
                   value={s.alignContent || "normal"}
                   onChange={(event) => updateStyle({ alignContent: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="normal">Normal</option>
-                  <option value="flex-start">Inicio</option>
-                  <option value="center">Centro</option>
-                  <option value="flex-end">Fin</option>
-                  <option value="space-between">Entre</option>
-                  <option value="space-around">Alrededor</option>
-                  <option value="stretch">Estirar</option>
+                  <option value="normal">{__("Normal")}</option>
+                  <option value="flex-start">{__("Inicio")}</option>
+                  <option value="center">{__("Centro")}</option>
+                  <option value="flex-end">{__("Fin")}</option>
+                  <option value="space-between">{__("Entre")}</option>
+                  <option value="space-around">{__("Alrededor")}</option>
+                  <option value="stretch">{__("Estirar")}</option>
                 </select>
               </div>
               <div>
-                <label className={labelClass}>Wrap</label>
+                <label className={labelClass}>{__("Wrap")}</label>
                 <select
                   value={s.flexWrap || "nowrap"}
                   onChange={(event) => updateStyle({ flexWrap: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="nowrap">No wrap</option>
-                  <option value="wrap">Wrap</option>
-                  <option value="wrap-reverse">Wrap reverse</option>
+                  <option value="nowrap">{__("No wrap")}</option>
+                  <option value="wrap">{__("Wrap")}</option>
+                  <option value="wrap-reverse">{__("Wrap reverse")}</option>
                 </select>
               </div>
             </div>
@@ -305,7 +306,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
 
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <label className={`${labelClass} mb-0`}>Gap</label>
+            <label className={`${labelClass} mb-0`}>{__("Gap")}</label>
             <button
               type="button"
               onClick={() => setLinkedGap((value) => !value)}
@@ -321,7 +322,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
           </div>
           {linkedGap ? (
             <SizeField
-              label="Fila y columna"
+              label={__("Fila y columna")}
               value={rowGap}
               units={["px", "rem", "em"]}
               onChange={(value) => setGap({ rowGap: value, columnGap: value })}
@@ -329,13 +330,13 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
           ) : (
             <div className="grid grid-cols-2 gap-2">
               <SizeField
-                label="Fila"
+                label={__("Fila")}
                 value={rowGap}
                 units={["px", "rem", "em"]}
                 onChange={(value) => setGap({ rowGap: value })}
               />
               <SizeField
-                label="Columna"
+                label={__("Columna")}
                 value={columnGap}
                 units={["px", "rem", "em"]}
                 onChange={(value) => setGap({ columnGap: value })}
@@ -345,7 +346,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
         </div>
       </Block>
 
-      <Block title="Fondo" icon={ImageIcon}>
+      <Block title={__("Fondo")} icon={ImageIcon}>
         <div className="flex items-center gap-2">
           <input
             value={s.backgroundImage || ""}
@@ -357,7 +358,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
             type="button"
             onClick={openBackgroundImage}
             className="shrink-0 rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-indigo-300 hover:text-indigo-600"
-            title="Elegir imagen de fondo"
+            title={__("Elegir imagen de fondo")}
           >
             <Upload className="h-3.5 w-3.5" />
           </button>
@@ -366,7 +367,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
               type="button"
               onClick={() => updateStyle({ backgroundImage: undefined })}
               className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500"
-              title="Quitar fondo"
+              title={__("Quitar fondo")}
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -387,83 +388,83 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
         )}
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className={labelClass}>Posición</label>
+            <label className={labelClass}>{__("Posición")}</label>
             <select
               value={s.backgroundPosition || "center"}
               onChange={(event) => updateStyle({ backgroundPosition: event.target.value })}
               className={fieldClass}
             >
-              <option value="center">Centro</option>
-              <option value="top">Arriba</option>
-              <option value="bottom">Abajo</option>
-              <option value="left">Izquierda</option>
-              <option value="right">Derecha</option>
-              <option value="top left">Arriba izquierda</option>
-              <option value="top right">Arriba derecha</option>
+              <option value="center">{__("Centro")}</option>
+              <option value="top">{__("Arriba")}</option>
+              <option value="bottom">{__("Abajo")}</option>
+              <option value="left">{__("Izquierda")}</option>
+              <option value="right">{__("Derecha")}</option>
+              <option value="top left">{__("Arriba izquierda")}</option>
+              <option value="top right">{__("Arriba derecha")}</option>
             </select>
           </div>
           <div>
-            <label className={labelClass}>Tamaño</label>
+            <label className={labelClass}>{__("Tamaño")}</label>
             <select
               value={s.backgroundSize || "cover"}
               onChange={(event) => updateStyle({ backgroundSize: event.target.value })}
               className={fieldClass}
             >
-              <option value="cover">Cubrir</option>
-              <option value="contain">Contener</option>
-              <option value="auto">Auto</option>
+              <option value="cover">{__("Cubrir")}</option>
+              <option value="contain">{__("Contener")}</option>
+              <option value="auto">{__("Auto")}</option>
             </select>
           </div>
           <div>
-            <label className={labelClass}>Repetición</label>
+            <label className={labelClass}>{__("Repetición")}</label>
             <select
               value={s.backgroundRepeat || "no-repeat"}
               onChange={(event) => updateStyle({ backgroundRepeat: event.target.value })}
               className={fieldClass}
             >
-              <option value="no-repeat">No repetir</option>
-              <option value="repeat">Repetir</option>
-              <option value="repeat-x">Horizontal</option>
-              <option value="repeat-y">Vertical</option>
+              <option value="no-repeat">{__("No repetir")}</option>
+              <option value="repeat">{__("Repetir")}</option>
+              <option value="repeat-x">{__("Horizontal")}</option>
+              <option value="repeat-y">{__("Vertical")}</option>
             </select>
           </div>
           <div>
-            <label className={labelClass}>Fijación</label>
+            <label className={labelClass}>{__("Fijación")}</label>
             <select
               value={s.backgroundAttachment || "scroll"}
               onChange={(event) => updateStyle({ backgroundAttachment: event.target.value })}
               className={fieldClass}
             >
-              <option value="scroll">Normal</option>
-              <option value="fixed">Fija</option>
+              <option value="scroll">{__("Normal")}</option>
+              <option value="fixed">{__("Fija")}</option>
             </select>
           </div>
         </div>
         <ColorPicker
-          label="Overlay"
+          label={__("Overlay")}
           value={s.backgroundOverlay || "transparent"}
           onChange={(value) => updateStyle({ backgroundOverlay: value })}
         />
       </Block>
 
-      <Block title="Alineación del container" icon={AlignHorizontalJustifyCenter}>
+      <Block title={__("Alineación del container")} icon={AlignHorizontalJustifyCenter}>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className={labelClass}>Alinear como hijo</label>
+            <label className={labelClass}>{__("Alinear como hijo")}</label>
             <select
               value={s.alignSelf || "auto"}
               onChange={(event) => updateStyle({ alignSelf: event.target.value })}
               className={fieldClass}
             >
-              <option value="auto">Automático</option>
-              <option value="flex-start">Inicio</option>
-              <option value="center">Centro</option>
-              <option value="flex-end">Fin</option>
-              <option value="stretch">Estirar</option>
+              <option value="auto">{__("Automático")}</option>
+              <option value="flex-start">{__("Inicio")}</option>
+              <option value="center">{__("Centro")}</option>
+              <option value="flex-end">{__("Fin")}</option>
+              <option value="stretch">{__("Estirar")}</option>
             </select>
           </div>
           <div>
-            <label className={labelClass}>Orden</label>
+            <label className={labelClass}>{__("Orden")}</label>
             <input
               type="number"
               value={s.order || ""}
@@ -474,13 +475,13 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
           </div>
         </div>
         <p className="text-[8px] leading-relaxed text-slate-400">
-          Se aplica cuando el container está dentro de otro Flex o Grid.
+          {__("Se aplica cuando el container está dentro de otro Flex o Grid.")}
         </p>
       </Block>
 
       <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[8px] leading-relaxed text-slate-500">
         <Rows3 className="h-3 w-3 shrink-0 text-slate-400" />
-        Los bordes, sombras y espaciado se editan en las pestañas generales del inspector.
+        {__("Los bordes, sombras y espaciado se editan en las pestañas generales del inspector.")}
       </div>
     </div>
   );

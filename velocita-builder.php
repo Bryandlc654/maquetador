@@ -8,6 +8,7 @@
  * Author URI: https://velocitabuilder.com
  * License: GPLv2 or later
  * Text Domain: velocita-builder
+ * Domain Path: /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -62,6 +63,12 @@ require_once __DIR__ . '/includes/editor/revisions.php';
 // Pantallas del admin.
 require_once __DIR__ . '/includes/admin/dashboard.php';
 require_once __DIR__ . '/includes/admin/site-settings.php';
+
+// Traducciones: languages/velocita-builder-{locale}.mo (PHP) y
+// languages/velocita-builder-{locale}.json (editor). Ver languages/README.md.
+add_action( 'init', function () {
+	load_plugin_textdomain( 'velocita-builder', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}, 1 );
 
 register_deactivation_hook( __FILE__, function () {
 	wp_clear_scheduled_hook( 'velocita_builder_audit_purge' );

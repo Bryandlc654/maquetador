@@ -6,6 +6,7 @@ import FontSelector from "./FontSelector";
 import ColorPicker from "./ColorPicker";
 import SelectControl from "./SelectControl";
 import VariableApplier from "./VariableApplier";
+import { __ } from "../../i18n";
 
 export type ClassStateName =
   | "normal"
@@ -126,14 +127,14 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
       </div>
 
       <div className="space-y-2">
-        <div className={labelClass}>Tipografia</div>
+        <div className={labelClass}>{__("Tipografia")}</div>
         <FontSelector
           value={String(current.fontFamily || "")}
           onChange={(value) => patch({ fontFamily: value })}
         />
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className={labelClass}>Tamano</label>
+            <label className={labelClass}>{__("Tamano")}</label>
             <input
               list="vb-class-font-sizes"
               value={String(current.fontSize || "")}
@@ -148,7 +149,7 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
             </datalist>
           </div>
           <SelectControl
-            label="Peso"
+            label={__("Peso")}
             value={String(current.fontWeight || "")}
             onChange={(value) => patch({ fontWeight: value })}
             options={[{ label: "Heredado", value: "" }, ...FONT_WEIGHTS]}
@@ -156,19 +157,19 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
         </div>
         <div className="grid grid-cols-2 gap-2">
           <TextField
-            label="Altura de linea"
+            label={__("Altura de linea")}
             value={current.lineHeight as string}
             onChange={(value) => patch({ lineHeight: value })}
           />
           <TextField
-            label="Letter spacing"
+            label={__("Letter spacing")}
             value={current.letterSpacing as string}
             onChange={(value) => patch({ letterSpacing: value })}
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <SelectControl
-            label="Alineacion"
+            label={__("Alineacion")}
             value={String(current.textAlign || "")}
             onChange={(value) => patch({ textAlign: value as ElementStyle["textAlign"] })}
             options={[
@@ -180,7 +181,7 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
             ]}
           />
           <SelectControl
-            label="Transformacion"
+            label={__("Transformacion")}
             value={String(current.textTransform || "")}
             onChange={(value) =>
               patch({ textTransform: value as ElementStyle["textTransform"] })
@@ -195,7 +196,7 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
           />
         </div>
         <SelectControl
-          label="Decoracion"
+          label={__("Decoracion")}
           value={String(current.textDecoration || "")}
           onChange={(value) =>
             patch({ textDecoration: value as ElementStyle["textDecoration"] })
@@ -210,15 +211,15 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
       </div>
 
       <div className="space-y-2 border-t border-slate-100 pt-3">
-        <div className={labelClass}>Colores</div>
+        <div className={labelClass}>{__("Colores")}</div>
         <div className="grid grid-cols-2 gap-2">
           <ColorPicker
-            label="Fondo"
+            label={__("Fondo")}
             value={String(current.backgroundColor || "transparent")}
             onChange={(value) => patch({ backgroundColor: value })}
           />
           <ColorPicker
-            label="Texto"
+            label={__("Texto")}
             value={String(current.textColor || "")}
             onChange={(value) => patch({ textColor: value })}
           />
@@ -226,7 +227,7 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
       </div>
 
       <div className="space-y-2 border-t border-slate-100 pt-3">
-        <div className={labelClass}>Espaciado</div>
+        <div className={labelClass}>{__("Espaciado")}</div>
         <div className="grid grid-cols-4 gap-1.5">
           {(["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"] as const).map((key) => (
             <div key={key}>
@@ -252,15 +253,15 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
       </div>
 
       <div className="space-y-2 border-t border-slate-100 pt-3">
-        <div className={labelClass}>Borde</div>
+        <div className={labelClass}>{__("Borde")}</div>
         <div className="grid grid-cols-2 gap-2">
           <TextField
-            label="Ancho"
+            label={__("Ancho")}
             value={current.borderWidth as string}
             onChange={(value) => patch({ borderWidth: value })}
           />
           <SelectControl
-            label="Estilo"
+            label={__("Estilo")}
             value={String(current.borderStyle || "")}
             onChange={(value) =>
               patch({ borderStyle: value as ElementStyle["borderStyle"] })
@@ -268,12 +269,12 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
             options={[{ label: "Heredado", value: "" }, ...BORDER_STYLES]}
           />
           <ColorPicker
-            label="Color"
+            label={__("Color")}
             value={String(current.borderColor || "")}
             onChange={(value) => patch({ borderColor: value })}
           />
           <TextField
-            label="Radio"
+            label={__("Radio")}
             value={current.borderRadius as string}
             onChange={(value) => patch({ borderRadius: value })}
           />
@@ -281,34 +282,34 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
       </div>
 
       <div className="space-y-2 border-t border-slate-100 pt-3">
-        <div className={labelClass}>Efectos</div>
+        <div className={labelClass}>{__("Efectos")}</div>
         <SelectControl
-          label="Sombra"
+          label={__("Sombra")}
           value={String(current.boxShadow || "")}
           onChange={(value) => patch({ boxShadow: value })}
           options={[{ label: "Heredado", value: "" }, ...BOX_SHADOWS]}
         />
         <div className="grid grid-cols-2 gap-2">
           <TextField
-            label="Opacidad"
+            label={__("Opacidad")}
             value={current.opacity as string}
             onChange={(value) => patch({ opacity: value })}
             placeholder="1"
           />
           <TextField
-            label="Max width"
+            label={__("Max width")}
             value={current.maxWidth as string}
             onChange={(value) => patch({ maxWidth: value })}
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <TextField
-            label="Gap"
+            label={__("Gap")}
             value={current.gap as string}
             onChange={(value) => patch({ gap: value })}
           />
           <TextField
-            label="Background image"
+            label={__("Background image")}
             value={current.backgroundImage as string}
             onChange={(value) => patch({ backgroundImage: value })}
             placeholder="https://... o gradient"
@@ -318,7 +319,7 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
 
       {definedKeys.length > 0 && (
         <div className="border-t border-slate-100 pt-3">
-          <div className={labelClass}>Propiedades definidas ({definedKeys.length})</div>
+          <div className={labelClass}>{__("Propiedades definidas (")}{definedKeys.length})</div>
           <div className="flex flex-wrap gap-1">
             {definedKeys.map((key) => (
               <button
@@ -326,7 +327,7 @@ export default function ClassStyleEditor({ styles, hover, active, focus, visited
                 type="button"
                 onClick={() => onUnset(effectiveState, key)}
                 className="flex items-center space-x-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[9px] text-slate-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                title="Quitar esta propiedad de la clase"
+                title={__("Quitar esta propiedad de la clase")}
               >
                 <span>{key}</span>
                 <X className="h-2.5 w-2.5" />

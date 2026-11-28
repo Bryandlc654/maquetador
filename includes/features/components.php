@@ -202,14 +202,14 @@ function velocita_builder_ajax_create_component() {
 	velocita_builder_check_authenticated_rate_limit( 'create_component', 30, 60 );
 
 	if ( ! current_user_can( 'edit_posts' ) || ! velocita_builder_user_can( 'templates' ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para crear componentes.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para crear componentes.', 'velocita-builder' ) ) );
 	}
 
 	$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : 'Componente';
 	$raw   = isset( $_POST['elements'] ) ? wp_unslash( $_POST['elements'] ) : '[]';
 	$elements = json_decode( $raw, true );
 	if ( ! is_array( $elements ) || empty( $elements ) ) {
-		wp_send_json_error( array( 'message' => 'El componente no tiene elementos.' ) );
+		wp_send_json_error( array( 'message' => __( 'El componente no tiene elementos.', 'velocita-builder' ) ) );
 	}
 	$elements = velocita_builder_sanitize_elements( $elements );
 
@@ -246,11 +246,11 @@ function velocita_builder_ajax_save_component() {
 
 	$id = isset( $_POST['id'] ) ? intval( $_POST['id'] ) : 0;
 	if ( $id <= 0 || ! current_user_can( 'edit_post', $id ) || ! velocita_builder_user_can( 'templates', $id ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para guardar este componente.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para guardar este componente.', 'velocita-builder' ) ) );
 	}
 	$post = get_post( $id );
 	if ( ! $post || 'velocita_component' !== $post->post_type ) {
-		wp_send_json_error( array( 'message' => 'El ID no corresponde a un componente.' ) );
+		wp_send_json_error( array( 'message' => __( 'El ID no corresponde a un componente.', 'velocita-builder' ) ) );
 	}
 
 	if ( isset( $_POST['title'] ) ) {
@@ -265,7 +265,7 @@ function velocita_builder_ajax_save_component() {
 	if ( isset( $_POST['elements'] ) ) {
 		$elements = json_decode( wp_unslash( $_POST['elements'] ), true );
 		if ( ! is_array( $elements ) ) {
-			wp_send_json_error( array( 'message' => 'Los elementos del componente no son validos.' ) );
+			wp_send_json_error( array( 'message' => __( 'Los elementos del componente no son validos.', 'velocita-builder' ) ) );
 		}
 		$elements = velocita_builder_sanitize_elements( $elements );
 		update_post_meta( $id, '_velocita_elements_json', wp_slash( wp_json_encode( $elements ) ) );
@@ -289,15 +289,15 @@ function velocita_builder_ajax_delete_component() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 	$id = isset( $_POST['id'] ) ? intval( $_POST['id'] ) : 0;
 	if ( $id <= 0 || ! current_user_can( 'delete_post', $id ) || ! velocita_builder_user_can( 'templates', $id ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para eliminar este componente.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para eliminar este componente.', 'velocita-builder' ) ) );
 	}
 	if ( get_post_type( $id ) !== 'velocita_component' ) {
-		wp_send_json_error( array( 'message' => 'El ID no corresponde a un componente.' ) );
+		wp_send_json_error( array( 'message' => __( 'El ID no corresponde a un componente.', 'velocita-builder' ) ) );
 	}
 	wp_delete_post( $id, true );
 	unset( $GLOBALS['velocita_component_cache'][ $id ] );
 	velocita_builder_regenerate_all_css();
-	wp_send_json_success( array( 'message' => 'Componente eliminado.' ) );
+	wp_send_json_success( array( 'message' => __( 'Componente eliminado.', 'velocita-builder' ) ) );
 }
 
 add_action( 'wp_ajax_velocita_delete_component', 'velocita_builder_ajax_delete_component' );
@@ -307,23 +307,23 @@ function velocita_builder_ajax_update_global() {
 	velocita_builder_check_authenticated_rate_limit( 'update_global', 60, 60 );
 
 	if ( ! current_user_can( 'edit_posts' ) || ! velocita_builder_user_can( 'templates' ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para sincronizar el widget global.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para sincronizar el widget global.', 'velocita-builder' ) ) );
 	}
 
 	$global_id = isset( $_POST['global_id'] ) ? sanitize_text_field( wp_unslash( $_POST['global_id'] ) ) : '';
 	$raw       = isset( $_POST['element'] ) ? wp_unslash( $_POST['element'] ) : '{}';
 	$element   = json_decode( $raw, true );
 	if ( $global_id === '' || ! is_array( $element ) ) {
-		wp_send_json_error( array( 'message' => 'Datos del widget global no validos.' ) );
+		wp_send_json_error( array( 'message' => __( 'Datos del widget global no validos.', 'velocita-builder' ) ) );
 	}
 
 	$map = velocita_builder_get_global_widgets_map();
 	if ( empty( $map[ $global_id ] ) ) {
-		wp_send_json_error( array( 'message' => 'Widget global no encontrado.' ) );
+		wp_send_json_error( array( 'message' => __( 'Widget global no encontrado.', 'velocita-builder' ) ) );
 	}
 	$post_id = intval( $map[ $global_id ]['id'] );
 	if ( ! current_user_can( 'edit_post', $post_id ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes sobre este widget global.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes sobre este widget global.', 'velocita-builder' ) ) );
 	}
 
 	$element['globalId'] = $global_id;

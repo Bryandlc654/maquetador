@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Gauge, LayoutTemplate, ListTree, Undo2, Redo2, Monitor, Tablet, Smartphone, Palette, Boxes, Braces, Layers, FolderOpen, RefreshCw, History, FileJson, Settings, Files, Sparkles, Search, ChevronDown, Globe, MoreHorizontal, ExternalLink, Download, Code2 } from "lucide-react";
+import { __ } from "../i18n";
 
 interface HeaderProps {
   onSavePage: () => Promise<void>;
@@ -147,7 +148,7 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
           <Gauge className="w-3.5 h-3.5" strokeWidth={2.5} />
         </div>
         <div className="h-3 w-px bg-slate-200"></div>
-        <span className="font-bold text-sm text-slate-800">Velocita</span>
+        <span className="font-bold text-sm text-slate-800">{__("Velocita")}</span>
         {isTemplate && templateType && (
           <>
             <div className="h-3 w-px bg-slate-200"></div>
@@ -161,10 +162,10 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
           <button
             onClick={onTogglePages}
             className={`flex items-center space-x-1 rounded px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${showPages ? "bg-slate-900 text-white" : "text-slate-500 hover:bg-slate-50 hover:text-slate-700"}`}
-            title="Gestionar paginas"
+            title={__("Gestionar paginas")}
           >
             <Files className="w-3.5 h-3.5" />
-            <span>Paginas</span>
+            <span>{__("Paginas")}</span>
           </button>
         )}
         {onTogglePageSettings && (
@@ -179,7 +180,7 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
               <span className="truncate">{pageTitle || "Pagina"}</span>
               {isNewPage && (
                 <span className="shrink-0 rounded bg-indigo-100 px-1 py-0.5 text-[8px] font-bold uppercase tracking-wider text-indigo-700">
-                  Nueva
+                  {__("Nueva")}
                 </span>
               )}
               {!isNewPage && pageStatus && pageStatus !== "publish" && (
@@ -196,10 +197,10 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
             <button
               onClick={onConfigurePopup}
               className="flex items-center space-x-1 rounded px-2 py-1 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 transition-colors cursor-pointer"
-              title="Configurar disparadores y targeting del popup"
+              title={__("Configurar disparadores y targeting del popup")}
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Popup</span>
+              <span>{__("Popup")}</span>
             </button>
           </>
         )}
@@ -208,10 +209,10 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
             type="button"
             onClick={onOpenFinder}
             className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-500 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
-            title="Buscador global (Ctrl/Cmd + K)"
+            title={__("Buscador global (Ctrl/Cmd + K)")}
           >
             <Search className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Buscar</span>
+            <span className="hidden md:inline">{__("Buscar")}</span>
             <kbd className="hidden rounded border border-slate-200 bg-white px-1 text-[9px] text-slate-400 lg:inline">Ctrl K</kbd>
           </button>
         )}
@@ -234,29 +235,29 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
             value={previewContext || "post"}
             onChange={(event) => onPreviewContextChange(event.target.value as any)}
             className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-1 text-[10px] font-medium text-slate-600 cursor-pointer"
-            title="Previsualizar plantilla por tipo de contenido"
+            title={__("Previsualizar plantilla por tipo de contenido")}
           >
-            <option value="post">Vista: Entrada</option>
-            <option value="page">Vista: Página</option>
-            <option value="product">Vista: Producto</option>
-            <option value="archive">Vista: Archivo</option>
-            <option value="search">Vista: Búsqueda</option>
-            <option value="404">Vista: 404</option>
+            <option value="post">{__("Vista: Entrada")}</option>
+            <option value="page">{__("Vista: Página")}</option>
+            <option value="product">{__("Vista: Producto")}</option>
+            <option value="archive">{__("Vista: Archivo")}</option>
+            <option value="search">{__("Vista: Búsqueda")}</option>
+            <option value="404">{__("Vista: 404")}</option>
           </select>
         )}
         <div className="flex items-center space-x-1">
-          <button onClick={onUndo} disabled={!canUndo} className={`p-1.5 rounded transition-colors cursor-pointer ${canUndo ? "text-slate-500 hover:text-slate-700 hover:bg-slate-50" : "text-slate-200 cursor-not-allowed"}`} title="Deshacer (Ctrl+Z)"><Undo2 className="w-3.5 h-3.5" /></button>
-          <button onClick={onRedo} disabled={!canRedo} className={`p-1.5 rounded transition-colors cursor-pointer ${canRedo ? "text-slate-500 hover:text-slate-700 hover:bg-slate-50" : "text-slate-200 cursor-not-allowed"}`} title="Rehacer (Ctrl+Y)"><Redo2 className="w-3.5 h-3.5" /></button>
+          <button onClick={onUndo} disabled={!canUndo} className={`p-1.5 rounded transition-colors cursor-pointer ${canUndo ? "text-slate-500 hover:text-slate-700 hover:bg-slate-50" : "text-slate-200 cursor-not-allowed"}`} title={__("Deshacer (Ctrl+Z)")}><Undo2 className="w-3.5 h-3.5" /></button>
+          <button onClick={onRedo} disabled={!canRedo} className={`p-1.5 rounded transition-colors cursor-pointer ${canRedo ? "text-slate-500 hover:text-slate-700 hover:bg-slate-50" : "text-slate-200 cursor-not-allowed"}`} title={__("Rehacer (Ctrl+Y)")}><Redo2 className="w-3.5 h-3.5" /></button>
         </div>
         <div className="h-3 w-px bg-slate-200"></div>
         <button onClick={onToggleStructure} className={`flex items-center space-x-1 px-2 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${showStructure ? "bg-indigo-100 text-indigo-700" : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"}`}>
           <ListTree className="w-3.5 h-3.5" />
-          <span>Estructura</span>
+          <span>{__("Estructura")}</span>
         </button>
 
         {(onToggleDesign || onToggleClasses || onToggleVariables || onToggleComponents || onToggleSiteSettings || onToggleTemplates || onToggleConditions) && (
           <HeaderMenu
-            label="Global"
+            label={__("Global")}
             icon={Globe}
             active={
               !!showDesign ||
@@ -273,32 +274,32 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
                 {onToggleDesign && (
                   <HeaderMenuItem
                     icon={Palette}
-                    label="Diseño global"
-                    description="Theme Style, tipografía y tokens"
+                    label={__("Diseño global")}
+                    description={__("Theme Style, tipografía y tokens")}
                     onClick={() => { onToggleDesign(); close(); }}
                   />
                 )}
                 {onToggleClasses && (
                   <HeaderMenuItem
                     icon={Boxes}
-                    label="Clases globales"
-                    description="Estilos reutilizables entre elementos"
+                    label={__("Clases globales")}
+                    description={__("Estilos reutilizables entre elementos")}
                     onClick={() => { onToggleClasses(); close(); }}
                   />
                 )}
                 {onToggleVariables && (
                   <HeaderMenuItem
                     icon={Braces}
-                    label="Variables globales"
-                    description="Tokens CSS --vb-*"
+                    label={__("Variables globales")}
+                    description={__("Tokens CSS --vb-*")}
                     onClick={() => { onToggleVariables(); close(); }}
                   />
                 )}
                 {onToggleComponents && (
                   <HeaderMenuItem
                     icon={Layers}
-                    label="Componentes"
-                    description="Widgets globales y componentes"
+                    label={__("Componentes")}
+                    description={__("Widgets globales y componentes")}
                     onClick={() => { onToggleComponents(); close(); }}
                   />
                 )}
@@ -308,24 +309,24 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
                 {onToggleSiteSettings && (
                   <HeaderMenuItem
                     icon={Settings}
-                    label="Ajustes del sitio"
-                    description="Identidad, código, transiciones y mantenimiento"
+                    label={__("Ajustes del sitio")}
+                    description={__("Identidad, código, transiciones y mantenimiento")}
                     onClick={() => { onToggleSiteSettings(); close(); }}
                   />
                 )}
                 {onToggleTemplates && (
                   <HeaderMenuItem
                     icon={FolderOpen}
-                    label="Plantillas y kits"
-                    description="Biblioteca de plantillas guardadas"
+                    label={__("Plantillas y kits")}
+                    description={__("Biblioteca de plantillas guardadas")}
                     onClick={() => { onToggleTemplates(); close(); }}
                   />
                 )}
                 {onToggleConditions && (
                   <HeaderMenuItem
                     icon={LayoutTemplate}
-                    label="Condiciones"
-                    description="Dónde se muestra esta plantilla"
+                    label={__("Condiciones")}
+                    description={__("Dónde se muestra esta plantilla")}
                     onClick={() => { onToggleConditions(); close(); }}
                   />
                 )}
@@ -336,46 +337,46 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
       </div>
 
       <div className="flex items-center space-x-2">
-        {autoSaveStatus === "saving" && <span className="text-[10px] text-slate-400">Guardando...</span>}
-        {autoSaveStatus === "saved" && <span className="text-[10px] text-green-500">Guardado</span>}
+        {autoSaveStatus === "saving" && <span className="text-[10px] text-slate-400">{__("Guardando...")}</span>}
+        {autoSaveStatus === "saved" && <span className="text-[10px] text-green-500">{__("Guardado")}</span>}
         {previewUrl && (
           <a
             href={previewUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
-            title="Ver página publicada"
+            title={__("Ver página publicada")}
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Ver</span>
+            <span className="hidden sm:inline">{__("Ver")}</span>
           </a>
         )}
 
         {(onRegenerateCSS || onRestore || onImportJson || onExportHTML || onExportJSON) && (
-          <HeaderMenu label="Más" icon={MoreHorizontal}>
+          <HeaderMenu label={__("Más")} icon={MoreHorizontal}>
             {(close) => (
               <>
                 {onRegenerateCSS && (
                   <HeaderMenuItem
                     icon={RefreshCw}
-                    label="Regenerar CSS"
-                    description="Reconstruir el CSS de la página"
+                    label={__("Regenerar CSS")}
+                    description={__("Reconstruir el CSS de la página")}
                     onClick={() => { onRegenerateCSS(); close(); }}
                   />
                 )}
                 {onExportHTML && (
                   <HeaderMenuItem
                     icon={Code2}
-                    label="Exportar HTML"
-                    description="Descargar el HTML generado"
+                    label={__("Exportar HTML")}
+                    description={__("Descargar el HTML generado")}
                     onClick={() => { onExportHTML(); close(); }}
                   />
                 )}
                 {onExportJSON && (
                   <HeaderMenuItem
                     icon={FileJson}
-                    label="Exportar JSON"
-                    description="Descargar la estructura de la página"
+                    label={__("Exportar JSON")}
+                    description={__("Descargar la estructura de la página")}
                     onClick={() => { onExportJSON(); close(); }}
                   />
                 )}
@@ -383,16 +384,16 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
                 {onImportJson && (
                   <HeaderMenuItem
                     icon={Download}
-                    label="Importar JSON / Kit"
-                    description="Importar página, plantilla o kit"
+                    label={__("Importar JSON / Kit")}
+                    description={__("Importar página, plantilla o kit")}
                     onClick={() => { onImportJson(); close(); }}
                   />
                 )}
                 {onRestore && (
                   <HeaderMenuItem
                     icon={History}
-                    label="Restaurar backup"
-                    description="Volver a una copia o revisión anterior"
+                    label={__("Restaurar backup")}
+                    description={__("Volver a una copia o revisión anterior")}
                     danger
                     onClick={() => { onRestore(); close(); }}
                   />

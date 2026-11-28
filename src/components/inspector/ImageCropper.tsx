@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { Crop, X } from "lucide-react";
+import { __ } from "../../i18n";
 
 interface Props {
   imageUrl: string;
@@ -77,7 +78,7 @@ export default function ImageCropper({ imageUrl, onCrop, onClose }: Props) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="bg-white rounded-xl shadow-2xl p-4 max-w-2xl w-full mx-4">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-semibold text-slate-700">Recortar imagen</span>
+          <span className="text-xs font-semibold text-slate-700">{__("Recortar imagen")}</span>
           <button onClick={onClose} className="p-1 rounded hover:bg-slate-100 text-slate-400 cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
         <div
@@ -89,7 +90,7 @@ export default function ImageCropper({ imageUrl, onCrop, onClose }: Props) {
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
         >
-          <img ref={imgRef} src={imageUrl} alt="Recortar" className="w-full h-auto block" draggable={false} />
+          <img ref={imgRef} src={imageUrl} alt={__("Recortar")} className="w-full h-auto block" draggable={false} />
           {(drag || crop) && (
             <div className="absolute inset-0 pointer-events-none">
               <div className="absolute inset-0 bg-black/30" style={{ clipPath: `polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% ${selY}px, ${selX}px ${selY}px, ${selX}px ${selY + selH}px, ${selX + selW}px ${selY + selH}px, ${selX + selW}px ${selY}px, 0% ${selY}px)` }} />
@@ -98,14 +99,14 @@ export default function ImageCropper({ imageUrl, onCrop, onClose }: Props) {
           )}
           {!drag && !crop && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <span className="text-xs text-white/70 bg-black/40 px-3 py-1 rounded-full">Arrastra para seleccionar el area de recorte</span>
+              <span className="text-xs text-white/70 bg-black/40 px-3 py-1 rounded-full">{__("Arrastra para seleccionar el area de recorte")}</span>
             </div>
           )}
         </div>
         <div className="flex items-center justify-end space-x-2 mt-3">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded cursor-pointer">Cancelar</button>
+          <button onClick={onClose} className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded cursor-pointer">{__("Cancelar")}</button>
           <button onClick={handleCropConfirm} disabled={!crop} className="px-3 py-1.5 text-xs text-white bg-indigo-600 hover:bg-indigo-700 rounded disabled:opacity-40 disabled:cursor-not-allowed flex items-center space-x-1 cursor-pointer">
-            <Crop className="w-3 h-3" /><span>Aplicar recorte</span>
+            <Crop className="w-3 h-3" /><span>{__("Aplicar recorte")}</span>
           </button>
         </div>
       </div>

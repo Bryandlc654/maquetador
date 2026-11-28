@@ -23,6 +23,7 @@ import { ComponentRegistry } from "../core/registry/ComponentRegistry";
 import { FormPreview } from "./widgets/FormPreview";
 import { MenuPreview, ThemePreview } from "./widgets/ThemePreviews";
 import { renderWidgetContent } from "./canvas/renderWidgetContent";
+import { __ } from "../i18n";
 
 /** Serializes a partial element style into a CSS declaration block for
  *  editor-only pseudo-state previews (:hover / :active). */
@@ -603,24 +604,24 @@ function RenderElement({
       }}
       onMouseDown={(event) => event.preventDefault()}
     >
-      <button type="button" title="Negrita (Ctrl+B)" onClick={() => runRichCommand("bold")} className="vb-rich-btn"><Bold className="w-3.5 h-3.5" /></button>
-      <button type="button" title="Cursiva (Ctrl+I)" onClick={() => runRichCommand("italic")} className="vb-rich-btn"><Italic className="w-3.5 h-3.5" /></button>
-      <button type="button" title="Subrayado (Ctrl+U)" onClick={() => runRichCommand("underline")} className="vb-rich-btn"><Underline className="w-3.5 h-3.5" /></button>
+      <button type="button" title={__("Negrita (Ctrl+B)")} onClick={() => runRichCommand("bold")} className="vb-rich-btn"><Bold className="w-3.5 h-3.5" /></button>
+      <button type="button" title={__("Cursiva (Ctrl+I)")} onClick={() => runRichCommand("italic")} className="vb-rich-btn"><Italic className="w-3.5 h-3.5" /></button>
+      <button type="button" title={__("Subrayado (Ctrl+U)")} onClick={() => runRichCommand("underline")} className="vb-rich-btn"><Underline className="w-3.5 h-3.5" /></button>
       <span className="w-px h-4 bg-slate-200" />
-      <button type="button" title="Enlace" onClick={handleRichLink} className="vb-rich-btn"><LinkIcon className="w-3.5 h-3.5" /></button>
-      <button type="button" title="Quitar enlace" onClick={() => runRichCommand("unlink")} className="vb-rich-btn"><Unlink className="w-3.5 h-3.5" /></button>
+      <button type="button" title={__("Enlace")} onClick={handleRichLink} className="vb-rich-btn"><LinkIcon className="w-3.5 h-3.5" /></button>
+      <button type="button" title={__("Quitar enlace")} onClick={() => runRichCommand("unlink")} className="vb-rich-btn"><Unlink className="w-3.5 h-3.5" /></button>
       {allowLists && (
         <>
           <span className="w-px h-4 bg-slate-200" />
-          <button type="button" title="Lista con viñetas" onClick={() => runRichCommand("insertUnorderedList")} className="vb-rich-btn"><List className="w-3.5 h-3.5" /></button>
-          <button type="button" title="Lista numerada" onClick={() => runRichCommand("insertOrderedList")} className="vb-rich-btn"><ListOrdered className="w-3.5 h-3.5" /></button>
+          <button type="button" title={__("Lista con viñetas")} onClick={() => runRichCommand("insertUnorderedList")} className="vb-rich-btn"><List className="w-3.5 h-3.5" /></button>
+          <button type="button" title={__("Lista numerada")} onClick={() => runRichCommand("insertOrderedList")} className="vb-rich-btn"><ListOrdered className="w-3.5 h-3.5" /></button>
         </>
       )}
       <span className="w-px h-4 bg-slate-200" />
-      <button type="button" title="Alinear izquierda" onClick={() => applyRichAlign("left")} className="vb-rich-btn"><AlignLeft className="w-3.5 h-3.5" /></button>
-      <button type="button" title="Centrar" onClick={() => applyRichAlign("center")} className="vb-rich-btn"><AlignCenter className="w-3.5 h-3.5" /></button>
-      <button type="button" title="Alinear derecha" onClick={() => applyRichAlign("right")} className="vb-rich-btn"><AlignRight className="w-3.5 h-3.5" /></button>
-      <button type="button" title="Justificar" onClick={() => applyRichAlign("justify")} className="vb-rich-btn"><AlignJustify className="w-3.5 h-3.5" /></button>
+      <button type="button" title={__("Alinear izquierda")} onClick={() => applyRichAlign("left")} className="vb-rich-btn"><AlignLeft className="w-3.5 h-3.5" /></button>
+      <button type="button" title={__("Centrar")} onClick={() => applyRichAlign("center")} className="vb-rich-btn"><AlignCenter className="w-3.5 h-3.5" /></button>
+      <button type="button" title={__("Alinear derecha")} onClick={() => applyRichAlign("right")} className="vb-rich-btn"><AlignRight className="w-3.5 h-3.5" /></button>
+      <button type="button" title={__("Justificar")} onClick={() => applyRichAlign("justify")} className="vb-rich-btn"><AlignJustify className="w-3.5 h-3.5" /></button>
     </div>
   );
 
@@ -760,8 +761,8 @@ function RenderElement({
           <button onClick={(e) => { e.stopPropagation(); onMoveElement(element.id, "up"); }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer"><ArrowUp className="w-3 h-3" /></button>
           <button onClick={(e) => { e.stopPropagation(); onMoveElement(element.id, "down"); }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer"><ArrowDown className="w-3 h-3" /></button>
           <button onClick={(e) => { e.stopPropagation(); if (onDuplicateElement) { onDuplicateElement(element.id); } else { const clone = JSON.parse(JSON.stringify(element)); clone.id = `el-${crypto.randomUUID().replace(/-/g, "").substring(0, 12)}`; onUpdateElement(element.id, { children: [...(element.children || []), clone] }); } }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer"><Copy className="w-3 h-3" /></button>
-          {onCopyStyle && <button onClick={(e) => { e.stopPropagation(); onCopyStyle(); }} className="p-1 rounded hover:bg-indigo-100 text-indigo-500 cursor-pointer" title="Copiar estilos (Ctrl+Shift+C)"><Clipboard className="w-3 h-3" /></button>}
-          {onPasteStyle && hasCopiedStyle && <button onClick={(e) => { e.stopPropagation(); onPasteStyle(); }} className="p-1 rounded hover:bg-indigo-100 text-indigo-500 cursor-pointer" title="Pegar estilos (Ctrl+Shift+V)"><ClipboardCheck className="w-3 h-3" /></button>}
+          {onCopyStyle && <button onClick={(e) => { e.stopPropagation(); onCopyStyle(); }} className="p-1 rounded hover:bg-indigo-100 text-indigo-500 cursor-pointer" title={__("Copiar estilos (Ctrl+Shift+C)")}><Clipboard className="w-3 h-3" /></button>}
+          {onPasteStyle && hasCopiedStyle && <button onClick={(e) => { e.stopPropagation(); onPasteStyle(); }} className="p-1 rounded hover:bg-indigo-100 text-indigo-500 cursor-pointer" title={__("Pegar estilos (Ctrl+Shift+V)")}><ClipboardCheck className="w-3 h-3" /></button>}
           <button onClick={(e) => { e.stopPropagation(); if (!element.isLocked) onDeleteElement(element.id); }} className="p-1 rounded hover:bg-red-100 text-red-500 cursor-pointer"><Trash2 className="w-3 h-3" /></button>
         </div>
       )}
@@ -778,7 +779,7 @@ function RenderElement({
           )}
           {element.globalId && (
             <div className={`absolute -top-5 right-16 text-white text-[7px] font-medium px-1.5 py-0.5 rounded-t-md z-20 uppercase transition-opacity ${isActive ? "bg-emerald-500 opacity-100" : "bg-emerald-600 opacity-0 group-hover:opacity-100"}`} style={{ pointerEvents: "none" }}>
-              Global
+              {__("Global")}
             </div>
           )}
           {(s.motionSticky ||
@@ -807,7 +808,7 @@ function RenderElement({
           )}
           {s.responsive && (s.responsive.tablet || s.responsive.mobile) && (
             <div className={`absolute -top-5 left-40 text-white text-[7px] font-medium px-1.5 py-0.5 rounded-t-md z-20 uppercase transition-opacity ${isActive ? "bg-cyan-500 opacity-100" : "bg-cyan-600 opacity-0 group-hover:opacity-100"}`} style={{ pointerEvents: "none" }}>
-              Resp
+              {__("Resp")}
             </div>
           )}
         </>
@@ -879,7 +880,7 @@ function EmptyCanvas({
       <div className="p-4" onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); onDragOver(e); }} onDragLeave={() => setIsDragOver(false)} onDrop={(e) => { setIsDragOver(false); onDrop(e); }}>
         <div className={`w-full border-2 border-dashed rounded-xl transition-all duration-150 px-4 py-8 flex items-center justify-center gap-3 ${isDragOver ? "border-indigo-400 bg-indigo-50/50" : "border-slate-200 bg-transparent"}`}>
           <button onClick={() => onAddElement(ElementType.SECTION)} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"><Plus className="w-4 h-4 text-slate-400 hover:text-indigo-600" /></button>
-          <span className="text-[11px] text-slate-400">Arrastra widgets aqui</span>
+          <span className="text-[11px] text-slate-400">{__("Arrastra widgets aqui")}</span>
         </div>
       </div>
     );
@@ -893,11 +894,11 @@ function EmptyCanvas({
         onDrop={(e) => { setIsDragOver(false); onDrop(e); }}
       >
         <div className="flex gap-3">
-          <button onClick={() => onAddElement(ElementType.SECTION)} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title="Agregar seccion"><Plus className="w-5 h-5 text-slate-500 hover:text-indigo-600" /></button>
-          <button onClick={() => onAddSectionWithLayout("2-col")} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title="Diseno 2 columnas"><LayoutGrid className="w-4 h-4 text-slate-500 hover:text-indigo-600" /></button>
-          <button onClick={onOpenTemplates} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title="Plantillas"><FolderOpen className="w-5 h-5 text-slate-500 hover:text-indigo-600" /></button>
+          <button onClick={() => onAddElement(ElementType.SECTION)} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title={__("Agregar seccion")}><Plus className="w-5 h-5 text-slate-500 hover:text-indigo-600" /></button>
+          <button onClick={() => onAddSectionWithLayout("2-col")} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title={__("Diseno 2 columnas")}><LayoutGrid className="w-4 h-4 text-slate-500 hover:text-indigo-600" /></button>
+          <button onClick={onOpenTemplates} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title={__("Plantillas")}><FolderOpen className="w-5 h-5 text-slate-500 hover:text-indigo-600" /></button>
         </div>
-        <p className="text-xs text-slate-400 italic">Arrastra un widget aqui o elige una opcion</p>
+        <p className="text-xs text-slate-400 italic">{__("Arrastra un widget aqui o elige una opcion")}</p>
         <div className="grid grid-cols-3 gap-2 w-full max-w-xs">
           {(["1-col", "2-col", "3-col"] as const).map((layout) => (
             <button key={layout} onClick={() => onAddSectionWithLayout(layout)} className="flex flex-col items-center justify-center bg-white border border-slate-200 rounded-lg p-2 hover:border-indigo-300 hover:shadow-sm transition-all cursor-pointer">

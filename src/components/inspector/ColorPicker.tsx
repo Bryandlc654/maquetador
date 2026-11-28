@@ -3,6 +3,7 @@ import { ChevronDown, Check, Plus } from "lucide-react";
 import { COLOR_PRESETS } from "../../utils/styleBuilder";
 import { useThemeStore } from "../../store/themeStore";
 import { useVariablesStore } from "../../store/variablesStore";
+import { __ } from "../../i18n";
 
 interface Props {
   value: string;
@@ -131,7 +132,7 @@ export default function ColorPicker({ value, onChange, label }: Props) {
           </div>
 
           <div className="mb-1 text-[8px] font-bold uppercase tracking-widest text-slate-400">
-            Colores globales
+            {__("Colores globales")}
           </div>
           <div className="grid grid-cols-6 gap-1">
             {colors.map((color) => (
@@ -152,7 +153,7 @@ export default function ColorPicker({ value, onChange, label }: Props) {
           {colorVariables.length > 0 && (
             <>
               <div className="mt-2 mb-1 text-[8px] font-bold uppercase tracking-widest text-slate-400">
-                Variables de color
+                {__("Variables de color")}
               </div>
               <div className="grid grid-cols-6 gap-1">
                 {colorVariables.map((variable) => (
@@ -173,7 +174,7 @@ export default function ColorPicker({ value, onChange, label }: Props) {
           )}
 
           <div className="mt-2 mb-1 text-[8px] font-bold uppercase tracking-widest text-slate-400">
-            Presets
+            {__("Presets")}
           </div>
           <div className="grid grid-cols-5 gap-1">
             {COLOR_PRESETS.slice(0, 15).map((c) => (
@@ -196,15 +197,15 @@ export default function ColorPicker({ value, onChange, label }: Props) {
               onClick={() => onChange("transparent")}
               className="text-[9px] text-slate-400 hover:text-slate-600 cursor-pointer"
             >
-              Transparente
+              {__("Transparente")}
             </button>
             <button
               onClick={handleAddGlobal}
               className="text-[9px] text-indigo-500 hover:text-indigo-600 cursor-pointer flex items-center space-x-0.5"
-              title="Guardar este color en la paleta global"
+              title={__("Guardar este color en la paleta global")}
             >
               <Plus className="w-2.5 h-2.5" />
-              <span>Guardar global</span>
+              <span>{__("Guardar global")}</span>
             </button>
           </div>
         </div>

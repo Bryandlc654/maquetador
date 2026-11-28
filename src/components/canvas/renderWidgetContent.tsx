@@ -7,6 +7,7 @@ import { MenuPreview, ThemePreview } from "../widgets/ThemePreviews";
 import { resolveTemplateElements } from "../../store/templatesStore";
 import { fillComponentSlots, resolveComponentElements } from "../../store/componentsStore";
 import { ComponentRegistry } from "../../core/registry/ComponentRegistry";
+import { __ } from "../../i18n";
 
 /**
  * Variables de RenderElement que necesita el render de cada widget. Si se
@@ -197,7 +198,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
             ) : (
               <div style={{ border: "2px dashed #cbd5e1", borderRadius: "12px", padding: "32px", textAlign: "center", color: "#94a3b8", minHeight: "80px", display: "flex", alignItems: "center", justifyContent: "center" }}
                 onDragOver={handleDragOverLocal} onDragLeave={handleDragLeaveLocal} onDrop={handleDropLocal}>
-                <div><div style={{ fontSize: "11px", fontWeight: 600 }}>Suelta widgets aqui</div></div>
+                <div><div style={{ fontSize: "11px", fontWeight: 600 }}>{__("Suelta widgets aqui")}</div></div>
               </div>
             )}
           </div>
@@ -314,15 +315,15 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.POST_LIST:
         return <div style={{ ...inlineStyle, maxWidth: s.maxWidth || "900px" } as React.CSSProperties}>{[{ title: "Como optimizar el TTFB en WordPress al 100%", date: "18 de Julio, 2026" }, { title: "La guia definitiva de bloques semanticos nativos", date: "14 de Julio, 2026" }, { title: "Por que deberias desinstalar plugins pesados", date: "08 de Julio, 2026" }].map((post, i) => <div key={i} style={{ borderBottom: "1px solid #e2e8f0", padding: "12px 0" }}><a href="#" style={{ fontWeight: 700, fontSize: "18px", color: s.textColor || "#1e293b", textDecoration: "none", display: "block" }} onClick={(e) => e.preventDefault()}>{post.title}</a><time style={{ fontSize: "12px", color: "#94a3b8", marginTop: "4px", display: "block" }}>{post.date} &bull; por Velocita Core</time></div>)}</div>;
       case ElementType.HTML_BLOCK:
-        return <div style={inlineStyle as React.CSSProperties}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 8px", backgroundColor: "rgba(0,0,0,0.3)", borderRadius: "6px 6px 0 0", fontSize: "10px", color: "#34d399", fontFamily: "monospace" }}><span>HTML</span></div><div dangerouslySetInnerHTML={{ __html: sanitizeHTML(element.content.html || "<div class='p-4 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg'>Estilo ultra rapido</div>") }} /></div>;
+        return <div style={inlineStyle as React.CSSProperties}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 8px", backgroundColor: "rgba(0,0,0,0.3)", borderRadius: "6px 6px 0 0", fontSize: "10px", color: "#34d399", fontFamily: "monospace" }}><span>{__("HTML")}</span></div><div dangerouslySetInnerHTML={{ __html: sanitizeHTML(element.content.html || "<div class='p-4 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg'>Estilo ultra rapido</div>") }} /></div>;
       case ElementType.SITE_LOGO:
-        return <div style={{ ...inlineStyle, display: "flex", alignItems: "center" } as React.CSSProperties}>{element.content.url ? <img src={element.content.url} alt={element.content.alt || "Logo"} style={{ maxWidth: "100%", height: "auto", objectFit: s.objectFit || "contain" as any }} /> : <span style={{ color: "#94a3b8", fontSize: "12px" }}>Site Logo</span>}</div>;
+        return <div style={{ ...inlineStyle, display: "flex", alignItems: "center" } as React.CSSProperties}>{element.content.url ? <img src={element.content.url} alt={element.content.alt || "Logo"} style={{ maxWidth: "100%", height: "auto", objectFit: s.objectFit || "contain" as any }} /> : <span style={{ color: "#94a3b8", fontSize: "12px" }}>{__("Site Logo")}</span>}</div>;
       case ElementType.DIVIDER:
         return <div style={{ ...inlineStyle, borderWidth: undefined, borderStyle: undefined, borderColor: undefined } as React.CSSProperties}><hr style={{ border: "none", borderTop: `${s.borderWidth || "1px"} ${s.borderStyle || "solid"} ${s.borderColor || "#e2e8f0"}`, width: "100%", margin: 0 }} />{element.content.text && <div style={{ display: "flex", alignItems: "center", marginTop: "-10px" }}><span style={{ margin: "0 auto", padding: "0 12px", background: s.backgroundColor || "#fff", fontSize: "11px", color: s.textColor || "#94a3b8" }}>{element.content.text}</span></div>}</div>;
       case ElementType.SPACER:
         return <div style={{ ...inlineStyle, display: "flex", alignItems: "center", justifyContent: "center", border: "1px dashed #e2e8f0", borderRadius: "4px" } as React.CSSProperties}><span style={{ fontSize: "10px", color: "#94a3b8" }}>{s.height || "Auto"}</span></div>;
       case ElementType.VIDEO:
-        return <div style={{ ...inlineStyle, textAlign: s.textAlign || "center" } as React.CSSProperties}>{element.content.url ? <div style={{ position: "relative", paddingBottom: "56.25%", height: 0, overflow: "hidden", borderRadius: s.borderRadius || "12px" }}><video src={element.content.url} controls style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", borderRadius: s.borderRadius || "12px" }} /></div> : <div style={{ background: "#f1f5f9", borderRadius: "12px", padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: "12px" }}>Video URL no proporcionada</div>}</div>;
+        return <div style={{ ...inlineStyle, textAlign: s.textAlign || "center" } as React.CSSProperties}>{element.content.url ? <div style={{ position: "relative", paddingBottom: "56.25%", height: 0, overflow: "hidden", borderRadius: s.borderRadius || "12px" }}><video src={element.content.url} controls style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", borderRadius: s.borderRadius || "12px" }} /></div> : <div style={{ background: "#f1f5f9", borderRadius: "12px", padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: "12px" }}>{__("Video URL no proporcionada")}</div>}</div>;
       case ElementType.ICON_BOX:
         {
           const customIcon = customIcons.find((icon) => icon.id === element.content.iconId);
@@ -380,7 +381,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.ALERT:
         return <div style={{ ...inlineStyle, display: "flex", alignItems: "flex-start" } as React.CSSProperties}><div style={{ width: "20px", height: "20px", borderRadius: "50%", backgroundColor: "#3b82f6", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px", fontWeight: "700", marginRight: "12px", flexShrink: 0, marginTop: "1px" }}>i</div><div><div style={{ fontSize: "14px", fontWeight: "600", marginBottom: "4px" }}>{element.content.text || "Informacion importante"}</div><div style={{ fontSize: "12px", opacity: 0.7 }}>{element.content.subtext || "Detalles adicionales del mensaje."}</div></div></div>;
       case ElementType.PRICE_TABLE:
-        return <div style={inlineStyle as React.CSSProperties}><div style={{ fontSize: "14px", fontWeight: "600", color: "#6366f1", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "8px" }}>{element.content.text || "Plan Basico"}</div><div style={{ fontSize: "48px", fontWeight: "900", marginBottom: "4px" }}><span style={{ fontSize: "20px" }}>{element.content.statSuffix || "$"}</span>{element.content.statValue || "29"}<span style={{ fontSize: "14px", color: "#94a3b8", fontWeight: "400" }}>/mes</span></div><div style={{ fontSize: "13px", color: "#64748b", lineHeight: "1.8", marginTop: "16px", borderTop: "1px solid #e2e8f0", paddingTop: "16px" }}>{element.content.subtext || "Incluye todas las caracteristicas basicas."}</div><button style={{ marginTop: "16px", width: "100%", padding: "10px", background: "#6366f1", color: "#fff", border: "none", borderRadius: "8px", fontSize: "13px", fontWeight: "600", cursor: "pointer" }}>Empezar</button></div>;
+        return <div style={inlineStyle as React.CSSProperties}><div style={{ fontSize: "14px", fontWeight: "600", color: "#6366f1", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "8px" }}>{element.content.text || "Plan Basico"}</div><div style={{ fontSize: "48px", fontWeight: "900", marginBottom: "4px" }}><span style={{ fontSize: "20px" }}>{element.content.statSuffix || "$"}</span>{element.content.statValue || "29"}<span style={{ fontSize: "14px", color: "#94a3b8", fontWeight: "400" }}>/mes</span></div><div style={{ fontSize: "13px", color: "#64748b", lineHeight: "1.8", marginTop: "16px", borderTop: "1px solid #e2e8f0", paddingTop: "16px" }}>{element.content.subtext || "Incluye todas las caracteristicas basicas."}</div><button style={{ marginTop: "16px", width: "100%", padding: "10px", background: "#6366f1", color: "#fff", border: "none", borderRadius: "8px", fontSize: "13px", fontWeight: "600", cursor: "pointer" }}>{__("Empezar")}</button></div>;
       case ElementType.FLIP_BOX:
         return (
           <div style={inlineStyle as React.CSSProperties}>
@@ -420,7 +421,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.SOCIAL_ICONS:
         return <div style={{ ...inlineStyle, display: "flex", justifyContent: "center", gap: "12px", flexWrap: "wrap" } as React.CSSProperties}>{[{ l: "FB", c: "#1877f2" }, { l: "IG", c: "#e4405f" }, { l: "TW", c: "#1da1f2" }, { l: "YT", c: "#ff0000" }, { l: "LI", c: "#0a66c2" }, { l: "GH", c: "#333333" }].map((b) => <a key={b.l} href="#" style={{ width: "40px", height: "40px", borderRadius: "50%", backgroundColor: b.c, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: "700", textDecoration: "none", cursor: "pointer" }} onClick={(e) => e.preventDefault()}>{b.l}</a>)}</div>;
       case ElementType.AUDIO:
-        return <div style={inlineStyle as React.CSSProperties}>{element.content.url ? <audio src={element.content.url} controls style={{ width: "100%", borderRadius: s.borderRadius || "8px" }} /> : <div style={{ backgroundColor: "#f1f5f9", borderRadius: "8px", padding: "24px", textAlign: "center", color: "#94a3b8", fontSize: "12px" }}>URL de audio no proporcionada</div>}</div>;
+        return <div style={inlineStyle as React.CSSProperties}>{element.content.url ? <audio src={element.content.url} controls style={{ width: "100%", borderRadius: s.borderRadius || "8px" }} /> : <div style={{ backgroundColor: "#f1f5f9", borderRadius: "8px", padding: "24px", textAlign: "center", color: "#94a3b8", fontSize: "12px" }}>{__("URL de audio no proporcionada")}</div>}</div>;
       case ElementType.GALLERY:
         const images = (element.content.text || "https://images.unsplash.com/photo-1,https://images.unsplash.com/photo-2,https://images.unsplash.com/photo-3").split(",");
         return <div style={{ ...inlineStyle, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: s.gap || "12px" } as React.CSSProperties}>{images.map((url, i) => <div key={i} style={{ borderRadius: s.borderRadius || "8px", overflow: "hidden", aspectRatio: "4/3", backgroundColor: "#e2e8f0" }}><img src={url.trim() || "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=400"} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" /></div>)}</div>;
@@ -461,7 +462,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
               </>
             ) : (
               <div style={{ padding: "40px", textAlign: "center", border: "2px dashed #cbd5e1", borderRadius: "12px", minHeight: "150px", display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8", fontSize: "12px" }}>
-                Agrega elementos dentro del carrusel desde el panel de estructura. Arrastra widgets aqui.
+                {__("Agrega elementos dentro del carrusel desde el panel de estructura. Arrastra widgets aqui.")}
               </div>
             )}
           </div>
@@ -510,7 +511,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.PORTFOLIO:
         return <ThemePreview element={element} resolveText={resolveText} />;
       case ElementType.LOGIN:
-        return <div style={inlineStyle as React.CSSProperties}><h3 style={{ fontSize: "20px", fontWeight: "700", margin: "0 0 4px 0" }}>{element.content.text || "Iniciar Sesion"}</h3><p style={{ fontSize: "13px", color: "#64748b", margin: "0 0 20px 0" }}>{element.content.subtext || "Accede a tu cuenta"}</p>{["Usuario", "Contraseña"].map((label, i) => <div key={i} style={{ marginBottom: "12px" }}><label style={{ fontSize: "12px", fontWeight: "600", display: "block", marginBottom: "4px", color: "#475569" }}>{label}</label><input type={i === 0 ? "text" : "password"} style={{ width: "100%", padding: "10px 12px", border: "1px solid #e2e8f0", borderRadius: "8px", fontSize: "13px", boxSizing: "border-box" }} disabled /></div>)}<button style={{ width: "100%", padding: "10px", backgroundColor: "#6366f1", color: "#fff", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: "600", cursor: "pointer" }}>Entrar</button></div>;
+        return <div style={inlineStyle as React.CSSProperties}><h3 style={{ fontSize: "20px", fontWeight: "700", margin: "0 0 4px 0" }}>{element.content.text || "Iniciar Sesion"}</h3><p style={{ fontSize: "13px", color: "#64748b", margin: "0 0 20px 0" }}>{element.content.subtext || "Accede a tu cuenta"}</p>{["Usuario", "Contraseña"].map((label, i) => <div key={i} style={{ marginBottom: "12px" }}><label style={{ fontSize: "12px", fontWeight: "600", display: "block", marginBottom: "4px", color: "#475569" }}>{label}</label><input type={i === 0 ? "text" : "password"} style={{ width: "100%", padding: "10px 12px", border: "1px solid #e2e8f0", borderRadius: "8px", fontSize: "13px", boxSizing: "border-box" }} disabled /></div>)}<button style={{ width: "100%", padding: "10px", backgroundColor: "#6366f1", color: "#fff", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: "600", cursor: "pointer" }}>{__("Entrar")}</button></div>;
       case ElementType.TABLE_WIDGET:
         const headers = ["Columna 1", "Columna 2", "Columna 3", "Columna 4"];
         const rows = [["Dato 1", "Dato 2", "Dato 3", "Dato 4"], ["Dato 5", "Dato 6", "Dato 7", "Dato 8"]];
@@ -518,7 +519,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.BLOCKQUOTE:
         return <div style={{ ...inlineStyle, display: "flex", alignItems: "flex-start" } as React.CSSProperties}><div style={{ width: "4px", borderRadius: "2px", backgroundColor: "#6366f1", marginRight: "16px", alignSelf: "stretch", flexShrink: 0 }} /><div><p style={{ fontSize: s.fontSize || "16px", lineHeight: "1.8", color: s.textColor || "#334155", margin: "0 0 12px 0", fontStyle: "italic" }}>{element.content.text || "La innovacion distingue a los lideres de los seguidores."}</p><p style={{ fontSize: "13px", color: "#6366f1", fontWeight: "600", margin: 0 }}>— {element.content.subtext || "Steve Jobs"}</p></div></div>;
       case ElementType.SEARCH:
-        return <div style={inlineStyle as React.CSSProperties}><div style={{ display: "flex", alignItems: "center", border: "1px solid #e2e8f0", borderRadius: "8px", overflow: "hidden" }}><input type="text" placeholder={element.content.text || "Buscar..."} style={{ flex: 1, padding: "10px 16px", border: "none", fontSize: "14px", outline: "none", minWidth: 0 }} disabled /><button style={{ padding: "10px 20px", backgroundColor: "#6366f1", color: "#fff", border: "none", fontSize: "14px", fontWeight: "600", cursor: "pointer", whiteSpace: "nowrap" }}>Buscar</button></div></div>;
+        return <div style={inlineStyle as React.CSSProperties}><div style={{ display: "flex", alignItems: "center", border: "1px solid #e2e8f0", borderRadius: "8px", overflow: "hidden" }}><input type="text" placeholder={element.content.text || "Buscar..."} style={{ flex: 1, padding: "10px 16px", border: "none", fontSize: "14px", outline: "none", minWidth: 0 }} disabled /><button style={{ padding: "10px 20px", backgroundColor: "#6366f1", color: "#fff", border: "none", fontSize: "14px", fontWeight: "600", cursor: "pointer", whiteSpace: "nowrap" }}>{__("Buscar")}</button></div></div>;
       case ElementType.BREADCRUMBS:
         const crumbs = ["Inicio", "Categoria", element.content.text || "Pagina actual"];
         return <div style={inlineStyle as React.CSSProperties}>{crumbs.map((c, i) => <span key={i}><a href="#" style={{ color: i < crumbs.length - 1 ? "#6366f1" : "#475569", textDecoration: "none", fontWeight: i < crumbs.length - 1 ? "400" : "600" }} onClick={(e) => e.preventDefault()}>{c}</a>{i < crumbs.length - 1 && <span style={{ color: "#94a3b8", margin: "0 8px" }}>/</span>}</span>)}</div>;
@@ -527,24 +528,24 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.WHATSAPP:
         return <div style={inlineStyle as React.CSSProperties}><a href={element.content.linkUrl || "#"} style={{ width: "56px", height: "56px", borderRadius: "50%", backgroundColor: "#25d366", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "28px", textDecoration: "none", boxShadow: "0 4px 12px rgba(37,211,102,0.3)", cursor: "pointer" }} onClick={(e) => e.preventDefault()}><span dangerouslySetInnerHTML={{ __html: "💬" }} /></a></div>;
       case ElementType.NEWSLETTER:
-        return <div style={inlineStyle as React.CSSProperties}><h3 style={{ fontSize: "22px", fontWeight: "800", margin: "0 0 8px 0" }}>{element.content.text || "Suscribete"}</h3><p style={{ fontSize: "14px", opacity: 0.9, margin: "0 0 20px 0", lineHeight: "1.5" }}>{element.content.subtext || "Recibe las ultimas noticias."}</p><div style={{ display: "flex", alignItems: "center", maxWidth: "400px", margin: "0 auto" }}><input type="email" placeholder="tu@email.com" style={{ flex: 1, padding: "10px 16px", border: "2px solid rgba(255,255,255,0.3)", borderRadius: "8px 0 0 8px", fontSize: "14px", outline: "none", backgroundColor: "rgba(255,255,255,0.1)", color: "#fff", minWidth: 0 }} disabled /><button style={{ padding: "10px 20px", backgroundColor: "#10b981", color: "#fff", border: "none", borderRadius: "0 8px 8px 0", fontSize: "14px", fontWeight: "600", cursor: "pointer", whiteSpace: "nowrap" }}>Suscribir</button></div></div>;
+        return <div style={inlineStyle as React.CSSProperties}><h3 style={{ fontSize: "22px", fontWeight: "800", margin: "0 0 8px 0" }}>{element.content.text || "Suscribete"}</h3><p style={{ fontSize: "14px", opacity: 0.9, margin: "0 0 20px 0", lineHeight: "1.5" }}>{element.content.subtext || "Recibe las ultimas noticias."}</p><div style={{ display: "flex", alignItems: "center", maxWidth: "400px", margin: "0 auto" }}><input type="email" placeholder={__("tu@email.com")} style={{ flex: 1, padding: "10px 16px", border: "2px solid rgba(255,255,255,0.3)", borderRadius: "8px 0 0 8px", fontSize: "14px", outline: "none", backgroundColor: "rgba(255,255,255,0.1)", color: "#fff", minWidth: 0 }} disabled /><button style={{ padding: "10px 20px", backgroundColor: "#10b981", color: "#fff", border: "none", borderRadius: "0 8px 8px 0", fontSize: "14px", fontWeight: "600", cursor: "pointer", whiteSpace: "nowrap" }}>{__("Suscribir")}</button></div></div>;
       case ElementType.PRODUCT_GRID:
         return <div style={{ ...inlineStyle, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "24px" } as React.CSSProperties}>{[1, 2, 3, 4].map((i) => <div key={i} style={{ background: "#fff", borderRadius: "8px", overflow: "hidden", border: "1px solid #e2e8f0" }}><div style={{ height: "180px", background: "#f1f5f9", display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8", fontSize: "12px" }}>Producto {i}</div><div style={{ padding: "16px" }}><h3 style={{ fontSize: "14px", fontWeight: "600", margin: "0 0 8px 0" }}>Producto {i}</h3><span style={{ fontSize: "16px", fontWeight: "700", color: "#6366f1" }}>$29.99</span></div></div>)}</div>;
       case ElementType.ADD_TO_CART:
-        return <div style={inlineStyle as React.CSSProperties}><button style={{ display: "inline-block", padding: "12px 24px", backgroundColor: "#6366f1", color: "#fff", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: "600", cursor: "pointer" }}>Añadir al carrito</button><span style={{ display: "block", marginTop: "4px", fontSize: "10px", color: "#94a3b8" }}>Selecciona un producto en la pestaña Contenido</span></div>;
+        return <div style={inlineStyle as React.CSSProperties}><button style={{ display: "inline-block", padding: "12px 24px", backgroundColor: "#6366f1", color: "#fff", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: "600", cursor: "pointer" }}>{__("Añadir al carrito")}</button><span style={{ display: "block", marginTop: "4px", fontSize: "10px", color: "#94a3b8" }}>{__("Selecciona un producto en la pestaña Contenido")}</span></div>;
       case ElementType.WC_PRODUCT_TITLE:
         return <h1 style={{ ...inlineStyle, fontSize: s.fontSize || "28px", fontWeight: s.fontWeight || "800", color: s.textColor || "#0f172a", margin: "0 0 12px 0" } as React.CSSProperties}>{resolveText(element.content.text) || "Camiseta Premium Velocita"}</h1>;
       case ElementType.WC_PRODUCT_PRICE:
         return <div style={{ ...inlineStyle, fontSize: s.fontSize || "24px", fontWeight: "700", color: s.textColor || "#4f46e5", display: "flex", alignItems: "center", gap: "8px" } as React.CSSProperties}><span style={{ textDecoration: "line-through", color: "#94a3b8", fontSize: "16px", fontWeight: "400" }}>$49.99</span><span>$29.99</span></div>;
       case ElementType.WC_PRODUCT_RATING:
-        return <div style={{ ...inlineStyle, display: "flex", alignItems: "center", gap: "6px", fontSize: "14px" } as React.CSSProperties}><span style={{ color: "#fbbf24" }}>★★★★★</span><span style={{ color: "#64748b", fontSize: "12px" }}>(12 valoraciones de clientes)</span></div>;
+        return <div style={{ ...inlineStyle, display: "flex", alignItems: "center", gap: "6px", fontSize: "14px" } as React.CSSProperties}><span style={{ color: "#fbbf24" }}>★★★★★</span><span style={{ color: "#64748b", fontSize: "12px" }}>{__("(12 valoraciones de clientes)")}</span></div>;
       case ElementType.WC_PRODUCT_DESCRIPTION:
         return <div style={{ ...inlineStyle, fontSize: s.fontSize || "14px", color: s.textColor || "#475569", lineHeight: "1.7" } as React.CSSProperties}>{element.content.text || "Camiseta deportiva ultra ligera confeccionada en algodón orgánico de alta densidad. Diseñada para ofrecer máxima respirabilidad y confort durante todo el día."}</div>;
       case ElementType.WC_PRODUCT_GALLERY:
         return (
           <div style={{ ...inlineStyle, width: "100%" } as React.CSSProperties}>
             <div style={{ width: "100%", height: "360px", background: "#f8fafc", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "12px" }}>
-              <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800" alt="Producto Principal" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800" alt={__("Producto Principal")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
             <div style={{ display: "flex", gap: "8px" }}>
               {[1, 2, 3, 4].map((i) => (
@@ -559,8 +560,8 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
         return (
           <div style={{ ...inlineStyle, display: "flex", flexDirection: "column", gap: "12px", background: "#f8fafc", padding: "16px", borderRadius: "12px", border: "1px solid #e2e8f0" } as React.CSSProperties}>
             <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-              <label style={{ fontSize: "11px", fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>Talla</label>
-              <select style={{ padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", background: "#fff" }}><option>M — Mediano</option><option>S — Pequeño</option><option>L — Grande</option></select>
+              <label style={{ fontSize: "11px", fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>{__("Talla")}</label>
+              <select style={{ padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", background: "#fff" }}><option>{__("M — Mediano")}</option><option>{__("S — Pequeño")}</option><option>{__("L — Grande")}</option></select>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <div style={{ display: "flex", alignItems: "center", border: "1px solid #cbd5e1", borderRadius: "6px", overflow: "hidden", background: "#fff" }}>
@@ -569,7 +570,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
                 <button style={{ padding: "8px 12px", border: "none", background: "#f1f5f9", cursor: "pointer" }}>+</button>
               </div>
               <button style={{ flex: 1, padding: "12px 24px", background: s.backgroundColor || "#4f46e5", color: s.textColor || "#fff", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: "14px" }}>
-                Añadir al carrito
+                {__("Añadir al carrito")}
               </button>
             </div>
           </div>
@@ -577,28 +578,28 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.WC_PRODUCT_META:
         return (
           <div style={{ ...inlineStyle, fontSize: "12px", color: "#64748b", display: "flex", flexDirection: "column", gap: "4px", borderTop: "1px solid #e2e8f0", paddingTop: "12px" } as React.CSSProperties}>
-            <div><strong style={{ color: "#334155" }}>SKU:</strong> VEL-2026-PROD</div>
-            <div><strong style={{ color: "#334155" }}>Categoría:</strong> <span style={{ color: "#4f46e5" }}>Ropa Deportiva</span></div>
-            <div><strong style={{ color: "#334155" }}>Etiquetas:</strong> Premium, Algodón, Verano</div>
+            <div><strong style={{ color: "#334155" }}>{__("SKU:")}</strong> VEL-2026-PROD</div>
+            <div><strong style={{ color: "#334155" }}>{__("Categoría:")}</strong> <span style={{ color: "#4f46e5" }}>{__("Ropa Deportiva")}</span></div>
+            <div><strong style={{ color: "#334155" }}>{__("Etiquetas:")}</strong> Premium, Algodón, Verano</div>
           </div>
         );
       case ElementType.WC_PRODUCT_TABS:
         return (
           <div style={{ ...inlineStyle, border: "1px solid #e2e8f0", borderRadius: "12px", overflow: "hidden" } as React.CSSProperties}>
             <div style={{ display: "flex", background: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
-              <button style={{ padding: "12px 20px", border: "none", background: "#fff", borderBottom: "2px solid #4f46e5", fontWeight: "700", color: "#4f46e5", cursor: "pointer", fontSize: "13px" }}>Descripción</button>
-              <button style={{ padding: "12px 20px", border: "none", background: "transparent", color: "#64748b", cursor: "pointer", fontSize: "13px" }}>Información adicional</button>
-              <button style={{ padding: "12px 20px", border: "none", background: "transparent", color: "#64748b", cursor: "pointer", fontSize: "13px" }}>Reseñas (12)</button>
+              <button style={{ padding: "12px 20px", border: "none", background: "#fff", borderBottom: "2px solid #4f46e5", fontWeight: "700", color: "#4f46e5", cursor: "pointer", fontSize: "13px" }}>{__("Descripción")}</button>
+              <button style={{ padding: "12px 20px", border: "none", background: "transparent", color: "#64748b", cursor: "pointer", fontSize: "13px" }}>{__("Información adicional")}</button>
+              <button style={{ padding: "12px 20px", border: "none", background: "transparent", color: "#64748b", cursor: "pointer", fontSize: "13px" }}>{__("Reseñas (12)")}</button>
             </div>
             <div style={{ padding: "20px", fontSize: "13px", color: "#475569", lineHeight: "1.7" }}>
-              Detalles extendidos del producto de WooCommerce. Incluye especificaciones técnicas, materiales de confección e instrucciones de lavado.
+              {__("Detalles extendidos del producto de WooCommerce. Incluye especificaciones técnicas, materiales de confección e instrucciones de lavado.")}
             </div>
           </div>
         );
       case ElementType.WC_RELATED_PRODUCTS:
         return (
           <div style={{ ...inlineStyle, width: "100%" } as React.CSSProperties}>
-            <h3 style={{ fontSize: "18px", fontWeight: "700", color: "#0f172a", marginBottom: "16px" }}>Productos Relacionados</h3>
+            <h3 style={{ fontSize: "18px", fontWeight: "700", color: "#0f172a", marginBottom: "16px" }}>{__("Productos Relacionados")}</h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "16px" }}>
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "12px" }}>
@@ -613,26 +614,26 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.WC_BREADCRUMBS:
         return (
           <div style={{ ...inlineStyle, fontSize: "12px", color: "#64748b", display: "flex", gap: "6px", alignItems: "center" } as React.CSSProperties}>
-            <span>Inicio</span><span>/</span><span>Tienda</span><span>/</span><span>Ropa</span><span>/</span><span style={{ color: "#0f172a", fontWeight: "600" }}>Camiseta Premium</span>
+            <span>{__("Inicio")}</span><span>/</span><span>{__("Tienda")}</span><span>/</span><span>{__("Ropa")}</span><span>/</span><span style={{ color: "#0f172a", fontWeight: "600" }}>{__("Camiseta Premium")}</span>
           </div>
         );
       case ElementType.WC_CART_PAGE:
         return (
           <div style={{ ...inlineStyle, display: "grid", gridTemplateColumns: "2fr 1fr", gap: "24px", width: "100%" } as React.CSSProperties}>
             <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px" }}>
-              <h3 style={{ fontSize: "16px", fontWeight: "700", marginBottom: "16px" }}>Carrito de Compras (2 productos)</h3>
+              <h3 style={{ fontSize: "16px", fontWeight: "700", marginBottom: "16px" }}>{__("Carrito de Compras (2 productos)")}</h3>
               <table style={{ width: "100%", fontSize: "13px", textAlign: "left", borderCollapse: "collapse" }}>
                 <thead>
                   <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
-                    <th style={{ paddingBottom: "8px" }}>Producto</th>
-                    <th style={{ paddingBottom: "8px" }}>Precio</th>
-                    <th style={{ paddingBottom: "8px" }}>Cantidad</th>
-                    <th style={{ paddingBottom: "8px" }}>Subtotal</th>
+                    <th style={{ paddingBottom: "8px" }}>{__("Producto")}</th>
+                    <th style={{ paddingBottom: "8px" }}>{__("Precio")}</th>
+                    <th style={{ paddingBottom: "8px" }}>{__("Cantidad")}</th>
+                    <th style={{ paddingBottom: "8px" }}>{__("Subtotal")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "12px 0", fontWeight: "600" }}>Camiseta Premium Velocita</td>
+                    <td style={{ padding: "12px 0", fontWeight: "600" }}>{__("Camiseta Premium Velocita")}</td>
                     <td>$29.99</td>
                     <td>1</td>
                     <td style={{ fontWeight: "700" }}>$29.99</td>
@@ -641,10 +642,10 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
               </table>
             </div>
             <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", gap: "12px" }}>
-              <h3 style={{ fontSize: "16px", fontWeight: "700" }}>Totales del Carrito</h3>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}><span>Subtotal</span><span>$29.99</span></div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "15px", fontWeight: "800", color: "#4f46e5", borderTop: "1px solid #cbd5e1", paddingTop: "8px" }}><span>Total</span><span>$29.99</span></div>
-              <button style={{ padding: "12px", background: "#4f46e5", color: "#fff", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: "13px", marginTop: "8px" }}>Finalizar Compra</button>
+              <h3 style={{ fontSize: "16px", fontWeight: "700" }}>{__("Totales del Carrito")}</h3>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}><span>{__("Subtotal")}</span><span>$29.99</span></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "15px", fontWeight: "800", color: "#4f46e5", borderTop: "1px solid #cbd5e1", paddingTop: "8px" }}><span>{__("Total")}</span><span>$29.99</span></div>
+              <button style={{ padding: "12px", background: "#4f46e5", color: "#fff", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: "13px", marginTop: "8px" }}>{__("Finalizar Compra")}</button>
             </div>
           </div>
         );
@@ -652,16 +653,16 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
         return (
           <div style={{ ...inlineStyle, display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: "24px", width: "100%" } as React.CSSProperties}>
             <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", gap: "12px" }}>
-              <h3 style={{ fontSize: "16px", fontWeight: "700" }}>Detalles de Facturación</h3>
-              <input type="text" placeholder="Nombre completo" style={{ padding: "10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }} />
-              <input type="email" placeholder="Correo electrónico" style={{ padding: "10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }} />
-              <input type="text" placeholder="Dirección de envío" style={{ padding: "10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }} />
+              <h3 style={{ fontSize: "16px", fontWeight: "700" }}>{__("Detalles de Facturación")}</h3>
+              <input type="text" placeholder={__("Nombre completo")} style={{ padding: "10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }} />
+              <input type="email" placeholder={__("Correo electrónico")} style={{ padding: "10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }} />
+              <input type="text" placeholder={__("Dirección de envío")} style={{ padding: "10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }} />
             </div>
             <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", gap: "12px" }}>
-              <h3 style={{ fontSize: "16px", fontWeight: "700" }}>Tu Pedido</h3>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}><span>Camiseta Premium x1</span><span>$29.99</span></div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "15px", fontWeight: "800", color: "#4f46e5", borderTop: "1px solid #cbd5e1", paddingTop: "8px" }}><span>Total</span><span>$29.99</span></div>
-              <button style={{ padding: "12px", background: "#10b981", color: "#fff", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: "14px", marginTop: "8px" }}>Realizar el pedido</button>
+              <h3 style={{ fontSize: "16px", fontWeight: "700" }}>{__("Tu Pedido")}</h3>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}><span>{__("Camiseta Premium x1")}</span><span>$29.99</span></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "15px", fontWeight: "800", color: "#4f46e5", borderTop: "1px solid #cbd5e1", paddingTop: "8px" }}><span>{__("Total")}</span><span>$29.99</span></div>
+              <button style={{ padding: "12px", background: "#10b981", color: "#fff", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: "14px", marginTop: "8px" }}>{__("Realizar el pedido")}</button>
             </div>
           </div>
         );
@@ -682,8 +683,8 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.WC_NOTICES:
         return (
           <div style={{ ...inlineStyle, display: "flex", flexDirection: "column", gap: "8px", width: "100%" } as React.CSSProperties}>
-            <div style={{ padding: "12px 16px", borderRadius: "8px", border: "1px solid #86efac", background: "#f0fdf4", color: "#166534", fontSize: "13px" }}>Producto añadido correctamente al carrito.</div>
-            <div style={{ padding: "12px 16px", borderRadius: "8px", border: "1px solid #fca5a5", background: "#fef2f2", color: "#991b1b", fontSize: "13px" }}>La cantidad solicitada supera el stock disponible.</div>
+            <div style={{ padding: "12px 16px", borderRadius: "8px", border: "1px solid #86efac", background: "#f0fdf4", color: "#166534", fontSize: "13px" }}>{__("Producto añadido correctamente al carrito.")}</div>
+            <div style={{ padding: "12px 16px", borderRadius: "8px", border: "1px solid #fca5a5", background: "#fef2f2", color: "#991b1b", fontSize: "13px" }}>{__("La cantidad solicitada supera el stock disponible.")}</div>
           </div>
         );
       case ElementType.WC_ACCOUNT_PAGE:
@@ -695,8 +696,8 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
               ))}
             </aside>
             <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "24px" }}>
-              <h3 style={{ margin: "0 0 12px", fontSize: "18px", fontWeight: 700 }}>Mi cuenta</h3>
-              <p style={{ margin: 0, fontSize: "13px", color: "#64748b", lineHeight: 1.7 }}>Contenido de la cuenta de cliente: pedidos, direcciones, descargas y datos personales.</p>
+              <h3 style={{ margin: "0 0 12px", fontSize: "18px", fontWeight: 700 }}>{__("Mi cuenta")}</h3>
+              <p style={{ margin: 0, fontSize: "13px", color: "#64748b", lineHeight: 1.7 }}>{__("Contenido de la cuenta de cliente: pedidos, direcciones, descargas y datos personales.")}</p>
             </div>
           </div>
         );
@@ -704,13 +705,13 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
         return (
           <div style={{ ...inlineStyle, display: "inline-flex", alignItems: "center", gap: "8px", padding: "8px 12px", borderRadius: "9999px", background: "#ecfdf5", border: "1px solid #a7f3d0", color: "#047857", fontSize: "12px", fontWeight: 700 } as React.CSSProperties}>
             <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#10b981", display: "inline-block" }} />
-            En stock · 24 unidades disponibles
+            {__("En stock · 24 unidades disponibles")}
           </div>
         );
       case ElementType.WC_PRODUCT_ADDITIONAL_INFO:
         return (
           <div style={{ ...inlineStyle, width: "100%", border: "1px solid #e2e8f0", borderRadius: "10px", overflow: "hidden" } as React.CSSProperties}>
-            <div style={{ padding: "12px 16px", background: "#f8fafc", fontWeight: 700, fontSize: "13px", color: "#334155" }}>Información adicional</div>
+            <div style={{ padding: "12px 16px", background: "#f8fafc", fontWeight: 700, fontSize: "13px", color: "#334155" }}>{__("Información adicional")}</div>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
               <tbody>
                 {[["Peso", "0.45 kg"], ["Dimensiones", "30 × 20 × 5 cm"], ["Material", "Algodón orgánico"], ["Color", "Azul marino"]].map(([key, value]) => (
@@ -726,10 +727,10 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.WC_PURCHASE_SUMMARY:
         return (
           <div style={{ ...inlineStyle, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", gap: "10px" } as React.CSSProperties}>
-            <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0 }}>Resumen de compra</h3>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", color: "#475569" }}><span>Subtotal</span><span>$58.00</span></div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", color: "#475569" }}><span>Envío</span><span>$4.99</span></div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "15px", fontWeight: 800, color: "#4f46e5", borderTop: "1px solid #cbd5e1", paddingTop: "10px" }}><span>Total</span><span>$62.99</span></div>
+            <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0 }}>{__("Resumen de compra")}</h3>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", color: "#475569" }}><span>{__("Subtotal")}</span><span>$58.00</span></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", color: "#475569" }}><span>{__("Envío")}</span><span>$4.99</span></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "15px", fontWeight: 800, color: "#4f46e5", borderTop: "1px solid #cbd5e1", paddingTop: "10px" }}><span>{__("Total")}</span><span>$62.99</span></div>
           </div>
         );
       case ElementType.WC_MENU_CART:
@@ -762,7 +763,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.WC_CROSS_SELLS:
         return (
           <div style={{ ...inlineStyle, width: "100%" } as React.CSSProperties}>
-            <h3 style={{ fontSize: "18px", fontWeight: 700, margin: "0 0 14px" }}>También te puede interesar</h3>
+            <h3 style={{ fontSize: "18px", fontWeight: 700, margin: "0 0 14px" }}>{__("También te puede interesar")}</h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "14px" }}>
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} style={{ border: "1px solid #e2e8f0", borderRadius: "10px", padding: "12px", background: "#fff" }}>
@@ -777,7 +778,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.WC_UPSELLS:
         return (
           <div style={{ ...inlineStyle, width: "100%" } as React.CSSProperties}>
-            <h3 style={{ fontSize: "18px", fontWeight: 700, margin: "0 0 14px" }}>Productos recomendados</h3>
+            <h3 style={{ fontSize: "18px", fontWeight: 700, margin: "0 0 14px" }}>{__("Productos recomendados")}</h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "14px" }}>
               {[1, 2, 3].map((i) => (
                 <div key={i} style={{ border: "1px solid #e2e8f0", borderRadius: "10px", padding: "12px", background: "#fff" }}>
@@ -791,7 +792,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
         );
       case ElementType.POPUP:
         return <div style={{ ...inlineStyle, position: "relative", border: "2px dashed #818cf8", minHeight: "150px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" } as React.CSSProperties}>
-          <span style={{ fontSize: "10px", color: "#818cf8", fontWeight: "600", textTransform: "uppercase", marginBottom: "4px" }}>Popup — Vista previa</span>
+          <span style={{ fontSize: "10px", color: "#818cf8", fontWeight: "600", textTransform: "uppercase", marginBottom: "4px" }}>{__("Popup — Vista previa")}</span>
           <span style={{ fontSize: "11px", color: "#64748b" }}>{element.content.text || "Contenido del popup"}</span>
           {element.children && element.children.length > 0 && <div style={{ marginTop: "8px", width: "100%" }}>{element.children.map((child) => <RenderElement key={child.id} element={child} depth={depth + 1} activeElement={activeElement} selectedIds={selectedIds} onSelectElement={onSelectElement} onUpdateElement={onUpdateElement} onDeleteElement={onDeleteElement} onDuplicateElement={onDuplicateElement} onMoveElement={onMoveElement} onMoveElementTo={onMoveElementTo} onContextMenu={onContextMenu} editingId={editingId} setEditingId={setEditingId} wpMetaSimulation={wpMetaSimulation} dragOverId={dragOverId} setDragOverId={setDragOverId} onDrop={onDrop} onAddElement={onAddElement} calcInsertIndex={calcInsertIndex} onCopyStyle={onCopyStyle} onPasteStyle={onPasteStyle} hasCopiedStyle={hasCopiedStyle} device={device} readOnly={readOnly && !element.content.componentSlot} />)}</div>}
           <div style={{ position: "absolute", top: "8px", right: "12px", fontSize: "18px", color: "#94a3b8", cursor: "pointer" }}>&times;</div>
@@ -939,7 +940,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
                 })
               ) : (
                 <div style={{ gridColumn: isCarousel ? undefined : "1 / -1", flex: isCarousel ? "0 0 100%" : undefined, padding: "32px", textAlign: "center", border: "2px dashed #cbd5e1", borderRadius: "12px", color: "#94a3b8", fontSize: "12px" }}>
-                  Arrastra elementos aquí para construir la plantilla (Skin) de cada ítem del Loop.
+                  {__("Arrastra elementos aquí para construir la plantilla (Skin) de cada ítem del Loop.")}
                   {element.content.emptyStateShow !== false && (
                     <div style={{ marginTop: "8px", fontSize: "10px", color: "#a16207" }}>
                       Empty state: {element.content.emptyStateText || "No se encontraron publicaciones."}
@@ -1043,7 +1044,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
                 </div>
               )) : (
                 <div style={{ padding: "24px", textAlign: "center", border: "2px dashed #cbd5e1", borderRadius: "8px", color: "#94a3b8", fontSize: "11px", width: "100%" }}>
-                  Arrastra widgets aqui
+                  {__("Arrastra widgets aqui")}
                 </div>
               )}
             </div>
@@ -1140,7 +1141,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
             )}
             {component && resolved.length === 0 && (
               <div style={{ padding: "20px", border: "2px dashed #cbd5e1", borderRadius: "8px", color: "#94a3b8", fontSize: "11px", textAlign: "center" }}>
-                El componente esta vacio.
+                {__("El componente esta vacio.")}
               </div>
             )}
             {filled.map((child) => nested(child))}
@@ -1195,7 +1196,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
             />
           );
         }
-        return <div>Tipo desconocido</div>;
+        return <div>{__("Tipo desconocido")}</div>;
       }
     }
   }

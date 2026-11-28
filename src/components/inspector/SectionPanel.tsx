@@ -4,6 +4,7 @@ import type { ElementStyle } from "../../types";
 import { useWpMedia } from "../../hooks/useWpMedia";
 import ColorPicker from "./ColorPicker";
 import { PanelBlock as Block, SizeField, fieldClass, labelClass } from "./panelControls";
+import { __ } from "../../i18n";
 
 interface Props {
   style: ElementStyle;
@@ -34,10 +35,10 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
       <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-indigo-600" />
-          <h3 className="text-[11px] font-bold text-slate-800">Sección</h3>
+          <h3 className="text-[11px] font-bold text-slate-800">{__("Sección")}</h3>
         </div>
         <p className="mt-1 text-[9px] leading-relaxed text-slate-500">
-          Controla la estructura, el ancho, el fondo y los detalles visuales de la sección.
+          {__("Controla la estructura, el ancho, el fondo y los detalles visuales de la sección.")}
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <button
@@ -52,7 +53,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
             }
             className="rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[9px] font-semibold text-indigo-700 hover:bg-indigo-100"
           >
-            Pantalla completa
+            {__("Pantalla completa")}
           </button>
           <button
             type="button"
@@ -66,7 +67,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
             }
             className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[9px] font-semibold text-slate-600 hover:bg-slate-50"
           >
-            Contenido centrado
+            {__("Contenido centrado")}
           </button>
           <button
             type="button"
@@ -78,10 +79,10 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
         </div>
       </div>
 
-      <Block title="Layout" icon={Wand2}>
+      <Block title={__("Layout")} icon={Wand2}>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className={labelClass}>Estructura</label>
+            <label className={labelClass}>{__("Estructura")}</label>
             <select
               value={layout}
               onChange={(event) =>
@@ -92,12 +93,12 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
               }
               className={fieldClass}
             >
-              <option value="flex">Flexbox</option>
-              <option value="grid">Grid</option>
+              <option value="flex">{__("Flexbox")}</option>
+              <option value="grid">{__("Grid")}</option>
             </select>
           </div>
           <div>
-            <label className={labelClass}>Ancho</label>
+            <label className={labelClass}>{__("Ancho")}</label>
             <select
               value={s.contentWidth === "full_width" ? "full" : "boxed"}
               onChange={(event) =>
@@ -108,21 +109,21 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
               }
               className={fieldClass}
             >
-              <option value="boxed">Caja</option>
-              <option value="full">Ancho completo</option>
+              <option value="boxed">{__("Caja")}</option>
+              <option value="full">{__("Ancho completo")}</option>
             </select>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <SizeField
-            label="Ancho máximo"
+            label={__("Ancho máximo")}
             value={s.maxWidth || "1200px"}
             units={["px", "%", "vw"]}
             onChange={(value) => updateStyle({ maxWidth: value })}
           />
           <SizeField
-            label="Altura mínima"
+            label={__("Altura mínima")}
             value={s.minHeight || "0px"}
             units={["px", "vh", "rem", "%"]}
             onChange={(value) => updateStyle({ minHeight: value })}
@@ -132,7 +133,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
         {layout === "grid" ? (
           <>
             <div>
-              <label className={labelClass}>Columnas</label>
+              <label className={labelClass}>{__("Columnas")}</label>
               <select
                 value={s.columnsLayout || "2-col"}
                 onChange={(event) =>
@@ -143,28 +144,28 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
                 <option value="2-col">2 columnas</option>
                 <option value="3-col">3 columnas</option>
                 <option value="4-col">4 columnas</option>
-                <option value="sidebar-left">Sidebar izquierda</option>
-                <option value="sidebar-right">Sidebar derecha</option>
+                <option value="sidebar-left">{__("Sidebar izquierda")}</option>
+                <option value="sidebar-right">{__("Sidebar derecha")}</option>
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <SizeField
-                label="Gap"
+                label={__("Gap")}
                 value={s.gap || "24px"}
                 units={["px", "rem", "em"]}
                 onChange={(value) => updateStyle({ gap: value })}
               />
               <div>
-                <label className={labelClass}>Alinear ítems</label>
+                <label className={labelClass}>{__("Alinear ítems")}</label>
                 <select
                   value={s.alignItems || "stretch"}
                   onChange={(event) => updateStyle({ alignItems: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="stretch">Estirar</option>
-                  <option value="flex-start">Inicio</option>
-                  <option value="center">Centro</option>
-                  <option value="flex-end">Fin</option>
+                  <option value="stretch">{__("Estirar")}</option>
+                  <option value="flex-start">{__("Inicio")}</option>
+                  <option value="center">{__("Centro")}</option>
+                  <option value="flex-end">{__("Fin")}</option>
                 </select>
               </div>
             </div>
@@ -172,7 +173,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
         ) : (
           <>
             <div>
-              <label className={labelClass}>Dirección</label>
+              <label className={labelClass}>{__("Dirección")}</label>
               <div className="grid grid-cols-4 gap-1">
                 {[
                   ["column", "↓"],
@@ -198,81 +199,81 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className={labelClass}>Justificar</label>
+                <label className={labelClass}>{__("Justificar")}</label>
                 <select
                   value={s.justifyContent || "flex-start"}
                   onChange={(event) => updateStyle({ justifyContent: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="flex-start">Inicio</option>
-                  <option value="center">Centro</option>
-                  <option value="flex-end">Fin</option>
-                  <option value="space-between">Entre</option>
-                  <option value="space-around">Alrededor</option>
-                  <option value="space-evenly">Uniforme</option>
+                  <option value="flex-start">{__("Inicio")}</option>
+                  <option value="center">{__("Centro")}</option>
+                  <option value="flex-end">{__("Fin")}</option>
+                  <option value="space-between">{__("Entre")}</option>
+                  <option value="space-around">{__("Alrededor")}</option>
+                  <option value="space-evenly">{__("Uniforme")}</option>
                 </select>
               </div>
               <div>
-                <label className={labelClass}>Alinear ítems</label>
+                <label className={labelClass}>{__("Alinear ítems")}</label>
                 <select
                   value={s.alignItems || "stretch"}
                   onChange={(event) => updateStyle({ alignItems: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="stretch">Estirar</option>
-                  <option value="flex-start">Inicio</option>
-                  <option value="center">Centro</option>
-                  <option value="flex-end">Fin</option>
-                  <option value="baseline">Base</option>
+                  <option value="stretch">{__("Estirar")}</option>
+                  <option value="flex-start">{__("Inicio")}</option>
+                  <option value="center">{__("Centro")}</option>
+                  <option value="flex-end">{__("Fin")}</option>
+                  <option value="baseline">{__("Base")}</option>
                 </select>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className={labelClass}>Alinear contenido</label>
+                <label className={labelClass}>{__("Alinear contenido")}</label>
                 <select
                   value={s.alignContent || "normal"}
                   onChange={(event) => updateStyle({ alignContent: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="normal">Normal</option>
-                  <option value="flex-start">Inicio</option>
-                  <option value="center">Centro</option>
-                  <option value="flex-end">Fin</option>
-                  <option value="space-between">Entre</option>
-                  <option value="space-around">Alrededor</option>
-                  <option value="stretch">Estirar</option>
+                  <option value="normal">{__("Normal")}</option>
+                  <option value="flex-start">{__("Inicio")}</option>
+                  <option value="center">{__("Centro")}</option>
+                  <option value="flex-end">{__("Fin")}</option>
+                  <option value="space-between">{__("Entre")}</option>
+                  <option value="space-around">{__("Alrededor")}</option>
+                  <option value="stretch">{__("Estirar")}</option>
                 </select>
               </div>
               <div>
-                <label className={labelClass}>Wrap</label>
+                <label className={labelClass}>{__("Wrap")}</label>
                 <select
                   value={s.flexWrap || "nowrap"}
                   onChange={(event) => updateStyle({ flexWrap: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="nowrap">No wrap</option>
-                  <option value="wrap">Wrap</option>
-                  <option value="wrap-reverse">Wrap reverse</option>
+                  <option value="nowrap">{__("No wrap")}</option>
+                  <option value="wrap">{__("Wrap")}</option>
+                  <option value="wrap-reverse">{__("Wrap reverse")}</option>
                 </select>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <SizeField
-                label="Gap"
+                label={__("Gap")}
                 value={s.gap || "24px"}
                 units={["px", "rem", "em"]}
                 onChange={(value) => updateStyle({ gap: value })}
               />
               <div>
-                <label className={labelClass}>Flujo</label>
+                <label className={labelClass}>{__("Flujo")}</label>
                 <select
                   value={isRow ? "row" : "column"}
                   onChange={(event) => updateStyle({ flexDirection: event.target.value })}
                   className={fieldClass}
                 >
-                  <option value="column">Vertical</option>
-                  <option value="row">Horizontal</option>
+                  <option value="column">{__("Vertical")}</option>
+                  <option value="row">{__("Horizontal")}</option>
                 </select>
               </div>
             </div>
@@ -280,7 +281,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
         )}
       </Block>
 
-      <Block title="Fondo" icon={ImageIcon}>
+      <Block title={__("Fondo")} icon={ImageIcon}>
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <input
@@ -293,7 +294,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
               type="button"
               onClick={openBackgroundImage}
               className="shrink-0 rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-indigo-300 hover:text-indigo-600"
-              title="Elegir imagen de fondo"
+              title={__("Elegir imagen de fondo")}
             >
               <Upload className="h-3.5 w-3.5" />
             </button>
@@ -302,7 +303,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
                 type="button"
                 onClick={() => updateStyle({ backgroundImage: undefined })}
                 className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500"
-                title="Quitar fondo"
+                title={__("Quitar fondo")}
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -320,51 +321,51 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
           )}
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className={labelClass}>Posición</label>
+              <label className={labelClass}>{__("Posición")}</label>
               <select value={s.backgroundPosition || "center"} onChange={(event) => updateStyle({ backgroundPosition: event.target.value })} className={fieldClass}>
-                <option value="center">Centro</option>
-                <option value="top">Arriba</option>
-                <option value="bottom">Abajo</option>
-                <option value="left">Izquierda</option>
-                <option value="right">Derecha</option>
-                <option value="top left">Arriba izquierda</option>
-                <option value="top right">Arriba derecha</option>
+                <option value="center">{__("Centro")}</option>
+                <option value="top">{__("Arriba")}</option>
+                <option value="bottom">{__("Abajo")}</option>
+                <option value="left">{__("Izquierda")}</option>
+                <option value="right">{__("Derecha")}</option>
+                <option value="top left">{__("Arriba izquierda")}</option>
+                <option value="top right">{__("Arriba derecha")}</option>
               </select>
             </div>
             <div>
-              <label className={labelClass}>Tamaño</label>
+              <label className={labelClass}>{__("Tamaño")}</label>
               <select value={s.backgroundSize || "cover"} onChange={(event) => updateStyle({ backgroundSize: event.target.value })} className={fieldClass}>
-                <option value="cover">Cubrir</option>
-                <option value="contain">Contener</option>
-                <option value="auto">Auto</option>
+                <option value="cover">{__("Cubrir")}</option>
+                <option value="contain">{__("Contener")}</option>
+                <option value="auto">{__("Auto")}</option>
               </select>
             </div>
             <div>
-              <label className={labelClass}>Repetición</label>
+              <label className={labelClass}>{__("Repetición")}</label>
               <select value={s.backgroundRepeat || "no-repeat"} onChange={(event) => updateStyle({ backgroundRepeat: event.target.value })} className={fieldClass}>
-                <option value="no-repeat">No repetir</option>
-                <option value="repeat">Repetir</option>
-                <option value="repeat-x">Horizontal</option>
-                <option value="repeat-y">Vertical</option>
+                <option value="no-repeat">{__("No repetir")}</option>
+                <option value="repeat">{__("Repetir")}</option>
+                <option value="repeat-x">{__("Horizontal")}</option>
+                <option value="repeat-y">{__("Vertical")}</option>
               </select>
             </div>
             <div>
-              <label className={labelClass}>Fijación</label>
+              <label className={labelClass}>{__("Fijación")}</label>
               <select value={s.backgroundAttachment || "scroll"} onChange={(event) => updateStyle({ backgroundAttachment: event.target.value })} className={fieldClass}>
-                <option value="scroll">Normal</option>
-                <option value="fixed">Fija</option>
+                <option value="scroll">{__("Normal")}</option>
+                <option value="fixed">{__("Fija")}</option>
               </select>
             </div>
           </div>
           <ColorPicker
-            label="Overlay"
+            label={__("Overlay")}
             value={s.backgroundOverlay || "transparent"}
             onChange={(value) => updateStyle({ backgroundOverlay: value })}
           />
         </div>
       </Block>
 
-      <Block title="Video de fondo" icon={Play}>
+      <Block title={__("Video de fondo")} icon={Play}>
         <div className="flex items-center gap-2">
           <input
             value={s.backgroundVideo || ""}
@@ -376,7 +377,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
             type="button"
             onClick={openVideo}
             className="shrink-0 rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-indigo-300 hover:text-indigo-600"
-            title="Elegir video"
+            title={__("Elegir video")}
           >
             <Upload className="h-3.5 w-3.5" />
           </button>
@@ -385,7 +386,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
               type="button"
               onClick={() => updateStyle({ backgroundVideo: undefined })}
               className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500"
-              title="Quitar video"
+              title={__("Quitar video")}
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -395,53 +396,53 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
           <input
             value={s.backgroundVideoFallback || ""}
             onChange={(event) => updateStyle({ backgroundVideoFallback: event.target.value })}
-            placeholder="Imagen de respaldo (opcional)"
+            placeholder={__("Imagen de respaldo (opcional)")}
             className={`${fieldClass} min-w-0 font-mono`}
           />
           <button
             type="button"
             onClick={openVideoFallback}
             className="shrink-0 rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-indigo-300 hover:text-indigo-600"
-            title="Elegir imagen de respaldo"
+            title={__("Elegir imagen de respaldo")}
           >
             <Upload className="h-3.5 w-3.5" />
           </button>
         </div>
       </Block>
 
-      <Block title="Divisores de forma" icon={Minus}>
+      <Block title={__("Divisores de forma")} icon={Minus}>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className={labelClass}>Arriba</label>
+            <label className={labelClass}>{__("Arriba")}</label>
             <select value={s.shapeDividerTop || "none"} onChange={(event) => updateStyle({ shapeDividerTop: event.target.value as ElementStyle["shapeDividerTop"] })} className={fieldClass}>
-              <option value="none">Ninguno</option>
-              <option value="wave">Ola</option>
-              <option value="triangle">Triángulo</option>
-              <option value="curve">Curva</option>
-              <option value="tilt">Inclinado</option>
-              <option value="arrow">Flecha</option>
+              <option value="none">{__("Ninguno")}</option>
+              <option value="wave">{__("Ola")}</option>
+              <option value="triangle">{__("Triángulo")}</option>
+              <option value="curve">{__("Curva")}</option>
+              <option value="tilt">{__("Inclinado")}</option>
+              <option value="arrow">{__("Flecha")}</option>
             </select>
           </div>
           <div>
-            <label className={labelClass}>Abajo</label>
+            <label className={labelClass}>{__("Abajo")}</label>
             <select value={s.shapeDividerBottom || "none"} onChange={(event) => updateStyle({ shapeDividerBottom: event.target.value as ElementStyle["shapeDividerBottom"] })} className={fieldClass}>
-              <option value="none">Ninguno</option>
-              <option value="wave">Ola</option>
-              <option value="triangle">Triángulo</option>
-              <option value="curve">Curva</option>
-              <option value="tilt">Inclinado</option>
-              <option value="arrow">Flecha</option>
+              <option value="none">{__("Ninguno")}</option>
+              <option value="wave">{__("Ola")}</option>
+              <option value="triangle">{__("Triángulo")}</option>
+              <option value="curve">{__("Curva")}</option>
+              <option value="tilt">{__("Inclinado")}</option>
+              <option value="arrow">{__("Flecha")}</option>
             </select>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <ColorPicker
-            label="Color"
+            label={__("Color")}
             value={s.shapeDividerColor || s.backgroundColor || "#ffffff"}
             onChange={(value) => updateStyle({ shapeDividerColor: value })}
           />
           <SizeField
-            label="Altura"
+            label={__("Altura")}
             value={s.shapeDividerHeight || "60px"}
             units={["px", "rem"]}
             onChange={(value) => updateStyle({ shapeDividerHeight: value })}
@@ -449,7 +450,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
         </div>
       </Block>
 
-      <Block title="Enlace de sección" icon={Link2}>
+      <Block title={__("Enlace de sección")} icon={Link2}>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_100px]">
           <input
             value={s.sectionLink || ""}
@@ -462,12 +463,12 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
             onChange={(event) => updateStyle({ sectionLinkTarget: event.target.value as "_self" | "_blank" })}
             className={fieldClass}
           >
-            <option value="_self">Misma pestaña</option>
-            <option value="_blank">Nueva pestaña</option>
+            <option value="_self">{__("Misma pestaña")}</option>
+            <option value="_blank">{__("Nueva pestaña")}</option>
           </select>
         </div>
         <p className="text-[8px] leading-relaxed text-slate-400">
-          Convierte toda la sección en un enlace sin afectar a los widgets internos.
+          {__("Convierte toda la sección en un enlace sin afectar a los widgets internos.")}
         </p>
       </Block>
     </div>

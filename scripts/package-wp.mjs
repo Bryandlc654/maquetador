@@ -21,6 +21,7 @@ const entries = [
   "includes",
   "assets",
   "dist-wp",
+  "languages",
   "template-velocita.php",
   "template-velocita-full.php",
   "template-velocita-page-full.php",

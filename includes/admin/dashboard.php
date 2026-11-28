@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 function velocita_builder_add_dashboard_page() {
 	add_submenu_page(
 		'velocita-builder',
-		'Velocita Builder � Inicio',
-		'Inicio',
+		__( 'Velocita Builder - Inicio', 'velocita-builder' ),
+		__( 'Inicio', 'velocita-builder' ),
 		'edit_posts',
 		'velocita-home',
 		'velocita_builder_render_home'

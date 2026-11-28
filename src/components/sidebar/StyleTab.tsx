@@ -10,6 +10,7 @@ import { BORDER_STYLES, BOX_SHADOWS, FONT_SIZES, FONT_WEIGHTS, SPACING_PRESETS }
 import SpacingControl from "../inspector/SpacingControl";
 import AlignmentControl from "../inspector/AlignmentControl";
 import ColorPicker from "../inspector/ColorPicker";
+import { __ } from "../../i18n";
 
 const INSPECTOR_STATE_TABS: Array<{ id: ElementStateName; label: string }> = [
   { id: "normal", label: "Normal" },
@@ -112,32 +113,32 @@ export function StyleTab({
         />
       </div>
       <CollapsibleSection
-        title="Tipografía"
+        title={__("Tipografía")}
         icon={<Type className="w-3.5 h-3.5" />}
         expanded={!!expandedSections.typography}
         onToggle={() => toggleSection("typography")}
       >
         <FontSelector
-          label="Familia"
+          label={__("Familia")}
           value={s.fontFamily || "system-ui, -apple-system, sans-serif"}
           onChange={(v) => handleUpdateStyle({ fontFamily: v })}
         />
         <div className="grid grid-cols-2 gap-2 mt-3">
           <SelectControl
-            label="Tamaño"
+            label={__("Tamaño")}
             value={s.fontSize || "16px"}
             onChange={(v) => handleUpdateStyle({ fontSize: v })}
             options={FONT_SIZES}
           />
           <SelectControl
-            label="Peso"
+            label={__("Peso")}
             value={s.fontWeight || "400"}
             onChange={(v) => handleUpdateStyle({ fontWeight: v })}
             options={FONT_WEIGHTS}
           />
         </div>
         <SpacingControl
-          label="Altura de línea"
+          label={__("Altura de línea")}
           value={s.lineHeight || "1.5"}
           onChange={(v) => handleUpdateStyle({ lineHeight: v })}
           min={0.8}
@@ -146,13 +147,13 @@ export function StyleTab({
           unit=""
         />
         <AlignmentControl
-          label="Alineación"
+          label={__("Alineación")}
           value={s.textAlign || "left"}
           onChange={(v) => handleUpdateStyle({ textAlign: v as any })}
         />
         <div className="grid grid-cols-2 gap-2 mt-3">
           <SelectControl
-            label="Transformación"
+            label={__("Transformación")}
             value={s.textTransform || "none"}
             onChange={(v) => handleUpdateStyle({ textTransform: v as any })}
             options={[
@@ -163,7 +164,7 @@ export function StyleTab({
             ]}
           />
           <SelectControl
-            label="Decoración"
+            label={__("Decoración")}
             value={s.textDecoration || "none"}
             onChange={(v) => handleUpdateStyle({ textDecoration: v as any })}
             options={[
@@ -176,19 +177,19 @@ export function StyleTab({
       </CollapsibleSection>
 
       <CollapsibleSection
-        title="Colores"
+        title={__("Colores")}
         icon={<Palette className="w-3.5 h-3.5" />}
         expanded={!!expandedSections.colors}
         onToggle={() => toggleSection("colors")}
       >
         <ColorPicker
-          label="Color de fondo"
+          label={__("Color de fondo")}
           value={s.backgroundColor || "transparent"}
           onChange={(v) => handleUpdateStyle({ backgroundColor: v })}
         />
         <div className="mt-3">
           <ColorPicker
-            label="Color de texto"
+            label={__("Color de texto")}
             value={s.textColor || "#1e293b"}
             onChange={(v) => handleUpdateStyle({ textColor: v })}
           />
@@ -196,7 +197,7 @@ export function StyleTab({
       </CollapsibleSection>
 
       <CollapsibleSection
-        title="Espaciado"
+        title={__("Espaciado")}
         icon={<SlidersHorizontal className="w-3.5 h-3.5" />}
         expanded={!!expandedSections.spacing}
         onToggle={() => toggleSection("spacing")}
@@ -204,7 +205,7 @@ export function StyleTab({
         <div className="space-y-3">
           <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
             <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-2">
-              Padding (Interior)
+              {__("Padding (Interior)")}
             </span>
             <div className="grid grid-cols-4 gap-1.5">
               {[
@@ -234,7 +235,7 @@ export function StyleTab({
 
           <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
             <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-2">
-              Margin (Exterior)
+              {__("Margin (Exterior)")}
             </span>
             <div className="grid grid-cols-4 gap-1.5">
               {[
@@ -265,14 +266,14 @@ export function StyleTab({
       </CollapsibleSection>
 
       <CollapsibleSection
-        title="Borde"
+        title={__("Borde")}
         icon={<div className="w-3.5 h-3.5 border-2 border-current rounded" />}
         expanded={!!expandedSections.border}
         onToggle={() => toggleSection("border")}
       >
         <div className="grid grid-cols-2 gap-2">
           <SpacingControl
-            label="Radio"
+            label={__("Radio")}
             value={s.borderRadius || "0px"}
             onChange={(v) => handleUpdateStyle({ borderRadius: v })}
             presets={[
@@ -286,7 +287,7 @@ export function StyleTab({
             ]}
           />
           <SpacingControl
-            label="Grosor"
+            label={__("Grosor")}
             value={s.borderWidth || "0px"}
             onChange={(v) => handleUpdateStyle({ borderWidth: v })}
             presets={[
@@ -299,7 +300,7 @@ export function StyleTab({
         </div>
         <div className="mt-3">
           <SelectControl
-            label="Estilo de borde"
+            label={__("Estilo de borde")}
             value={s.borderStyle || "none"}
             onChange={(v) => handleUpdateStyle({ borderStyle: v as any })}
             options={BORDER_STYLES}
@@ -307,7 +308,7 @@ export function StyleTab({
         </div>
         <div className="mt-3">
           <ColorPicker
-            label="Color de borde"
+            label={__("Color de borde")}
             value={s.borderColor || "transparent"}
             onChange={(v) => handleUpdateStyle({ borderColor: v })}
           />
@@ -315,13 +316,13 @@ export function StyleTab({
       </CollapsibleSection>
 
       <CollapsibleSection
-        title="Efectos"
+        title={__("Efectos")}
         icon={<Sparkles className="w-3.5 h-3.5" />}
         expanded={!!expandedSections.effects}
         onToggle={() => toggleSection("effects")}
       >
         <SpacingControl
-          label="Opacidad"
+          label={__("Opacidad")}
           value={s.opacity || "1"}
           onChange={(v) => handleUpdateStyle({ opacity: v })}
           min={0}
@@ -331,7 +332,7 @@ export function StyleTab({
         />
         <div className="mt-3">
           <SelectControl
-            label="Sombra"
+            label={__("Sombra")}
             value={s.boxShadow || "none"}
             onChange={(v) => handleUpdateStyle({ boxShadow: v })}
             options={BOX_SHADOWS}
@@ -340,25 +341,25 @@ export function StyleTab({
       </CollapsibleSection>
 
       <CollapsibleSection
-        title="Tamaño"
+        title={__("Tamaño")}
         icon={<LayoutGrid className="w-3.5 h-3.5" />}
         expanded={!!expandedSections.layout}
         onToggle={() => toggleSection("layout")}
       >
         <div className="grid grid-cols-2 gap-2">
           <SpacingControl
-            label="Ancho"
+            label={__("Ancho")}
             value={s.width || ""}
             onChange={(v) => handleUpdateStyle({ width: v })}
           />
           <SpacingControl
-            label="Alto"
+            label={__("Alto")}
             value={s.height || ""}
             onChange={(v) => handleUpdateStyle({ height: v })}
           />
         </div>
         <SpacingControl
-          label="Ancho máximo"
+          label={__("Ancho máximo")}
           value={s.maxWidth || "100%"}
           onChange={(v) => handleUpdateStyle({ maxWidth: v })}
           presets={[
@@ -377,12 +378,12 @@ export function StyleTab({
           ]}
         />
         <SpacingControl
-          label="Altura mínima"
+          label={__("Altura mínima")}
           value={s.minHeight || ""}
           onChange={(v) => handleUpdateStyle({ minHeight: v })}
         />
         <SpacingControl
-          label="Gap"
+          label={__("Gap")}
           value={s.gap || "24px"}
           onChange={(v) => handleUpdateStyle({ gap: v })}
           presets={SPACING_PRESETS}

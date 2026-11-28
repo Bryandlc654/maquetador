@@ -19,6 +19,7 @@ import {
   type ThemeStyle,
 } from "../../store/themeStore";
 import { useWpMedia } from "../../hooks/useWpMedia";
+import { __ } from "../../i18n";
 
 type Tab = "colors" | "typography" | "tokens" | "theme" | "site";
 
@@ -141,8 +142,8 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">Diseno global</h2>
-              <p className="text-[10px] text-slate-500">Design System, Theme Style y Site Settings</p>
+              <h2 className="text-sm font-bold text-slate-800">{__("Diseno global")}</h2>
+              <p className="text-[10px] text-slate-500">{__("Design System, Theme Style y Site Settings")}</p>
             </div>
           </div>
           <div className="flex items-center space-x-2">
@@ -165,18 +166,18 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                   className="flex items-center space-x-1 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
                 >
                   <Save className="h-3.5 w-3.5" />
-                  <span>Guardar</span>
+                  <span>{__("Guardar")}</span>
                 </button>
               </>
             ) : (
               <span className="rounded-full bg-emerald-100 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-emerald-700">
-                Guardado local
+                {__("Guardado local")}
               </span>
             )}
             <button
               onClick={onClose}
               className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
-              title="Cerrar"
+              title={__("Cerrar")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -185,7 +186,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
 
         {!canEdit && (
           <div className="border-b border-amber-200 bg-amber-50 px-5 py-2 text-[10px] text-amber-800">
-            Solo los usuarios con permiso de edicion de tema pueden guardar el diseno global.
+            {__("Solo los usuarios con permiso de edicion de tema pueden guardar el diseno global.")}
           </div>
         )}
 
@@ -215,8 +216,8 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-xs font-bold text-slate-800">Paleta global</h3>
-                  <p className="text-[10px] text-slate-500">Estos colores se usan con var(--velocita-...).</p>
+                  <h3 className="text-xs font-bold text-slate-800">{__("Paleta global")}</h3>
+                  <p className="text-[10px] text-slate-500">{__("Estos colores se usan con var(--velocita-...).")}</p>
                 </div>
                 <button
                   type="button"
@@ -224,7 +225,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                   className="flex items-center space-x-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-indigo-700"
                 >
                   <Plus className="h-3 w-3" />
-                  <span>Color</span>
+                  <span>{__("Color")}</span>
                 </button>
               </div>
               <div className="space-y-1">
@@ -267,12 +268,12 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
           {tab === "typography" && (
             <div className="space-y-5">
               <div>
-                <h3 className="text-xs font-bold text-slate-800">Fuentes globales</h3>
-                <p className="text-[10px] text-slate-500">Se aplican al cuerpo y a los titulos del Theme Style.</p>
+                <h3 className="text-xs font-bold text-slate-800">{__("Fuentes globales")}</h3>
+                <p className="text-[10px] text-slate-500">{__("Se aplican al cuerpo y a los titulos del Theme Style.")}</p>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className={labelClass()}>Fuente del cuerpo</label>
+                  <label className={labelClass()}>{__("Fuente del cuerpo")}</label>
                   <select
                     value={design.fonts.body}
                     onChange={(e) => setGlobalFont("body", e.target.value)}
@@ -284,7 +285,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className={labelClass()}>Fuente de titulos</label>
+                  <label className={labelClass()}>{__("Fuente de titulos")}</label>
                   <select
                     value={design.fonts.heading}
                     onChange={(e) => setGlobalFont("heading", e.target.value)}
@@ -299,26 +300,26 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
 
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <div className="text-2xl font-extrabold text-slate-900" style={{ fontFamily: design.fontOptions.find((f) => f.key === design.fonts.heading)?.value }}>
-                  Titulo de ejemplo
+                  {__("Titulo de ejemplo")}
                 </div>
                 <p className="mt-1 text-sm text-slate-600" style={{ fontFamily: design.fontOptions.find((f) => f.key === design.fonts.body)?.value }}>
-                  Texto de ejemplo para previsualizar la tipografia global.
+                  {__("Texto de ejemplo para previsualizar la tipografia global.")}
                 </p>
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xs font-bold text-slate-800">Fuentes disponibles</h3>
+                <h3 className="text-xs font-bold text-slate-800">{__("Fuentes disponibles")}</h3>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1.3fr_auto]">
                   <input
                     value={newFontLabel}
                     onChange={(e) => setNewFontLabel(e.target.value)}
-                    placeholder="Nombre"
+                    placeholder={__("Nombre")}
                     className={fieldClass()}
                   />
                   <input
                     value={newFontValue}
                     onChange={(e) => setNewFontValue(e.target.value)}
-                    placeholder="'MiFuente', sans-serif"
+                    placeholder={__("'MiFuente', sans-serif")}
                     className={fieldClass()}
                   />
                   <button
@@ -331,7 +332,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                     }}
                     className="rounded-lg bg-indigo-600 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-indigo-700"
                   >
-                    Agregar
+                    {__("Agregar")}
                   </button>
                 </div>
                 <div className="space-y-1">
@@ -377,7 +378,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                       className="flex items-center space-x-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-indigo-700"
                     >
                       <Plus className="h-3 w-3" />
-                      <span>Agregar</span>
+                      <span>{__("Agregar")}</span>
                     </button>
                   </div>
                   <div className="space-y-1">
@@ -412,46 +413,46 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
           {tab === "theme" && (
             <div className="space-y-6">
               <section className="space-y-3">
-                <h3 className="text-xs font-bold text-slate-800">Cuerpo</h3>
+                <h3 className="text-xs font-bold text-slate-800">{__("Cuerpo")}</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className={labelClass()}>Tamano</label>
+                    <label className={labelClass()}>{__("Tamano")}</label>
                     <input value={design.themeStyle.body.fontSize} onChange={(e) => updateBody({ fontSize: e.target.value })} className={fieldClass()} />
                   </div>
                   <div className="space-y-1">
-                    <label className={labelClass()}>Altura de linea</label>
+                    <label className={labelClass()}>{__("Altura de linea")}</label>
                     <input value={design.themeStyle.body.lineHeight} onChange={(e) => updateBody({ lineHeight: e.target.value })} className={fieldClass()} />
                   </div>
-                  <ColorTokenSelect label="Color de texto" value={design.themeStyle.body.colorToken} colors={design.colors} onChange={(value) => updateBody({ colorToken: value })} />
-                  <ColorTokenSelect label="Fondo" value={design.themeStyle.body.backgroundColorToken} colors={design.colors} onChange={(value) => updateBody({ backgroundColorToken: value })} />
+                  <ColorTokenSelect label={__("Color de texto")} value={design.themeStyle.body.colorToken} colors={design.colors} onChange={(value) => updateBody({ colorToken: value })} />
+                  <ColorTokenSelect label={__("Fondo")} value={design.themeStyle.body.backgroundColorToken} colors={design.colors} onChange={(value) => updateBody({ backgroundColorToken: value })} />
                 </div>
               </section>
 
               <section className="space-y-3 border-t border-slate-100 pt-4">
-                <h3 className="text-xs font-bold text-slate-800">Titulos H1-H6</h3>
+                <h3 className="text-xs font-bold text-slate-800">{__("Titulos H1-H6")}</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className={labelClass()}>Peso</label>
+                    <label className={labelClass()}>{__("Peso")}</label>
                     <select value={design.themeStyle.headings.fontWeight} onChange={(e) => updateHeadings({ fontWeight: e.target.value })} className={fieldClass()}>
                       {WEIGHTS.map((weight) => <option key={weight} value={weight}>{weight}</option>)}
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className={labelClass()}>Altura de linea</label>
+                    <label className={labelClass()}>{__("Altura de linea")}</label>
                     <input value={design.themeStyle.headings.lineHeight} onChange={(e) => updateHeadings({ lineHeight: e.target.value })} className={fieldClass()} />
                   </div>
-                  <ColorTokenSelect label="Color" value={design.themeStyle.headings.colorToken} colors={design.colors} onChange={(value) => updateHeadings({ colorToken: value })} />
+                  <ColorTokenSelect label={__("Color")} value={design.themeStyle.headings.colorToken} colors={design.colors} onChange={(value) => updateHeadings({ colorToken: value })} />
                   <div className="space-y-1">
-                    <label className={labelClass()}>Letter spacing</label>
+                    <label className={labelClass()}>{__("Letter spacing")}</label>
                     <input value={design.themeStyle.headings.letterSpacing} onChange={(e) => updateHeadings({ letterSpacing: e.target.value })} className={fieldClass()} />
                   </div>
                   <div className="space-y-1">
-                    <label className={labelClass()}>Transformacion</label>
+                    <label className={labelClass()}>{__("Transformacion")}</label>
                     <select value={design.themeStyle.headings.textTransform} onChange={(e) => updateHeadings({ textTransform: e.target.value as ThemeStyle["headings"]["textTransform"] })} className={fieldClass()}>
-                      <option value="none">Ninguna</option>
-                      <option value="uppercase">Mayusculas</option>
-                      <option value="lowercase">Minusculas</option>
-                      <option value="capitalize">Capitalizar</option>
+                      <option value="none">{__("Ninguna")}</option>
+                      <option value="uppercase">{__("Mayusculas")}</option>
+                      <option value="lowercase">{__("Minusculas")}</option>
+                      <option value="capitalize">{__("Capitalizar")}</option>
                     </select>
                   </div>
                 </div>
@@ -466,19 +467,19 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
               </section>
 
               <section className="space-y-3 border-t border-slate-100 pt-4">
-                <h3 className="text-xs font-bold text-slate-800">Enlaces</h3>
+                <h3 className="text-xs font-bold text-slate-800">{__("Enlaces")}</h3>
                 <div className="grid grid-cols-2 gap-3">
-                  <ColorTokenSelect label="Color" value={design.themeStyle.links.colorToken} colors={design.colors} onChange={(value) => updateLinks({ colorToken: value })} />
-                  <ColorTokenSelect label="Color hover" value={design.themeStyle.links.hoverColorToken} colors={design.colors} onChange={(value) => updateLinks({ hoverColorToken: value })} />
+                  <ColorTokenSelect label={__("Color")} value={design.themeStyle.links.colorToken} colors={design.colors} onChange={(value) => updateLinks({ colorToken: value })} />
+                  <ColorTokenSelect label={__("Color hover")} value={design.themeStyle.links.hoverColorToken} colors={design.colors} onChange={(value) => updateLinks({ hoverColorToken: value })} />
                   <div className="space-y-1">
-                    <label className={labelClass()}>Decoracion</label>
+                    <label className={labelClass()}>{__("Decoracion")}</label>
                     <select value={design.themeStyle.links.textDecoration} onChange={(e) => updateLinks({ textDecoration: e.target.value as ThemeStyle["links"]["textDecoration"] })} className={fieldClass()}>
-                      <option value="none">Ninguna</option>
-                      <option value="underline">Subrayado</option>
+                      <option value="none">{__("Ninguna")}</option>
+                      <option value="underline">{__("Subrayado")}</option>
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className={labelClass()}>Peso</label>
+                    <label className={labelClass()}>{__("Peso")}</label>
                     <select value={design.themeStyle.links.fontWeight} onChange={(e) => updateLinks({ fontWeight: e.target.value })} className={fieldClass()}>
                       {WEIGHTS.map((weight) => <option key={weight} value={weight}>{weight}</option>)}
                     </select>
@@ -487,32 +488,32 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
               </section>
 
               <section className="space-y-3 border-t border-slate-100 pt-4">
-                <h3 className="text-xs font-bold text-slate-800">Botones</h3>
+                <h3 className="text-xs font-bold text-slate-800">{__("Botones")}</h3>
                 <div className="grid grid-cols-2 gap-3">
-                  <ColorTokenSelect label="Fondo" value={design.themeStyle.buttons.backgroundColorToken} colors={design.colors} onChange={(value) => updateButtons({ backgroundColorToken: value })} />
-                  <ColorTokenSelect label="Texto" value={design.themeStyle.buttons.textColorToken} colors={design.colors} onChange={(value) => updateButtons({ textColorToken: value })} />
-                  <ColorTokenSelect label="Fondo hover" value={design.themeStyle.buttons.hoverBackgroundColorToken} colors={design.colors} onChange={(value) => updateButtons({ hoverBackgroundColorToken: value })} />
-                  <ColorTokenSelect label="Texto hover" value={design.themeStyle.buttons.hoverTextColorToken} colors={design.colors} onChange={(value) => updateButtons({ hoverTextColorToken: value })} />
+                  <ColorTokenSelect label={__("Fondo")} value={design.themeStyle.buttons.backgroundColorToken} colors={design.colors} onChange={(value) => updateButtons({ backgroundColorToken: value })} />
+                  <ColorTokenSelect label={__("Texto")} value={design.themeStyle.buttons.textColorToken} colors={design.colors} onChange={(value) => updateButtons({ textColorToken: value })} />
+                  <ColorTokenSelect label={__("Fondo hover")} value={design.themeStyle.buttons.hoverBackgroundColorToken} colors={design.colors} onChange={(value) => updateButtons({ hoverBackgroundColorToken: value })} />
+                  <ColorTokenSelect label={__("Texto hover")} value={design.themeStyle.buttons.hoverTextColorToken} colors={design.colors} onChange={(value) => updateButtons({ hoverTextColorToken: value })} />
                   <div className="space-y-1">
-                    <label className={labelClass()}>Tamano de fuente</label>
+                    <label className={labelClass()}>{__("Tamano de fuente")}</label>
                     <input value={design.themeStyle.buttons.fontSize} onChange={(e) => updateButtons({ fontSize: e.target.value })} className={fieldClass()} />
                   </div>
                   <div className="space-y-1">
-                    <label className={labelClass()}>Peso</label>
+                    <label className={labelClass()}>{__("Peso")}</label>
                     <select value={design.themeStyle.buttons.fontWeight} onChange={(e) => updateButtons({ fontWeight: e.target.value })} className={fieldClass()}>
                       {WEIGHTS.map((weight) => <option key={weight} value={weight}>{weight}</option>)}
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className={labelClass()}>Padding horizontal</label>
+                    <label className={labelClass()}>{__("Padding horizontal")}</label>
                     <input value={design.themeStyle.buttons.paddingX} onChange={(e) => updateButtons({ paddingX: e.target.value })} className={fieldClass()} />
                   </div>
                   <div className="space-y-1">
-                    <label className={labelClass()}>Padding vertical</label>
+                    <label className={labelClass()}>{__("Padding vertical")}</label>
                     <input value={design.themeStyle.buttons.paddingY} onChange={(e) => updateButtons({ paddingY: e.target.value })} className={fieldClass()} />
                   </div>
                   <div className="space-y-1">
-                    <label className={labelClass()}>Radio</label>
+                    <label className={labelClass()}>{__("Radio")}</label>
                     <select value={design.themeStyle.buttons.borderRadiusToken} onChange={(e) => updateButtons({ borderRadiusToken: e.target.value })} className={fieldClass()}>
                       {design.radii.map((radius) => <option key={radius.key} value={radius.key}>{radius.label}</option>)}
                     </select>
@@ -528,7 +529,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                       borderRadius: `var(--velocita-radius-${design.themeStyle.buttons.borderRadiusToken})`,
                     }}
                   >
-                    Boton de ejemplo
+                    {__("Boton de ejemplo")}
                   </button>
                 </div>
               </section>
@@ -538,12 +539,12 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
           {tab === "site" && (
             <div className="space-y-5">
               <div>
-                <h3 className="text-xs font-bold text-slate-800">Site Settings</h3>
-                <p className="text-[10px] text-slate-500">Logo, favicon y ancho global del contenido.</p>
+                <h3 className="text-xs font-bold text-slate-800">{__("Site Settings")}</h3>
+                <p className="text-[10px] text-slate-500">{__("Logo, favicon y ancho global del contenido.")}</p>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2 rounded-xl border border-slate-200 p-3">
-                  <label className={labelClass()}>Logo del sitio</label>
+                  <label className={labelClass()}>{__("Logo del sitio")}</label>
                   {design.site.logoUrl ? (
                     <div className="flex items-center space-x-2">
                       <img src={design.site.logoUrl} alt="" className="h-10 w-24 rounded border border-slate-200 object-contain" />
@@ -557,11 +558,11 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                     </button>
                   )}
                   {design.site.logoUrl && (
-                    <button type="button" onClick={openLogo} className="text-[10px] font-semibold text-indigo-600">Cambiar logo</button>
+                    <button type="button" onClick={openLogo} className="text-[10px] font-semibold text-indigo-600">{__("Cambiar logo")}</button>
                   )}
                 </div>
                 <div className="space-y-2 rounded-xl border border-slate-200 p-3">
-                  <label className={labelClass()}>Favicon</label>
+                  <label className={labelClass()}>{__("Favicon")}</label>
                   {design.site.faviconUrl ? (
                     <div className="flex items-center space-x-2">
                       <img src={design.site.faviconUrl} alt="" className="h-10 w-10 rounded border border-slate-200 object-contain" />
@@ -575,12 +576,12 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                     </button>
                   )}
                   {design.site.faviconUrl && (
-                    <button type="button" onClick={openFavicon} className="text-[10px] font-semibold text-indigo-600">Cambiar favicon</button>
+                    <button type="button" onClick={openFavicon} className="text-[10px] font-semibold text-indigo-600">{__("Cambiar favicon")}</button>
                   )}
                 </div>
               </div>
               <div className="space-y-1">
-                <label className={labelClass()}>Ancho de contenido</label>
+                <label className={labelClass()}>{__("Ancho de contenido")}</label>
                 <input value={design.site.contentWidth} onChange={(e) => updateSite({ contentWidth: e.target.value })} className={fieldClass()} placeholder="1200px" />
                 <p className="text-[10px] text-slate-400">Se aplica a las secciones nuevas mediante `var(--velocita-content-width)`.</p>
               </div>
@@ -596,10 +597,10 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
             }}
             className="text-[10px] font-medium text-slate-400 hover:text-red-500"
           >
-            Restablecer diseno
+            {__("Restablecer diseno")}
           </button>
           <button onClick={onClose} className="rounded-lg bg-slate-900 px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">
-            Listo
+            {__("Listo")}
           </button>
         </div>
       </div>

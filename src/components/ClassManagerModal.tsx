@@ -18,6 +18,7 @@ import {
 } from "../store/classesStore";
 import { buildInlineStyle } from "../utils/styleBuilder";
 import ClassStyleEditor, { type ClassStateName } from "./inspector/ClassStyleEditor";
+import { __ } from "../i18n";
 
 type Device = "desktop" | "tablet" | "mobile";
 
@@ -113,9 +114,9 @@ export function ClassManagerModal({
               <Boxes className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">Administrador de clases</h2>
+              <h2 className="text-sm font-bold text-slate-800">{__("Administrador de clases")}</h2>
               <p className="text-[10px] text-slate-500">
-                Clases globales reutilizables, una sola emision de CSS por clase
+                {__("Clases globales reutilizables, una sola emision de CSS por clase")}
               </p>
             </div>
           </div>
@@ -140,13 +141,13 @@ export function ClassManagerModal({
               className="flex items-center space-x-1 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Guardar</span>
+              <span>{__("Guardar")}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
-              title="Cerrar"
+              title={__("Cerrar")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -155,7 +156,7 @@ export function ClassManagerModal({
 
         {!canEdit && (
           <div className="border-b border-amber-200 bg-amber-50 px-5 py-2 text-[10px] text-amber-800">
-            Solo los usuarios con permiso de edicion de tema pueden guardar clases globales.
+            {__("Solo los usuarios con permiso de edicion de tema pueden guardar clases globales.")}
           </div>
         )}
 
@@ -168,14 +169,14 @@ export function ClassManagerModal({
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleCreate();
                 }}
-                placeholder="Nombre de la nueva clase"
+                placeholder={__("Nombre de la nueva clase")}
                 className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
               <button
                 type="button"
                 onClick={handleCreate}
                 className="rounded-lg bg-indigo-600 p-1.5 text-white hover:bg-indigo-700"
-                title="Crear clase"
+                title={__("Crear clase")}
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -184,7 +185,7 @@ export function ClassManagerModal({
             <div className="flex-1 overflow-y-auto p-2">
               {classes.length === 0 && (
                 <div className="p-4 text-center text-[10px] text-slate-400">
-                  Aun no hay clases. Crea la primera para reutilizar estilos entre elementos.
+                  {__("Aun no hay clases. Crea la primera para reutilizar estilos entre elementos.")}
                 </div>
               )}
               {classes.map((cls, index) => {
@@ -222,7 +223,7 @@ export function ClassManagerModal({
                         onClick={() => moveClass(cls.id, "up")}
                         disabled={index === 0}
                         className="rounded p-0.5 text-slate-400 hover:bg-white hover:text-indigo-600 disabled:opacity-30"
-                        title="Subir prioridad"
+                        title={__("Subir prioridad")}
                       >
                         <ArrowUp className="h-3 w-3" />
                       </button>
@@ -231,7 +232,7 @@ export function ClassManagerModal({
                         onClick={() => moveClass(cls.id, "down")}
                         disabled={index === classes.length - 1}
                         className="rounded p-0.5 text-slate-400 hover:bg-white hover:text-indigo-600 disabled:opacity-30"
-                        title="Bajar prioridad"
+                        title={__("Bajar prioridad")}
                       >
                         <ArrowDown className="h-3 w-3" />
                       </button>
@@ -242,7 +243,7 @@ export function ClassManagerModal({
                           if (copy) setSelectedId(copy.id);
                         }}
                         className="rounded p-0.5 text-slate-400 hover:bg-white hover:text-indigo-600"
-                        title="Duplicar"
+                        title={__("Duplicar")}
                       >
                         <Copy className="h-3 w-3" />
                       </button>
@@ -254,7 +255,7 @@ export function ClassManagerModal({
                           }
                         }}
                         className="rounded p-0.5 text-slate-400 hover:bg-red-50 hover:text-red-500"
-                        title="Eliminar"
+                        title={__("Eliminar")}
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -264,21 +265,21 @@ export function ClassManagerModal({
               })}
             </div>
             <div className="border-t border-slate-100 p-3 text-[9px] leading-relaxed text-slate-400">
-              El orden define la prioridad: las clases mas abajo sobrescriben a las anteriores.
+              {__("El orden define la prioridad: las clases mas abajo sobrescriben a las anteriores.")}
             </div>
           </div>
 
           <div className="min-w-0 flex-1 overflow-y-auto p-4">
             {!selected ? (
               <div className="flex h-full items-center justify-center text-center text-[11px] text-slate-400">
-                Selecciona o crea una clase para editarla.
+                {__("Selecciona o crea una clase para editarla.")}
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="grid grid-cols-[1fr_auto] items-end gap-2">
                   <div>
                     <label className="mb-1 block text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                      Nombre de la clase
+                      {__("Nombre de la clase")}
                     </label>
                     <input
                       value={selected.name}
@@ -329,14 +330,14 @@ export function ClassManagerModal({
 
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <div className="mb-2 text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                    Vista previa
+                    {__("Vista previa")}
                   </div>
                   <div
                     style={buildInlineStyle(selected.styles as ElementStyle)}
                     className="rounded-lg border border-slate-200 bg-white p-3"
                   >
-                    <div className="text-sm font-semibold">Texto de ejemplo</div>
-                    <p className="text-xs opacity-80">Parrafo de ejemplo con la clase aplicada.</p>
+                    <div className="text-sm font-semibold">{__("Texto de ejemplo")}</div>
+                    <p className="text-xs opacity-80">{__("Parrafo de ejemplo con la clase aplicada.")}</p>
                   </div>
                 </div>
               </div>
@@ -354,7 +355,7 @@ export function ClassManagerModal({
             onClick={onClose}
             className="rounded-lg bg-slate-900 px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800"
           >
-            Listo
+            {__("Listo")}
           </button>
         </div>
       </div>

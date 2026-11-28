@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import type { FormField, FormFieldType, PageElement } from "../../types";
+import { __ } from "../../i18n";
 
 const FIELD_TYPES: Array<{ value: FormFieldType; label: string }> = [
   { value: "text", label: "Texto" },
@@ -117,8 +118,8 @@ export function FormBuilderPanel({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-[11px] font-bold text-slate-800">Constructor de formulario</h3>
-          <p className="text-[9px] text-slate-500">Campos, pasos y acciones.</p>
+          <h3 className="text-[11px] font-bold text-slate-800">{__("Constructor de formulario")}</h3>
+          <p className="text-[9px] text-slate-500">{__("Campos, pasos y acciones.")}</p>
         </div>
         <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[9px] font-bold text-indigo-700">
           {fields.length} campos
@@ -146,7 +147,7 @@ export function FormBuilderPanel({
 
       {fields.length === 0 && (
         <p className="rounded-lg border border-dashed border-slate-200 p-3 text-center text-[10px] text-slate-400">
-          Anade el primer campo para empezar.
+          {__("Anade el primer campo para empezar.")}
         </p>
       )}
 
@@ -158,13 +159,13 @@ export function FormBuilderPanel({
                 {FIELD_TYPES.find((type) => type.value === field.type)?.label || field.type}
               </span>
               <div className="flex items-center gap-0.5">
-                <button type="button" onClick={() => moveField(field.id, -1)} disabled={index === 0} className="rounded p-0.5 text-slate-400 hover:text-indigo-600 disabled:opacity-30" title="Subir">
+                <button type="button" onClick={() => moveField(field.id, -1)} disabled={index === 0} className="rounded p-0.5 text-slate-400 hover:text-indigo-600 disabled:opacity-30" title={__("Subir")}>
                   <ArrowUp className="h-3 w-3" />
                 </button>
-                <button type="button" onClick={() => moveField(field.id, 1)} disabled={index === fields.length - 1} className="rounded p-0.5 text-slate-400 hover:text-indigo-600 disabled:opacity-30" title="Bajar">
+                <button type="button" onClick={() => moveField(field.id, 1)} disabled={index === fields.length - 1} className="rounded p-0.5 text-slate-400 hover:text-indigo-600 disabled:opacity-30" title={__("Bajar")}>
                   <ArrowDown className="h-3 w-3" />
                 </button>
-                <button type="button" onClick={() => removeField(field.id)} className="rounded p-0.5 text-slate-400 hover:bg-red-50 hover:text-red-500" title="Eliminar">
+                <button type="button" onClick={() => removeField(field.id)} className="rounded p-0.5 text-slate-400 hover:bg-red-50 hover:text-red-500" title={__("Eliminar")}>
                   <Trash2 className="h-3 w-3" />
                 </button>
               </div>
@@ -172,15 +173,15 @@ export function FormBuilderPanel({
 
             <div className="grid grid-cols-2 gap-1.5">
               <div>
-                <label className={labelClass}>Etiqueta</label>
+                <label className={labelClass}>{__("Etiqueta")}</label>
                 <input value={field.label} onChange={(event) => updateField(field.id, { label: event.target.value })} className={inputClass} />
               </div>
               <div>
-                <label className={labelClass}>Nombre interno</label>
+                <label className={labelClass}>{__("Nombre interno")}</label>
                 <input value={field.name} onChange={(event) => updateField(field.id, { name: slug(event.target.value, field.id) })} className={inputClass} />
               </div>
               <div>
-                <label className={labelClass}>Tipo</label>
+                <label className={labelClass}>{__("Tipo")}</label>
                 <select
                   value={field.type}
                   onChange={(event) => {
@@ -199,7 +200,7 @@ export function FormBuilderPanel({
                 </select>
               </div>
               <div>
-                <label className={labelClass}>Ancho</label>
+                <label className={labelClass}>{__("Ancho")}</label>
                 <select value={field.width || "100"} onChange={(event) => updateField(field.id, { width: event.target.value as FormField["width"] })} className={inputClass}>
                   <option value="100">100%</option>
                   <option value="50">50%</option>
@@ -208,19 +209,19 @@ export function FormBuilderPanel({
               </div>
               {!["hidden", "checkbox", "radio", "file"].includes(field.type) && (
                 <div className="col-span-2">
-                  <label className={labelClass}>Placeholder</label>
+                  <label className={labelClass}>{__("Placeholder")}</label>
                   <input value={field.placeholder || ""} onChange={(event) => updateField(field.id, { placeholder: event.target.value })} className={inputClass} />
                 </div>
               )}
               {field.type === "file" && (
                 <div className="col-span-2">
-                  <label className={labelClass}>Tipos aceptados (accept)</label>
-                  <input value={field.accept || ""} onChange={(event) => updateField(field.id, { accept: event.target.value })} className={inputClass} placeholder="image/*,.pdf" />
+                  <label className={labelClass}>{__("Tipos aceptados (accept)")}</label>
+                  <input value={field.accept || ""} onChange={(event) => updateField(field.id, { accept: event.target.value })} className={inputClass} placeholder={__("image/*,.pdf")} />
                 </div>
               )}
               {["select", "radio"].includes(field.type) && (
                 <div className="col-span-2">
-                  <label className={labelClass}>Opciones (una por linea)</label>
+                  <label className={labelClass}>{__("Opciones (una por linea)")}</label>
                   <textarea
                     value={(field.options || []).join("\n")}
                     onChange={(event) => updateField(field.id, { options: event.target.value.split("\n").map((item) => item.trim()).filter(Boolean) })}
@@ -230,7 +231,7 @@ export function FormBuilderPanel({
                 </div>
               )}
               <div>
-                <label className={labelClass}>Paso</label>
+                <label className={labelClass}>{__("Paso")}</label>
                 <select value={String(field.step || 1)} onChange={(event) => updateField(field.id, { step: Number(event.target.value) })} className={inputClass}>
                   {Array.from({ length: stepCount }, (_, i) => (
                     <option key={i} value={String(i + 1)}>Paso {i + 1}</option>
@@ -239,7 +240,7 @@ export function FormBuilderPanel({
               </div>
               <label className="mt-4 flex items-center gap-1 text-[10px] text-slate-600">
                 <input type="checkbox" checked={!!field.required} onChange={(event) => updateField(field.id, { required: event.target.checked })} />
-                Obligatorio
+                {__("Obligatorio")}
               </label>
             </div>
           </div>
@@ -248,7 +249,7 @@ export function FormBuilderPanel({
 
       <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pasos</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{__("Pasos")}</span>
           <select value={String(stepCount)} onChange={(event) => setStepCount(Number(event.target.value))} className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px]">
             {[1, 2, 3, 4, 5, 6].map((value) => (
               <option key={value} value={String(value)}>{value} paso(s)</option>
@@ -261,7 +262,7 @@ export function FormBuilderPanel({
             return (
               <div key={index} className="grid grid-cols-2 gap-1.5">
                 <input value={step.title || ""} onChange={(event) => updateStep(index, { title: event.target.value })} className={inputClass} placeholder={`Titulo paso ${index + 1}`} />
-                <input value={step.description || ""} onChange={(event) => updateStep(index, { description: event.target.value })} className={inputClass} placeholder="Descripcion" />
+                <input value={step.description || ""} onChange={(event) => updateStep(index, { description: event.target.value })} className={inputClass} placeholder={__("Descripcion")} />
               </div>
             );
           })}
@@ -279,11 +280,11 @@ export function FormBuilderPanel({
       {showSettings && (
         <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-2">
           <div>
-            <label className={labelClass}>Texto del boton</label>
-            <input value={element.content.formSubmitLabel || ""} onChange={(event) => updateContent({ formSubmitLabel: event.target.value })} className={inputClass} placeholder="Enviar formulario" />
+            <label className={labelClass}>{__("Texto del boton")}</label>
+            <input value={element.content.formSubmitLabel || ""} onChange={(event) => updateContent({ formSubmitLabel: event.target.value })} className={inputClass} placeholder={__("Enviar formulario")} />
           </div>
           <div>
-            <label className={labelClass}>Mensaje de exito</label>
+            <label className={labelClass}>{__("Mensaje de exito")}</label>
             <input value={element.content.formSuccessMessage || ""} onChange={(event) => updateContent({ formSuccessMessage: event.target.value })} className={inputClass} />
           </div>
           <div className="rounded-lg border border-slate-100 p-2">
@@ -293,12 +294,12 @@ export function FormBuilderPanel({
                 checked={element.content.formPopup?.enabled !== false}
                 onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), enabled: event.target.checked } })}
               />
-              Mostrar popup de confirmacion
+              {__("Mostrar popup de confirmacion")}
             </label>
             {element.content.formPopup?.enabled !== false && (
               <div className="mt-1.5 space-y-1.5">
-                <input value={element.content.formPopup?.title || ""} onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), title: event.target.value } })} className={inputClass} placeholder="Titulo del popup" />
-                <textarea value={element.content.formPopup?.message || ""} onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), message: event.target.value } })} rows={2} className={`${inputClass} resize-none`} placeholder="Mensaje del popup" />
+                <input value={element.content.formPopup?.title || ""} onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), title: event.target.value } })} className={inputClass} placeholder={__("Titulo del popup")} />
+                <textarea value={element.content.formPopup?.message || ""} onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), message: event.target.value } })} rows={2} className={`${inputClass} resize-none`} placeholder={__("Mensaje del popup")} />
               </div>
             )}
           </div>
@@ -309,11 +310,11 @@ export function FormBuilderPanel({
                 checked={element.content.formConfirmation?.enabled !== false}
                 onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), enabled: event.target.checked } })}
               />
-              Enviar email de confirmacion al usuario
+              {__("Enviar email de confirmacion al usuario")}
             </label>
             {element.content.formConfirmation?.enabled !== false && (
               <div className="mt-1.5 space-y-1.5">
-                <input value={element.content.formConfirmation?.subject || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), subject: event.target.value } })} className={inputClass} placeholder="Asunto" />
+                <input value={element.content.formConfirmation?.subject || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), subject: event.target.value } })} className={inputClass} placeholder={__("Asunto")} />
                 <textarea value={element.content.formConfirmation?.message || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), message: event.target.value } })} rows={3} className={`${inputClass} resize-none`} placeholder="Hola {name}, gracias..." />
                 <p className="text-[8px] text-slate-400">Variables: {"{name}"}, {"{email}"}, {"{site}"}.</p>
               </div>
@@ -322,19 +323,19 @@ export function FormBuilderPanel({
           <div className="grid grid-cols-2 gap-1.5">
             <label className="flex items-center gap-1 text-[10px] text-slate-600">
               <input type="checkbox" checked={element.content.formRecaptcha !== false} onChange={(event) => updateContent({ formRecaptcha: event.target.checked })} />
-              reCAPTCHA v3
+              {__("reCAPTCHA v3")}
             </label>
             <label className="flex items-center gap-1 text-[10px] text-slate-600">
               <input type="checkbox" checked={element.content.formHoneypot !== false} onChange={(event) => updateContent({ formHoneypot: event.target.checked })} />
-              Honeypot
+              {__("Honeypot")}
             </label>
           </div>
           <div>
-            <label className={labelClass}>Tamano maximo de archivo (MB)</label>
+            <label className={labelClass}>{__("Tamano maximo de archivo (MB)")}</label>
             <input type="number" min={1} max={25} value={element.content.formMaxFileSize || 5} onChange={(event) => updateContent({ formMaxFileSize: Number(event.target.value) })} className={inputClass} />
           </div>
           <p className="text-[9px] text-slate-500">
-            Email destino, webhook, redirect y CRM se configuran en la seccion CRM de abajo.
+            {__("Email destino, webhook, redirect y CRM se configuran en la seccion CRM de abajo.")}
           </p>
         </div>
       )}

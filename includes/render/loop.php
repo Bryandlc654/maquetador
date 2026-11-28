@@ -68,7 +68,7 @@ function velocita_builder_ajax_load_more_posts() {
 	// configuracion guardada del Loop Grid, nunca del cliente (endpoint publico).
 	$loop_el = '' !== $loop_id ? velocita_builder_find_public_loop_element( $loop_id, $post_id ) : null;
 	if ( ! $loop_el ) {
-		wp_send_json_error( array( 'message' => 'Loop no encontrado.' ), 404 );
+		wp_send_json_error( array( 'message' => __( 'Loop no encontrado.', 'velocita-builder' ) ), 404 );
 	}
 	$content  = isset( $loop_el['content'] ) && is_array( $loop_el['content'] ) ? $loop_el['content'] : array();
 	$children = isset( $loop_el['children'] ) && is_array( $loop_el['children'] ) ? $loop_el['children'] : array();

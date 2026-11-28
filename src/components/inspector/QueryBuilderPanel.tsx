@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { PageElement } from "../../types";
 import { Database, Layers, LayoutGrid, Repeat, Filter, Inbox, ExternalLink, Save } from "lucide-react";
 import { useLoopItemsStore } from "../../store/loopItemsStore";
+import { __ } from "../../i18n";
 
 interface QueryBuilderPanelProps {
   element: PageElement;
@@ -118,27 +119,27 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
         <div className="flex items-center space-x-2 text-indigo-600 pb-1 border-b border-slate-200">
           <Database className="w-3.5 h-3.5" />
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-            WP_Query Builder
+            {__("WP_Query Builder")}
           </span>
         </div>
 
         <div className="space-y-1">
-          <label className={labelClass}>Fuente de la consulta</label>
+          <label className={labelClass}>{__("Fuente de la consulta")}</label>
           <select
             value={c.queryContext || "custom"}
             onChange={(e) => updateContent({ queryContext: e.target.value as "custom" | "current" })}
             className={inputClass}
           >
-            <option value="custom">Consulta personalizada</option>
-            <option value="current">Archivo / búsqueda actual</option>
+            <option value="custom">{__("Consulta personalizada")}</option>
+            <option value="current">{__("Archivo / búsqueda actual")}</option>
           </select>
           <p className="text-[9px] text-slate-400">
-            «Archivo / búsqueda actual» reutiliza la categoría, etiqueta, autor o término de búsqueda de la página.
+            {__("«Archivo / búsqueda actual» reutiliza la categoría, etiqueta, autor o término de búsqueda de la página.")}
           </p>
         </div>
 
         <div className="space-y-1">
-          <label className={labelClass}>Tipo de Contenido (Post Type)</label>
+          <label className={labelClass}>{__("Tipo de Contenido (Post Type)")}</label>
           <select
             value={c.queryPostType || "post"}
             onChange={(e) => updateContent({ queryPostType: e.target.value })}
@@ -149,19 +150,19 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
                 {pt.name}
               </option>
             ))}
-            <option value="any">Cualquier tipo (Any)</option>
+            <option value="any">{__("Cualquier tipo (Any)")}</option>
           </select>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
-            <label className={labelClass}>Taxonomía base</label>
+            <label className={labelClass}>{__("Taxonomía base")}</label>
             <select
               value={c.queryTaxonomy || ""}
               onChange={(e) => updateContent({ queryTaxonomy: e.target.value })}
               className={inputClass}
             >
-              <option value="">Ninguna</option>
+              <option value="">{__("Ninguna")}</option>
               {taxonomies.map((tx) => (
                 <option key={tx.slug} value={tx.slug}>
                   {tx.name}
@@ -171,12 +172,12 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
           </div>
 
           <div className="space-y-1">
-            <label className={labelClass}>Término / Slug</label>
+            <label className={labelClass}>{__("Término / Slug")}</label>
             <input
               type="text"
               value={c.queryTerm || c.queryCategory || ""}
               onChange={(e) => updateContent({ queryTerm: e.target.value, queryCategory: e.target.value })}
-              placeholder="ej: noticias"
+              placeholder={__("ej: noticias")}
               className={inputClass}
             />
           </div>
@@ -184,7 +185,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
 
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
-            <label className={labelClass}>Items por página</label>
+            <label className={labelClass}>{__("Items por página")}</label>
             <input
               type="number"
               min={1}
@@ -195,7 +196,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
             />
           </div>
           <div className="space-y-1">
-            <label className={labelClass}>Offset</label>
+            <label className={labelClass}>{__("Offset")}</label>
             <input
               type="number"
               min={0}
@@ -209,31 +210,31 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
 
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
-            <label className={labelClass}>Ordenar por</label>
+            <label className={labelClass}>{__("Ordenar por")}</label>
             <select
               value={c.queryOrderBy || "date"}
               onChange={(e) => updateContent({ queryOrderBy: e.target.value as any })}
               className={inputClass}
             >
-              <option value="date">Fecha</option>
-              <option value="title">Título</option>
-              <option value="modified">Modificado</option>
-              <option value="rand">Aleatorio</option>
-              <option value="menu_order">Orden de Menú</option>
-              <option value="comment_count">Comentarios</option>
-              <option value="meta_value">Campo personalizado (texto)</option>
-              <option value="meta_value_num">Campo personalizado (número)</option>
+              <option value="date">{__("Fecha")}</option>
+              <option value="title">{__("Título")}</option>
+              <option value="modified">{__("Modificado")}</option>
+              <option value="rand">{__("Aleatorio")}</option>
+              <option value="menu_order">{__("Orden de Menú")}</option>
+              <option value="comment_count">{__("Comentarios")}</option>
+              <option value="meta_value">{__("Campo personalizado (texto)")}</option>
+              <option value="meta_value_num">{__("Campo personalizado (número)")}</option>
             </select>
           </div>
           <div className="space-y-1">
-            <label className={labelClass}>Dirección</label>
+            <label className={labelClass}>{__("Dirección")}</label>
             <select
               value={c.queryOrder || "DESC"}
               onChange={(e) => updateContent({ queryOrder: e.target.value as any })}
               className={inputClass}
             >
-              <option value="DESC">Descendente</option>
-              <option value="ASC">Ascendente</option>
+              <option value="DESC">{__("Descendente")}</option>
+              <option value="ASC">{__("Ascendente")}</option>
             </select>
           </div>
         </div>
@@ -244,69 +245,69 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
         <div className="flex items-center space-x-2 text-sky-600 pb-1 border-b border-slate-200">
           <Filter className="w-3.5 h-3.5" />
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-            ACF / Campo personalizado
+            {__("ACF / Campo personalizado")}
           </span>
         </div>
         <div className="space-y-1">
-          <label className={labelClass}>Meta key / Campo ACF</label>
+          <label className={labelClass}>{__("Meta key / Campo ACF")}</label>
           <input
             type="text"
             value={c.queryMetaKey || c.queryAcfField || ""}
             onChange={(e) => updateContent({ queryMetaKey: e.target.value, queryAcfField: e.target.value })}
-            placeholder="ej: destacado o precio"
+            placeholder={__("ej: destacado o precio")}
             className={`${inputClass} font-mono`}
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
-            <label className={labelClass}>Comparación</label>
+            <label className={labelClass}>{__("Comparación")}</label>
             <select
               value={c.queryMetaCompare || "="}
               onChange={(e) => updateContent({ queryMetaCompare: e.target.value as any })}
               className={inputClass}
             >
-              <option value="=">Igual a</option>
-              <option value="!=">Distinto de</option>
-              <option value=">">Mayor que</option>
-              <option value=">=">Mayor o igual</option>
-              <option value="<">Menor que</option>
-              <option value="<=">Menor o igual</option>
-              <option value="LIKE">Contiene (LIKE)</option>
-              <option value="NOT LIKE">No contiene</option>
-              <option value="IN">En lista (coma)</option>
-              <option value="NOT IN">No en lista</option>
-              <option value="EXISTS">Existe</option>
-              <option value="NOT EXISTS">No existe</option>
+              <option value="=">{__("Igual a")}</option>
+              <option value="!=">{__("Distinto de")}</option>
+              <option value=">">{__("Mayor que")}</option>
+              <option value=">=">{__("Mayor o igual")}</option>
+              <option value="<">{__("Menor que")}</option>
+              <option value="<=">{__("Menor o igual")}</option>
+              <option value="LIKE">{__("Contiene (LIKE)")}</option>
+              <option value="NOT LIKE">{__("No contiene")}</option>
+              <option value="IN">{__("En lista (coma)")}</option>
+              <option value="NOT IN">{__("No en lista")}</option>
+              <option value="EXISTS">{__("Existe")}</option>
+              <option value="NOT EXISTS">{__("No existe")}</option>
             </select>
           </div>
           <div className="space-y-1">
-            <label className={labelClass}>Tipo de valor</label>
+            <label className={labelClass}>{__("Tipo de valor")}</label>
             <select
               value={c.queryMetaType || "CHAR"}
               onChange={(e) => updateContent({ queryMetaType: e.target.value as any })}
               className={inputClass}
             >
-              <option value="CHAR">Texto</option>
-              <option value="NUMERIC">Número</option>
-              <option value="DATE">Fecha</option>
-              <option value="DATETIME">Fecha y hora</option>
-              <option value="TIME">Hora</option>
-              <option value="BINARY">Binario</option>
+              <option value="CHAR">{__("Texto")}</option>
+              <option value="NUMERIC">{__("Número")}</option>
+              <option value="DATE">{__("Fecha")}</option>
+              <option value="DATETIME">{__("Fecha y hora")}</option>
+              <option value="TIME">{__("Hora")}</option>
+              <option value="BINARY">{__("Binario")}</option>
             </select>
           </div>
         </div>
         <div className="space-y-1">
-          <label className={labelClass}>Valor</label>
+          <label className={labelClass}>{__("Valor")}</label>
           <input
             type="text"
             value={c.queryMetaValue || ""}
             onChange={(e) => updateContent({ queryMetaValue: e.target.value })}
-            placeholder="ej: 1"
+            placeholder={__("ej: 1")}
             className={`${inputClass} font-mono`}
           />
         </div>
         <p className="text-[9px] text-slate-400">
-          Usa la meta key real del campo (ACF guarda los valores con el nombre del campo). Para ACF de relación usa el ID.
+          {__("Usa la meta key real del campo (ACF guarda los valores con el nombre del campo). Para ACF de relación usa el ID.")}
         </p>
       </div>
 
@@ -317,17 +318,17 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
             <div className="flex items-center space-x-2 text-violet-600 pb-1 border-b border-slate-200">
               <Repeat className="w-3.5 h-3.5" />
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                Loop Item (plantilla)
+                {__("Loop Item (plantilla)")}
               </span>
             </div>
             <div className="space-y-1">
-              <label className={labelClass}>Plantilla base</label>
+              <label className={labelClass}>{__("Plantilla base")}</label>
               <select
                 value={c.loopTemplateId || ""}
                 onChange={(e) => updateContent({ loopTemplateId: e.target.value })}
                 className={inputClass}
               >
-                <option value="">Diseño interno del Loop Grid</option>
+                <option value="">{__("Diseño interno del Loop Grid")}</option>
                 {loopItems.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.name} (#{item.id})
@@ -368,13 +369,13 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
             {itemMessage && <p className="text-[9px] text-slate-500">{itemMessage}</p>}
 
             <div className="space-y-1">
-              <label className={labelClass}>Plantilla alternativa</label>
+              <label className={labelClass}>{__("Plantilla alternativa")}</label>
               <select
                 value={c.loopTemplateAltId || ""}
                 onChange={(e) => updateContent({ loopTemplateAltId: e.target.value })}
                 className={inputClass}
               >
-                <option value="">Sin alternativa</option>
+                <option value="">{__("Sin alternativa")}</option>
                 {loopItems
                   .filter((item) => item.id !== c.loopTemplateId)
                   .map((item) => (
@@ -388,7 +389,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
             {c.loopTemplateAltId && (
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
-                  <label className={labelClass}>Cada N items</label>
+                  <label className={labelClass}>{__("Cada N items")}</label>
                   <input
                     type="number"
                     min={0}
@@ -399,7 +400,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className={labelClass}>Posiciones</label>
+                  <label className={labelClass}>{__("Posiciones")}</label>
                   <input
                     type="text"
                     value={c.loopAltPositions || ""}
@@ -412,7 +413,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
             )}
             {c.loopTemplateAltId && (
               <p className="text-[9px] text-slate-400">
-                La alternativa se aplica en las posiciones indicadas (1-based) o cada N items. Continúa en Load More.
+                {__("La alternativa se aplica en las posiciones indicadas (1-based) o cada N items. Continúa en Load More.")}
               </p>
             )}
           </div>
@@ -422,7 +423,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
             <div className="flex items-center space-x-2 text-emerald-600 pb-1 border-b border-slate-200">
               <Filter className="w-3.5 h-3.5" />
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                Filtros en frontend
+                {__("Filtros en frontend")}
               </span>
             </div>
             <label className="flex items-center gap-2 text-[11px] text-slate-600">
@@ -438,7 +439,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
                   })
                 }
               />
-              Mostrar filtros de taxonomía
+              {__("Mostrar filtros de taxonomía")}
             </label>
             {c.filtersEnabled && (
               <>
@@ -456,22 +457,22 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
-                    <label className={labelClass}>Etiqueta</label>
+                    <label className={labelClass}>{__("Etiqueta")}</label>
                     <input
                       type="text"
                       value={c.filtersLabel || ""}
                       onChange={(e) => updateContent({ filtersLabel: e.target.value })}
-                      placeholder="Filtrar por"
+                      placeholder={__("Filtrar por")}
                       className={inputClass}
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className={labelClass}>Opción «todas»</label>
+                    <label className={labelClass}>{__("Opción «todas»")}</label>
                     <input
                       type="text"
                       value={c.filtersAllLabel || ""}
                       onChange={(e) => updateContent({ filtersAllLabel: e.target.value })}
-                      placeholder="Todas"
+                      placeholder={__("Todas")}
                       className={inputClass}
                     />
                   </div>
@@ -485,23 +486,23 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
             <div className="flex items-center space-x-2 text-emerald-600 pb-1 border-b border-slate-200">
               <LayoutGrid className="w-3.5 h-3.5" />
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                Diseño del Loop
+                {__("Diseño del Loop")}
               </span>
             </div>
             <div className="space-y-1">
-              <label className={labelClass}>Modo</label>
+              <label className={labelClass}>{__("Modo")}</label>
               <select
                 value={c.loopLayout || "grid"}
                 onChange={(e) => updateContent({ loopLayout: e.target.value as any })}
                 className={inputClass}
               >
-                <option value="grid">Rejilla (Grid)</option>
-                <option value="carousel">Carrusel (Loop Carousel)</option>
+                <option value="grid">{__("Rejilla (Grid)")}</option>
+                <option value="carousel">{__("Carrusel (Loop Carousel)")}</option>
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <label className={labelClass}>Columnas visibles</label>
+                <label className={labelClass}>{__("Columnas visibles")}</label>
                 <select
                   value={c.loopColumns || "3"}
                   onChange={(e) => updateContent({ loopColumns: e.target.value as any })}
@@ -515,7 +516,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
                 </select>
               </div>
               <div className="space-y-1">
-                <label className={labelClass}>Separación (Gap)</label>
+                <label className={labelClass}>{__("Separación (Gap)")}</label>
                 <input
                   type="text"
                   value={c.loopGap || "20px"}
@@ -532,7 +533,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
             <div className="flex items-center space-x-2 text-amber-600 pb-1 border-b border-slate-200">
               <Inbox className="w-3.5 h-3.5" />
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                Empty State
+                {__("Empty State")}
               </span>
             </div>
             <label className="flex items-center gap-2 text-[11px] text-slate-600">
@@ -541,28 +542,28 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
                 checked={c.emptyStateShow !== false}
                 onChange={(e) => updateContent({ emptyStateShow: e.target.checked })}
               />
-              Mostrar estado vacío
+              {__("Mostrar estado vacío")}
             </label>
             {c.emptyStateShow !== false && (
               <>
                 <div className="space-y-1">
-                  <label className={labelClass}>Texto</label>
+                  <label className={labelClass}>{__("Texto")}</label>
                   <textarea
                     rows={2}
                     value={c.emptyStateText || ""}
                     onChange={(e) => updateContent({ emptyStateText: e.target.value })}
-                    placeholder="No se encontraron publicaciones."
+                    placeholder={__("No se encontraron publicaciones.")}
                     className={`${inputClass} resize-none`}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className={labelClass}>Plantilla del estado vacío</label>
+                  <label className={labelClass}>{__("Plantilla del estado vacío")}</label>
                   <select
                     value={c.emptyStateTemplateId || ""}
                     onChange={(e) => updateContent({ emptyStateTemplateId: e.target.value })}
                     className={inputClass}
                   >
-                    <option value="">Solo texto</option>
+                    <option value="">{__("Solo texto")}</option>
                     {loopItems.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.name} (#{item.id})
@@ -581,31 +582,31 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
         <div className="flex items-center space-x-2 text-amber-600 pb-1 border-b border-slate-200">
           <Layers className="w-3.5 h-3.5" />
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-            Paginación
+            {__("Paginación")}
           </span>
         </div>
 
         <div className="space-y-1">
-          <label className={labelClass}>Tipo de Paginación</label>
+          <label className={labelClass}>{__("Tipo de Paginación")}</label>
           <select
             value={c.paginationType || "none"}
             onChange={(e) => updateContent({ paginationType: e.target.value as any })}
             className={inputClass}
           >
-            <option value="none">Sin Paginación</option>
-            <option value="numeric">Numérica (SSR)</option>
-            <option value="load_more">Botón Cargar Más (AJAX)</option>
+            <option value="none">{__("Sin Paginación")}</option>
+            <option value="numeric">{__("Numérica (SSR)")}</option>
+            <option value="load_more">{__("Botón Cargar Más (AJAX)")}</option>
           </select>
         </div>
 
         {c.paginationType === "load_more" && (
           <div className="space-y-1">
-            <label className={labelClass}>Texto del botón</label>
+            <label className={labelClass}>{__("Texto del botón")}</label>
             <input
               type="text"
               value={c.loadMoreText || ""}
               onChange={(e) => updateContent({ loadMoreText: e.target.value })}
-              placeholder="Cargar más entradas"
+              placeholder={__("Cargar más entradas")}
               className={inputClass}
             />
           </div>

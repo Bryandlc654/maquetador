@@ -1,5 +1,6 @@
 import { SidebarMode } from "./shared";
 import { LayoutGrid, SlidersHorizontal, Wand2 } from "lucide-react";
+import { __ } from "../../i18n";
 
 export function SidebarHeader({
   mode,
@@ -22,7 +23,7 @@ export function SidebarHeader({
           }`}
         >
           <LayoutGrid className="w-3.5 h-3.5 inline mr-1" />
-          Bloques
+          {__("Bloques")}
         </button>
         <button
           onClick={() => hasActive && setMode("inspector")}
@@ -33,7 +34,7 @@ export function SidebarHeader({
           }`}
         >
           <SlidersHorizontal className="w-3.5 h-3.5 inline mr-1" />
-          Inspector
+          {__("Inspector")}
         </button>
         <button
           onClick={() => setMode("ai")}
@@ -44,7 +45,7 @@ export function SidebarHeader({
           }`}
         >
           <Wand2 className="w-3.5 h-3.5 inline mr-1" />
-          IA
+          {__("IA")}
         </button>
       </div>
     </div>

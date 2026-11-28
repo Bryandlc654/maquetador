@@ -8,6 +8,7 @@ import { QueryBuilderPanel } from "../inspector/QueryBuilderPanel";
 import { FormBuilderPanel } from "../inspector/FormBuilderPanel";
 import { SectionPanel } from "../inspector/SectionPanel";
 import { ContainerPanel } from "../inspector/ContainerPanel";
+import { __ } from "../../i18n";
 
 export function ContentTab({
   element,
@@ -68,7 +69,7 @@ export function ContentTab({
 
       {element.type === ElementType.ICON_BOX && (
         <IconPicker
-          label="Icono"
+          label={__("Icono")}
           value={element.content.iconId || ""}
           onChange={(iconId) => updateContent({ iconId })}
         />
@@ -79,7 +80,7 @@ export function ContentTab({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                Etiqueta del Botón
+                {__("Etiqueta del Botón")}
               </label>
               <DynamicTagPicker
                 onSelectTag={(tag) =>
@@ -92,13 +93,13 @@ export function ContentTab({
               value={element.content.label || ""}
               onChange={(e) => updateContent({ label: e.target.value })}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              placeholder="Saber Más"
+              placeholder={__("Saber Más")}
             />
           </div>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                URL del Enlace
+                {__("URL del Enlace")}
               </label>
               <DynamicTagPicker
                 onSelectTag={(tag) =>
@@ -115,7 +116,7 @@ export function ContentTab({
             />
           </div>
           <SelectControl
-            label="Abrir en"
+            label={__("Abrir en")}
             value={element.style.linkTarget || "_self"}
             onChange={(v) =>
               updateStyle({ linkTarget: v as ElementStyle["linkTarget"] })
@@ -135,7 +136,7 @@ export function ContentTab({
       {element.type === ElementType.IMAGE_SLIDER && (
         <div className="space-y-1.5">
           <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            URLs de imagenes (una por linea o separadas por comas)
+            {__("URLs de imagenes (una por linea o separadas por comas)")}
           </label>
           <textarea
             value={element.content.text || ""}
@@ -155,7 +156,7 @@ export function ContentTab({
         return (
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Pestanas
+              {__("Pestanas")}
             </span>
             {[0, 1, 2].map((index) => (
               <div key={index} className="space-y-1 rounded-lg border border-slate-200 bg-white p-2">
@@ -189,7 +190,7 @@ export function ContentTab({
       {element.type === ElementType.COUNTDOWN && (
         <div className="space-y-1.5">
           <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Fecha objetivo
+            {__("Fecha objetivo")}
           </label>
           <input
             type="text"
@@ -203,7 +204,7 @@ export function ContentTab({
 
       {element.type === ElementType.POST_INFO && (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-          <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Mostrar en la info</span>
+          <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">{__("Mostrar en la info")}</span>
           <label className="flex items-center gap-1 text-[11px] text-slate-600">
             <input type="checkbox" checked={element.content.showDate !== false} onChange={(e) => updateContent({ showDate: e.target.checked })} /> Fecha
           </label>
@@ -219,11 +220,11 @@ export function ContentTab({
       {(element.type === ElementType.ARCHIVE_POSTS || element.type === ElementType.PORTFOLIO) && (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Ajustes de listado
+            {__("Ajustes de listado")}
           </span>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[9px] text-slate-400 font-bold uppercase block mb-1">Post type</label>
+              <label className="text-[9px] text-slate-400 font-bold uppercase block mb-1">{__("Post type")}</label>
               <input
                 value={element.content.archivePostType || (element.type === ElementType.PORTFOLIO ? "portfolio" : "post")}
                 onChange={(e) => updateContent({ archivePostType: e.target.value })}
@@ -232,7 +233,7 @@ export function ContentTab({
               />
             </div>
             <div>
-              <label className="text-[9px] text-slate-400 font-bold uppercase block mb-1">Límite</label>
+              <label className="text-[9px] text-slate-400 font-bold uppercase block mb-1">{__("Límite")}</label>
               <input
                 type="number"
                 min={1}
@@ -245,7 +246,7 @@ export function ContentTab({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[9px] text-slate-400 font-bold uppercase block mb-1">Columnas</label>
+              <label className="text-[9px] text-slate-400 font-bold uppercase block mb-1">{__("Columnas")}</label>
               <select value={element.content.archiveColumns || "3"} onChange={(e) => updateContent({ archiveColumns: e.target.value as any })} className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px]">
                 <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
               </select>
@@ -262,7 +263,7 @@ export function ContentTab({
 
       {element.type === ElementType.POST_TITLE && (
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-[9px] text-slate-500">
-          El título real de la entrada se toma del query de WordPress.
+          {__("El título real de la entrada se toma del query de WordPress.")}
         </div>
       )}
 
@@ -270,33 +271,33 @@ export function ContentTab({
         <div className="space-y-3">
           <div className="space-y-1.5">
             <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Menu de WordPress
+              {__("Menu de WordPress")}
             </label>
             <select
               value={String(element.content.menuId || "")}
               onChange={(e) => updateContent({ menuId: e.target.value })}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
             >
-              <option value="">Selecciona un menu...</option>
+              <option value="">{__("Selecciona un menu...")}</option>
               {(((window as any).velocita_wp_config?.menus || []) as Array<{ id: string; name: string }>).map((menu) => (
                 <option key={menu.id} value={String(menu.id)}>{menu.name}</option>
               ))}
             </select>
             <p className="text-[9px] text-slate-400">
-              Si no eliges menu se usa la ubicacion del tema o el primer menu disponible.
+              {__("Si no eliges menu se usa la ubicacion del tema o el primer menu disponible.")}
             </p>
           </div>
 
           <div className="space-y-1.5">
             <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Ubicacion del tema (fallback)
+              {__("Ubicacion del tema (fallback)")}
             </label>
             <select
               value={element.content.menuLocation || ""}
               onChange={(e) => updateContent({ menuLocation: e.target.value })}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
             >
-              <option value="">Ninguna</option>
+              <option value="">{__("Ninguna")}</option>
               {Object.entries(((window as any).velocita_wp_config?.menu_locations || {}) as Record<string, string>).map(([slug, label]) => (
                 <option key={slug} value={slug}>{label}</option>
               ))}
@@ -305,7 +306,7 @@ export function ContentTab({
 
           <div className="grid grid-cols-2 gap-2">
             <SelectControl
-              label="Disposicion"
+              label={__("Disposicion")}
               value={element.content.menuLayout || "horizontal"}
               onChange={(value) => updateContent({ menuLayout: value as "horizontal" | "vertical" })}
               options={[
@@ -314,7 +315,7 @@ export function ContentTab({
               ]}
             />
             <SelectControl
-              label="Submenus"
+              label={__("Submenus")}
               value={element.content.submenuStyle || "dropdown"}
               onChange={(value) => updateContent({ submenuStyle: value as "dropdown" | "mega" })}
               options={[
@@ -326,7 +327,7 @@ export function ContentTab({
 
           {element.content.submenuStyle === "mega" && (
             <SelectControl
-              label="Columnas del mega menu"
+              label={__("Columnas del mega menu")}
               value={String(element.content.megaColumns || 3)}
               onChange={(value) => updateContent({ megaColumns: Number(value) })}
               options={[2, 3, 4, 5].map((value) => ({ label: String(value), value: String(value) }))}
@@ -335,10 +336,10 @@ export function ContentTab({
 
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Responsive
+              {__("Responsive")}
             </span>
             <SelectControl
-              label="Comportamiento movil"
+              label={__("Comportamiento movil")}
               value={element.content.mobileBehavior || "hamburger"}
               onChange={(value) => updateContent({ mobileBehavior: value as "hamburger" | "offcanvas" | "none" })}
               options={[
@@ -349,7 +350,7 @@ export function ContentTab({
             />
             <div className="grid grid-cols-2 gap-2">
               <SelectControl
-                label="Breakpoint"
+                label={__("Breakpoint")}
                 value={element.content.mobileBreakpoint || "768"}
                 onChange={(value) => updateContent({ mobileBreakpoint: value })}
                 options={[
@@ -359,7 +360,7 @@ export function ContentTab({
                 ]}
               />
               <SelectControl
-                label="Posicion off-canvas"
+                label={__("Posicion off-canvas")}
                 value={element.content.offcanvasPosition || "right"}
                 onChange={(value) => updateContent({ offcanvasPosition: value as "left" | "right" })}
                 options={[
@@ -370,7 +371,7 @@ export function ContentTab({
             </div>
             <div className="space-y-1.5">
               <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                Texto del boton
+                {__("Texto del boton")}
               </label>
               <input
                 type="text"
@@ -387,20 +388,20 @@ export function ContentTab({
         <>
           <div className="space-y-1.5">
             <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Etiqueta
+              {__("Etiqueta")}
             </label>
             <input
               type="text"
               value={element.content.text || ""}
               onChange={(e) => updateContent({ text: e.target.value })}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              placeholder="Métrica"
+              placeholder={__("Métrica")}
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1.5">
               <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                Valor
+                {__("Valor")}
               </label>
               <input
                 type="text"
@@ -412,7 +413,7 @@ export function ContentTab({
             </div>
             <div className="space-y-1.5">
               <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                Sufijo
+                {__("Sufijo")}
               </label>
               <input
                 type="text"
@@ -439,7 +440,7 @@ export function ContentTab({
       {element.type === ElementType.HTML_BLOCK && (
         <div className="space-y-1.5">
           <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Código HTML
+            {__("Código HTML")}
           </label>
           <textarea
             value={element.content.html || ""}
@@ -458,10 +459,10 @@ export function ContentTab({
       {(element.type === ElementType.FORM || element.type === ElementType.NEWSLETTER) && (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Integración de CRM / Email Marketing
+            {__("Integración de CRM / Email Marketing")}
           </span>
           <SelectControl
-            label="Plataforma CRM"
+            label={__("Plataforma CRM")}
             value={element.content.crmProvider || "none"}
             onChange={(v) => updateContent({ crmProvider: v as any })}
             options={[
@@ -475,62 +476,62 @@ export function ContentTab({
           {element.content.crmProvider === "mailchimp" && (
             <div className="space-y-1.5">
               <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                ID de Lista Mailchimp
+                {__("ID de Lista Mailchimp")}
               </label>
               <input
                 type="text"
                 value={element.content.mailchimpList || ""}
                 onChange={(e) => updateContent({ mailchimpList: e.target.value })}
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
-                placeholder="ej: a1b2c3d4"
+                placeholder={__("ej: a1b2c3d4")}
               />
             </div>
           )}
           {element.content.crmProvider === "convertkit" && (
             <div className="space-y-1.5">
               <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                ID de Formulario ConvertKit
+                {__("ID de Formulario ConvertKit")}
               </label>
               <input
                 type="text"
                 value={element.content.convertkitFormId || ""}
                 onChange={(e) => updateContent({ convertkitFormId: e.target.value })}
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
-                placeholder="ej: 1234567"
+                placeholder={__("ej: 1234567")}
               />
             </div>
           )}
           {element.content.crmProvider === "activecampaign" && (
             <div className="space-y-1.5">
               <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                ID de Lista ActiveCampaign
+                {__("ID de Lista ActiveCampaign")}
               </label>
               <input
                 type="text"
                 value={element.content.activecampaignListId || ""}
                 onChange={(e) => updateContent({ activecampaignListId: e.target.value })}
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
-                placeholder="ej: 1"
+                placeholder={__("ej: 1")}
               />
             </div>
           )}
           {element.content.crmProvider === "brevo" && (
             <div className="space-y-1.5">
               <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                ID de Lista Brevo (Sendinblue)
+                {__("ID de Lista Brevo (Sendinblue)")}
               </label>
               <input
                 type="text"
                 value={element.content.brevoListId || ""}
                 onChange={(e) => updateContent({ brevoListId: e.target.value })}
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
-                placeholder="ej: 2"
+                placeholder={__("ej: 2")}
               />
             </div>
           )}
           <div className="space-y-1.5">
             <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              URL de Webhook (Zapier / Make)
+              {__("URL de Webhook (Zapier / Make)")}
             </label>
             <input
               type="url"
@@ -542,19 +543,19 @@ export function ContentTab({
           </div>
           <div className="space-y-1.5">
             <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Email Destino
+              {__("Email Destino")}
             </label>
             <input
               type="email"
               value={element.content.emailTo || ""}
               onChange={(e) => updateContent({ emailTo: e.target.value })}
               className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700"
-              placeholder="admin@misitio.com"
+              placeholder={__("admin@misitio.com")}
             />
           </div>
           <div className="space-y-1.5">
             <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              URL de Redirección
+              {__("URL de Redirección")}
             </label>
             <input
               type="url"
@@ -570,10 +571,10 @@ export function ContentTab({
       {element.type === ElementType.WC_MINI_CART && (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Ajustes del Carrito Flotante (Mini-Cart)
+            {__("Ajustes del Carrito Flotante (Mini-Cart)")}
           </span>
           <SelectControl
-            label="Icono del Carrito"
+            label={__("Icono del Carrito")}
             value={element.content.cartIcon || "shopping-bag"}
             onChange={(v) => updateContent({ cartIcon: v as any })}
             options={[
@@ -583,7 +584,7 @@ export function ContentTab({
             ]}
           />
           <SelectControl
-            label="Posición del Panel Off-Canvas"
+            label={__("Posición del Panel Off-Canvas")}
             value={element.content.drawerPosition || "right"}
             onChange={(v) => updateContent({ drawerPosition: v as any })}
             options={[
@@ -592,7 +593,7 @@ export function ContentTab({
             ]}
           />
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-700">Mostrar Contador (Badge)</span>
+            <span className="text-xs font-medium text-slate-700">{__("Mostrar Contador (Badge)")}</span>
             <input
               type="checkbox"
               checked={element.content.showBadge !== false}
@@ -601,7 +602,7 @@ export function ContentTab({
             />
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-700">Mostrar Subtotal en Cabecera</span>
+            <span className="text-xs font-medium text-slate-700">{__("Mostrar Subtotal en Cabecera")}</span>
             <input
               type="checkbox"
               checked={element.content.showSubtotal !== false}
@@ -611,7 +612,7 @@ export function ContentTab({
           </div>
           <div className="space-y-1.5">
             <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Texto Botón "Ver Carrito"
+              {__("Texto Botón \"Ver Carrito\"")}
             </label>
             <input
               type="text"
@@ -622,7 +623,7 @@ export function ContentTab({
           </div>
           <div className="space-y-1.5">
             <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-              Texto Botón "Finalizar Compra"
+              {__("Texto Botón \"Finalizar Compra\"")}
             </label>
             <input
               type="text"
@@ -637,9 +638,9 @@ export function ContentTab({
       {element.type === ElementType.ADD_TO_CART && (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Botón Carrito
+            {__("Botón Carrito")}
           </span>
-          <label className="text-xs font-medium text-slate-700 block">ID del producto</label>
+          <label className="text-xs font-medium text-slate-700 block">{__("ID del producto")}</label>
           <input
             type="number"
             min={0}
@@ -648,20 +649,20 @@ export function ContentTab({
               const id = parseInt(e.target.value, 10);
               updateContent({ productId: Number.isFinite(id) && id > 0 ? id : undefined });
             }}
-            placeholder="Vacío = producto actual"
+            placeholder={__("Vacío = producto actual")}
             className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
-          <p className="text-[10px] text-slate-400">Déjalo vacío en plantillas de producto para usar el producto que se está viendo.</p>
+          <p className="text-[10px] text-slate-400">{__("Déjalo vacío en plantillas de producto para usar el producto que se está viendo.")}</p>
         </div>
       )}
 
       {element.type === ElementType.WC_MENU_CART && (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Carrito del Menú
+            {__("Carrito del Menú")}
           </span>
           <SelectControl
-            label="Icono"
+            label={__("Icono")}
             value={element.content.cartIcon || "shopping-cart"}
             onChange={(v) => updateContent({ cartIcon: v as any })}
             options={[
@@ -671,11 +672,11 @@ export function ContentTab({
             ]}
           />
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-700">Mostrar contador</span>
+            <span className="text-xs font-medium text-slate-700">{__("Mostrar contador")}</span>
             <input type="checkbox" checked={element.content.menuCartShowCount !== false} onChange={(e) => updateContent({ menuCartShowCount: e.target.checked })} className="accent-indigo-600 rounded cursor-pointer" />
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-700">Mostrar subtotal</span>
+            <span className="text-xs font-medium text-slate-700">{__("Mostrar subtotal")}</span>
             <input type="checkbox" checked={element.content.menuCartShowSubtotal !== false} onChange={(e) => updateContent({ menuCartShowSubtotal: e.target.checked })} className="accent-indigo-600 rounded cursor-pointer" />
           </div>
         </div>
@@ -684,10 +685,10 @@ export function ContentTab({
       {element.type === ElementType.WC_PRODUCT_CATEGORIES && (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Categorías de Producto
+            {__("Categorías de Producto")}
           </span>
           <SelectControl
-            label="Diseño"
+            label={__("Diseño")}
             value={element.content.categoriesLayout || "grid"}
             onChange={(v) => updateContent({ categoriesLayout: v as any })}
             options={[
@@ -697,7 +698,7 @@ export function ContentTab({
           />
           {element.content.categoriesLayout !== "list" && (
             <SelectControl
-              label="Columnas"
+              label={__("Columnas")}
               value={element.content.categoriesColumns || "3"}
               onChange={(v) => updateContent({ categoriesColumns: v as any })}
               options={[
@@ -708,7 +709,7 @@ export function ContentTab({
             />
           )}
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-700">Mostrar número de productos</span>
+            <span className="text-xs font-medium text-slate-700">{__("Mostrar número de productos")}</span>
             <input type="checkbox" checked={element.content.categoriesShowCount !== false} onChange={(e) => updateContent({ categoriesShowCount: e.target.checked })} className="accent-indigo-600 rounded cursor-pointer" />
           </div>
         </div>
@@ -717,10 +718,10 @@ export function ContentTab({
       {element.type === ElementType.WC_PURCHASE_SUMMARY && (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Resumen de Compra
+            {__("Resumen de Compra")}
           </span>
           <SelectControl
-            label="Contexto"
+            label={__("Contexto")}
             value={element.content.summaryContext || "auto"}
             onChange={(v) => updateContent({ summaryContext: v as any })}
             options={[
@@ -735,7 +736,7 @@ export function ContentTab({
       {element.type === ElementType.WC_PRODUCT_STOCK && (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-700">Mostrar cantidad disponible</span>
+            <span className="text-xs font-medium text-slate-700">{__("Mostrar cantidad disponible")}</span>
             <input type="checkbox" checked={element.content.stockShowQuantity !== false} onChange={(e) => updateContent({ stockShowQuantity: e.target.checked })} className="accent-indigo-600 rounded cursor-pointer" />
           </div>
         </div>
@@ -747,17 +748,17 @@ export function ContentTab({
       {element.type === ElementType.POPUP && (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Comportamiento del Popup
+            {__("Comportamiento del Popup")}
           </span>
           <p className="text-[10px] text-slate-500 leading-relaxed">
-            Configura cuando se abre (tiempo, scroll, intencion de salida) y con que frecuencia se muestra a cada visitante.
+            {__("Configura cuando se abre (tiempo, scroll, intencion de salida) y con que frecuencia se muestra a cada visitante.")}
           </p>
           <button
             type="button"
             onClick={() => onConfigurePopup?.()}
             className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 rounded-lg transition-colors cursor-pointer"
           >
-            Configurar disparadores
+            {__("Configurar disparadores")}
           </button>
         </div>
       )}

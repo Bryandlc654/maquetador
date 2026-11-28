@@ -41,7 +41,7 @@ function velocita_builder_check_authenticated_rate_limit( $action = 'builder_act
 	$current = (int) get_transient( $key );
 
 	if ( $current >= $max_requests ) {
-		wp_send_json_error( array( 'message' => 'Límite de solicitudes de edición excedido. Por favor espera un minuto.' ), 429 );
+		wp_send_json_error( array( 'message' => __( 'Límite de solicitudes de edición excedido. Por favor espera un minuto.', 'velocita-builder' ) ), 429 );
 	}
 
 	set_transient( $key, $current + 1, $period_seconds );

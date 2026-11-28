@@ -6,6 +6,7 @@ import { ContentTab } from "./ContentTab";
 import { StyleTab } from "./StyleTab";
 import { AdvancedTab } from "./AdvancedTab";
 import { InteractionsPanel } from "../inspector/InteractionsPanel";
+import { __ } from "../../i18n";
 
 export function InspectorPanel({
   element,
@@ -87,14 +88,14 @@ export function InspectorPanel({
             <button
               onClick={() => { if (!element.isLocked) onMoveElement(element.id, "up"); }}
               className="p-1 rounded hover:bg-slate-200 text-slate-500 cursor-pointer"
-              title="Mover arriba"
+              title={__("Mover arriba")}
             >
               <ArrowUp className="w-3 h-3" />
             </button>
             <button
               onClick={() => { if (!element.isLocked) onMoveElement(element.id, "down"); }}
               className="p-1 rounded hover:bg-slate-200 text-slate-500 cursor-pointer"
-              title="Mover abajo"
+              title={__("Mover abajo")}
             >
               <ArrowDown className="w-3 h-3" />
             </button>
@@ -111,14 +112,14 @@ export function InspectorPanel({
                 });
               }}
               className="p-1 rounded hover:bg-slate-200 text-slate-500 cursor-pointer"
-              title="Duplicar"
+              title={__("Duplicar")}
             >
               <Copy className="w-3 h-3" />
             </button>
             <button
               onClick={() => { if (!element.isLocked) onDeleteElement(element.id); }}
               className="p-1 rounded hover:bg-red-100 text-red-500 cursor-pointer"
-              title="Eliminar"
+              title={__("Eliminar")}
             >
               <Trash2 className="w-3 h-3" />
             </button>

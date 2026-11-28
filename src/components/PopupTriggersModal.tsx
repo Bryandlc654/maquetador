@@ -5,6 +5,7 @@ import {
   Maximize2, PanelRight, MoveUpRight, ArrowUp, ArrowDown as ArrowDownIcon, Eye, Repeat,
 } from 'lucide-react';
 import type { PopupTriggerConfig } from '../types';
+import { __ } from "../i18n";
 
 export type { PopupTriggerConfig };
 
@@ -162,8 +163,8 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-5 h-5 text-amber-400 fill-amber-400" />
             <div>
-              <h3 className="font-bold text-base">Popup Builder Avanzado</h3>
-              <p className="text-xs text-slate-400">Disparadores, targeting, posición y frecuencia</p>
+              <h3 className="font-bold text-base">{__("Popup Builder Avanzado")}</h3>
+              <p className="text-xs text-slate-400">{__("Disparadores, targeting, posición y frecuencia")}</p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="text-slate-400 hover:text-white p-1.5 rounded-lg transition-colors">
@@ -174,12 +175,12 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
         <div className="p-6 space-y-7 max-h-[76vh] overflow-y-auto">
           {isPopupPage === false && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
-              Estás configurando un popup desde una página normal. Para que el popup se inyecte en el frontend, abre un elemento de tipo <strong>Popup</strong> desde Páginas y edítalo allí.
+              Estás configurando un popup desde una página normal. Para que el popup se inyecte en el frontend, abre un elemento de tipo <strong>{__("Popup")}</strong> desde Páginas y edítalo allí.
             </div>
           )}
           {/* Trigger */}
           <section className="space-y-3">
-            <label className={labelClass}>¿Cuándo debe mostrarse?</label>
+            <label className={labelClass}>{__("¿Cuándo debe mostrarse?")}</label>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
               {triggerOptions.map((item) => {
                 const Icon = item.icon;
@@ -206,13 +207,13 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
               {config.triggerType === 'load' && (
                 <div>
-                  <label className={smallLabelClass}>Retardo tras carga (segundos)</label>
+                  <label className={smallLabelClass}>{__("Retardo tras carga (segundos)")}</label>
                   <input type="number" min={0} max={300} value={config.delaySeconds} onChange={(e) => update({ delaySeconds: Number(e.target.value) })} className={inputClass} />
                 </div>
               )}
               {config.triggerType === 'scroll' && (
                 <div>
-                  <label className={smallLabelClass}>Porcentaje de scroll (%)</label>
+                  <label className={smallLabelClass}>{__("Porcentaje de scroll (%)")}</label>
                   <div className="flex items-center gap-3">
                     <input type="range" min={5} max={100} step={5} value={config.scrollPercentage} onChange={(e) => update({ scrollPercentage: Number(e.target.value) })} className="flex-1 accent-amber-500" />
                     <span className="text-xs font-bold font-mono bg-white px-2 py-1 border rounded-md">{config.scrollPercentage}%</span>
@@ -221,19 +222,19 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
               )}
               {config.triggerType === 'click' && (
                 <div>
-                  <label className={smallLabelClass}>Selector CSS que abre el popup</label>
+                  <label className={smallLabelClass}>{__("Selector CSS que abre el popup")}</label>
                   <input type="text" value={config.clickSelector} onChange={(e) => update({ clickSelector: e.target.value })} className={`${inputClass} font-mono`} placeholder=".open-popup-btn, #cta-popup" />
                 </div>
               )}
               {config.triggerType === 'inactivity' && (
                 <div>
-                  <label className={smallLabelClass}>Segundos de inactividad</label>
+                  <label className={smallLabelClass}>{__("Segundos de inactividad")}</label>
                   <input type="number" min={5} max={600} value={config.inactivitySeconds} onChange={(e) => update({ inactivitySeconds: Number(e.target.value) })} className={inputClass} />
                 </div>
               )}
               {config.triggerType === 'exit' && (
                 <p className="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200">
-                  Se dispara cuando el cursor sale del viewport principal hacia las pestañas del navegador.
+                  {__("Se dispara cuando el cursor sale del viewport principal hacia las pestañas del navegador.")}
                 </p>
               )}
             </div>
@@ -241,7 +242,7 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
 
           {/* Position */}
           <section className="space-y-3">
-            <label className={labelClass}>Posición del popup</label>
+            <label className={labelClass}>{__("Posición del popup")}</label>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
               {positionOptions.map((item) => {
                 const Icon = item.icon;
@@ -265,33 +266,33 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
 
           {/* Targeting */}
           <section className="space-y-4">
-            <label className={labelClass}>Targeting</label>
+            <label className={labelClass}>{__("Targeting")}</label>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className={smallLabelClass}><Link2 className="w-3 h-3 inline mr-1" />URL</label>
+                <label className={smallLabelClass}><Link2 className="w-3 h-3 inline mr-1" />{__("URL")}</label>
                 <select value={config.urlRule} onChange={(e) => update({ urlRule: e.target.value as any })} className={inputClass}>
-                  <option value="all">Todas las URLs</option>
-                  <option value="contains">Contiene</option>
-                  <option value="exact">URL exacta</option>
-                  <option value="not_contains">No contiene</option>
+                  <option value="all">{__("Todas las URLs")}</option>
+                  <option value="contains">{__("Contiene")}</option>
+                  <option value="exact">{__("URL exacta")}</option>
+                  <option value="not_contains">{__("No contiene")}</option>
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label className={smallLabelClass}>Valor de URL (coma para varios)</label>
+                <label className={smallLabelClass}>{__("Valor de URL (coma para varios)")}</label>
                 <input
                   type="text"
                   value={config.urlValue}
                   onChange={(e) => update({ urlValue: e.target.value })}
                   className={`${inputClass} font-mono`}
-                  placeholder="/precios, /curso-wordpress"
+                  placeholder={__("/precios, /curso-wordpress")}
                   disabled={config.urlRule === 'all'}
                 />
               </div>
             </div>
 
             <div>
-              <label className={smallLabelClass}>Dispositivo</label>
+              <label className={smallLabelClass}>{__("Dispositivo")}</label>
               <div className="grid grid-cols-4 gap-2">
                 {deviceOptions.map((item) => {
                   const Icon = item.icon;
@@ -314,38 +315,38 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className={smallLabelClass}>Visitante</label>
+                <label className={smallLabelClass}>{__("Visitante")}</label>
                 <select value={config.visitorRule} onChange={(e) => update({ visitorRule: e.target.value as any })} className={inputClass}>
-                  <option value="all">Todos</option>
-                  <option value="logged_in">Solo logueados</option>
-                  <option value="logged_out">Solo no logueados</option>
+                  <option value="all">{__("Todos")}</option>
+                  <option value="logged_in">{__("Solo logueados")}</option>
+                  <option value="logged_out">{__("Solo no logueados")}</option>
                 </select>
               </div>
               <div>
-                <label className={smallLabelClass}>Referrer</label>
+                <label className={smallLabelClass}>{__("Referrer")}</label>
                 <select value={config.referrerRule} onChange={(e) => update({ referrerRule: e.target.value as any })} className={inputClass}>
-                  <option value="all">Cualquiera</option>
-                  <option value="contains">Contiene</option>
-                  <option value="not_contains">No contiene</option>
+                  <option value="all">{__("Cualquiera")}</option>
+                  <option value="contains">{__("Contiene")}</option>
+                  <option value="not_contains">{__("No contiene")}</option>
                 </select>
               </div>
               <div>
-                <label className={smallLabelClass}>Valor del referrer</label>
+                <label className={smallLabelClass}>{__("Valor del referrer")}</label>
                 <input type="text" value={config.referrerValue} onChange={(e) => update({ referrerValue: e.target.value })} className={`${inputClass} font-mono`} placeholder="google.com" disabled={config.referrerRule === 'all'} />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className={smallLabelClass}>UTM Source</label>
-                <input type="text" value={config.utmSource} onChange={(e) => update({ utmSource: e.target.value })} className={`${inputClass} font-mono`} placeholder="newsletter, facebook" />
+                <label className={smallLabelClass}>{__("UTM Source")}</label>
+                <input type="text" value={config.utmSource} onChange={(e) => update({ utmSource: e.target.value })} className={`${inputClass} font-mono`} placeholder={__("newsletter, facebook")} />
               </div>
               <div>
-                <label className={smallLabelClass}>UTM Medium</label>
-                <input type="text" value={config.utmMedium} onChange={(e) => update({ utmMedium: e.target.value })} className={`${inputClass} font-mono`} placeholder="email, cpc" />
+                <label className={smallLabelClass}>{__("UTM Medium")}</label>
+                <input type="text" value={config.utmMedium} onChange={(e) => update({ utmMedium: e.target.value })} className={`${inputClass} font-mono`} placeholder={__("email, cpc")} />
               </div>
               <div>
-                <label className={smallLabelClass}>UTM Campaign</label>
+                <label className={smallLabelClass}>{__("UTM Campaign")}</label>
                 <input type="text" value={config.utmCampaign} onChange={(e) => update({ utmCampaign: e.target.value })} className={`${inputClass} font-mono`} placeholder="black-friday" />
               </div>
             </div>
@@ -353,23 +354,23 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
 
           {/* Schedule */}
           <section className="space-y-3">
-            <label className={labelClass}><Calendar className="w-4 h-4 inline mr-1.5" />Programación por fechas</label>
+            <label className={labelClass}><Calendar className="w-4 h-4 inline mr-1.5" />{__("Programación por fechas")}</label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className={smallLabelClass}>Mostrar desde</label>
+                <label className={smallLabelClass}>{__("Mostrar desde")}</label>
                 <input type="datetime-local" value={config.startDate} onChange={(e) => update({ startDate: e.target.value })} className={inputClass} />
               </div>
               <div>
-                <label className={smallLabelClass}>Mostrar hasta</label>
+                <label className={smallLabelClass}>{__("Mostrar hasta")}</label>
                 <input type="datetime-local" value={config.endDate} onChange={(e) => update({ endDate: e.target.value })} className={inputClass} />
               </div>
             </div>
-            <p className="text-[10px] text-slate-500">Vacío significa sin límite. Se evaluó en la zona horaria del sitio.</p>
+            <p className="text-[10px] text-slate-500">{__("Vacío significa sin límite. Se evaluó en la zona horaria del sitio.")}</p>
           </section>
 
           {/* Frequency */}
           <section className="space-y-3">
-            <label className={labelClass}><Cookie className="w-4 h-4 inline mr-1.5" />Frecuencia avanzada</label>
+            <label className={labelClass}><Cookie className="w-4 h-4 inline mr-1.5" />{__("Frecuencia avanzada")}</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
                 { id: 'always', label: 'Siempre' },
@@ -392,39 +393,39 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
             {config.frequency === 'days' && (
               <div className="flex items-center gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
                 <Repeat className="w-3.5 h-3.5 text-amber-500" />
-                <label className="text-xs font-semibold text-slate-700">Re-mostrar cada</label>
+                <label className="text-xs font-semibold text-slate-700">{__("Re-mostrar cada")}</label>
                 <input type="number" min={1} max={365} value={config.cookieDays} onChange={(e) => update({ cookieDays: Number(e.target.value) })} className="w-20 px-2 py-1 bg-white border border-slate-300 rounded-md text-xs font-bold text-center" />
-                <span className="text-xs text-slate-500">días</span>
+                <span className="text-xs text-slate-500">{__("días")}</span>
               </div>
             )}
             {config.frequency === 'impressions' && (
               <div className="flex items-center gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
                 <Eye className="w-3.5 h-3.5 text-amber-500" />
-                <label className="text-xs font-semibold text-slate-700">Máximo</label>
+                <label className="text-xs font-semibold text-slate-700">{__("Máximo")}</label>
                 <input type="number" min={1} max={100} value={config.maxImpressions} onChange={(e) => update({ maxImpressions: Number(e.target.value) })} className="w-20 px-2 py-1 bg-white border border-slate-300 rounded-md text-xs font-bold text-center" />
-                <span className="text-xs text-slate-500">impresiones por sesión</span>
+                <span className="text-xs text-slate-500">{__("impresiones por sesión")}</span>
               </div>
             )}
           </section>
 
           {/* Behavior */}
           <section className="space-y-3">
-            <label className={labelClass}>Comportamiento</label>
+            <label className={labelClass}>{__("Comportamiento")}</label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className={smallLabelClass}>Animación</label>
+                <label className={smallLabelClass}>{__("Animación")}</label>
                 <select value={config.animation} onChange={(e) => update({ animation: e.target.value as any })} className={inputClass}>
-                  <option value="fade">Fade</option>
-                  <option value="slideUp">Slide up</option>
-                  <option value="slideDown">Slide down</option>
-                  <option value="slideLeft">Slide left</option>
-                  <option value="slideRight">Slide right</option>
-                  <option value="zoom">Zoom</option>
-                  <option value="none">Sin animación</option>
+                  <option value="fade">{__("Fade")}</option>
+                  <option value="slideUp">{__("Slide up")}</option>
+                  <option value="slideDown">{__("Slide down")}</option>
+                  <option value="slideLeft">{__("Slide left")}</option>
+                  <option value="slideRight">{__("Slide right")}</option>
+                  <option value="zoom">{__("Zoom")}</option>
+                  <option value="none">{__("Sin animación")}</option>
                 </select>
               </div>
               <div>
-                <label className={smallLabelClass}>Auto-cerrar (segundos)</label>
+                <label className={smallLabelClass}>{__("Auto-cerrar (segundos)")}</label>
                 <input type="number" min={0} max={600} value={config.autoCloseSeconds} onChange={(e) => update({ autoCloseSeconds: Number(e.target.value) })} className={inputClass} />
               </div>
               <div className="flex flex-col justify-end gap-2 pb-1">
@@ -448,11 +449,11 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
         <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
           <span className="text-[11px] text-slate-400 flex items-center gap-1">
             <Shield className="w-3.5 h-3.5 text-emerald-500" />
-            Targeting evaluado en servidor y navegador
+            {__("Targeting evaluado en servidor y navegador")}
           </span>
           <div className="flex gap-2">
             <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition-colors">
-              Cancelar
+              {__("Cancelar")}
             </button>
             <button
               type="button"

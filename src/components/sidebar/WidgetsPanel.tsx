@@ -5,6 +5,7 @@ import { useGlobalsStore } from "../../store/globalsStore";
 import { ComponentRegistry } from "../../core/registry/ComponentRegistry";
 import { ChevronDown, ChevronRight, Clock, Layers, LayoutTemplate, Pencil, Plus, Search, X } from "lucide-react";
 import { IconMap } from "./shared";
+import { __ } from "../../i18n";
 
 export function WidgetsPanel({
   onAddElement,
@@ -142,7 +143,7 @@ export function WidgetsPanel({
             onKeyDown={(event) => {
               if (event.key === "Escape") setQuery("");
             }}
-            placeholder="Buscar bloque o widget..."
+            placeholder={__("Buscar bloque o widget...")}
             className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
           {query && (
@@ -150,7 +151,7 @@ export function WidgetsPanel({
               type="button"
               onClick={() => setQuery("")}
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
-              title="Limpiar búsqueda"
+              title={__("Limpiar búsqueda")}
             >
               <X className="h-3 w-3" />
             </button>
@@ -168,7 +169,7 @@ export function WidgetsPanel({
               onClick={onOpenInspector}
               className="shrink-0 rounded bg-indigo-600 px-2 py-0.5 text-[9px] font-semibold text-white hover:bg-indigo-700"
             >
-              Editar
+              {__("Editar")}
             </button>
           </div>
         )}
@@ -179,7 +180,7 @@ export function WidgetsPanel({
           {components.length > 0 && (
             <div className="mb-3">
               <h3 className="mb-2 px-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Componentes
+                {__("Componentes")}
               </h3>
               <div className="space-y-1">
                 {components.map((component) => (
@@ -206,7 +207,7 @@ export function WidgetsPanel({
           {globals.length > 0 && (
             <div>
               <h3 className="mb-2 px-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Widgets globales
+                {__("Widgets globales")}
               </h3>
               <div className="space-y-1">
                 {globals.map((global) => (
@@ -240,14 +241,14 @@ export function WidgetsPanel({
           ) : (
             <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-6 text-center">
               <Search className="mx-auto mb-2 h-5 w-5 text-slate-300" />
-              <p className="text-[10px] font-semibold text-slate-600">Sin resultados</p>
-              <p className="mt-1 text-[9px] text-slate-400">Prueba con otro nombre o limpia la búsqueda.</p>
+              <p className="text-[10px] font-semibold text-slate-600">{__("Sin resultados")}</p>
+              <p className="mt-1 text-[9px] text-slate-400">{__("Prueba con otro nombre o limpia la búsqueda.")}</p>
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 className="mt-2 text-[9px] font-semibold text-indigo-600 hover:text-indigo-800"
               >
-                Limpiar búsqueda
+                {__("Limpiar búsqueda")}
               </button>
             </div>
           )
@@ -266,7 +267,7 @@ export function WidgetsPanel({
             <div className="flex items-center space-x-2">
               <LayoutTemplate className="w-4 h-4 text-indigo-500" />
               <span className="text-[11px] font-bold text-slate-700">
-                Plantillas
+                {__("Plantillas")}
               </span>
             </div>
             {showTemplates ? (

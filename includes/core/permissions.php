@@ -202,8 +202,8 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 function velocita_builder_roles_menu() {
 	add_submenu_page(
 		'velocita-builder',
-		'Roles y permisos',
-		'Roles y permisos',
+		__( 'Roles y permisos', 'velocita-builder' ),
+		__( 'Roles y permisos', 'velocita-builder' ),
 		'manage_options',
 		'velocita-roles',
 		'velocita_builder_render_roles_page'

@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowDown, ArrowUp, BarChart3, ChevronDown, ChevronRight, Code, Copy, CreditCard, ExternalLink, Hash, Image as ImageIcon, Layers, LayoutGrid, LayoutTemplate, Link2, List, Menu as MenuIcon, Palette, Plus, ShoppingBag, ShoppingCart, SlidersHorizontal, Sparkles, Star, Tag, Trash2, Type, Wand2, Zap } from "lucide-react";
 import { ElementType, PageElement } from "../../types";
 import { useWpMedia } from "../../hooks/useWpMedia";
+import { __ } from "../../i18n";
 
 // Map de strings a componentes para los iconos del registry
 export const IconMap: Record<string, React.ElementType> = {
@@ -193,14 +194,14 @@ export function ImageUploadSection({ element, updateContent }: any) {
   return (
     <>
       <div className="space-y-1.5">
-        <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Imagen</label>
+        <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">{__("Imagen")}</label>
         <div className="flex space-x-1">
-          <input type="text" value={element.content.url || ""} onChange={(e) => updateContent({ url: e.target.value })} className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="URL o subir archivo..." />
-          <button onClick={openMedia} className="px-3 bg-indigo-500 text-white text-xs font-medium rounded-lg hover:bg-indigo-600 cursor-pointer whitespace-nowrap">Subir</button>
+          <input type="text" value={element.content.url || ""} onChange={(e) => updateContent({ url: e.target.value })} className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder={__("URL o subir archivo...")} />
+          <button onClick={openMedia} className="px-3 bg-indigo-500 text-white text-xs font-medium rounded-lg hover:bg-indigo-600 cursor-pointer whitespace-nowrap">{__("Subir")}</button>
         </div>
         {element.content.url && <div className="mt-2 rounded-lg overflow-hidden border border-slate-200"><img src={element.content.url} alt="" className="w-full h-32 object-cover" /></div>}
       </div>
-      <div className="space-y-1.5"><label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Alt</label><input type="text" value={element.content.alt || ""} onChange={(e) => updateContent({ alt: e.target.value })} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="Descripcion" /></div>
+      <div className="space-y-1.5"><label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">{__("Alt")}</label><input type="text" value={element.content.alt || ""} onChange={(e) => updateContent({ alt: e.target.value })} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder={__("Descripcion")} /></div>
     </>
   );
 }

@@ -19,6 +19,7 @@ import {
   resolveTemplateElements,
   useTemplatesStore,
 } from "../store/templatesStore";
+import { __ } from "../i18n";
 
 export { useSavedTemplates } from "../hooks/useSavedTemplates";
 
@@ -231,9 +232,9 @@ export function SavedTemplatesPanel({
               <FolderOpen className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">Biblioteca de plantillas</h2>
+              <h2 className="text-sm font-bold text-slate-800">{__("Biblioteca de plantillas")}</h2>
               <p className="text-[10px] text-slate-500">
-                Páginas, secciones y elementos. Inserta una copia o una plantilla enlazada.
+                {__("Páginas, secciones y elementos. Inserta una copia o una plantilla enlazada.")}
               </p>
             </div>
           </div>
@@ -264,31 +265,31 @@ export function SavedTemplatesPanel({
         <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_1fr]">
           <div className="flex flex-col border-r border-slate-100">
             <div className="space-y-2 border-b border-slate-100 p-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Guardar como plantilla</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{__("Guardar como plantilla")}</div>
               <div className="grid grid-cols-2 gap-1.5">
                 <div>
-                  <label className={LABEL_CLASS}>Tipo</label>
+                  <label className={LABEL_CLASS}>{__("Tipo")}</label>
                   <select value={saveKind} onChange={(event) => setSaveKind(event.target.value as TemplateKind)} className={FIELD_CLASS}>
-                    <option value="section">Sección</option>
-                    <option value="element">Elemento</option>
-                    <option value="page">Página completa</option>
+                    <option value="section">{__("Sección")}</option>
+                    <option value="element">{__("Elemento")}</option>
+                    <option value="page">{__("Página completa")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Categoría</label>
-                  <input value={category} onChange={(event) => setCategory(event.target.value)} className={FIELD_CLASS} placeholder="Hero, CTA..." />
+                  <label className={LABEL_CLASS}>{__("Categoría")}</label>
+                  <input value={category} onChange={(event) => setCategory(event.target.value)} className={FIELD_CLASS} placeholder={__("Hero, CTA...")} />
                 </div>
               </div>
               <div>
-                <label className={LABEL_CLASS}>Nombre</label>
-                <input value={name} onChange={(event) => setName(event.target.value)} className={FIELD_CLASS} placeholder="Nombre de la plantilla" />
+                <label className={LABEL_CLASS}>{__("Nombre")}</label>
+                <input value={name} onChange={(event) => setName(event.target.value)} className={FIELD_CLASS} placeholder={__("Nombre de la plantilla")} />
               </div>
               <div>
-                <label className={LABEL_CLASS}>Etiquetas (coma)</label>
-                <input value={tags} onChange={(event) => setTags(event.target.value)} className={FIELD_CLASS} placeholder="hero, oscuro, landing" />
+                <label className={LABEL_CLASS}>{__("Etiquetas (coma)")}</label>
+                <input value={tags} onChange={(event) => setTags(event.target.value)} className={FIELD_CLASS} placeholder={__("hero, oscuro, landing")} />
               </div>
               <div>
-                <label className={LABEL_CLASS}>Descripción</label>
+                <label className={LABEL_CLASS}>{__("Descripción")}</label>
                 <textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={2} className={`${FIELD_CLASS} resize-none`} />
               </div>
               <p className="text-[9px] text-slate-400">
@@ -310,17 +311,17 @@ export function SavedTemplatesPanel({
             <div className="space-y-1.5 p-3">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />
-                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar..." className={`${FIELD_CLASS} pl-7`} />
+                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={__("Buscar...")} className={`${FIELD_CLASS} pl-7`} />
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 <select value={kindFilter} onChange={(event) => setKindFilter(event.target.value as typeof kindFilter)} className={FIELD_CLASS}>
-                  <option value="all">Todos los tipos</option>
-                  <option value="page">Páginas</option>
-                  <option value="section">Secciones</option>
-                  <option value="element">Elementos</option>
+                  <option value="all">{__("Todos los tipos")}</option>
+                  <option value="page">{__("Páginas")}</option>
+                  <option value="section">{__("Secciones")}</option>
+                  <option value="element">{__("Elementos")}</option>
                 </select>
                 <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className={FIELD_CLASS}>
-                  <option value="all">Todas</option>
+                  <option value="all">{__("Todas")}</option>
                   {categories.map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
               </div>
@@ -332,7 +333,7 @@ export function SavedTemplatesPanel({
             {filtered.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center py-16 text-center text-[11px] text-slate-400">
                 <Layers className="mb-2 h-8 w-8 text-slate-300" />
-                No hay plantillas con estos filtros.
+                {__("No hay plantillas con estos filtros.")}
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -350,7 +351,7 @@ export function SavedTemplatesPanel({
                             {template.category ? ` · ${template.category}` : ""}
                           </div>
                         </div>
-                        <button type="button" onClick={() => setPreview(template)} className="rounded p-1 text-slate-400 hover:text-indigo-600" title="Vista previa">
+                        <button type="button" onClick={() => setPreview(template)} className="rounded p-1 text-slate-400 hover:text-indigo-600" title={__("Vista previa")}>
                           <Eye className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -379,15 +380,15 @@ export function SavedTemplatesPanel({
                             onClose();
                           }}
                           className="flex items-center gap-1 rounded-lg border border-indigo-200 px-2 py-1 text-[9px] font-semibold text-indigo-700 hover:bg-indigo-50"
-                          title="Insertar plantilla enlazada"
+                          title={__("Insertar plantilla enlazada")}
                         >
                           <Link2 className="h-3 w-3" /> Enlazar
                         </button>
-                        <button type="button" onClick={() => onEditTemplate?.(template.id)} className="rounded-lg border border-slate-200 p-1 text-slate-500 hover:border-indigo-300 hover:text-indigo-600" title="Editar original">
+                        <button type="button" onClick={() => onEditTemplate?.(template.id)} className="rounded-lg border border-slate-200 p-1 text-slate-500 hover:border-indigo-300 hover:text-indigo-600" title={__("Editar original")}>
                           <Pencil className="h-3 w-3" />
                         </button>
                         {canExport && (
-                          <button type="button" onClick={() => handleExportTemplate(template)} className="rounded-lg border border-slate-200 p-1 text-slate-500 hover:border-indigo-300 hover:text-indigo-600" title="Exportar JSON">
+                          <button type="button" onClick={() => handleExportTemplate(template)} className="rounded-lg border border-slate-200 p-1 text-slate-500 hover:border-indigo-300 hover:text-indigo-600" title={__("Exportar JSON")}>
                             <Download className="h-3 w-3" />
                           </button>
                         )}
@@ -397,7 +398,7 @@ export function SavedTemplatesPanel({
                             if (window.confirm(`Eliminar la plantilla "${template.name}"?`)) void deleteTemplate(template.id);
                           }}
                           className="rounded-lg border border-slate-200 p-1 text-slate-400 hover:border-red-200 hover:text-red-500"
-                          title="Eliminar"
+                          title={__("Eliminar")}
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -414,12 +415,12 @@ export function SavedTemplatesPanel({
           <div className="flex items-center gap-1">
             {onExportKit && (
               <button type="button" onClick={onExportKit} className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800">
-                Exportar kit completo
+                {__("Exportar kit completo")}
               </button>
             )}
             {onImportKit && (
               <label className="cursor-pointer text-[10px] font-semibold text-slate-500 hover:text-slate-700">
-                Importar kit
+                {__("Importar kit")}
                 <input
                   type="file"
                   accept="application/json,.json"
@@ -434,7 +435,7 @@ export function SavedTemplatesPanel({
             )}
           </div>
           <button type="button" onClick={onClose} className="rounded-lg bg-slate-900 px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">
-            Listo
+            {__("Listo")}
           </button>
         </div>
       </div>
@@ -464,7 +465,7 @@ export function SavedTemplatesPanel({
                 }}
                 className="rounded-lg bg-indigo-600 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-indigo-700"
               >
-                Insertar copia
+                {__("Insertar copia")}
               </button>
               <button
                 type="button"
@@ -475,7 +476,7 @@ export function SavedTemplatesPanel({
                 }}
                 className="rounded-lg border border-indigo-200 px-3 py-1.5 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-50"
               >
-                Insertar enlazada
+                {__("Insertar enlazada")}
               </button>
             </div>
           </div>

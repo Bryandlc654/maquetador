@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { Page, PageStatus } from "../types";
+import { __ } from "../i18n";
 
 interface PageManagerModalProps {
   isOpen: boolean;
@@ -182,7 +183,7 @@ export function PageManagerModal({
               <Files className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">Paginas</h2>
+              <h2 className="text-sm font-bold text-slate-800">{__("Paginas")}</h2>
               <p className="text-[10px] text-slate-500">
                 {pages.length} elementos editables
               </p>
@@ -194,12 +195,12 @@ export function PageManagerModal({
               className="flex items-center space-x-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-indigo-700"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>Nueva pagina</span>
+              <span>{__("Nueva pagina")}</span>
             </button>
             <button
               onClick={onClose}
               className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
-              title="Cerrar"
+              title={__("Cerrar")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -209,13 +210,13 @@ export function PageManagerModal({
         {showCreate && (
           <form onSubmit={handleCreate} className="border-b border-slate-100 bg-indigo-50/40 p-4">
             <div className="mb-2 flex items-center gap-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Crear</span>
+              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">{__("Crear")}</span>
               <button
                 type="button"
                 onClick={() => setCreateType("page")}
                 className={`rounded-md px-2.5 py-1 text-[10px] font-semibold ${createType === "page" ? "bg-slate-900 text-white" : "bg-white text-slate-500 border border-slate-200"}`}
               >
-                Página
+                {__("Página")}
               </button>
               <button
                 type="button"
@@ -228,7 +229,7 @@ export function PageManagerModal({
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1.2fr_1.2fr_140px]">
               <div className="space-y-1">
                 <label className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-                  Titulo
+                  {__("Titulo")}
                 </label>
                 <input
                   value={title}
@@ -236,13 +237,13 @@ export function PageManagerModal({
                     setTitle(e.target.value);
                     if (!slug) setSlug(slugify(e.target.value));
                   }}
-                  placeholder="Nueva pagina"
+                  placeholder={__("Nueva pagina")}
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
               <div className="space-y-1">
                 <label className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-                  Slug
+                  {__("Slug")}
                 </label>
                 <input
                   value={slug}
@@ -253,21 +254,21 @@ export function PageManagerModal({
               </div>
               <div className="space-y-1">
                 <label className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-                  Estado
+                  {__("Estado")}
                 </label>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as PageStatus)}
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 >
-                  <option value="draft">Borrador</option>
-                  <option value="publish">Publicada</option>
+                  <option value="draft">{__("Borrador")}</option>
+                  <option value="publish">{__("Publicada")}</option>
                 </select>
               </div>
             </div>
             <div className="mt-3 flex items-center justify-between">
               <span className="text-[10px] text-slate-500">
-                La pagina se crea en el editor. Pulsa Publicar/Actualizar para guardarla en WordPress.
+                {__("La pagina se crea en el editor. Pulsa Publicar/Actualizar para guardarla en WordPress.")}
               </span>
               <div className="flex items-center space-x-2">
                 <button
@@ -275,7 +276,7 @@ export function PageManagerModal({
                   onClick={() => setShowCreate(false)}
                   className="rounded-lg px-3 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-200"
                 >
-                  Cancelar
+                  {__("Cancelar")}
                 </button>
                 <button
                   type="submit"
@@ -296,7 +297,7 @@ export function PageManagerModal({
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar por titulo o slug..."
+                placeholder={__("Buscar por titulo o slug...")}
                 className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
@@ -333,7 +334,7 @@ export function PageManagerModal({
         <div className="flex-1 overflow-y-auto p-2">
           {filtered.length === 0 ? (
             <div className="p-8 text-center text-xs text-slate-400">
-              No hay resultados para este filtro.
+              {__("No hay resultados para este filtro.")}
             </div>
           ) : (
             filtered.map((page) => {
@@ -363,7 +364,7 @@ export function PageManagerModal({
                       </span>
                       {active && (
                         <span className="shrink-0 rounded bg-indigo-600 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-white">
-                          Activa
+                          {__("Activa")}
                         </span>
                       )}
                     </div>
@@ -387,7 +388,7 @@ export function PageManagerModal({
                       }}
                       disabled={busy}
                       className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-40"
-                      title="Duplicar pagina"
+                      title={__("Duplicar pagina")}
                     >
                       <Copy className="h-3.5 w-3.5" />
                     </button>
@@ -412,7 +413,7 @@ export function PageManagerModal({
         <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2 text-[10px] text-slate-400">
           <span>{filtered.length} de {pages.length} elementos</span>
           <button onClick={onClose} className="rounded px-3 py-1 font-semibold text-slate-600 hover:bg-slate-200">
-            Cerrar
+            {__("Cerrar")}
           </button>
         </div>
       </div>

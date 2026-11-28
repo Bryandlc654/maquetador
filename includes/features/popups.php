@@ -496,7 +496,7 @@ function velocita_builder_ajax_save_popup_triggers() {
 	$config  = isset( $_POST['config'] ) ? wp_unslash( $_POST['config'] ) : '{}';
 
 	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para configurar los disparadores del popup.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para configurar los disparadores del popup.', 'velocita-builder' ) ) );
 	}
 
 	$decoded = json_decode( $config, true );
@@ -512,7 +512,7 @@ function velocita_builder_ajax_save_popup_triggers() {
 	update_post_meta( $post_id, '_velocita_popup_animation', $clean['animation'] );
 
 	velocita_builder_log_audit( 'save_popup_triggers', $post_id );
-	wp_send_json_success( array( 'message' => 'Disparadores guardados correctamente.', 'config' => $clean ) );
+	wp_send_json_success( array( 'message' => __( 'Disparadores guardados correctamente.', 'velocita-builder' ), 'config' => $clean ) );
 }
 
 add_action( 'wp_ajax_velocita_save_popup_triggers', 'velocita_builder_ajax_save_popup_triggers' );

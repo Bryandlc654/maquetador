@@ -26,6 +26,7 @@ import { useClassesStore } from "../store/classesStore";
 import { BOX_SHADOWS, SPACING_PRESETS } from "../utils/styleBuilder";
 import ColorPicker from "./inspector/ColorPicker";
 import FontSelector from "./inspector/FontSelector";
+import { __ } from "../i18n";
 
 const RADIUS_PRESETS = ["0px", "0.125rem", "0.25rem", "0.375rem", "0.5rem", "0.75rem", "1rem", "9999px"];
 
@@ -154,7 +155,7 @@ export function VariablesManagerModal({
     if (variable.type === "color") {
       return (
         <ColorPicker
-          label="Valor"
+          label={__("Valor")}
           value={variable.value}
           onChange={(value) => updateVariable(variable.id, { value })}
         />
@@ -163,7 +164,7 @@ export function VariablesManagerModal({
     if (variable.type === "font") {
       return (
         <FontSelector
-          label="Valor"
+          label={__("Valor")}
           value={variable.value}
           onChange={(value) => updateVariable(variable.id, { value })}
         />
@@ -180,7 +181,7 @@ export function VariablesManagerModal({
     return (
       <div className="space-y-1.5">
         <label className="block text-[9px] font-bold uppercase tracking-wider text-slate-400">
-          Valor
+          {__("Valor")}
         </label>
         <input
           value={variable.value}
@@ -221,10 +222,10 @@ export function VariablesManagerModal({
       return (
         <div className="space-y-1">
           <div className="text-lg font-bold text-slate-800" style={{ fontFamily: ref }}>
-            Titulo de ejemplo
+            {__("Titulo de ejemplo")}
           </div>
           <div className="text-xs text-slate-500" style={{ fontFamily: ref }}>
-            Texto de ejemplo con la variable tipografica.
+            {__("Texto de ejemplo con la variable tipografica.")}
           </div>
         </div>
       );
@@ -262,9 +263,9 @@ export function VariablesManagerModal({
               <Braces className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">Variables globales</h2>
+              <h2 className="text-sm font-bold text-slate-800">{__("Variables globales")}</h2>
               <p className="text-[10px] text-slate-500">
-                Tokens <code>--vb-*</code> en un unico <code>:root</code>, usables en estilos y clases
+                Tokens <code>--vb-*</code> en un unico <code>:root</code>{__(", usables en estilos y clases")}
               </p>
             </div>
           </div>
@@ -289,13 +290,13 @@ export function VariablesManagerModal({
               className="flex items-center space-x-1 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Guardar</span>
+              <span>{__("Guardar")}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
-              title="Cerrar"
+              title={__("Cerrar")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -304,7 +305,7 @@ export function VariablesManagerModal({
 
         {!canEdit && (
           <div className="border-b border-amber-200 bg-amber-50 px-5 py-2 text-[10px] text-amber-800">
-            Solo los usuarios con permiso de edicion de tema pueden guardar variables globales.
+            {__("Solo los usuarios con permiso de edicion de tema pueden guardar variables globales.")}
           </div>
         )}
 
@@ -317,7 +318,7 @@ export function VariablesManagerModal({
                 onKeyDown={(event) => {
                   if (event.key === "Enter") handleCreate();
                 }}
-                placeholder="Nombre de la variable"
+                placeholder={__("Nombre de la variable")}
                 className={fieldClass}
               />
               <div className="flex items-center gap-1">
@@ -334,7 +335,7 @@ export function VariablesManagerModal({
                   type="button"
                   onClick={handleCreate}
                   className="rounded-lg bg-indigo-600 p-1.5 text-white hover:bg-indigo-700"
-                  title="Crear variable"
+                  title={__("Crear variable")}
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -344,7 +345,7 @@ export function VariablesManagerModal({
             <div className="flex-1 overflow-y-auto p-2">
               {variables.length === 0 && (
                 <div className="p-4 text-center text-[10px] text-slate-400">
-                  Aun no hay variables. Crea una para usarla en estilos y clases.
+                  {__("Aun no hay variables. Crea una para usarla en estilos y clases.")}
                 </div>
               )}
               {variables.map((variable, index) => {
@@ -385,7 +386,7 @@ export function VariablesManagerModal({
                         onClick={() => moveVariable(variable.id, "up")}
                         disabled={index === 0}
                         className="rounded p-0.5 text-slate-400 hover:bg-white hover:text-indigo-600 disabled:opacity-30"
-                        title="Subir"
+                        title={__("Subir")}
                       >
                         <ArrowUp className="h-3 w-3" />
                       </button>
@@ -394,7 +395,7 @@ export function VariablesManagerModal({
                         onClick={() => moveVariable(variable.id, "down")}
                         disabled={index === variables.length - 1}
                         className="rounded p-0.5 text-slate-400 hover:bg-white hover:text-indigo-600 disabled:opacity-30"
-                        title="Bajar"
+                        title={__("Bajar")}
                       >
                         <ArrowDown className="h-3 w-3" />
                       </button>
@@ -405,7 +406,7 @@ export function VariablesManagerModal({
                           if (copy) setSelectedId(copy.id);
                         }}
                         className="rounded p-0.5 text-slate-400 hover:bg-white hover:text-indigo-600"
-                        title="Duplicar"
+                        title={__("Duplicar")}
                       >
                         <Copy className="h-3 w-3" />
                       </button>
@@ -419,7 +420,7 @@ export function VariablesManagerModal({
                           if (window.confirm(warning)) deleteVariable(variable.id);
                         }}
                         className="rounded p-0.5 text-slate-400 hover:bg-red-50 hover:text-red-500"
-                        title="Eliminar"
+                        title={__("Eliminar")}
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -461,14 +462,14 @@ export function VariablesManagerModal({
           <div className="min-w-0 flex-1 overflow-y-auto p-4">
             {!selected ? (
               <div className="flex h-full items-center justify-center text-center text-[11px] text-slate-400">
-                Selecciona o crea una variable para editarla.
+                {__("Selecciona o crea una variable para editarla.")}
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
                   <div>
                     <label className="mb-1 block text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                      Nombre
+                      {__("Nombre")}
                     </label>
                     <input
                       value={selected.name}
@@ -478,7 +479,7 @@ export function VariablesManagerModal({
                   </div>
                   <div>
                     <label className="mb-1 block text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                      Tipo
+                      {__("Tipo")}
                     </label>
                     <select
                       value={selected.type}
@@ -499,7 +500,7 @@ export function VariablesManagerModal({
 
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <div className="mb-2 text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                    Vista previa
+                    {__("Vista previa")}
                   </div>
                   {renderPreview(selected)}
                 </div>
@@ -523,7 +524,7 @@ export function VariablesManagerModal({
             onClick={onClose}
             className="rounded-lg bg-slate-900 px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800"
           >
-            Listo
+            {__("Listo")}
           </button>
         </div>
       </div>

@@ -8,6 +8,7 @@ import {
   useVariablesStore,
   type VariableType,
 } from "../../store/variablesStore";
+import { __ } from "../../i18n";
 
 interface Props {
   onChange: (patch: Partial<ElementStyle>) => void;
@@ -50,7 +51,7 @@ export default function VariableApplier({ onChange, onManage, label }: Props) {
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1">
             <Braces className="h-3 w-3 text-indigo-500" />
-            Sin variables globales
+            {__("Sin variables globales")}
           </span>
           {onManage && (
             <button
@@ -58,7 +59,7 @@ export default function VariableApplier({ onChange, onManage, label }: Props) {
               onClick={onManage}
               className="font-semibold text-indigo-600 hover:text-indigo-800"
             >
-              Crear
+              {__("Crear")}
             </button>
           )}
         </div>
@@ -78,10 +79,10 @@ export default function VariableApplier({ onChange, onManage, label }: Props) {
             type="button"
             onClick={onManage}
             className="flex items-center gap-0.5 text-[9px] font-semibold text-indigo-600 hover:text-indigo-800"
-            title="Administrar variables"
+            title={__("Administrar variables")}
           >
             <Settings2 className="h-2.5 w-2.5" />
-            Administrar
+            {__("Administrar")}
           </button>
         )}
       </div>
@@ -91,7 +92,7 @@ export default function VariableApplier({ onChange, onManage, label }: Props) {
           onChange={(e) => setVariableId(e.target.value)}
           className={fieldClass}
         >
-          <option value="">Variable...</option>
+          <option value="">{__("Variable...")}</option>
           {VARIABLE_TYPES.map((type) => {
             const group = variables.filter((variable) => variable.type === type.id);
             if (!group.length) return null;
@@ -112,7 +113,7 @@ export default function VariableApplier({ onChange, onManage, label }: Props) {
           disabled={!selected}
           className={fieldClass}
         >
-          {properties.length === 0 && <option value="">Propiedad...</option>}
+          {properties.length === 0 && <option value="">{__("Propiedad...")}</option>}
           {properties.map((item) => (
             <option key={String(item.key)} value={String(item.key)}>
               {item.label}
@@ -124,9 +125,9 @@ export default function VariableApplier({ onChange, onManage, label }: Props) {
           onClick={apply}
           disabled={!selected || !property}
           className="rounded-lg bg-indigo-600 px-2 py-1.5 text-[10px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
-          title="Aplicar variable"
+          title={__("Aplicar variable")}
         >
-          Aplicar
+          {__("Aplicar")}
         </button>
       </div>
       {selected && (

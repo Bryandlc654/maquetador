@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Default breakpoints
 function velocita_get_breakpoints() {
 	$default = array(
-		array( 'name' => 'tablet', 'label' => 'Tablet', 'width' => 768, 'icon' => 'tablet' ),
-		array( 'name' => 'mobile', 'label' => 'Movil', 'width' => 480, 'icon' => 'mobile' ),
+		array( 'name' => 'tablet', 'label' => __( 'Tablet', 'velocita-builder' ), 'width' => 768, 'icon' => 'tablet' ),
+		array( 'name' => 'mobile', 'label' => __( 'Movil', 'velocita-builder' ), 'width' => 480, 'icon' => 'mobile' ),
 	);
 	$stored = get_option( 'velocita_breakpoints', '' );
 	if ( ! empty( $stored ) ) {
@@ -25,7 +25,7 @@ function velocita_get_breakpoints() {
 
 // Settings page: Velocita > Breakpoints
 function velocita_breakpoints_settings_page() {
-	add_submenu_page( 'velocita-builder', 'Breakpoints', 'Breakpoints', 'manage_options', 'velocita-breakpoints', 'velocita_render_breakpoints_page' );
+	add_submenu_page( 'velocita-builder', __( 'Breakpoints', 'velocita-builder' ), __( 'Breakpoints', 'velocita-builder' ), 'manage_options', 'velocita-breakpoints', 'velocita_render_breakpoints_page' );
 }
 
 add_action( 'admin_menu', 'velocita_breakpoints_settings_page', 30 );

@@ -33,7 +33,7 @@ function velocita_builder_admin_bar_revisions( $wp_admin_bar ) {
 		'id'    => 'velocita-revisions',
 		'title' => 'Historial (' . count( $revisions ) . ' revisiones)',
 		'href'  => admin_url( 'revision.php?revision=' . array_key_first( $revisions ) ),
-		'meta'  => array( 'title' => 'Ver historial de cambios de Velocita' ),
+		'meta'  => array( 'title' => __( 'Ver historial de cambios de Velocita', 'velocita-builder' ) ),
 	) );
 }
 
@@ -136,7 +136,7 @@ function velocita_builder_ajax_get_revisions() {
 	$post_id = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
 
 	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para ver el historial de revisiones.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para ver el historial de revisiones.', 'velocita-builder' ) ) );
 	}
 
 	$revisions_posts = wp_get_post_revisions( $post_id, array( 'posts_per_page' => 20 ) );
@@ -153,7 +153,7 @@ function velocita_builder_ajax_get_revisions() {
 
 		$revisions[] = array(
 			'id'            => $rev->ID,
-			'date'          => sprintf( '%s (%s)', human_time_diff( strtotime( $rev->post_date ), current_time( 'timestamp' ) ) . ' ' . __( 'atrás', 'velocita' ), get_date_from_gmt( $rev->post_date_gmt, 'j F Y H:i' ) ),
+			'date'          => sprintf( '%s (%s)', human_time_diff( strtotime( $rev->post_date ), current_time( 'timestamp' ) ) . ' ' . __( 'atrás', 'velocita-builder' ), get_date_from_gmt( $rev->post_date_gmt, 'j F Y H:i' ) ),
 			'author'        => $author ? $author->display_name : 'Sistema',
 			'elementsCount' => is_array( $elements_array ) ? count( $elements_array ) : 0,
 			'elements'      => is_array( $elements_array ) ? $elements_array : array(),
@@ -172,29 +172,29 @@ function velocita_builder_ajax_restore_revision() {
 	$revision_id = isset( $_POST['revision_id'] ) ? intval( $_POST['revision_id'] ) : 0;
 
 	if ( $post_id <= 0 || $revision_id <= 0 || ! current_user_can( 'edit_post', $post_id ) || ! velocita_builder_user_can( 'import', $post_id ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para restaurar esta revisión.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para restaurar esta revisión.', 'velocita-builder' ) ) );
 	}
 
 	$revision = wp_get_post_revision( $revision_id );
 	if ( ! $revision || intval( $revision->post_parent ) !== $post_id ) {
-		wp_send_json_error( array( 'message' => 'La revisión no pertenece a esta página.' ) );
+		wp_send_json_error( array( 'message' => __( 'La revisión no pertenece a esta página.', 'velocita-builder' ) ) );
 	}
 
 	$elements_json = get_metadata( 'post', $revision_id, '_velocita_elements_json', true );
 	if ( empty( $elements_json ) ) {
-		wp_send_json_error( array( 'message' => 'Esta revisión no contiene datos del builder.' ) );
+		wp_send_json_error( array( 'message' => __( 'Esta revisión no contiene datos del builder.', 'velocita-builder' ) ) );
 	}
 
 	$decoded = velocita_builder_decode_json_value( $elements_json );
 	if ( empty( $decoded ) ) {
-		wp_send_json_error( array( 'message' => 'Los datos de esta revisión están dañados.' ) );
+		wp_send_json_error( array( 'message' => __( 'Los datos de esta revisión están dañados.', 'velocita-builder' ) ) );
 	}
 	update_post_meta( $post_id, '_velocita_elements_json', wp_slash( wp_json_encode( $decoded ) ) );
 	velocita_builder_save_css_file( $post_id, $decoded );
 	velocita_builder_save_revision( $post_id );
 
 	velocita_builder_log_audit( 'restore_revision', $post_id, 'Revision #' . $revision_id );
-	wp_send_json_success( array( 'message' => 'Revisión restaurada con éxito.', 'elements' => $decoded ) );
+	wp_send_json_success( array( 'message' => __( 'Revisión restaurada con éxito.', 'velocita-builder' ), 'elements' => $decoded ) );
 }
 
 add_action( 'wp_ajax_velocita_restore_revision', 'velocita_builder_ajax_restore_revision' );

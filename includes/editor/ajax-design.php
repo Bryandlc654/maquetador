@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // AJAX: Regenerate all cached CSS files
 function velocita_builder_ajax_regenerate_css() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
-	if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error( array( 'message' => 'Permisos insuficientes.' ) ); }
+	if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'velocita-builder' ) ) ); }
 	$upload_dir = wp_upload_dir();
 	$css_dir = $upload_dir['basedir'] . '/velocita/css';
 	$count = 0;
@@ -41,13 +41,13 @@ function velocita_builder_ajax_save_design_system() {
 	velocita_builder_check_authenticated_rate_limit( 'save_design_system', 30, 60 );
 
 	if ( ! velocita_builder_user_can( 'design' ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para guardar el diseno global.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para guardar el diseno global.', 'velocita-builder' ) ) );
 	}
 
 	$raw = isset( $_POST['design_system'] ) ? wp_unslash( $_POST['design_system'] ) : '{}';
 	$decoded = json_decode( $raw, true );
 	if ( ! is_array( $decoded ) ) {
-		wp_send_json_error( array( 'message' => 'El diseno global no es valido.' ) );
+		wp_send_json_error( array( 'message' => __( 'El diseno global no es valido.', 'velocita-builder' ) ) );
 	}
 
 	$current = velocita_builder_get_design_system();
@@ -100,7 +100,7 @@ function velocita_builder_ajax_save_design_system() {
 
 	velocita_builder_log_audit( 'save_design_system', 0, 'Design System' );
 	wp_send_json_success( array(
-		'message' => 'Diseno global guardado correctamente.',
+		'message' => __( 'Diseno global guardado correctamente.', 'velocita-builder' ),
 		'design_system' => $clean,
 	) );
 }
@@ -136,26 +136,26 @@ function velocita_builder_font_signature_ok( $path, $ext ) {
 function velocita_builder_ajax_upload_font() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 	if ( ! velocita_builder_user_can( 'design' ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para subir fuentes.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para subir fuentes.', 'velocita-builder' ) ) );
 	}
 	if ( empty( $_FILES['file']['tmp_name'] ) || empty( $_FILES['file']['name'] ) ) {
-		wp_send_json_error( array( 'message' => 'No se recibió ningún archivo de fuente.' ) );
+		wp_send_json_error( array( 'message' => __( 'No se recibió ningún archivo de fuente.', 'velocita-builder' ) ) );
 	}
 
 	$file = $_FILES['file'];
 	if ( ! empty( $file['error'] ) ) {
-		wp_send_json_error( array( 'message' => 'Error al subir el archivo de fuente.' ) );
+		wp_send_json_error( array( 'message' => __( 'Error al subir el archivo de fuente.', 'velocita-builder' ) ) );
 	}
 	if ( (int) $file['size'] > 6 * 1024 * 1024 ) {
-		wp_send_json_error( array( 'message' => 'La fuente supera el límite de 6 MB.' ) );
+		wp_send_json_error( array( 'message' => __( 'La fuente supera el límite de 6 MB.', 'velocita-builder' ) ) );
 	}
 
 	$ext = strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) );
 	if ( ! in_array( $ext, array( 'woff2', 'woff', 'ttf', 'otf' ), true ) ) {
-		wp_send_json_error( array( 'message' => 'Formato no permitido. Usa woff2, woff, ttf u otf.' ) );
+		wp_send_json_error( array( 'message' => __( 'Formato no permitido. Usa woff2, woff, ttf u otf.', 'velocita-builder' ) ) );
 	}
 	if ( ! velocita_builder_font_signature_ok( $file['tmp_name'], $ext ) ) {
-		wp_send_json_error( array( 'message' => 'El archivo no parece una fuente válida.' ) );
+		wp_send_json_error( array( 'message' => __( 'El archivo no parece una fuente válida.', 'velocita-builder' ) ) );
 	}
 
 	$family = sanitize_text_field( wp_unslash( $_POST['family'] ?? '' ) );
@@ -164,7 +164,7 @@ function velocita_builder_ajax_upload_font() {
 	$style  = ( wp_unslash( $_POST['style'] ?? 'normal' ) === 'italic' ) ? 'italic' : 'normal';
 	$family = preg_replace( '/[^a-zA-Z0-9 _-]/', '', $family );
 	if ( '' === $family ) {
-		wp_send_json_error( array( 'message' => 'Indica un nombre de familia válido.' ) );
+		wp_send_json_error( array( 'message' => __( 'Indica un nombre de familia válido.', 'velocita-builder' ) ) );
 	}
 	if ( ! preg_match( '/^(normal|bold|[1-9]00)$/', $weight ) ) {
 		$weight = '400';
@@ -182,7 +182,7 @@ function velocita_builder_ajax_upload_font() {
 		$moved = @copy( $file['tmp_name'], $target );
 	}
 	if ( ! $moved ) {
-		wp_send_json_error( array( 'message' => 'No se pudo guardar la fuente en uploads.' ) );
+		wp_send_json_error( array( 'message' => __( 'No se pudo guardar la fuente en uploads.', 'velocita-builder' ) ) );
 	}
 
 	$url = trailingslashit( $upload['url'] ) . $filename;
@@ -231,7 +231,7 @@ function velocita_builder_ajax_upload_font() {
 	update_option( 'velocita_design_system', wp_json_encode( $design, JSON_UNESCAPED_UNICODE ), false );
 
 	wp_send_json_success( array(
-		'message' => 'Fuente subida correctamente.',
+		'message' => __( 'Fuente subida correctamente.', 'velocita-builder' ),
 		'design'  => $design,
 		'face'    => $face,
 		'fontId'  => $font_id,
@@ -244,7 +244,7 @@ add_action( 'wp_ajax_velocita_upload_font', 'velocita_builder_ajax_upload_font' 
 function velocita_builder_ajax_delete_custom_font() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 	if ( ! velocita_builder_user_can( 'design' ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'velocita-builder' ) ) );
 	}
 	$font_id = sanitize_key( wp_unslash( $_POST['font_id'] ?? '' ) );
 	$design = velocita_builder_get_design_system();
@@ -262,7 +262,7 @@ function velocita_builder_ajax_delete_custom_font() {
 	}
 	$design = velocita_builder_sanitize_design_system( $design, $design );
 	update_option( 'velocita_design_system', wp_json_encode( $design, JSON_UNESCAPED_UNICODE ), false );
-	wp_send_json_success( array( 'message' => 'Fuente eliminada.', 'design' => $design ) );
+	wp_send_json_success( array( 'message' => __( 'Fuente eliminada.', 'velocita-builder' ), 'design' => $design ) );
 }
 
 add_action( 'wp_ajax_velocita_delete_custom_font', 'velocita_builder_ajax_delete_custom_font' );
@@ -270,25 +270,25 @@ add_action( 'wp_ajax_velocita_delete_custom_font', 'velocita_builder_ajax_delete
 function velocita_builder_ajax_upload_icon() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 	if ( ! velocita_builder_user_can( 'design' ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para subir iconos.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para subir iconos.', 'velocita-builder' ) ) );
 	}
 	if ( empty( $_FILES['file']['tmp_name'] ) || empty( $_FILES['file']['name'] ) ) {
-		wp_send_json_error( array( 'message' => 'No se recibió ningún SVG.' ) );
+		wp_send_json_error( array( 'message' => __( 'No se recibió ningún SVG.', 'velocita-builder' ) ) );
 	}
 	$ext = strtolower( pathinfo( $_FILES['file']['name'], PATHINFO_EXTENSION ) );
 	if ( 'svg' !== $ext ) {
-		wp_send_json_error( array( 'message' => 'El icono debe ser un archivo .svg.' ) );
+		wp_send_json_error( array( 'message' => __( 'El icono debe ser un archivo .svg.', 'velocita-builder' ) ) );
 	}
 	if ( (int) $_FILES['file']['size'] > 512 * 1024 ) {
-		wp_send_json_error( array( 'message' => 'El SVG supera el límite de 512 KB.' ) );
+		wp_send_json_error( array( 'message' => __( 'El SVG supera el límite de 512 KB.', 'velocita-builder' ) ) );
 	}
 	$raw = @file_get_contents( $_FILES['file']['tmp_name'] );
 	if ( ! $raw || stripos( $raw, '<svg' ) === false ) {
-		wp_send_json_error( array( 'message' => 'El archivo no contiene un SVG válido.' ) );
+		wp_send_json_error( array( 'message' => __( 'El archivo no contiene un SVG válido.', 'velocita-builder' ) ) );
 	}
 	$svg = velocita_builder_sanitize_svg( $raw );
 	if ( '' === $svg ) {
-		wp_send_json_error( array( 'message' => 'El SVG no contiene elementos permitidos.' ) );
+		wp_send_json_error( array( 'message' => __( 'El SVG no contiene elementos permitidos.', 'velocita-builder' ) ) );
 	}
 	$name = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );
 	$name = $name !== '' ? $name : pathinfo( $_FILES['file']['name'], PATHINFO_FILENAME );
@@ -303,7 +303,7 @@ function velocita_builder_ajax_upload_icon() {
 	$filename = wp_unique_filename( $upload['dir'], $filename );
 	$target = trailingslashit( $upload['dir'] ) . $filename;
 	if ( false === @file_put_contents( $target, $svg ) ) {
-		wp_send_json_error( array( 'message' => 'No se pudo guardar el SVG.' ) );
+		wp_send_json_error( array( 'message' => __( 'No se pudo guardar el SVG.', 'velocita-builder' ) ) );
 	}
 	$url = trailingslashit( $upload['url'] ) . $filename;
 
@@ -317,7 +317,7 @@ function velocita_builder_ajax_upload_icon() {
 	update_option( 'velocita_design_system', wp_json_encode( $design, JSON_UNESCAPED_UNICODE ), false );
 
 	wp_send_json_success( array(
-		'message' => 'Icono subido correctamente.',
+		'message' => __( 'Icono subido correctamente.', 'velocita-builder' ),
 		'design'  => $design,
 		'icon'    => array( 'id' => $icon_id, 'name' => $name, 'url' => $url, 'svg' => $svg ),
 	) );
@@ -328,7 +328,7 @@ add_action( 'wp_ajax_velocita_upload_icon', 'velocita_builder_ajax_upload_icon' 
 function velocita_builder_ajax_delete_custom_icon() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 	if ( ! velocita_builder_user_can( 'design' ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'velocita-builder' ) ) );
 	}
 	$icon_id = sanitize_key( wp_unslash( $_POST['icon_id'] ?? '' ) );
 	$design = velocita_builder_get_design_system();
@@ -337,7 +337,7 @@ function velocita_builder_ajax_delete_custom_icon() {
 	} ) );
 	$design = velocita_builder_sanitize_design_system( $design, $design );
 	update_option( 'velocita_design_system', wp_json_encode( $design, JSON_UNESCAPED_UNICODE ), false );
-	wp_send_json_success( array( 'message' => 'Icono eliminado.', 'design' => $design ) );
+	wp_send_json_success( array( 'message' => __( 'Icono eliminado.', 'velocita-builder' ), 'design' => $design ) );
 }
 
 add_action( 'wp_ajax_velocita_delete_custom_icon', 'velocita_builder_ajax_delete_custom_icon' );
@@ -347,13 +347,13 @@ function velocita_builder_ajax_save_global_classes() {
 	velocita_builder_check_authenticated_rate_limit( 'save_global_classes', 40, 60 );
 
 	if ( ! velocita_builder_user_can( 'design' ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para guardar clases globales.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para guardar clases globales.', 'velocita-builder' ) ) );
 	}
 
 	$raw = isset( $_POST['global_classes'] ) ? wp_unslash( $_POST['global_classes'] ) : '[]';
 	$decoded = json_decode( $raw, true );
 	if ( ! is_array( $decoded ) ) {
-		wp_send_json_error( array( 'message' => 'La lista de clases no es valida.' ) );
+		wp_send_json_error( array( 'message' => __( 'La lista de clases no es valida.', 'velocita-builder' ) ) );
 	}
 
 	$clean = velocita_builder_sanitize_global_classes( $decoded );
@@ -378,13 +378,13 @@ function velocita_builder_ajax_save_variables() {
 	velocita_builder_check_authenticated_rate_limit( 'save_variables', 40, 60 );
 
 	if ( ! velocita_builder_user_can( 'design' ) ) {
-		wp_send_json_error( array( 'message' => 'Permisos insuficientes para guardar variables globales.' ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para guardar variables globales.', 'velocita-builder' ) ) );
 	}
 
 	$raw = isset( $_POST['variables'] ) ? wp_unslash( $_POST['variables'] ) : '[]';
 	$decoded = json_decode( $raw, true );
 	if ( ! is_array( $decoded ) ) {
-		wp_send_json_error( array( 'message' => 'La lista de variables no es valida.' ) );
+		wp_send_json_error( array( 'message' => __( 'La lista de variables no es valida.', 'velocita-builder' ) ) );
 	}
 
 	$clean = velocita_builder_sanitize_variables( $decoded );

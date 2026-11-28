@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Page } from "../types";
 import { useWpMedia } from "../hooks/useWpMedia";
+import { __ } from "../i18n";
 
 interface PageSettingsModalProps {
   isOpen: boolean;
@@ -113,14 +114,14 @@ export function PageSettingsModal({
               <FileText className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">Ajustes de pagina</h2>
-              <p className="text-[10px] text-slate-500">Titulo, URL, estado y presentacion</p>
+              <h2 className="text-sm font-bold text-slate-800">{__("Ajustes de pagina")}</h2>
+              <p className="text-[10px] text-slate-500">{__("Titulo, URL, estado y presentacion")}</p>
             </div>
           </div>
           <button
             onClick={onClose}
             className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
-            title="Cerrar"
+            title={__("Cerrar")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -130,35 +131,35 @@ export function PageSettingsModal({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Titulo
+                {__("Titulo")}
               </label>
               <input
                 value={title}
                 onChange={(e) => commitTitle(e.target.value)}
-                placeholder="Titulo de la pagina"
+                placeholder={__("Titulo de la pagina")}
                 className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
             <div className="space-y-1.5">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Estado
+                {__("Estado")}
               </label>
               <select
                 value={page.status || "draft"}
                 onChange={(e) => onChange({ status: e.target.value as Page["status"] })}
                 className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               >
-                <option value="draft">Borrador</option>
-                <option value="publish">Publicada</option>
-                <option value="private">Privada</option>
-                <option value="pending">Pendiente</option>
+                <option value="draft">{__("Borrador")}</option>
+                <option value="publish">{__("Publicada")}</option>
+                <option value="private">{__("Privada")}</option>
+                <option value="pending">{__("Pendiente")}</option>
               </select>
             </div>
           </div>
 
           <div className="space-y-1.5">
             <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Slug / URL
+              {__("Slug / URL")}
             </label>
             <div className="flex items-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 focus-within:ring-1 focus-within:ring-indigo-500">
               <span className="flex items-center border-r border-slate-200 px-3 py-2 text-[11px] text-slate-400">
@@ -173,13 +174,13 @@ export function PageSettingsModal({
               />
             </div>
             <p className="text-[10px] text-slate-400">
-              Se guarda al publicar. Si cambias el slug de una pagina publicada, su URL cambia.
+              {__("Se guarda al publicar. Si cambias el slug de una pagina publicada, su URL cambia.")}
             </p>
           </div>
 
           <div className="space-y-2">
             <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Layout
+              {__("Layout")}
             </label>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {LAYOUTS.map((layout) => {
@@ -214,9 +215,9 @@ export function PageSettingsModal({
                 className="mt-0.5 rounded accent-indigo-600"
               />
               <span>
-                <span className="block text-xs font-semibold text-slate-700">Ocultar titulo del tema</span>
+                <span className="block text-xs font-semibold text-slate-700">{__("Ocultar titulo del tema")}</span>
                 <span className="block text-[10px] text-slate-500">
-                  No afecta a los encabezados que anadas dentro del builder.
+                  {__("No afecta a los encabezados que anadas dentro del builder.")}
                 </span>
               </span>
             </label>
@@ -224,7 +225,7 @@ export function PageSettingsModal({
 
           <div className="space-y-3 rounded-xl border border-slate-200 p-3">
             <div>
-              <h3 className="text-[11px] font-bold text-slate-800">Código de esta página</h3>
+              <h3 className="text-[11px] font-bold text-slate-800">{__("Código de esta página")}</h3>
               <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
                 Se aplica solo a esta página en el frontend. Solo los usuarios con permiso
                 para editar esta página pueden guardarlo. No incluyas las etiquetas
@@ -235,7 +236,7 @@ export function PageSettingsModal({
 
             <div className="space-y-1.5">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                CSS de la página
+                {__("CSS de la página")}
               </label>
               <textarea
                 value={page.customCss || ""}
@@ -282,7 +283,7 @@ export function PageSettingsModal({
 
           <div className="space-y-1.5">
             <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Plantilla de pagina
+              {__("Plantilla de pagina")}
             </label>
             <select
               value={page.pageTemplate || "default"}
@@ -305,7 +306,7 @@ export function PageSettingsModal({
 
           <div className="space-y-2">
             <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Imagen destacada
+              {__("Imagen destacada")}
             </label>
             {page.featuredImageUrl ? (
               <div className="flex items-center space-x-3 rounded-xl border border-slate-200 bg-slate-50 p-2">
@@ -318,14 +319,14 @@ export function PageSettingsModal({
                   <div className="truncate text-[10px] text-slate-500">{page.featuredImageUrl}</div>
                   <div className="mt-1 flex items-center space-x-1 text-[10px] text-emerald-600">
                     <Check className="h-3 w-3" />
-                    <span>Imagen asignada</span>
+                    <span>{__("Imagen asignada")}</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => onChange({ featuredImageId: 0, featuredImageUrl: "" })}
                   className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500"
-                  title="Quitar imagen"
+                  title={__("Quitar imagen")}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -338,7 +339,7 @@ export function PageSettingsModal({
               >
                 <ImageIcon className="h-4 w-4" />
                 <Upload className="h-3.5 w-3.5" />
-                <span>Seleccionar imagen destacada</span>
+                <span>{__("Seleccionar imagen destacada")}</span>
               </button>
             )}
             {page.featuredImageUrl && (
@@ -347,7 +348,7 @@ export function PageSettingsModal({
                 onClick={openMedia}
                 className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-700"
               >
-                Cambiar imagen
+                {__("Cambiar imagen")}
               </button>
             )}
           </div>
@@ -355,13 +356,13 @@ export function PageSettingsModal({
 
         <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-3">
           <span className="text-[10px] text-slate-400">
-            Los cambios se persisten al pulsar Publicar / Actualizar.
+            {__("Los cambios se persisten al pulsar Publicar / Actualizar.")}
           </span>
           <button
             onClick={onClose}
             className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
           >
-            Aplicar
+            {__("Aplicar")}
           </button>
         </div>
       </div>

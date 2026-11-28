@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 function velocita_builder_site_settings_menu() {
 	add_submenu_page(
 		'velocita-builder',
-		'Ajustes del sitio',
-		'Ajustes del sitio',
+		__( 'Ajustes del sitio', 'velocita-builder' ),
+		__( 'Ajustes del sitio', 'velocita-builder' ),
 		'manage_options',
 		'velocita-site-settings',
 		'velocita_builder_render_site_settings_page'

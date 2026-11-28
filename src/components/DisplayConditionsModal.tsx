@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Layers, Plus, Trash2, Check, X, Shield, Eye } from 'lucide-react';
+import { __ } from "../i18n";
 
 interface DisplayConditionRule {
   id: string;
@@ -177,8 +178,8 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
           <div className="flex items-center gap-2.5">
             <Layers className="w-5 h-5 text-indigo-400" />
             <div>
-              <h3 className="font-bold text-base">Condiciones de Visualización</h3>
-              <p className="text-xs text-slate-400">Theme Builder — Velocita Builder</p>
+              <h3 className="font-bold text-base">{__("Condiciones de Visualización")}</h3>
+              <p className="text-xs text-slate-400">{__("Theme Builder — Velocita Builder")}</p>
             </div>
           </div>
           <button
@@ -195,7 +196,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
           {/* Template Type Selector */}
           <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-              Tipo de Plantilla (Theme Builder)
+              {__("Tipo de Plantilla (Theme Builder)")}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {[
@@ -233,7 +234,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
                 <Eye className="w-4 h-4 text-indigo-500" />
-                Reglas de Inclusión y Exclusión
+                {__("Reglas de Inclusión y Exclusión")}
               </label>
               <button
                 type="button"
@@ -241,7 +242,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
                 className="px-2.5 py-1 text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-semibold rounded-md flex items-center gap-1 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Añadir Regla
+                {__("Añadir Regla")}
               </button>
             </div>
 
@@ -268,8 +269,8 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
                           : 'bg-rose-50 text-rose-700 border-rose-300'
                       }`}
                     >
-                      <option value="include">Incluir</option>
-                      <option value="exclude">Excluir</option>
+                      <option value="include">{__("Incluir")}</option>
+                      <option value="exclude">{__("Excluir")}</option>
                     </select>
 
                     {/* Rule target */}
@@ -296,7 +297,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
                       type="button"
                       onClick={() => handleRemoveCondition(cond.id)}
                       className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                      title="Eliminar regla"
+                      title={__("Eliminar regla")}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -317,7 +318,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
         <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
           <span className="text-[11px] text-slate-400 flex items-center gap-1">
             <Shield className="w-3.5 h-3.5 text-emerald-500" />
-            0 KB JS visitante — Evaluación ultra-rápida PHP SSR
+            {__("0 KB JS visitante — Evaluación ultra-rápida PHP SSR")}
           </span>
           <div className="flex gap-2">
             <button
@@ -325,7 +326,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition-colors"
             >
-              Cancelar
+              {__("Cancelar")}
             </button>
             <button
               type="button"

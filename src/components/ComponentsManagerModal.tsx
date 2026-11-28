@@ -14,6 +14,7 @@ import {
   useComponentsStore,
 } from "../store/componentsStore";
 import { useGlobalsStore } from "../store/globalsStore";
+import { __ } from "../i18n";
 
 function countInstances(elements: PageElement[], componentId: string): number {
   let total = 0;
@@ -85,9 +86,9 @@ export function ComponentsManagerModal({
               <Boxes className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">Componentes y widgets globales</h2>
+              <h2 className="text-sm font-bold text-slate-800">{__("Componentes y widgets globales")}</h2>
               <p className="text-[10px] text-slate-500">
-                Instancias sincronizadas con overrides por instancia
+                {__("Instancias sincronizadas con overrides por instancia")}
               </p>
             </div>
           </div>
@@ -95,7 +96,7 @@ export function ComponentsManagerModal({
             type="button"
             onClick={onClose}
             className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
-            title="Cerrar"
+            title={__("Cerrar")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -127,7 +128,7 @@ export function ComponentsManagerModal({
             <div className="space-y-4">
               <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3">
                 <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-indigo-700">
-                  Crear componente desde seleccion
+                  {__("Crear componente desde seleccion")}
                 </div>
                 <p className="mb-2 text-[10px] text-indigo-900/70">
                   {selection.length
@@ -138,7 +139,7 @@ export function ComponentsManagerModal({
                   <input
                     value={name}
                     onChange={(event) => setName(event.target.value)}
-                    placeholder="Nombre del componente"
+                    placeholder={__("Nombre del componente")}
                     className="min-w-0 flex-1 rounded-lg border border-indigo-200 bg-white px-2 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                   <button
@@ -155,7 +156,7 @@ export function ComponentsManagerModal({
 
               {components.length === 0 && (
                 <div className="py-8 text-center text-[11px] text-slate-400">
-                  Aun no hay componentes. Selecciona elementos y crea el primero.
+                  {__("Aun no hay componentes. Selecciona elementos y crea el primero.")}
                 </div>
               )}
 
@@ -186,7 +187,7 @@ export function ComponentsManagerModal({
                           className="flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-indigo-700"
                         >
                           <Copy className="h-3 w-3" />
-                          Insertar
+                          {__("Insertar")}
                         </button>
                         <button
                           type="button"
@@ -195,7 +196,7 @@ export function ComponentsManagerModal({
                             onClose();
                           }}
                           className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:border-indigo-300 hover:text-indigo-600"
-                          title="Editar componente"
+                          title={__("Editar componente")}
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
@@ -207,7 +208,7 @@ export function ComponentsManagerModal({
                             }
                           }}
                           className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:border-red-200 hover:text-red-500"
-                          title="Eliminar componente"
+                          title={__("Eliminar componente")}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -223,7 +224,7 @@ export function ComponentsManagerModal({
             <div className="space-y-1">
               {globals.length === 0 && (
                 <div className="py-8 text-center text-[11px] text-slate-400">
-                  No hay widgets globales. Usa clic derecho → “Hacer widget global”.
+                  {__("No hay widgets globales. Usa clic derecho → “Hacer widget global”.")}
                 </div>
               )}
               {globals.map((global) => (
@@ -251,7 +252,7 @@ export function ComponentsManagerModal({
                     className="flex shrink-0 items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-100"
                   >
                     <Copy className="h-3 w-3" />
-                    Insertar
+                    {__("Insertar")}
                   </button>
                 </div>
               ))}
@@ -265,7 +266,7 @@ export function ComponentsManagerModal({
             onClick={onClose}
             className="rounded-lg bg-slate-900 px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800"
           >
-            Listo
+            {__("Listo")}
           </button>
         </div>
       </div>

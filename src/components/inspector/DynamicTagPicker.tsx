@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Zap, ChevronRight, X, Plus } from 'lucide-react';
+import { __ } from "../../i18n";
 
 interface DynamicTagPickerProps {
   onSelectTag: (tag: string) => void;
@@ -95,10 +96,10 @@ export const DynamicTagPicker: React.FC<DynamicTagPickerProps> = ({ onSelectTag 
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="p-1 text-amber-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors flex items-center gap-1 text-[11px] font-semibold"
-        title="Insertar etiqueta de datos dinámicos"
+        title={__("Insertar etiqueta de datos dinámicos")}
       >
         <Zap className="w-3.5 h-3.5 fill-amber-500" />
-        <span>Dinámico</span>
+        <span>{__("Dinámico")}</span>
       </button>
 
       {isOpen && (
@@ -111,7 +112,7 @@ export const DynamicTagPicker: React.FC<DynamicTagPickerProps> = ({ onSelectTag 
             <div className="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-amber-400 fill-amber-400" />
-                <h3 className="font-semibold text-sm">Selector de Datos Dinámicos</h3>
+                <h3 className="font-semibold text-sm">{__("Selector de Datos Dinámicos")}</h3>
               </div>
               <button
                 type="button"
@@ -127,12 +128,12 @@ export const DynamicTagPicker: React.FC<DynamicTagPickerProps> = ({ onSelectTag 
               {/* Custom Meta Field Form */}
               <form onSubmit={handleCustomSubmit} className="bg-slate-50 p-3 rounded-lg border border-slate-200">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Campo Personalizado / Meta Key (ACF, Metabox):
+                  {__("Campo Personalizado / Meta Key (ACF, Metabox):")}
                 </label>
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    placeholder="ej: mi_campo_personalizado"
+                    placeholder={__("ej: mi_campo_personalizado")}
                     value={customKey}
                     onChange={(e) => setCustomKey(e.target.value)}
                     className="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-md text-xs focus:ring-2 focus:ring-amber-500 focus:outline-hidden"
@@ -143,7 +144,7 @@ export const DynamicTagPicker: React.FC<DynamicTagPickerProps> = ({ onSelectTag 
                     className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white text-xs font-semibold rounded-md flex items-center gap-1 transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Insertar
+                    {__("Insertar")}
                   </button>
                 </div>
               </form>
@@ -190,7 +191,7 @@ export const DynamicTagPicker: React.FC<DynamicTagPickerProps> = ({ onSelectTag 
                 onClick={() => setIsOpen(false)}
                 className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800 font-medium"
               >
-                Cancelar
+                {__("Cancelar")}
               </button>
             </div>
           </div>

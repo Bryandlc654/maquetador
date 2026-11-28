@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { type FormField, type PageElement } from "../../types";
 import { buildInlineStyle } from "../../utils/styleBuilder";
+import { __ } from "../../i18n";
 
 const PREVIEW_FIELDS: FormField[] = [
   { id: "p1", type: "text", label: "Nombre", name: "nombre", placeholder: "Tu nombre", required: true, width: "50", step: 1 },
@@ -137,7 +138,7 @@ export function FormPreview({ element }: { element: PageElement }) {
           <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", marginTop: "14px" }}>
             {step > 0 && (
               <button type="button" onClick={() => setStep((value) => Math.max(0, value - 1))} style={{ padding: "9px 16px", background: "#e2e8f0", color: "#334155", border: "none", borderRadius: "8px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
-                Anterior
+                {__("Anterior")}
               </button>
             )}
             <button

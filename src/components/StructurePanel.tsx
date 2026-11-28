@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { Trash2, LayoutGrid, Type, Link2, Image as ImageIcon, BarChart3, List, Code, Video, Minus, MoveVertical, Box, Eye, EyeOff, Lock, Unlock, GripHorizontal, X, Search } from "lucide-react";
 import { ElementType, PageElement } from "../types";
+import { __ } from "../i18n";
 
 const ICONS: Record<string, React.ElementType> = {
   [ElementType.SECTION]: LayoutGrid, [ElementType.HEADING]: Type, [ElementType.PARAGRAPH]: Type,
@@ -128,9 +129,9 @@ function TreeItem({ element, depth, rootElements, selectedIds = [], query = "", 
       <div onClick={handleClick} className={`flex items-center space-x-2 px-3 py-1.5 text-xs rounded-lg cursor-pointer transition-colors select-none ${isSelected ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200" : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"}`} style={{ paddingLeft: `${12 + depth * 16}px` }}>
         <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${isSelected ? "bg-emerald-100" : "bg-slate-100 group-hover:bg-indigo-100"}`}><Icon className={`w-3 h-3 ${isSelected ? "text-emerald-600" : "text-slate-500 group-hover:text-indigo-600"}`} /></div>
         <span className="font-medium truncate flex-1">{elementDisplayName(element)}</span>
-        {element.isHidden && <span className="shrink-0 rounded bg-slate-200 px-1 text-[8px] font-bold uppercase text-slate-500">Oculto</span>}
+        {element.isHidden && <span className="shrink-0 rounded bg-slate-200 px-1 text-[8px] font-bold uppercase text-slate-500">{__("Oculto")}</span>}
         {element.isLocked && <Lock className="w-3 h-3 shrink-0 text-amber-500" />}
-        {isSelected && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" title="Seleccionado" />}
+        {isSelected && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" title={__("Seleccionado")} />}
         
         <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
           {onUpdateElement && (
@@ -188,7 +189,7 @@ export default function StructurePanel({ elements, onClose, onSelectElement, onD
         <div onMouseDown={handleMouseDown} className="flex items-center justify-between px-3 h-10 border-b border-slate-100 shrink-0 cursor-grab active:cursor-grabbing select-none">
           <div className="flex items-center space-x-2">
             <GripHorizontal className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-xs font-semibold text-slate-700">Estructura</span>
+            <span className="text-xs font-semibold text-slate-700">{__("Estructura")}</span>
             {selectedIds.length > 0 && (
               <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700">
                 {selectedIds.length} sel.
@@ -203,7 +204,7 @@ export default function StructurePanel({ elements, onClose, onSelectElement, onD
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar en la estructura..."
+              placeholder={__("Buscar en la estructura...")}
               className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-8 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
             {query && (
@@ -211,7 +212,7 @@ export default function StructurePanel({ elements, onClose, onSelectElement, onD
                 type="button"
                 onClick={() => setQuery("")}
                 className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
-                title="Limpiar búsqueda"
+                title={__("Limpiar búsqueda")}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -225,12 +226,12 @@ export default function StructurePanel({ elements, onClose, onSelectElement, onD
         </div>
         <div className="flex-1 overflow-y-auto py-2">
           {elements.length === 0 ? (
-            <div className="text-xs text-slate-400 text-center py-8">No hay elementos en la pagina</div>
+            <div className="text-xs text-slate-400 text-center py-8">{__("No hay elementos en la pagina")}</div>
           ) : normalizedQuery && matchCount === 0 ? (
             <div className="px-4 py-8 text-center">
               <Search className="mx-auto mb-2 h-5 w-5 text-slate-300" />
-              <p className="text-[11px] font-semibold text-slate-600">Sin coincidencias</p>
-              <p className="mt-1 text-[9px] text-slate-400">Prueba con otro texto o tipo de widget.</p>
+              <p className="text-[11px] font-semibold text-slate-600">{__("Sin coincidencias")}</p>
+              <p className="mt-1 text-[9px] text-slate-400">{__("Prueba con otro texto o tipo de widget.")}</p>
             </div>
           ) : (
             <div className="flex-1 overflow-auto p-2 space-y-0.5">

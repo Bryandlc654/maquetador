@@ -1,0 +1,4212 @@
+# Velocita Builder - plantilla de traducciones.
+# Generado con npm run i18n:pot. No editar a mano.
+msgid ""
+msgstr ""
+"Project-Id-Version: Velocita Builder 1.0.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: \n"
+"X-Domain: velocita-builder\n"
+"X-Source-Language: es\n"
+
+#: src/components/VariablesManagerModal.tsx:268
+msgid ", usables en estilos y clases"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:607
+msgid "¿Cómo usar en el maquetador?"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:183
+msgid "¿Cuándo debe mostrarse?"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:464
+msgid "¿Por qué Velocita es 10x más rápido que Elementor?"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:322
+msgid "'MiFuente', sans-serif"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:137
+msgid "«Archivo / búsqueda actual» reutiliza la categoría, etiqueta, autor o término de búsqueda de la página."
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:541
+msgid "(12 valoraciones de clientes)"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:288
+msgid "/precios, /curso-wordpress"
+msgstr ""
+
+#: includes/features/woocommerce.php:349
+#, php-format
+msgid "%s unidades disponibles"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:479
+msgid "~750 KB"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:497
+msgid "0 KB (Nativo HTML)"
+msgstr ""
+
+#: src/components/DisplayConditionsModal.tsx:321
+msgid "0 KB JS visitante — Evaluación ultra-rápida PHP SSR"
+msgstr ""
+
+#: src/components/widgets/ThemePreviews.tsx:171
+msgid "1 de enero de 2026"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:501
+msgid "1 query optimizada"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:487
+msgid "15-18 niveles"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:483
+msgid "18-25 queries"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:505
+msgid "3-4 niveles"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:976
+msgid "3D Tilt"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:110
+#, php-format
+msgid "97% de ahorro"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:399 src/components/inspector/SectionPanel.tsx:328 src/components/inspector/SectionPanel.tsx:427
+msgid "Abajo"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:119
+msgid "Abrir en"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:253
+msgid "Accesibilidad"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:271
+msgid "Acción"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:168
+msgid "Acciones"
+msgstr ""
+
+#: includes/design/design-system.php:17
+msgid "Acento"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:248
+msgid "ACF / Campo personalizado"
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:367
+msgid "Activa"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:815
+msgid "Activación"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:581
+msgid "Activar modo mantenimiento / próximamente"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:464
+msgid "Activar transiciones entre páginas"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:553
+msgid "admin@misitio.com"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:139
+msgid "Administra y edita tus páginas. Haz clic en \"Editar con Velocita\" para abrir el editor en vivo."
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:117
+msgid "Administrador de clases"
+msgstr ""
+
+#: src/components/inspector/VariableApplier.tsx:85 src/components/sidebar/AdvancedTab.tsx:415
+msgid "Administrar"
+msgstr ""
+
+#: src/components/inspector/VariableApplier.tsx:82
+msgid "Administrar variables"
+msgstr ""
+
+#: includes/features/woocommerce.php:343 includes/render/dynamic.php:56 includes/render/dynamic.php:150
+msgid "Agotado"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:465
+msgid "Agrega elementos dentro del carrusel desde el panel de estructura. Arrastra widgets aqui."
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:335 src/components/inspector/GlobalDesignPanel.tsx:381
+msgid "Agregar"
+msgstr ""
+
+#: src/components/Canvas.tsx:897
+msgid "Agregar seccion"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:272
+msgid "Ajustar Widget"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:223
+msgid "Ajustes de listado"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:117
+msgid "Ajustes de pagina"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:574
+msgid "Ajustes del Carrito Flotante (Mini-Cart)"
+msgstr ""
+
+#: includes/admin/site-settings.php:15 includes/admin/site-settings.php:16 src/components/Header.tsx:312 src/components/SiteSettingsPanel.tsx:184
+msgid "Ajustes del sitio"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:373
+msgid "Ajustes del Widget"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:222
+msgid "Aleatorio"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:172
+msgid "Alineacion"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:1031 src/components/sidebar/StyleTab.tsx:150
+msgid "Alineación"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:450
+msgid "Alineación del container"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:453
+msgid "Alinear como hijo"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:205 src/components/inspector/ContainerPanel.tsx:276 src/components/inspector/SectionPanel.tsx:233
+msgid "Alinear contenido"
+msgstr ""
+
+#: src/components/Canvas.tsx:623
+msgid "Alinear derecha"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:178 src/components/inspector/ContainerPanel.tsx:260 src/components/inspector/SectionPanel.tsx:159 src/components/inspector/SectionPanel.tsx:217
+msgid "Alinear ítems"
+msgstr ""
+
+#: src/components/Canvas.tsx:621
+msgid "Alinear izquierda"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:216 src/components/inspector/ContainerPanel.tsx:255 src/components/inspector/ContainerPanel.tsx:287 src/components/inspector/SectionPanel.tsx:212 src/components/inspector/SectionPanel.tsx:244
+msgid "Alrededor"
+msgstr ""
+
+#: src/components/sidebar/shared.tsx:204
+msgid "Alt"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:356
+msgid "Alto"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:445
+msgid "Altura"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:160 src/components/inspector/GlobalDesignPanel.tsx:423 src/components/inspector/GlobalDesignPanel.tsx:441
+msgid "Altura de linea"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:141 src/components/SiteSettingsPanel.tsx:297
+msgid "Altura de línea"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:151 src/components/inspector/SectionPanel.tsx:126 src/components/sidebar/StyleTab.tsx:381
+msgid "Altura mínima"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:412
+msgid "Ámbar Seguro"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:150
+msgid "Anade el primer campo para empezar."
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:457
+msgid "Anadir clase..."
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:88
+msgid "Analiza las métricas clave de velocidad de tu sitio web y solicita un análisis en profundidad asistido por IA."
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:221
+msgid "Analizando Código..."
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:259 src/components/inspector/ContainerPanel.tsx:125 src/components/inspector/FormBuilderPanel.tsx:203 src/components/inspector/SectionPanel.tsx:101 src/components/sidebar/StyleTab.tsx:351
+msgid "Ancho"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:81 src/components/inspector/ContainerPanel.tsx:136 src/components/inspector/SectionPanel.tsx:113
+msgid "Ancho completo"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:584
+msgid "Ancho de contenido"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:267
+msgid "Ancho de contenido global"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:144 src/components/inspector/SectionPanel.tsx:120 src/components/sidebar/StyleTab.tsx:362
+msgid "Ancho máximo"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:445
+msgid "Anima la entrada y la salida al navegar entre páginas del sitio. Se respeta la preferencia del usuario de movimiento reducido."
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:360 src/components/PopupTriggersModal.tsx:416 src/components/sidebar/AdvancedTab.tsx:770
+msgid "Animación"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:767
+msgid "Animación de entrada"
+msgstr ""
+
+#: src/components/widgets/FormPreview.tsx:141 src/components/widgets/ThemePreviews.tsx:133
+msgid "Anterior"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:202
+msgid "Añade acciones sin escribir código. Se ejecutan en el frontend con JavaScript nativo y se guardan junto al elemento."
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:666
+msgid "Añade atributos de datos o accesibilidad. Se imprimen en el HTML del frontend y ayudan a integrar scripts, analítica o lectores de pantalla."
+msgstr ""
+
+#: includes/features/woocommerce.php:397
+msgid "Añade productos para ver el resumen de compra."
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:535 src/components/canvas/renderWidgetContent.tsx:573
+msgid "Añadir al carrito"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:714
+msgid "Añadir atributo"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:434
+msgid "Añadir interacción"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:156
+msgid "Añadir Nueva Página"
+msgstr ""
+
+#: src/components/DisplayConditionsModal.tsx:245
+msgid "Añadir Regla"
+msgstr ""
+
+#: src/components/inspector/VariableApplier.tsx:130 src/components/PageSettingsModal.tsx:365
+msgid "Aplicar"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:1060
+msgid "Aplicar efectos en móvil"
+msgstr ""
+
+#: src/components/inspector/ImageCropper.tsx:109
+msgid "Aplicar recorte"
+msgstr ""
+
+#: src/components/inspector/VariableApplier.tsx:128
+msgid "Aplicar variable"
+msgstr ""
+
+#: includes/features/theme-builder.php:313
+msgid "Archivo"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:134
+msgid "Archivo / búsqueda actual"
+msgstr ""
+
+#: includes/features/forms.php:198
+msgid "Archivo no encontrado."
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:943
+msgid "Arrastra elementos aquí para construir la plantilla (Skin) de cada ítem del Loop."
+msgstr ""
+
+#: src/components/inspector/ImageCropper.tsx:102
+msgid "Arrastra para seleccionar el area de recorte"
+msgstr ""
+
+#: src/components/Canvas.tsx:901
+msgid "Arrastra un widget aqui o elige una opcion"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:1047 src/components/Canvas.tsx:883
+msgid "Arrastra widgets aqui"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:398 src/components/inspector/SectionPanel.tsx:327 src/components/inspector/SectionPanel.tsx:416
+msgid "Arriba"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:403 src/components/inspector/SectionPanel.tsx:332
+msgid "Arriba derecha"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:402 src/components/inspector/SectionPanel.tsx:331
+msgid "Arriba izquierda"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:237
+msgid "Ascendente"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:317
+msgid "Asunto"
+msgstr ""
+
+#: includes/editor/revisions.php:156
+msgid "atrás"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:657
+msgid "Atributos personalizados"
+msgstr ""
+
+#: includes/core/audit-log.php:121
+msgid "Auditoría"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:85
+msgid "Auditoría de Rendimiento y Accesibilidad"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:208
+msgid "Auditoría Experta con IA"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:188
+msgid "Aun no hay clases. Crea la primera para reutilizar estilos entre elementos."
+msgstr ""
+
+#: src/components/ComponentsManagerModal.tsx:159
+msgid "Aun no hay componentes. Selecciona elementos y crea el primero."
+msgstr ""
+
+#: src/components/VariablesManagerModal.tsx:348
+msgid "Aun no hay variables. Crea una para usarla en estilos y clases."
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:415 src/components/inspector/SectionPanel.tsx:340
+msgid "Auto"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:428
+msgid "Auto-cerrar (segundos)"
+msgstr ""
+
+#: includes/editor/ajax-pages.php:258
+msgid "Auto-guardado exitoso."
+msgstr ""
+
+#: includes/editor/ajax-pages.php:344
+msgid "Auto-guardado REST exitoso."
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:459
+msgid "Automático"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:562
+msgid "Autor del Post (post_author)"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:190
+msgid "Autor: Admin"
+msgstr ""
+
+#: includes/design/design-system.php:24
+msgid "Aviso"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:410
+msgid "Azul Rendimiento"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:312
+msgid "Background image"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:165 src/components/VariablesManagerModal.tsx:398
+msgid "Bajar"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:235
+msgid "Bajar prioridad"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:489
+msgid "Barrido"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:270 src/components/inspector/SectionPanel.tsx:227
+msgid "Base"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:235
+msgid "Biblioteca de plantillas"
+msgstr ""
+
+#: src/components/Header.tsx:321
+msgid "Biblioteca de plantillas guardadas"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:295
+msgid "Binario"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:1084
+msgid "Binding Dinámico WP"
+msgstr ""
+
+#: src/components/widgets/ThemePreviews.tsx:155
+msgid "Biografía del autor. Se sustituye automáticamente por la descripción del perfil de WordPress."
+msgstr ""
+
+#: src/components/sidebar/SidebarHeader.tsx:26
+msgid "Bloques"
+msgstr ""
+
+#: includes/design/design-system.php:22 src/components/inspector/ClassStyleEditor.tsx:256 src/components/sidebar/StyleTab.tsx:269
+msgid "Borde"
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:264 src/components/PageSettingsModal.tsx:152
+msgid "Borrador"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:598
+msgid "Botón Cargar Más (AJAX)"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:641
+msgid "Botón Carrito"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:532
+msgid "Boton de ejemplo"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:491
+msgid "Botones"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:353
+msgid "Breakpoint"
+msgstr ""
+
+#: includes/features/breakpoints.php:28 src/components/SiteSettingsPanel.tsx:424
+msgid "Breakpoints"
+msgstr ""
+
+#: src/components/Finder.tsx:100
+msgid "Buscador global"
+msgstr ""
+
+#: src/components/Header.tsx:212
+msgid "Buscador global (Ctrl/Cmd + K)"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:522 src/components/Header.tsx:215
+msgid "Buscar"
+msgstr ""
+
+#: src/components/sidebar/WidgetsPanel.tsx:146
+msgid "Buscar bloque o widget..."
+msgstr ""
+
+#: src/components/StructurePanel.tsx:207
+msgid "Buscar en la estructura..."
+msgstr ""
+
+#: src/components/Finder.tsx:112
+msgid "Buscar en Velocita"
+msgstr ""
+
+#: src/components/Finder.tsx:110
+msgid "Buscar páginas, entradas, plantillas, widgets o ajustes..."
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:300
+msgid "Buscar por titulo o slug..."
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:314
+msgid "Buscar..."
+msgstr ""
+
+#: includes/features/theme-builder.php:310
+msgid "Cabecera"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:392
+msgid "Cada N items"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:135 src/components/inspector/SectionPanel.tsx:112
+msgid "Caja"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:74
+msgid "Caja centrada"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:59
+msgid "Caja flexible para agrupar widgets con Flexbox o Grid, ancho propio y fondo."
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:579 src/components/SiteSettingsPanel.tsx:262
+msgid "Cambiar favicon"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:351
+msgid "Cambiar imagen"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:561 src/components/SiteSettingsPanel.tsx:244
+msgid "Cambiar logo"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:617
+msgid "Camiseta Premium"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:636
+msgid "Camiseta Premium Velocita"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:663
+msgid "Camiseta Premium x1"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:1117
+msgid "Campo"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:590
+msgid "Campo Personalizado (custom_meta)"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:226
+msgid "Campo personalizado (número)"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:225
+msgid "Campo personalizado (texto)"
+msgstr ""
+
+#: src/components/inspector/DynamicTagPicker.tsx:131
+msgid "Campo Personalizado / Meta Key (ACF, Metabox):"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:122
+msgid "Campos, pasos y acciones."
+msgstr ""
+
+#: src/components/DisplayConditionsModal.tsx:329 src/components/inspector/DynamicTagPicker.tsx:194 src/components/inspector/ImageCropper.tsx:107 src/components/PageManagerModal.tsx:279 src/components/PopupTriggersModal.tsx:456 src/components/RevisionsModal.tsx:221
+msgid "Cancelar"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:630
+msgid "Cantidad"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:455
+msgid "Capitalizar"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:525
+msgid "Capturar estilos"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:609
+msgid "Cargar más entradas"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:624
+msgid "Carrito de Compras (2 productos)"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:662
+msgid "Carrito del Menú"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:500
+msgid "Carrusel (Loop Carousel)"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:279
+msgid "Categoría"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:582
+msgid "Categoría:"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:688
+msgid "Categorías de Producto"
+msgstr ""
+
+#: src/components/Canvas.tsx:622
+msgid "Centrar"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:186 src/components/inspector/ContainerPanel.tsx:199 src/components/inspector/ContainerPanel.tsx:213 src/components/inspector/ContainerPanel.tsx:252 src/components/inspector/ContainerPanel.tsx:268 src/components/inspector/ContainerPanel.tsx:284 src/components/inspector/ContainerPanel.tsx:397 src/components/inspector/ContainerPanel.tsx:461
+msgid "Centro"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:131
+msgid "Cero anidamientos"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:150 src/components/ComponentsManagerModal.tsx:99 src/components/inspector/GlobalDesignPanel.tsx:180 src/components/PageManagerModal.tsx:203 src/components/PageManagerModal.tsx:416 src/components/PageSettingsModal.tsx:124 src/components/VariablesManagerModal.tsx:299
+msgid "Cerrar"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:343
+msgid "Clase CSS"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:643
+msgid "Clase CSS personalizada"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:491
+msgid "Clase local"
+msgstr ""
+
+#: src/components/Header.tsx:285 src/components/sidebar/AdvancedTab.tsx:407
+msgid "Clases globales"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:119
+msgid "Clases globales reutilizables, una sola emision de CSS por clase"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:189
+msgid "CLS (Cumulative Layout Shift)"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:228
+msgid "Código de esta página"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:443
+msgid "Código HTML"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:257
+msgid "Código Limpio"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:272 src/components/inspector/GlobalDesignPanel.tsx:228 src/components/inspector/GlobalDesignPanel.tsx:444 src/components/inspector/GlobalDesignPanel.tsx:472 src/components/inspector/SectionPanel.tsx:440
+msgid "Color"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:311
+msgid "Color de borde"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:186
+msgid "Color de fondo"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:426 src/components/sidebar/StyleTab.tsx:192
+msgid "Color de texto"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:473
+msgid "Color hover"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:214 src/components/sidebar/StyleTab.tsx:180
+msgid "Colores"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:397
+msgid "Colores base"
+msgstr ""
+
+#: src/components/inspector/ColorPicker.tsx:135
+msgid "Colores globales"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:339
+msgid "Columna"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:418
+msgid "Columna Panel"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:161 src/components/inspector/SectionPanel.tsx:136 src/components/sidebar/ContentTab.tsx:249 src/components/sidebar/ContentTab.tsx:701
+msgid "Columnas"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:330
+msgid "Columnas del mega menu"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:505
+msgid "Columnas visibles"
+msgstr ""
+
+#: src/components/widgets/ThemePreviews.tsx:120
+msgid "Comentario de ejemplo pendiente de moderación."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:224
+msgid "Comentarios"
+msgstr ""
+
+#: src/components/widgets/ThemePreviews.tsx:112
+msgid "Comentarios (2)"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:263
+msgid "Comparación"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:363
+msgid "Compatibilidad:"
+msgstr ""
+
+#: includes/features/components.php:300
+msgid "Componente eliminado."
+msgstr ""
+
+#: src/components/Header.tsx:301 src/components/sidebar/WidgetsPanel.tsx:183
+msgid "Componentes"
+msgstr ""
+
+#: src/components/ComponentsManagerModal.tsx:89
+msgid "Componentes y widgets globales"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:413
+msgid "Comportamiento"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:751
+msgid "Comportamiento del Popup"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:342
+msgid "Comportamiento movil"
+msgstr ""
+
+#: src/components/Header.tsx:328
+msgid "Condiciones"
+msgstr ""
+
+#: src/components/DisplayConditionsModal.tsx:181
+msgid "Condiciones de Visualización"
+msgstr ""
+
+#: includes/features/theme-builder.php:755
+msgid "Condiciones de visualización guardadas correctamente."
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:754
+msgid "Configura cuando se abre (tiempo, scroll, intencion de salida) y con que frecuencia se muestra a cada visitante."
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:761
+msgid "Configurar disparadores"
+msgstr ""
+
+#: src/components/Header.tsx:200
+msgid "Configurar disparadores y targeting del popup"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:121
+msgid "Constructor de formulario"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:133
+msgid "Consulta personalizada"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:342
+msgid "Consultas SQL"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:56
+msgid "Container"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:414 src/components/inspector/SectionPanel.tsx:339
+msgid "Contener"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:70
+msgid "Contenido centrado"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:700
+msgid "Contenido de la cuenta de cliente: pedidos, direcciones, descargas y datos personales."
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:620
+msgid "Contenido por defecto"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:724
+msgid "Contexto"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:276 src/components/PopupTriggersModal.tsx:329
+msgid "Contiene"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:275
+msgid "Contiene (LIKE)"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:41
+msgid "Controla la estructura, el ancho, el fondo y los detalles visuales de la sección."
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:289
+msgid "Convierte la instancia en elementos independientes"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:471
+msgid "Convierte toda la sección en un enlace sin afectar a los widgets internos."
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:523
+msgid "Copia los estilos locales actuales a la clase local"
+msgstr ""
+
+#: src/components/Canvas.tsx:764
+msgid "Copiar estilos (Ctrl+Shift+C)"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:658
+msgid "Correo electrónico"
+msgstr ""
+
+#: src/components/inspector/VariableApplier.tsx:62 src/components/PageManagerModal.tsx:213 src/components/sidebar/AdvancedTab.tsx:582
+msgid "Crear"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:179
+msgid "Crear clase"
+msgstr ""
+
+#: src/components/ComponentsManagerModal.tsx:131
+msgid "Crear componente desde seleccion"
+msgstr ""
+
+#: src/components/VariablesManagerModal.tsx:338
+msgid "Crear variable"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:481
+msgid "Crear y asignar clase"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:239
+msgid "CSS de la página"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:671
+msgid "CSS global"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:629
+msgid "CSS ID"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:730
+msgid "CSS personalizado"
+msgstr ""
+
+#: src/components/Sidebar.tsx:215
+msgid "Ctrl/Cmd+C copiar · Ctrl/Cmd+V pegar · Alt+↑/↓ mover · Supr eliminar"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:153
+msgid "Cualquier tipo (Any)"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:328
+msgid "Cualquiera"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:413 src/components/inspector/SectionPanel.tsx:338
+msgid "Cubrir"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:416
+msgid "Cuerpo"
+msgstr ""
+
+#: src/components/Canvas.tsx:608
+msgid "Cursiva (Ctrl+I)"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:421 src/components/inspector/SectionPanel.tsx:432
+msgid "Curva"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:660
+msgid "data-* / aria-*"
+msgstr ""
+
+#: includes/features/components.php:317
+msgid "Datos del widget global no validos."
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:199 src/components/inspector/GlobalDesignPanel.tsx:475
+msgid "Decoracion"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:167
+msgid "Decoración"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:655
+msgid "Déjalo vacío en plantillas de producto para usar el producto que se está viendo."
+msgstr ""
+
+#: includes/features/forms.php:231
+msgid "Demasiados envíos desde tu IP. Por favor espera un minuto antes de reintentar."
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:401 src/components/inspector/SectionPanel.tsx:330
+msgid "Derecha"
+msgstr ""
+
+#: src/components/Header.tsx:371
+msgid "Descargar el HTML generado"
+msgstr ""
+
+#: src/components/Header.tsx:379
+msgid "Descargar la estructura de la página"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:236
+msgid "Descendente"
+msgstr ""
+
+#: src/components/sidebar/AIPanel.tsx:37
+msgid "Describe el bloque que necesitas y la IA lo creará automáticamente optimizado para WordPress."
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:265 src/components/sidebar/shared.tsx:204
+msgid "Descripcion"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:590 src/components/SavedTemplatesPanel.tsx:292 src/components/sidebar/AIPanel.tsx:60
+msgid "Descripción"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:876 src/components/SiteSettingsPanel.tsx:488
+msgid "Desenfoque"
+msgstr ""
+
+#: src/components/Header.tsx:249
+msgid "Deshacer (Ctrl+Z)"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:146
+msgid "Design System, Theme Style y Site Settings"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:486
+msgid "Deslizar"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:291
+msgid "Desvincular"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:656
+msgid "Detalles de Facturación"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:595
+msgid "Detalles extendidos del producto de WooCommerce. Incluye especificaciones técnicas, materiales de confección e instrucciones de lavado."
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:306
+msgid "Diagnóstico:"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:398
+msgid "días"
+msgstr ""
+
+#: src/components/inspector/DynamicTagPicker.tsx:102
+msgid "Dinámico"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:224 src/components/inspector/QueryBuilderPanel.tsx:230 src/components/inspector/SectionPanel.tsx:176
+msgid "Dirección"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:659
+msgid "Dirección de envío"
+msgstr ""
+
+#: src/components/Canvas.tsx:898
+msgid "Diseno 2 columnas"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:145
+msgid "Diseno global"
+msgstr ""
+
+#: includes/editor/ajax-design.php:103
+msgid "Diseno global guardado correctamente."
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:691
+msgid "Diseño"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:489
+msgid "Diseño del Loop"
+msgstr ""
+
+#: src/components/Header.tsx:277
+msgid "Diseño global"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:331
+msgid "Diseño interno del Loop Grid"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:249
+msgid "Disparador"
+msgstr ""
+
+#: includes/features/popups.php:515
+msgid "Disparadores guardados correctamente."
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:167
+msgid "Disparadores, targeting, posición y frecuencia"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:309
+msgid "Disposicion"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:295
+msgid "Dispositivo"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:270
+msgid "Distinto de"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:413
+msgid "Divisores de forma"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:298
+msgid "DOM Depth"
+msgstr ""
+
+#: src/components/Header.tsx:329
+msgid "Dónde se muestra esta plantilla"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:246 src/components/sidebar/InspectorPanel.tsx:115 src/components/VariablesManagerModal.tsx:409
+msgid "Duplicar"
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:391
+msgid "Duplicar pagina"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:380 src/components/sidebar/AdvancedTab.tsx:788
+msgid "Duración"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:493
+msgid "Duración (ms)"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:183
+msgid "Editando ahora"
+msgstr ""
+
+#: src/App.tsx:1691
+msgid "Editando componente"
+msgstr ""
+
+#: src/App.tsx:1721
+msgid "Editando plantilla"
+msgstr ""
+
+#: src/components/sidebar/WidgetsPanel.tsx:172
+msgid "Editar"
+msgstr ""
+
+#: src/components/ComponentsManagerModal.tsx:199 src/components/sidebar/AdvancedTab.tsx:283
+msgid "Editar componente"
+msgstr ""
+
+#: includes/editor/ajax-pages.php:458 src/components/DashboardSimulation.tsx:217
+msgid "Editar con Velocita"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:213
+msgid "Editar con Velocita Builder"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:387
+msgid "Editar original"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:285 src/components/sidebar/StyleTab.tsx:319
+msgid "Efectos"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:762
+msgid "Efectos de Movimiento"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:972
+msgid "Efectos de ratón"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:829
+msgid "Efectos de scroll"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:305 src/components/sidebar/ContentTab.tsx:514
+msgid "ej: 1"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:500
+msgid "ej: 1234567"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:528
+msgid "ej: 2"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:486
+msgid "ej: a1b2c3d4"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:559
+msgid "Ej: boton-destacado"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:381
+msgid "ej: contenido (solo al editar un componente)"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:257
+msgid "ej: destacado o precio"
+msgstr ""
+
+#: src/components/inspector/DynamicTagPicker.tsx:136
+msgid "ej: mi_campo_personalizado"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:180
+msgid "ej: noticias"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:927 src/components/sidebar/AdvancedTab.tsx:1019
+msgid "Eje"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:421
+msgid "Ejecutar solo una vez"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:213
+msgid "Ejemplo: al hacer clic en este botón, abrir un popup."
+msgstr ""
+
+#: includes/editor/ajax-design.php:287
+msgid "El archivo no contiene un SVG válido."
+msgstr ""
+
+#: includes/editor/ajax-templates.php:290
+msgid "El archivo no es un kit de Velocita valido."
+msgstr ""
+
+#: includes/editor/ajax-design.php:158
+msgid "El archivo no parece una fuente válida."
+msgstr ""
+
+#. translators: %d: tamano maximo en MB
+#: includes/features/forms.php:299
+#, php-format
+msgid "El archivo supera el limite de %d MB."
+msgstr ""
+
+#. translators: %s: nombre del campo
+#: includes/features/forms.php:368
+#, php-format
+msgid "El campo \"%s\" debe ser numerico."
+msgstr ""
+
+#. translators: %s: nombre del campo
+#: includes/features/forms.php:358
+#, php-format
+msgid "El campo \"%s\" es obligatorio."
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:1144
+msgid "El componente esta vacio."
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:301
+msgid "El componente no tiene elementos de texto para sobrescribir."
+msgstr ""
+
+#: includes/features/components.php:212
+msgid "El componente no tiene elementos."
+msgstr ""
+
+#: includes/editor/ajax-design.php:50
+msgid "El diseno global no es valido."
+msgstr ""
+
+#: includes/features/forms.php:362
+msgid "El email introducido no es valido."
+msgstr ""
+
+#: includes/editor/ajax-design.php:280
+msgid "El icono debe ser un archivo .svg."
+msgstr ""
+
+#: includes/editor/ajax-templates.php:245
+msgid "El ID indicado no es una plantilla de Velocita."
+msgstr ""
+
+#: includes/features/components.php:253 includes/features/components.php:295
+msgid "El ID no corresponde a un componente."
+msgstr ""
+
+#: includes/editor/ajax-templates.php:185
+msgid "El ID no corresponde a una plantilla."
+msgstr ""
+
+#: includes/editor/ajax-templates.php:86
+msgid "El Loop Item necesita al menos un elemento."
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:268
+msgid "El orden define la prioridad: las clases mas abajo sobrescriben a las anteriores."
+msgstr ""
+
+#: includes/editor/ajax-design.php:291
+msgid "El SVG no contiene elementos permitidos."
+msgstr ""
+
+#: includes/editor/ajax-design.php:283
+msgid "El SVG supera el límite de 512 KB."
+msgstr ""
+
+#: includes/features/forms.php:365
+msgid "El telefono no es valido."
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:419
+msgid "El texto y el fondo base también se aplican al Theme Style del body."
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:266
+msgid "El título real de la entrada se toma del query de WordPress."
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:361 src/components/inspector/SectionPanel.tsx:297
+msgid "Elegir imagen de fondo"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:406
+msgid "Elegir imagen de respaldo"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:380
+msgid "Elegir video"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:274
+msgid "Elemento"
+msgstr ""
+
+#: includes/editor/ajax-templates.php:476
+msgid "Elemento no valido."
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:475
+msgid "Elementor Tradicional"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:321
+msgid "Elementos"
+msgstr ""
+
+#: includes/editor/ajax-templates.php:141
+msgid "Elementos no válidos."
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:258 src/components/inspector/FormBuilderPanel.tsx:168 src/components/SavedTemplatesPanel.tsx:401 src/components/sidebar/AdvancedTab.tsx:535 src/components/sidebar/InspectorPanel.tsx:122 src/components/VariablesManagerModal.tsx:423
+msgid "Eliminar"
+msgstr ""
+
+#: src/components/ComponentsManagerModal.tsx:211
+msgid "Eliminar componente"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:345
+msgid "Eliminar fuente"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:381
+msgid "Eliminar icono"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:242
+msgid "Eliminar interacción"
+msgstr ""
+
+#: src/components/DisplayConditionsModal.tsx:300
+msgid "Eliminar regla"
+msgstr ""
+
+#: includes/features/forms.php:775
+msgid "Email"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:546
+msgid "Email Destino"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:338
+msgid "Email destino, webhook, redirect y CRM se configuran en la seccion CRM de abajo."
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:346
+msgid "email, cpc"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:384
+msgid "Empezar"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:536
+msgid "Empty State"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:609
+msgid "En el maquetador visual, selecciona cualquier bloque (ej. Encabezado), activa la pestaña \"Campos Dinámicos WordPress\" del Inspector, y vincúlalo. Los cambios realizados aquí se sincronizarán inmediatamente."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:277
+msgid "En lista (coma)"
+msgstr ""
+
+#: includes/features/woocommerce.php:342 includes/features/woocommerce.php:354 includes/render/dynamic.php:56 includes/render/dynamic.php:150
+msgid "En stock"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:708
+msgid "En stock · 24 unidades disponibles"
+msgstr ""
+
+#: src/components/Canvas.tsx:611
+msgid "Enlace"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:453
+msgid "Enlace de sección"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:470
+msgid "Enlaces"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:529
+msgid "Entrada"
+msgstr ""
+
+#: src/components/widgets/ThemePreviews.tsx:134
+msgid "Entrada anterior"
+msgstr ""
+
+#: includes/features/theme-builder.php:312
+msgid "Entrada individual"
+msgstr ""
+
+#: src/components/widgets/ThemePreviews.tsx:138
+msgid "Entrada siguiente"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:514
+msgid "Entrar"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:215 src/components/inspector/ContainerPanel.tsx:254 src/components/inspector/ContainerPanel.tsx:286 src/components/inspector/SectionPanel.tsx:211 src/components/inspector/SectionPanel.tsx:243
+msgid "Entre"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:223
+msgid "Enviar a la papelera"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:313
+msgid "Enviar email de confirmacion al usuario"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:284
+msgid "Enviar formulario"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:732
+msgid "Envío"
+msgstr ""
+
+#: includes/features/forms.php:936
+msgid "Envios de formularios"
+msgstr ""
+
+#: includes/editor/ajax-design.php:147
+msgid "Error al subir el archivo de fuente."
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:866
+msgid "Escala"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:487
+msgid "Escalar"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:409
+msgid "Esmeralda Core"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:230 src/components/sidebar/StyleTab.tsx:200
+msgid "Espaciado"
+msgstr ""
+
+#: includes/editor/revisions.php:185
+msgid "Esta revisión no contiene datos del builder."
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:167 src/components/PageManagerModal.tsx:257 src/components/PageSettingsModal.tsx:145
+msgid "Estado"
+msgstr ""
+
+#: src/components/sidebar/AIPanel.tsx:98
+msgid "Estándares de Calidad"
+msgstr ""
+
+#: src/components/widgets/ThemePreviews.tsx:64
+msgid "Este es el contenido dinámico de la entrada. En el frontend se sustituye por el contenido real de WordPress."
+msgstr ""
+
+#: includes/features/forms.php:242
+msgid "Este formulario no está disponible."
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:722
+msgid "Este panel sustituye la configuración dispersa de identidad, tipografía, colores, breakpoints y CSS."
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:264 src/components/SiteSettingsPanel.tsx:472
+msgid "Estilo"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:346
+msgid "Estilo CSS"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:303
+msgid "Estilo de borde"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:321
+msgid "Estilos"
+msgstr ""
+
+#: src/components/Header.tsx:286
+msgid "Estilos reutilizables entre elementos"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:184 src/components/inspector/ContainerPanel.tsx:197 src/components/inspector/ContainerPanel.tsx:217 src/components/inspector/ContainerPanel.tsx:266 src/components/inspector/ContainerPanel.tsx:288 src/components/inspector/ContainerPanel.tsx:463 src/components/inspector/SectionPanel.tsx:165 src/components/inspector/SectionPanel.tsx:223
+msgid "Estirar"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:220
+msgid "Estos colores se usan con var(--velocita-...)."
+msgstr ""
+
+#: src/components/Header.tsx:255 src/components/inspector/ContainerPanel.tsx:110 src/components/inspector/SectionPanel.tsx:85 src/components/StructurePanel.tsx:192
+msgid "Estructura"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:176 src/components/inspector/QueryBuilderPanel.tsx:460 src/components/sidebar/ContentTab.tsx:391
+msgid "Etiqueta"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:83
+msgid "Etiqueta del Botón"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:615
+msgid "Etiqueta HTML"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:288
+msgid "Etiquetas (coma)"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:583
+msgid "Etiquetas:"
+msgstr ""
+
+#: src/components/DisplayConditionsModal.tsx:273
+msgid "Excluir"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:648
+msgid "Excluir administradores"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:279
+msgid "Existe"
+msgstr ""
+
+#: includes/design/design-system.php:23
+msgid "Exito"
+msgstr ""
+
+#: src/components/Header.tsx:370
+msgid "Exportar HTML"
+msgstr ""
+
+#: src/components/Header.tsx:378 src/components/SavedTemplatesPanel.tsx:391
+msgid "Exportar JSON"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:418
+msgid "Exportar kit completo"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:418
+msgid "Fade"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:122
+msgid "Familia"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:312
+msgid "Familia (ej. Mi Fuente)"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:565 src/components/SiteSettingsPanel.tsx:248
+msgid "Favicon"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:294
+msgid "FCP Estimado"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:219 src/components/inspector/QueryBuilderPanel.tsx:292
+msgid "Fecha"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:576
+msgid "Fecha de Publicación (post_date)"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:193
+msgid "Fecha objetivo"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:293
+msgid "Fecha y hora"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:439 src/components/inspector/SectionPanel.tsx:356
+msgid "Fija"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:432 src/components/inspector/SectionPanel.tsx:353
+msgid "Fijación"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:95 src/components/inspector/ContainerPanel.tsx:333
+msgid "Fila"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:325
+msgid "Fila y columna"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:465
+msgid "Filtrar por"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:426
+msgid "Filtros en frontend"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:187 src/components/inspector/ContainerPanel.tsx:200 src/components/inspector/ContainerPanel.tsx:214 src/components/inspector/ContainerPanel.tsx:253 src/components/inspector/ContainerPanel.tsx:269 src/components/inspector/ContainerPanel.tsx:285 src/components/inspector/ContainerPanel.tsx:462 src/components/inspector/SectionPanel.tsx:168
+msgid "Fin"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:648
+msgid "Finalizar Compra"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:423 src/components/inspector/SectionPanel.tsx:434
+msgid "Flecha"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:120 src/components/inspector/SectionPanel.tsx:96
+msgid "Flexbox"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:269
+msgid "Flujo"
+msgstr ""
+
+#: includes/design/design-system.php:20 src/components/inspector/ClassStyleEditor.tsx:217 src/components/inspector/ContainerPanel.tsx:349 src/components/inspector/GlobalDesignPanel.tsx:427 src/components/inspector/GlobalDesignPanel.tsx:493 src/components/inspector/SectionPanel.tsx:284
+msgid "Fondo"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:495
+msgid "Fondo hover"
+msgstr ""
+
+#: includes/editor/ajax-design.php:155
+msgid "Formato no permitido. Usa woff2, woff, ttf u otf."
+msgstr ""
+
+#: includes/features/forms.php:219
+msgid "Formulario enviado correctamente."
+msgstr ""
+
+#: includes/features/forms.php:937
+msgid "Formularios"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:373
+msgid "Frecuencia avanzada"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:127
+msgid "Fuente de la consulta"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:288
+msgid "Fuente de titulos"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:284
+msgid "Fuente de títulos"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:276 src/components/SiteSettingsPanel.tsx:276
+msgid "Fuente del cuerpo"
+msgstr ""
+
+#: includes/editor/ajax-design.php:265
+msgid "Fuente eliminada."
+msgstr ""
+
+#: includes/editor/ajax-design.php:234
+msgid "Fuente subida correctamente."
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:311
+msgid "Fuentes disponibles"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:271
+msgid "Fuentes globales"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:306
+msgid "Fuentes personalizadas"
+msgstr ""
+
+#: includes/design/design-system.php:57
+msgid "Full"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:485
+msgid "Fundido"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:307 src/components/inspector/ContainerPanel.tsx:309 src/components/inspector/SectionPanel.tsx:153 src/components/inspector/SectionPanel.tsx:263 src/components/sidebar/StyleTab.tsx:386
+msgid "Gap"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:209
+msgid "Gemini analizará el código de tus bloques en busca de optimizaciones de accesibilidad y WCAG."
+msgstr ""
+
+#: src/components/sidebar/AIPanel.tsx:34
+msgid "Generador de Bloques IA"
+msgstr ""
+
+#: src/components/sidebar/AIPanel.tsx:79
+msgid "Generando..."
+msgstr ""
+
+#: src/components/sidebar/AIPanel.tsx:84
+msgid "Generar Bloque"
+msgstr ""
+
+#: src/components/Header.tsx:165
+msgid "Gestionar paginas"
+msgstr ""
+
+#: src/components/Canvas.tsx:782 src/components/Header.tsx:260
+msgid "Global"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:121 src/components/inspector/SectionPanel.tsx:97
+msgid "Grid"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:290
+msgid "Grosor"
+msgstr ""
+
+#: src/components/Header.tsx:341
+msgid "Guardado"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:174
+msgid "Guardado local"
+msgstr ""
+
+#: src/components/Header.tsx:340
+msgid "Guardando..."
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:144 src/components/inspector/GlobalDesignPanel.tsx:169 src/components/SiteSettingsPanel.tsx:210 src/components/VariablesManagerModal.tsx:293
+msgid "Guardar"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:268
+msgid "Guardar como plantilla"
+msgstr ""
+
+#: src/App.tsx:1704
+msgid "Guardar componente"
+msgstr ""
+
+#: src/components/inspector/ColorPicker.tsx:205
+msgid "Guardar este color en la paleta global"
+msgstr ""
+
+#: src/components/inspector/ColorPicker.tsx:208
+msgid "Guardar global"
+msgstr ""
+
+#: src/App.tsx:1734
+msgid "Guardar plantilla"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:280
+msgid "Hero, CTA..."
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:289
+msgid "hero, oscuro, landing"
+msgstr ""
+
+#: src/components/RevisionsModal.tsx:131
+msgid "Historial de Revisiones Nativas"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:330
+msgid "Honeypot"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:294
+msgid "Hora"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:427 src/components/inspector/SectionPanel.tsx:276 src/components/inspector/SectionPanel.tsx:348 src/components/sidebar/AdvancedTab.tsx:846
+msgid "Horizontal"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:318
+msgid "HTML"
+msgstr ""
+
+#: src/components/sidebar/SidebarHeader.tsx:48
+msgid "IA"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:72 src/components/sidebar/ContentTab.tsx:665
+msgid "Icono"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:577
+msgid "Icono del Carrito"
+msgstr ""
+
+#: includes/editor/ajax-design.php:340
+msgid "Icono eliminado."
+msgstr ""
+
+#: includes/editor/ajax-design.php:320
+msgid "Icono subido correctamente."
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:357
+msgid "Iconos personalizados"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:493
+msgid "ID de Formulario ConvertKit"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:507
+msgid "ID de Lista ActiveCampaign"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:521
+msgid "ID de Lista Brevo (Sendinblue)"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:479
+msgid "ID de Lista Mailchimp"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:643
+msgid "ID del producto"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:227
+msgid "Identidad"
+msgstr ""
+
+#: src/components/Header.tsx:313
+msgid "Identidad, código, transiciones y mantenimiento"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:269
+msgid "Igual a"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:219
+msgid "image/*,.pdf"
+msgstr ""
+
+#: src/components/sidebar/shared.tsx:197
+msgid "Imagen"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:322
+msgid "Imagen asignada"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:399
+msgid "Imagen de respaldo (opcional)"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:309 src/components/widgets/ThemePreviews.tsx:87
+msgid "Imagen destacada"
+msgstr ""
+
+#: src/components/Header.tsx:387
+msgid "Importar JSON / Kit"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:423
+msgid "Importar kit"
+msgstr ""
+
+#: src/components/Header.tsx:388
+msgid "Importar página, plantilla o kit"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:406
+msgid "impresiones por sesión"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:422 src/components/inspector/SectionPanel.tsx:433
+msgid "Inclinado"
+msgstr ""
+
+#: src/components/DisplayConditionsModal.tsx:272
+msgid "Incluir"
+msgstr ""
+
+#: includes/editor/ajax-design.php:167
+msgid "Indica un nombre de familia válido."
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:591 src/components/canvas/renderWidgetContent.tsx:714
+msgid "Información adicional"
+msgstr ""
+
+#: includes/admin/dashboard.php:16 src/components/canvas/renderWidgetContent.tsx:617 src/components/inspector/ContainerPanel.tsx:185 src/components/inspector/ContainerPanel.tsx:198 src/components/inspector/ContainerPanel.tsx:212 src/components/inspector/ContainerPanel.tsx:251 src/components/inspector/ContainerPanel.tsx:267 src/components/inspector/ContainerPanel.tsx:283
+msgid "Inicio"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:124
+msgid "Inmediato"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:180
+msgid "INP (Interaction to Next Paint)"
+msgstr ""
+
+#: src/components/ComponentsManagerModal.tsx:190 src/components/ComponentsManagerModal.tsx:255 src/components/inspector/DynamicTagPicker.tsx:147
+msgid "Insertar"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:468
+msgid "Insertar copia"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:479
+msgid "Insertar enlazada"
+msgstr ""
+
+#: src/components/inspector/DynamicTagPicker.tsx:99
+msgid "Insertar etiqueta de datos dinámicos"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:383
+msgid "Insertar plantilla enlazada"
+msgstr ""
+
+#: src/components/sidebar/SidebarHeader.tsx:37
+msgid "Inspector"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:271
+msgid "Instancia de componente"
+msgstr ""
+
+#: src/components/ComponentsManagerModal.tsx:91
+msgid "Instancias sincronizadas con overrides por instancia"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:462
+msgid "Integración de CRM / Email Marketing"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:107
+msgid "Integración en WordPress Core"
+msgstr ""
+
+#: includes/features/forms.php:1006 includes/features/forms.php:1007
+msgid "Integraciones CRM"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:916
+msgid "Intensidad"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:196
+msgid "Interacciones"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:321
+msgid "Italic"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:188
+msgid "Items por página"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:400 src/components/inspector/SectionPanel.tsx:329
+msgid "Izquierda"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:687
+msgid "JavaScript global en el head"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:115
+msgid "JS del Core"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:350
+msgid "JS Pesado"
+msgstr ""
+
+#: includes/editor/ajax-pages.php:244
+msgid "JSON de elementos no valido."
+msgstr ""
+
+#: src/components/Canvas.tsx:624 src/components/inspector/ContainerPanel.tsx:245 src/components/inspector/SectionPanel.tsx:202
+msgid "Justificar"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:191
+msgid "Justificar ítems"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:109 src/components/PerformanceAudit.tsx:116
+msgid "KB"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:564
+msgid "L — Grande"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:416
+msgid "La alternativa se aplica en las posiciones indicadas (1-based) o cada N items. Continúa en Load More."
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:687
+msgid "La cantidad solicitada supera el stock disponible."
+msgstr ""
+
+#: includes/editor/ajax-design.php:150
+msgid "La fuente supera el límite de 6 MB."
+msgstr ""
+
+#: includes/editor/ajax-design.php:356
+msgid "La lista de clases no es valida."
+msgstr ""
+
+#: includes/editor/ajax-design.php:387
+msgid "La lista de variables no es valida."
+msgstr ""
+
+#: includes/editor/ajax-pages.php:397
+msgid "La página original no existe o no tienes permisos."
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:271
+msgid "La pagina se crea en el editor. Pulsa Publicar/Actualizar para guardarla en WordPress."
+msgstr ""
+
+#: includes/editor/revisions.php:180
+msgid "La revisión no pertenece a esta página."
+msgstr ""
+
+#: includes/features/forms.php:274 includes/features/forms.php:278
+msgid "La verificacion anti-spam ha fallado. Intenta de nuevo."
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:220
+msgid "Las instancias comparten este contenido. Edita aqui y sincroniza para actualizar todas."
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:440
+msgid "Las interacciones de scroll se activan cuando el elemento entra en pantalla. Las acciones de mostrar/ocultar y animación aceptan este elemento u otro de la página."
+msgstr ""
+
+#: src/App.tsx:1725
+msgid "Las plantillas enlazadas se actualizan al guardar."
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:430
+msgid "Lateral"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:107 src/components/inspector/SectionPanel.tsx:82 src/components/PageSettingsModal.tsx:183
+msgid "Layout"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:171
+msgid "LCP (Largest Contentful Paint)"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:165 src/components/inspector/GlobalDesignPanel.tsx:446
+msgid "Letter spacing"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:236
+msgid "Límite"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:389
+msgid "Límite de Consultas"
+msgstr ""
+
+#: includes/core/security.php:44
+msgid "Límite de solicitudes de edición excedido. Por favor espera un minuto."
+msgstr ""
+
+#: src/components/Finder.tsx:125 src/components/sidebar/WidgetsPanel.tsx:154 src/components/sidebar/WidgetsPanel.tsx:251 src/components/StructurePanel.tsx:215
+msgid "Limpiar búsqueda"
+msgstr ""
+
+#: src/components/Canvas.tsx:616
+msgid "Lista con viñetas"
+msgstr ""
+
+#: src/components/Canvas.tsx:617
+msgid "Lista numerada"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:358 src/components/ComponentsManagerModal.tsx:269 src/components/inspector/GlobalDesignPanel.tsx:603 src/components/SavedTemplatesPanel.tsx:438 src/components/SiteSettingsPanel.tsx:725 src/components/VariablesManagerModal.tsx:527
+msgid "Listo"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:482 src/components/DashboardSimulation.tsx:500
+msgid "Llamadas a Base de Datos:"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:230
+msgid "Logo"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:547
+msgid "Logo del sitio"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:543
+msgid "Logo, favicon y ancho global del contenido."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:321
+msgid "Loop Item (plantilla)"
+msgstr ""
+
+#: includes/editor/ajax-templates.php:92 includes/editor/ajax-templates.php:127
+msgid "Loop Item no válido."
+msgstr ""
+
+#: includes/render/loop.php:71
+msgid "Loop no encontrado."
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:651
+msgid "Los administradores seguirán viendo el sitio normal y podrán editar la página."
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:484
+msgid "Los bordes, sombras y espaciado se editan en las pestañas generales del inspector."
+msgstr ""
+
+#: src/App.tsx:1695
+msgid "Los cambios se aplican a todas las instancias al guardar."
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:359
+msgid "Los cambios se persisten al pulsar Publicar / Actualizar."
+msgstr ""
+
+#: includes/editor/revisions.php:190
+msgid "Los datos de esta revisión están dañados."
+msgstr ""
+
+#: includes/features/components.php:268
+msgid "Los elementos del componente no son validos."
+msgstr ""
+
+#: includes/editor/ajax-pages.php:248
+msgid "Los elementos no son válidos."
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:469
+msgid "Los maquetadores clásicos (Elementor, Divi, Beaver) cargan un gran volumen de librerías estáticas antes de pintar el primer píxel (TTFB / LCP lentos) y crean un árbol del DOM extremadamente profundo."
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:832
+msgid "Los valores se interpolan según la posición del elemento en la ventana. Usa 0 para desactivar cada efecto."
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:658
+msgid "Los visitantes verán la página seleccionada. Publica esa página para que sus cambios estén disponibles."
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:564
+msgid "M — Mediano"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:602
+msgid "Mantenimiento (503)"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:559
+msgid "Mantenimiento / Próximamente"
+msgstr ""
+
+#: includes/render/widgets.php:938
+msgid "Mapa"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:238
+msgid "Margin (Exterior)"
+msgstr ""
+
+#: src/components/Header.tsx:356
+msgid "Más"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:300
+msgid "Max width"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:404
+msgid "Máximo"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:272
+msgid "Mayor o igual"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:271
+msgid "Mayor que"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:453
+msgid "Mayusculas"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:274
+msgid "Menor o igual"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:273
+msgid "Menor que"
+msgstr ""
+
+#: includes/features/forms.php:777
+msgid "Mensaje"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:287
+msgid "Mensaje de exito"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:302
+msgid "Mensaje del popup"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:274
+msgid "Menu de WordPress"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:252
+msgid "Meta key / Campo ACF"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:398
+msgid "Métrica"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:101
+msgid "Métricas de Carga en Tiempo Real"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:699
+msgid "Mi cuenta"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:454
+msgid "Minusculas"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:466
+msgid "Misma pestaña"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:525
+msgid "Modifica los valores que se cargan en la base de datos de WordPress para comprobar cómo se renderizan tus bloques vinculados en tiempo real."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:221
+msgid "Modificado"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:493 src/components/SiteSettingsPanel.tsx:589
+msgid "Modo"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:452
+msgid "Mostrar \""
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:739
+msgid "Mostrar cantidad disponible"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:675
+msgid "Mostrar contador"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:596
+msgid "Mostrar Contador (Badge)"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:360
+msgid "Mostrar desde"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:377
+msgid "Mostrar Diagnóstico IA"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:207
+msgid "Mostrar en la info"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:545
+msgid "Mostrar estado vacío"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:442
+msgid "Mostrar filtros de taxonomía"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:364
+msgid "Mostrar hasta"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:712
+msgid "Mostrar número de productos"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:297
+msgid "Mostrar popup de confirmacion"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:679
+msgid "Mostrar subtotal"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:605
+msgid "Mostrar Subtotal en Cabecera"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:986
+msgid "Mouse track"
+msgstr ""
+
+#: src/components/sidebar/InspectorPanel.tsx:98
+msgid "Mover abajo"
+msgstr ""
+
+#: src/components/sidebar/InspectorPanel.tsx:91
+msgid "Mover arriba"
+msgstr ""
+
+#: includes/features/breakpoints.php:16
+msgid "Movil"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:431
+msgid "Móvil (px)"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:562
+msgid "Muestra una página creada con el builder a los visitantes mientras trabajas en el sitio."
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:244
+msgid "Mueve o edita para adaptar a tus editores"
+msgstr ""
+
+#: src/components/Sidebar.tsx:167
+msgid "Múltiples elementos"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:117
+msgid "Nativo puro"
+msgstr ""
+
+#: src/components/Canvas.tsx:607
+msgid "Negrita (Ctrl+B)"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:342
+msgid "newsletter, facebook"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:452 src/components/inspector/GlobalDesignPanel.tsx:477 src/components/inspector/QueryBuilderPanel.tsx:165 src/components/sidebar/ContentTab.tsx:300
+msgid "Ninguna"
+msgstr ""
+
+#: src/components/inspector/IconPicker.tsx:71 src/components/inspector/SectionPanel.tsx:418 src/components/inspector/SectionPanel.tsx:429
+msgid "Ninguno"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:486 src/components/DashboardSimulation.tsx:504
+msgid "Nivel de Anidamiento DOM:"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:220
+msgid "No afecta a los encabezados que anadas dentro del builder."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:276 src/components/PopupTriggersModal.tsx:278 src/components/PopupTriggersModal.tsx:330
+msgid "No contiene"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:278
+msgid "No en lista"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:280
+msgid "No existe"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:662
+msgid "No has seleccionado página. Se mostrará un mensaje genérico."
+msgstr ""
+
+#: includes/features/woocommerce.php:442
+msgid "No hay categorías de producto."
+msgstr ""
+
+#: includes/features/woocommerce.php:474
+msgid "No hay cross-sells configurados."
+msgstr ""
+
+#: includes/features/forms.php:385
+msgid "No hay datos del formulario."
+msgstr ""
+
+#: src/components/StructurePanel.tsx:229
+msgid "No hay elementos en la pagina"
+msgstr ""
+
+#: src/components/inspector/IconPicker.tsx:56
+msgid "No hay iconos personalizados. Súbelos en Ajustes del sitio → Iconos."
+msgstr ""
+
+#: includes/features/woocommerce.php:366 includes/features/woocommerce.php:370
+msgid "No hay información adicional disponible."
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:336
+msgid "No hay plantillas con estos filtros."
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:317
+msgid "No hay popups creados. Crea uno en Plantillas → Popups para poder abrirlo desde una interacción."
+msgstr ""
+
+#: includes/features/woocommerce.php:87 includes/features/woocommerce.php:97
+msgid "No hay productos disponibles."
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:337
+msgid "No hay resultados para este filtro."
+msgstr ""
+
+#: includes/features/woocommerce.php:490
+msgid "No hay upsells configurados."
+msgstr ""
+
+#: src/components/ComponentsManagerModal.tsx:227
+msgid "No hay widgets globales. Usa clic derecho → “Hacer widget global”."
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:425 src/components/inspector/SectionPanel.tsx:346
+msgid "No repetir"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:555
+msgid "No se encontraron publicaciones."
+msgstr ""
+
+#: src/components/RevisionsModal.tsx:152
+msgid "No se encontraron revisiones anteriores para esta página."
+msgstr ""
+
+#: includes/editor/ajax-design.php:306
+msgid "No se pudo guardar el SVG."
+msgstr ""
+
+#: includes/editor/ajax-design.php:185
+msgid "No se pudo guardar la fuente en uploads."
+msgstr ""
+
+#: includes/features/forms.php:296
+msgid "No se pudo subir el archivo. Intenta de nuevo."
+msgstr ""
+
+#: includes/features/forms.php:270
+msgid "No se pudo verificar el captcha en este momento. Intenta de nuevo en unos segundos."
+msgstr ""
+
+#: includes/features/forms.php:254
+msgid "No se pudo verificar el captcha. Recarga la pagina e intenta de nuevo."
+msgstr ""
+
+#: includes/editor/ajax-design.php:142
+msgid "No se recibió ningún archivo de fuente."
+msgstr ""
+
+#: includes/editor/ajax-design.php:276
+msgid "No se recibió ningún SVG."
+msgstr ""
+
+#: includes/editor/app.php:37
+msgid "No tienes permiso para acceder al Velocita Builder."
+msgstr ""
+
+#: includes/editor/ajax-pages.php:402
+msgid "No tienes permisos para crear una copia."
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:298 src/components/inspector/SectionPanel.tsx:255
+msgid "No wrap"
+msgstr ""
+
+#: includes/features/forms.php:774 src/components/inspector/GlobalDesignPanel.tsx:316 src/components/SavedTemplatesPanel.tsx:284 src/components/VariablesManagerModal.tsx:472
+msgid "Nombre"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:657
+msgid "Nombre completo"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:282
+msgid "Nombre de la clase"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:172
+msgid "Nombre de la nueva clase"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:285
+msgid "Nombre de la plantilla"
+msgstr ""
+
+#: src/components/VariablesManagerModal.tsx:321
+msgid "Nombre de la variable"
+msgstr ""
+
+#: src/components/ComponentsManagerModal.tsx:142
+msgid "Nombre del componente"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:363
+msgid "Nombre del icono (opcional)"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:180
+msgid "Nombre interno"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:211 src/components/inspector/ContainerPanel.tsx:282 src/components/inspector/ContainerPanel.tsx:438 src/components/inspector/SectionPanel.tsx:239 src/components/inspector/SectionPanel.tsx:355 src/components/SiteSettingsPanel.tsx:320
+msgid "Normal"
+msgstr ""
+
+#: src/components/Header.tsx:183
+msgid "Nueva"
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:198 src/components/PageManagerModal.tsx:240
+msgid "Nueva pagina"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:467
+msgid "Nueva pestaña"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:597
+msgid "Numérica (SSR)"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:291
+msgid "Número"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:243
+msgid "Obligatorio"
+msgstr ""
+
+#: src/components/RevisionsModal.tsx:148
+msgid "Obteniendo revisiones de WordPress..."
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:281
+msgid "Ocultar"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:279
+msgid "Ocultar del Escritorio"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:396
+msgid "Ocultar en escritorio"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:398
+msgid "Ocultar en movil"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:397
+msgid "Ocultar en tablet"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:399
+msgid "Ocultar en tablet y movil"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:218
+msgid "Ocultar titulo del tema"
+msgstr ""
+
+#: src/components/StructurePanel.tsx:132
+msgid "Oculto"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:199
+msgid "Offset"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:419 src/components/inspector/SectionPanel.tsx:430
+msgid "Ola"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:294 src/components/sidebar/StyleTab.tsx:325
+msgid "Opacidad"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:470
+msgid "Opción «todas»"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:224
+msgid "Opciones (una por linea)"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:519
+msgid "Opciones de Visualización Dinámica"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:467
+msgid "Orden"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:223
+msgid "Orden de Menú"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:213
+msgid "Ordenar por"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:127
+msgid "Otro selector CSS…"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:1070
+msgid "Overflow"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:444 src/components/inspector/SectionPanel.tsx:361
+msgid "Overlay"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:297
+msgid "Overrides de esta instancia"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:208
+msgid "Padding (Interior)"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:508
+msgid "Padding horizontal"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:512
+msgid "Padding vertical"
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:219
+msgid "Página"
+msgstr ""
+
+#: includes/features/theme-builder.php:315
+msgid "Pagina 404"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:275
+msgid "Página completa"
+msgstr ""
+
+#: includes/editor/app.php:302
+msgid "Pagina de Inicio Velocita"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:607
+msgid "Página del builder"
+msgstr ""
+
+#: includes/editor/ajax-pages.php:449
+msgid "Página duplicada como borrador."
+msgstr ""
+
+#: includes/editor/ajax-pages.php:355
+msgid "Pagina eliminada."
+msgstr ""
+
+#: includes/editor/ajax-pages.php:371
+msgid "Pagina enviada a la papelera."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:585
+msgid "Paginación"
+msgstr ""
+
+#: src/components/Header.tsx:168 src/components/PageManagerModal.tsx:186
+msgid "Paginas"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:319
+msgid "Páginas"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:136
+msgid "Páginas del Sitio WordPress (Estilo wp-admin)"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:237
+msgid "Páginas, secciones y elementos. Inserta una copia o una plantilla enlazada."
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:219
+msgid "Paleta global"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:56
+msgid "Pantalla completa"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:910
+msgid "Parallax"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:340
+msgid "Parrafo de ejemplo con la clase aplicada."
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:234
+msgid "Paso"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:252
+msgid "Pasos"
+msgstr ""
+
+#: src/components/Canvas.tsx:765
+msgid "Pegar estilos (Ctrl+Shift+V)"
+msgstr ""
+
+#: includes/design/design-system.php:25
+msgid "Peligro"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:155
+msgid "Pendiente"
+msgstr ""
+
+#: includes/editor/ajax-pages.php:239
+msgid "Permisos insuficientes para auto-guardar esta página."
+msgstr ""
+
+#: includes/features/popups.php:499
+msgid "Permisos insuficientes para configurar los disparadores del popup."
+msgstr ""
+
+#: includes/features/components.php:205
+msgid "Permisos insuficientes para crear componentes."
+msgstr ""
+
+#: includes/editor/ajax-pages.php:30
+msgid "Permisos insuficientes para crear páginas."
+msgstr ""
+
+#: includes/editor/ajax-pages.php:26
+msgid "Permisos insuficientes para editar esta página."
+msgstr ""
+
+#: includes/editor/ajax-templates.php:182
+msgid "Permisos insuficientes para editar esta plantilla."
+msgstr ""
+
+#: includes/editor/ajax-pages.php:365
+msgid "Permisos insuficientes para eliminar esta página."
+msgstr ""
+
+#: includes/editor/ajax-templates.php:242
+msgid "Permisos insuficientes para eliminar esta plantilla."
+msgstr ""
+
+#: includes/features/components.php:292
+msgid "Permisos insuficientes para eliminar este componente."
+msgstr ""
+
+#: includes/editor/ajax-design.php:350
+msgid "Permisos insuficientes para guardar clases globales."
+msgstr ""
+
+#: includes/editor/ajax-design.php:44
+msgid "Permisos insuficientes para guardar el diseno global."
+msgstr ""
+
+#: includes/features/components.php:249
+msgid "Permisos insuficientes para guardar este componente."
+msgstr ""
+
+#: includes/editor/ajax-design.php:381
+msgid "Permisos insuficientes para guardar variables globales."
+msgstr ""
+
+#: includes/editor/ajax-templates.php:284
+msgid "Permisos insuficientes para importar el kit."
+msgstr ""
+
+#: includes/editor/ajax-pages.php:381
+msgid "Permisos insuficientes para listar páginas."
+msgstr ""
+
+#: includes/features/theme-builder.php:728
+msgid "Permisos insuficientes para modificar las condiciones de esta plantilla."
+msgstr ""
+
+#: includes/editor/revisions.php:175
+msgid "Permisos insuficientes para restaurar esta revisión."
+msgstr ""
+
+#: includes/features/components.php:310
+msgid "Permisos insuficientes para sincronizar el widget global."
+msgstr ""
+
+#: includes/editor/ajax-design.php:139
+msgid "Permisos insuficientes para subir fuentes."
+msgstr ""
+
+#: includes/editor/ajax-design.php:273
+msgid "Permisos insuficientes para subir iconos."
+msgstr ""
+
+#: includes/editor/revisions.php:139
+msgid "Permisos insuficientes para ver el historial de revisiones."
+msgstr ""
+
+#: includes/features/components.php:326
+msgid "Permisos insuficientes sobre este widget global."
+msgstr ""
+
+#: includes/editor/ajax-design.php:15 includes/editor/ajax-design.php:247 includes/editor/ajax-design.php:331 includes/editor/ajax-templates.php:78 includes/editor/ajax-templates.php:137 includes/editor/ajax-templates.php:231 includes/editor/ajax-templates.php:473 includes/editor/ajax-templates.php:492
+msgid "Permisos insuficientes."
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:110
+msgid "Personaliza el comportamiento del maquetador, gestiona los widgets del Panel de Control de WP y define variables globales para renderizado dinámico."
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:152 src/components/inspector/GlobalDesignPanel.tsx:435 src/components/inspector/GlobalDesignPanel.tsx:482 src/components/inspector/GlobalDesignPanel.tsx:502 src/components/sidebar/StyleTab.tsx:134
+msgid "Peso"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:478 src/components/DashboardSimulation.tsx:496
+msgid "Peso Core JS/CSS:"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:108
+msgid "Peso del HTML"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:150
+msgid "Peso Total de la Página (Menor es mejor)"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:159
+msgid "Pestanas"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:118
+msgid "PHP 8.2 • WP 6.5.3"
+msgstr ""
+
+#: includes/features/theme-builder.php:311
+msgid "Pie de pagina"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:212
+msgid "Placeholder"
+msgstr ""
+
+#: includes/editor/ajax-templates.php:223
+msgid "Plantilla actualizada."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:372
+msgid "Plantilla alternativa"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:325
+msgid "Plantilla base"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:286
+msgid "Plantilla de pagina"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:560
+msgid "Plantilla del estado vacío"
+msgstr ""
+
+#: includes/editor/ajax-templates.php:248
+msgid "Plantilla eliminada."
+msgstr ""
+
+#: src/components/Canvas.tsx:899 src/components/sidebar/WidgetsPanel.tsx:270
+msgid "Plantillas"
+msgstr ""
+
+#: src/components/Header.tsx:320
+msgid "Plantillas y kits"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:465
+msgid "Plataforma CRM"
+msgstr ""
+
+#: src/components/Header.tsx:203 src/components/inspector/InteractionsPanel.tsx:297 src/components/PopupTriggersModal.tsx:178
+msgid "Popup"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:795
+msgid "Popup — Vista previa"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:166
+msgid "Popup Builder Avanzado"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:1063
+msgid "Por defecto scroll, parallax, sticky y ratón se desactivan en pantallas pequeñas para no romper el responsive."
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:216
+#, php-format
+msgid "Porcentaje de scroll (%)"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:391 src/components/inspector/SectionPanel.tsx:324 src/components/sidebar/AdvancedTab.tsx:744
+msgid "Posición"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:587
+msgid "Posición del Panel Off-Canvas"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:245
+msgid "Posición del popup"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:363
+msgid "Posicion off-canvas"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:403
+msgid "Posiciones"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:227
+msgid "Post type"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:629
+msgid "Precio"
+msgstr ""
+
+#: src/components/inspector/ColorPicker.tsx:177
+msgid "Presets"
+msgstr ""
+
+#: src/components/widgets/ThemePreviews.tsx:216
+msgid "Preview no disponible"
+msgstr ""
+
+#: src/components/Header.tsx:238
+msgid "Previsualizar plantilla por tipo de contenido"
+msgstr ""
+
+#: includes/design/design-system.php:15
+msgid "Primario"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:424
+msgid "Principal"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:154
+msgid "Privada"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:628
+msgid "Producto"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:686
+msgid "Producto añadido correctamente al carrito."
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:548
+msgid "Producto Principal"
+msgstr ""
+
+#: includes/features/woocommerce.php:492 src/components/canvas/renderWidgetContent.tsx:781
+msgid "Productos recomendados"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:602
+msgid "Productos Relacionados"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:140
+msgid "Profundidad del Árbol DOM (Menor es mejor)"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:129
+msgid "Profundidad DOM"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:357
+msgid "Programación por fechas"
+msgstr ""
+
+#: src/components/inspector/VariableApplier.tsx:116
+msgid "Propiedad..."
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:322
+msgid "Propiedades definidas ("
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:603
+msgid "Próximamente (200)"
+msgstr ""
+
+#: src/components/sidebar/WidgetsPanel.tsx:245
+msgid "Prueba con otro nombre o limpia la búsqueda."
+msgstr ""
+
+#: src/components/StructurePanel.tsx:234
+msgid "Prueba con otro texto o tipo de widget."
+msgstr ""
+
+#: src/components/Finder.tsx:140
+msgid "Prueba con una página, “sitio”, “popup” o el nombre de un widget."
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:265 src/components/PageSettingsModal.tsx:153
+msgid "Publicada"
+msgstr ""
+
+#: src/components/widgets/ThemePreviews.tsx:67
+msgid "Puedes combinar este widget con imagen destacada, metadatos y navegación entre entradas."
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:270
+msgid "Puntos Fuertes (Fortalezas):"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:411
+msgid "Púrpura Elegante"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:698
+msgid "Quitar atributo"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:435
+msgid "Quitar clase"
+msgstr ""
+
+#: src/components/Canvas.tsx:612
+msgid "Quitar enlace"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:330
+msgid "Quitar esta propiedad de la clase"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:252
+msgid "Quitar favicon"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:370 src/components/inspector/SectionPanel.tsx:306
+msgid "Quitar fondo"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:329
+msgid "Quitar imagen"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:601
+msgid "Quitar la sobrescritura y dejar que la clase controle esta propiedad"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:234
+msgid "Quitar logo"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:389
+msgid "Quitar video"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:277 src/components/inspector/GlobalDesignPanel.tsx:516 src/components/sidebar/StyleTab.tsx:276
+msgid "Radio"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:396
+msgid "Re-mostrar cada"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:226
+msgid "Realizar Auditoría Experta"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:665
+msgid "Realizar el pedido"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:326
+msgid "reCAPTCHA v3"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:360
+msgid "Recomendación Core:"
+msgstr ""
+
+#: src/components/Header.tsx:363
+msgid "Reconstruir el CSS de la página"
+msgstr ""
+
+#: src/components/inspector/ImageCropper.tsx:93
+msgid "Recortar"
+msgstr ""
+
+#: src/components/inspector/ImageCropper.tsx:81
+msgid "Recortar imagen"
+msgstr ""
+
+#: includes/features/theme-builder.php:312
+msgid "Reemplaza el contenido de entradas individuales (posts, pages)."
+msgstr ""
+
+#: includes/features/theme-builder.php:313
+msgid "Reemplaza la pagina de archivo (categorias, etiquetas, etc.)."
+msgstr ""
+
+#: includes/features/theme-builder.php:315
+msgid "Reemplaza la pagina de error 404."
+msgstr ""
+
+#: includes/features/theme-builder.php:314
+msgid "Reemplaza la pagina de resultados de busqueda."
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:326
+msgid "Referrer"
+msgstr ""
+
+#: src/components/Header.tsx:362
+msgid "Regenerar CSS"
+msgstr ""
+
+#: src/components/DisplayConditionsModal.tsx:237
+msgid "Reglas de Inclusión y Exclusión"
+msgstr ""
+
+#: src/components/Header.tsx:250
+msgid "Rehacer (Ctrl+Y)"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:499
+msgid "Rejilla (Grid)"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:249
+msgid "Rendimiento"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:419 src/components/inspector/SectionPanel.tsx:344
+msgid "Repetición"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:426 src/components/inspector/SectionPanel.tsx:347
+msgid "Repetir"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:592
+msgid "Reseñas (12)"
+msgstr ""
+
+#: src/components/Canvas.tsx:811
+msgid "Resp"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:339
+msgid "Responsive"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:328
+msgid "Restablecer"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:600
+msgid "Restablecer diseno"
+msgstr ""
+
+#: src/components/RevisionsModal.tsx:132
+msgid "Restaura versiones anteriores guardadas por WordPress"
+msgstr ""
+
+#: src/components/Header.tsx:395
+msgid "Restaurar backup"
+msgstr ""
+
+#: src/components/Finder.tsx:136
+msgid "Resultados"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:238
+msgid "Resultados de Auditoría IA"
+msgstr ""
+
+#: includes/features/theme-builder.php:314
+msgid "Resultados de busqueda"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:730
+msgid "Resumen de compra"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:721
+msgid "Resumen de Compra"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:263
+msgid "Resumen General:"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:393 src/components/sidebar/AdvancedTab.tsx:801
+msgid "Retardo"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:210
+msgid "Retardo tras carga (segundos)"
+msgstr ""
+
+#: includes/editor/revisions.php:197
+msgid "Revisión restaurada con éxito."
+msgstr ""
+
+#: src/components/RevisionsModal.tsx:213
+msgid "Revisiones oficiales de la base de datos de WordPress"
+msgstr ""
+
+#: includes/core/permissions.php:205 includes/core/permissions.php:206
+msgid "Roles y permisos"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:617
+msgid "Ropa"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:582
+msgid "Ropa Deportiva"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:856
+msgid "Rotación"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:564
+msgid "S — Pequeño"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:96
+msgid "Saber Más"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:547
+msgid "Salida"
+msgstr ""
+
+#: src/App.tsx:1711 src/App.tsx:1741
+msgid "Salir sin guardar"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:1000
+msgid "Scroll snap"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:478
+msgid "Se aplica cuando el container está dentro de otro Flex o Grid."
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:272
+msgid "Se aplican al cuerpo y a los titulos del Theme Style."
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:237
+msgid "Se dispara cuando el cursor sale del viewport principal hacia las pestañas del navegador."
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:177
+msgid "Se guarda al publicar. Si cambias el slug de una pagina publicada, su URL cambia."
+msgstr ""
+
+#: includes/features/theme-builder.php:311
+msgid "Se muestra en la parte inferior de todas las paginas que coincidan."
+msgstr ""
+
+#: includes/features/theme-builder.php:310
+msgid "Se muestra en la parte superior de todas las paginas que coincidan."
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:436
+msgid "Se sincronizan con los breakpoints de WordPress y el CSS generado."
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:38 src/components/SavedTemplatesPanel.tsx:273
+msgid "Sección"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:320
+msgid "Secciones"
+msgstr ""
+
+#: includes/design/design-system.php:16
+msgid "Secundario"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:231
+msgid "Segundos de inactividad"
+msgstr ""
+
+#: src/components/RevisionsModal.tsx:157
+msgid "Selecciona la versión a restaurar:"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:275
+msgid "Selecciona o crea una clase para editarla."
+msgstr ""
+
+#: src/components/VariablesManagerModal.tsx:465
+msgid "Selecciona o crea una variable para editarla."
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:281
+msgid "Selecciona un menu..."
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:308
+msgid "Selecciona un popup…"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:535
+msgid "Selecciona un producto en la pestaña Contenido"
+msgstr ""
+
+#: src/components/StructurePanel.tsx:134
+msgid "Seleccionado"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:342
+msgid "Seleccionar imagen destacada"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:225
+msgid "Selector CSS que abre el popup"
+msgstr ""
+
+#: src/components/inspector/DynamicTagPicker.tsx:115
+msgid "Selector de Datos Dinámicos"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:519
+msgid "Separación (Gap)"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:959
+msgid "Separación superior"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:116
+msgid "Servidor WP Local"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:287
+msgid "Si no eliges menu se usa la ubicacion del tema o el primer menu disponible."
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:173 src/components/inspector/SectionPanel.tsx:148
+msgid "Sidebar derecha"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:172 src/components/inspector/SectionPanel.tsx:147
+msgid "Sidebar izquierda"
+msgstr ""
+
+#: src/components/widgets/ThemePreviews.tsx:137
+msgid "Siguiente"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:164
+msgid "Simulación de Core Web Vitals en Móviles (Red 3G Lenta)"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:524
+msgid "Simulador de Variables de WP"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:378
+msgid "Sin alternativa"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:424
+msgid "Sin animación"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:445
+msgid "Sin clases. Asigna una para compartir estilos entre elementos."
+msgstr ""
+
+#: src/components/StructurePanel.tsx:233
+msgid "Sin coincidencias"
+msgstr ""
+
+#: src/components/inspector/IconPicker.tsx:69
+msgid "Sin icono"
+msgstr ""
+
+#: src/components/inspector/InteractionsPanel.tsx:210
+msgid "Sin interacciones"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:596
+msgid "Sin Paginación"
+msgstr ""
+
+#: src/components/sidebar/WidgetsPanel.tsx:244
+msgid "Sin resultados"
+msgstr ""
+
+#: src/components/inspector/VariableApplier.tsx:54
+msgid "Sin variables globales"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:320
+msgid "Site Logo"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:542
+msgid "Site Settings"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:581
+msgid "SKU:"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:420
+msgid "Slide down"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:421
+msgid "Slide left"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:422
+msgid "Slide right"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:419
+msgid "Slide up"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:369
+msgid "Slot de componente"
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:246
+msgid "Slug"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:166
+msgid "Slug / Ruta"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:162
+msgid "Slug / URL"
+msgstr ""
+
+#: includes/design/design-system.php:26
+msgid "Sobre primario"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:590
+msgid "Sobrescrituras locales (ganan a las clases)"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:495
+msgid "Solo este elemento"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:321
+msgid "Solo logueados"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:159
+msgid "Solo los usuarios con permiso de edicion de tema pueden guardar clases globales."
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:189
+msgid "Solo los usuarios con permiso de edicion de tema pueden guardar el diseno global."
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:220
+msgid "Solo los usuarios con permiso de edición de tema pueden guardar los ajustes del sitio."
+msgstr ""
+
+#: src/components/VariablesManagerModal.tsx:308
+msgid "Solo los usuarios con permiso de edicion de tema pueden guardar variables globales."
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:322
+msgid "Solo no logueados"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:722
+msgid "Solo se aceptan nombres que empiecen por data- o aria-."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:566
+msgid "Solo texto"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:287 src/components/sidebar/StyleTab.tsx:335
+msgid "Sombra"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:122
+msgid "Speed Index Est."
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:954
+msgid "Sticky"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:360
+msgid "Sube SVG limpios. El saneado elimina scripts, eventos y enlaces peligrosos. Podrás elegirlos en el widget Icono + Texto."
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:309
+msgid "Sube woff2, woff, ttf u otf. Cada archivo representa un peso y estilo de la familia. La familia aparecerá automáticamente en los selectores."
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:162 src/components/sidebar/shared.tsx:200 src/components/VariablesManagerModal.tsx:389
+msgid "Subir"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:226
+msgid "Subir prioridad"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:318
+msgid "Submenus"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:478
+msgid "Subrayado"
+msgstr ""
+
+#: src/components/Canvas.tsx:609
+msgid "Subrayado (Ctrl+U)"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:631 src/components/canvas/renderWidgetContent.tsx:646 src/components/canvas/renderWidgetContent.tsx:731
+msgid "Subtotal"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:201
+msgid "Suelta widgets aqui"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:416
+msgid "Sufijo"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:283
+msgid "Sugerencias de Optimización:"
+msgstr ""
+
+#: src/components/PerformanceAudit.tsx:241
+msgid "Superado"
+msgstr ""
+
+#: includes/design/design-system.php:21
+msgid "Superficie"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:531
+msgid "Suscribir"
+msgstr ""
+
+#: includes/features/breakpoints.php:15
+msgid "Tablet"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:427
+msgid "Tablet (px)"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:563
+msgid "Talla"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:137 src/components/inspector/GlobalDesignPanel.tsx:419
+msgid "Tamano"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:498
+msgid "Tamano de fuente"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:334
+msgid "Tamano maximo de archivo (MB)"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:407 src/components/inspector/SectionPanel.tsx:336 src/components/sidebar/StyleTab.tsx:128 src/components/sidebar/StyleTab.tsx:344
+msgid "Tamaño"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:293
+msgid "Tamaño base"
+msgstr ""
+
+#: includes/features/woocommerce.php:476 src/components/canvas/renderWidgetContent.tsx:766
+msgid "También te puede interesar"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:269
+msgid "Targeting"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:452
+msgid "Targeting evaluado en servidor y navegador"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:159
+msgid "Taxonomía base"
+msgstr ""
+
+#: includes/features/forms.php:776
+msgid "Telefono"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:403
+msgid "Tema Visual"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:175
+msgid "Término / Slug"
+msgstr ""
+
+#: includes/design/design-system.php:18 src/components/inspector/ClassStyleEditor.tsx:222 src/components/inspector/GlobalDesignPanel.tsx:494 src/components/inspector/QueryBuilderPanel.tsx:290 src/components/inspector/QueryBuilderPanel.tsx:550
+msgid "Texto"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:626
+msgid "Texto Botón \"Finalizar Compra\""
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:615
+msgid "Texto Botón \"Ver Carrito\""
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:339
+msgid "Texto de ejemplo"
+msgstr ""
+
+#: src/components/VariablesManagerModal.tsx:228
+msgid "Texto de ejemplo con la variable tipografica."
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:306
+msgid "Texto de ejemplo para previsualizar la tipografia global."
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:283 src/components/sidebar/ContentTab.tsx:374
+msgid "Texto del boton"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:604
+msgid "Texto del botón"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:496
+msgid "Texto hover"
+msgstr ""
+
+#: includes/design/design-system.php:19
+msgid "Texto suave"
+msgstr ""
+
+#: src/components/DisplayConditionsModal.tsx:182
+msgid "Theme Builder — Velocita Builder"
+msgstr ""
+
+#: src/components/Header.tsx:278
+msgid "Theme Style, tipografía y tokens"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:617
+msgid "Tienda"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:184 src/components/SavedTemplatesPanel.tsx:271 src/components/sidebar/AdvancedTab.tsx:1003 src/components/VariablesManagerModal.tsx:482
+msgid "Tipo"
+msgstr ""
+
+#: src/components/sidebar/AIPanel.tsx:43
+msgid "Tipo de Bloque"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:142
+msgid "Tipo de Contenido (Post Type)"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:590
+msgid "Tipo de Paginación"
+msgstr ""
+
+#: src/components/DisplayConditionsModal.tsx:199
+msgid "Tipo de Plantilla (Theme Builder)"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:284
+msgid "Tipo de valor"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:1199
+msgid "Tipo desconocido"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:130
+msgid "Tipografia"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:116
+msgid "Tipografía"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:274
+msgid "Tipografía base"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:218
+msgid "Tipos aceptados (accept)"
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:232 src/components/PageSettingsModal.tsx:134
+msgid "Titulo"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:220
+msgid "Título"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:303 src/components/VariablesManagerModal.tsx:225
+msgid "Titulo de ejemplo"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:548
+msgid "Título de Entrada Activa (post_title)"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:139
+msgid "Titulo de la pagina"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:165
+msgid "Título de la Página"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:301
+msgid "Titulo del popup"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:534
+msgid "Título del Sitio (site_title)"
+msgstr ""
+
+#: src/components/PageSettingsModal.tsx:118
+msgid "Titulo, URL, estado y presentacion"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:432
+msgid "Titulos H1-H6"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:475 src/components/SavedTemplatesPanel.tsx:324
+msgid "Todas"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:275
+msgid "Todas las URLs"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:320
+msgid "Todos"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:318
+msgid "Todos los tipos"
+msgstr ""
+
+#: src/components/Header.tsx:294
+msgid "Tokens CSS --vb-*"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:647 src/components/canvas/renderWidgetContent.tsx:664 src/components/canvas/renderWidgetContent.tsx:733
+msgid "Total"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:338
+msgid "Total Bloques"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:645
+msgid "Totales del Carrito"
+msgstr ""
+
+#: src/components/inspector/ClassStyleEditor.tsx:184 src/components/inspector/GlobalDesignPanel.tsx:450
+msgid "Transformacion"
+msgstr ""
+
+#: src/components/sidebar/StyleTab.tsx:156
+msgid "Transformación"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:443
+msgid "Transiciones de página"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:886
+msgid "Transparencia"
+msgstr ""
+
+#: src/components/inspector/ColorPicker.tsx:200
+msgid "Transparente"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:420 src/components/inspector/SectionPanel.tsx:431
+msgid "Triángulo"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:662
+msgid "Tu Pedido"
+msgstr ""
+
+#: includes/editor/ajax-pages.php:21
+msgid "Tu rol no tiene acceso al builder."
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:531
+msgid "tu@email.com"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:293
+msgid "Ubicacion del tema (fallback)"
+msgstr ""
+
+#: src/components/sidebar/AIPanel.tsx:67
+msgid "Un hero section con fondo degradado oscuro, título grande, subtítulo y botón de acción verde..."
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:186
+msgid "Una sola pantalla alimenta el CSS global: identidad, tipografía, colores, breakpoints y CSS."
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:256 src/components/inspector/SectionPanel.tsx:213
+msgid "Uniforme"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:273
+msgid "URL"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:424
+msgid "URL de audio no proporcionada"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:558
+msgid "URL de Redirección"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:534
+msgid "URL de Webhook (Zapier / Make)"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:102
+msgid "URL del Enlace"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:277
+msgid "URL exacta"
+msgstr ""
+
+#: src/components/sidebar/shared.tsx:199
+msgid "URL o subir archivo..."
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:139
+msgid "URLs de imagenes (una por linea o separadas por comas)"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:310
+msgid "Usa la meta key real del campo (ACF guarda los valores con el nombre del campo). Para ACF de relación usa el ID."
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:349
+msgid "UTM Campaign"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:345
+msgid "UTM Medium"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:341
+msgid "UTM Source"
+msgstr ""
+
+#: src/components/sidebar/ContentTab.tsx:652
+msgid "Vacío = producto actual"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:368
+msgid "Vacío significa sin límite. Se evaluó en la zona horaria del sitio."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:300 src/components/sidebar/ContentTab.tsx:404 src/components/VariablesManagerModal.tsx:158 src/components/VariablesManagerModal.tsx:167 src/components/VariablesManagerModal.tsx:184
+msgid "Valor"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:1145
+msgid "Valor de respaldo"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:282
+msgid "Valor de URL (coma para varios)"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:334
+msgid "Valor del referrer"
+msgstr ""
+
+#: src/components/inspector/VariableApplier.tsx:95
+msgid "Variable..."
+msgstr ""
+
+#: src/components/inspector/ColorPicker.tsx:156
+msgid "Variables de color"
+msgstr ""
+
+#: src/components/Header.tsx:293 src/components/VariablesManagerModal.tsx:266
+msgid "Variables globales"
+msgstr ""
+
+#: src/components/Header.tsx:151
+msgid "Velocita"
+msgstr ""
+
+#: includes/editor/app.php:18 includes/editor/app.php:19
+msgid "Velocita Builder"
+msgstr ""
+
+#: includes/admin/dashboard.php:15
+msgid "Velocita Builder - Inicio"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:493
+msgid "Velocita Core Builder"
+msgstr ""
+
+#: includes/features/forms.php:596
+msgid "Velocita Forms"
+msgstr ""
+
+#: src/components/Header.tsx:351
+msgid "Ver"
+msgstr ""
+
+#: includes/features/woocommerce.php:418
+msgid "Ver carrito"
+msgstr ""
+
+#: includes/editor/revisions.php:36
+msgid "Ver historial de cambios de Velocita"
+msgstr ""
+
+#: src/components/Header.tsx:348
+msgid "Ver página publicada"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:428 src/components/inspector/SectionPanel.tsx:275 src/components/inspector/SectionPanel.tsx:349 src/components/sidebar/AdvancedTab.tsx:836
+msgid "Vertical"
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:368
+msgid "Video de fondo"
+msgstr ""
+
+#: src/components/canvas/renderWidgetContent.tsx:326
+msgid "Video URL no proporcionada"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:388
+msgid "Visibilidad"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:395
+msgid "Visible en todos los dispositivos"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:318
+msgid "Visitante"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:333 src/components/SavedTemplatesPanel.tsx:354 src/components/VariablesManagerModal.tsx:503
+msgid "Vista previa"
+msgstr ""
+
+#: src/components/Header.tsx:245
+msgid "Vista: 404"
+msgstr ""
+
+#: src/components/Header.tsx:243
+msgid "Vista: Archivo"
+msgstr ""
+
+#: src/components/Header.tsx:244
+msgid "Vista: Búsqueda"
+msgstr ""
+
+#: src/components/Header.tsx:240
+msgid "Vista: Entrada"
+msgstr ""
+
+#: src/components/Header.tsx:241
+msgid "Vista: Página"
+msgstr ""
+
+#: src/components/Header.tsx:242
+msgid "Vista: Producto"
+msgstr ""
+
+#: src/components/Header.tsx:396
+msgid "Volver a una copia o revisión anterior"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:215
+msgid "Widget global"
+msgstr ""
+
+#: includes/features/components.php:322
+msgid "Widget global no encontrado."
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:242
+msgid "Widgets del Panel de Administración (WP Dashboard)"
+msgstr ""
+
+#: src/components/sidebar/WidgetsPanel.tsx:210
+msgid "Widgets globales"
+msgstr ""
+
+#: src/components/Header.tsx:302
+msgid "Widgets globales y componentes"
+msgstr ""
+
+#: src/components/DashboardSimulation.tsx:443
+msgid "Widgets Ocultados en el Escritorio"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:122
+msgid "WP_Query Builder"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:292 src/components/inspector/ContainerPanel.tsx:299 src/components/inspector/SectionPanel.tsx:249 src/components/inspector/SectionPanel.tsx:256
+msgid "Wrap"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:300 src/components/inspector/SectionPanel.tsx:257
+msgid "Wrap reverse"
+msgstr ""
+
+#: src/components/sidebar/AdvancedTab.tsx:750
+msgid "Z-Index"
+msgstr ""
+
+#: src/components/PopupTriggersModal.tsx:423
+msgid "Zoom"
+msgstr ""

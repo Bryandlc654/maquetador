@@ -11,6 +11,7 @@ import { isValidCustomAttributeName } from "../../utils/customAttributes";
 import SelectControl from "../inspector/SelectControl";
 import SpacingControl from "../inspector/SpacingControl";
 import { MotionNumberField } from "./shared";
+import { __ } from "../../i18n";
 
 export function AdvancedTab({
   element,
@@ -211,12 +212,12 @@ export function AdvancedTab({
         <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider">
-              Widget global
+              {__("Widget global")}
             </span>
             <span className="text-[9px] text-emerald-600">{globalWidget.title}</span>
           </div>
           <p className="text-[9px] text-emerald-900/70">
-            Las instancias comparten este contenido. Edita aqui y sincroniza para actualizar todas.
+            {__("Las instancias comparten este contenido. Edita aqui y sincroniza para actualizar todas.")}
           </p>
           {(() => {
             const fields: Array<[string, string]> =
@@ -267,7 +268,7 @@ export function AdvancedTab({
         <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-xl space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-indigo-800 font-bold uppercase tracking-wider">
-              Instancia de componente
+              {__("Instancia de componente")}
             </span>
             <span className="max-w-[140px] truncate text-[9px] text-indigo-600" title={component.title}>
               {component.title}
@@ -279,25 +280,25 @@ export function AdvancedTab({
               onClick={() => onEditComponent?.(component.id)}
               className="flex-1 rounded-lg bg-indigo-600 px-2 py-1.5 text-[9px] font-semibold text-white hover:bg-indigo-700"
             >
-              Editar componente
+              {__("Editar componente")}
             </button>
             <button
               type="button"
               onClick={() => onUnlinkComponent?.(element)}
               className="flex-1 rounded-lg border border-indigo-300 bg-white px-2 py-1.5 text-[9px] font-semibold text-indigo-700 hover:bg-indigo-100"
-              title="Convierte la instancia en elementos independientes"
+              title={__("Convierte la instancia en elementos independientes")}
             >
-              Desvincular
+              {__("Desvincular")}
             </button>
           </div>
 
           <div className="space-y-1">
             <div className="text-[9px] font-bold uppercase tracking-wider text-indigo-700">
-              Overrides de esta instancia
+              {__("Overrides de esta instancia")}
             </div>
             {collectOverrideTargets(component.elements).length === 0 && (
               <p className="text-[9px] text-indigo-900/60">
-                El componente no tiene elementos de texto para sobrescribir.
+                {__("El componente no tiene elementos de texto para sobrescribir.")}
               </p>
             )}
             {collectOverrideTargets(component.elements).map((target) => {
@@ -317,14 +318,14 @@ export function AdvancedTab({
                         }
                         className="text-[8px] font-semibold text-indigo-600 hover:text-indigo-800"
                       >
-                        Estilos
+                        {__("Estilos")}
                       </button>
                       <button
                         type="button"
                         onClick={() => resetComponentOverride(target.id)}
                         className="text-[8px] font-semibold text-slate-400 hover:text-red-500"
                       >
-                        Restablecer
+                        {__("Restablecer")}
                       </button>
                     </div>
                   </div>
@@ -365,7 +366,7 @@ export function AdvancedTab({
 
       <div className="space-y-1.5">
         <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-          Slot de componente
+          {__("Slot de componente")}
         </label>
         <input
           value={String(element.content.componentSlot || "")}
@@ -377,25 +378,25 @@ export function AdvancedTab({
               },
             })
           }
-          placeholder="ej: contenido (solo al editar un componente)"
+          placeholder={__("ej: contenido (solo al editar un componente)")}
           className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         />
       </div>
 
       <div className="space-y-1.5">
         <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-          Visibilidad
+          {__("Visibilidad")}
         </label>
         <select
           value={s.hiddenOn || "none"}
           onChange={(e) => handleUpdateStyle({ hiddenOn: e.target.value as any })}
           className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         >
-          <option value="none">Visible en todos los dispositivos</option>
-          <option value="desktop">Ocultar en escritorio</option>
-          <option value="tablet">Ocultar en tablet</option>
-          <option value="mobile">Ocultar en movil</option>
-          <option value="tablet-mobile">Ocultar en tablet y movil</option>
+          <option value="none">{__("Visible en todos los dispositivos")}</option>
+          <option value="desktop">{__("Ocultar en escritorio")}</option>
+          <option value="tablet">{__("Ocultar en tablet")}</option>
+          <option value="mobile">{__("Ocultar en movil")}</option>
+          <option value="tablet-mobile">{__("Ocultar en tablet y movil")}</option>
         </select>
       </div>
 
@@ -403,7 +404,7 @@ export function AdvancedTab({
         <div className="flex items-center justify-between">
           <span className="text-[10px] text-indigo-700 font-bold uppercase tracking-wider flex items-center gap-1">
             <Boxes className="w-3 h-3" />
-            Clases globales
+            {__("Clases globales")}
           </span>
           {classesCanEdit && (
             <button
@@ -411,7 +412,7 @@ export function AdvancedTab({
               onClick={onManageClasses}
               className="text-[9px] font-semibold text-indigo-600 hover:text-indigo-800"
             >
-              Administrar
+              {__("Administrar")}
             </button>
           )}
         </div>
@@ -431,7 +432,7 @@ export function AdvancedTab({
                     type="button"
                     onClick={() => setAssignedClasses(assignedClasses.filter((item) => item !== id))}
                     className="text-indigo-400 hover:text-red-500"
-                    title="Quitar clase"
+                    title={__("Quitar clase")}
                   >
                     <X className="w-2.5 h-2.5" />
                   </button>
@@ -441,7 +442,7 @@ export function AdvancedTab({
           </div>
         ) : (
           <p className="text-[9px] text-slate-500">
-            Sin clases. Asigna una para compartir estilos entre elementos.
+            {__("Sin clases. Asigna una para compartir estilos entre elementos.")}
           </p>
         )}
 
@@ -453,7 +454,7 @@ export function AdvancedTab({
           }}
           className="w-full bg-white border border-indigo-200 rounded-lg px-2 py-1.5 text-[10px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
         >
-          <option value="">Anadir clase...</option>
+          <option value="">{__("Anadir clase...")}</option>
           {classes
             .filter((cls) => !assignedClasses.includes(cls.id))
             .map((cls) => (
@@ -477,7 +478,7 @@ export function AdvancedTab({
             onClick={createAndAssignClass}
             disabled={!classesCanEdit}
             className="rounded-lg bg-indigo-600 p-1.5 text-white hover:bg-indigo-700 disabled:opacity-40"
-            title="Crear y asignar clase"
+            title={__("Crear y asignar clase")}
           >
             <Plus className="w-3 h-3" />
           </button>
@@ -487,11 +488,11 @@ export function AdvancedTab({
       <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[10px] text-slate-600 font-bold uppercase tracking-wider">
-            Clase local
+            {__("Clase local")}
           </span>
           {s.localClass && (
             <span className="text-[9px] text-slate-400">
-              Solo este elemento
+              {__("Solo este elemento")}
             </span>
           )}
         </div>
@@ -519,9 +520,9 @@ export function AdvancedTab({
                 type="button"
                 onClick={captureLocalStyles}
                 className="rounded border border-slate-200 bg-white px-2 py-1 text-[9px] font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
-                title="Copia los estilos locales actuales a la clase local"
+                title={__("Copia los estilos locales actuales a la clase local")}
               >
-                Capturar estilos
+                {__("Capturar estilos")}
               </button>
               <button
                 type="button"
@@ -531,7 +532,7 @@ export function AdvancedTab({
                 }}
                 className="rounded border border-slate-200 bg-white px-2 py-1 text-[9px] font-semibold text-slate-500 hover:border-red-200 hover:text-red-600"
               >
-                Eliminar
+                {__("Eliminar")}
               </button>
             </div>
 
@@ -555,7 +556,7 @@ export function AdvancedTab({
             <input
               value={localName}
               onChange={(e) => setLocalName(e.target.value)}
-              placeholder="Ej: boton-destacado"
+              placeholder={__("Ej: boton-destacado")}
               className="min-w-0 flex-1 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[10px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
             <button
@@ -578,7 +579,7 @@ export function AdvancedTab({
               }}
               className="rounded-lg bg-slate-800 px-2 py-1.5 text-[9px] font-semibold text-white hover:bg-slate-900"
             >
-              Crear
+              {__("Crear")}
             </button>
           </div>
         )}
@@ -586,7 +587,7 @@ export function AdvancedTab({
         {(s.localOverrides || []).filter((key) => (CLASS_STYLE_KEYS as string[]).includes(key)).length > 0 && (
           <div className="space-y-1 pt-1">
             <div className="text-[8px] font-bold uppercase tracking-wider text-slate-400">
-              Sobrescrituras locales (ganan a las clases)
+              {__("Sobrescrituras locales (ganan a las clases)")}
             </div>
             <div className="flex flex-wrap gap-1">
               {(s.localOverrides || [])
@@ -597,7 +598,7 @@ export function AdvancedTab({
                     type="button"
                     onClick={() => removeLocalOverride(key)}
                     className="flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[8px] text-amber-700 hover:bg-white"
-                    title="Quitar la sobrescritura y dejar que la clase controle esta propiedad"
+                    title={__("Quitar la sobrescritura y dejar que la clase controle esta propiedad")}
                   >
                     <span>{key}</span>
                     <X className="w-2.5 h-2.5" />
@@ -611,7 +612,7 @@ export function AdvancedTab({
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1.5">
           <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            Etiqueta HTML
+            {__("Etiqueta HTML")}
           </label>
           <select
             value={s.htmlTag || "section"}
@@ -625,7 +626,7 @@ export function AdvancedTab({
         </div>
         <div className="space-y-1.5">
           <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            CSS ID
+            {__("CSS ID")}
           </label>
           <input
             type="text"
@@ -639,7 +640,7 @@ export function AdvancedTab({
 
       <div className="space-y-1.5">
         <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-          Clase CSS personalizada
+          {__("Clase CSS personalizada")}
         </label>
         <input
           type="text"
@@ -653,17 +654,16 @@ export function AdvancedTab({
       <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[10px] text-slate-600 font-bold uppercase tracking-wider">
-            Atributos personalizados
+            {__("Atributos personalizados")}
           </span>
           <span className="text-[9px] text-slate-400">
-            data-* / aria-*
+            {__("data-* / aria-*")}
           </span>
         </div>
 
         {customAttributes.length === 0 ? (
           <p className="text-[9px] leading-relaxed text-slate-500">
-            Añade atributos de datos o accesibilidad. Se imprimen en el HTML del
-            frontend y ayudan a integrar scripts, analítica o lectores de pantalla.
+            {__("Añade atributos de datos o accesibilidad. Se imprimen en el HTML del frontend y ayudan a integrar scripts, analítica o lectores de pantalla.")}
           </p>
         ) : (
           <div className="space-y-1.5">
@@ -695,7 +695,7 @@ export function AdvancedTab({
                     type="button"
                     onClick={() => removeCustomAttribute(attribute.id)}
                     className="mt-0.5 rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-500"
-                    title="Quitar atributo"
+                    title={__("Quitar atributo")}
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -711,7 +711,7 @@ export function AdvancedTab({
           className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[9px] font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
         >
           <Plus className="h-3 w-3" />
-          Añadir atributo
+          {__("Añadir atributo")}
         </button>
         {customAttributes.some(
           (attribute) =>
@@ -719,7 +719,7 @@ export function AdvancedTab({
             !isValidCustomAttributeName(attribute.name),
         ) && (
           <p className="text-[9px] font-medium text-red-600">
-            Solo se aceptan nombres que empiecen por data- o aria-.
+            {__("Solo se aceptan nombres que empiecen por data- o aria-.")}
           </p>
         )}
       </div>
@@ -727,7 +727,7 @@ export function AdvancedTab({
       {canEditCode && (
         <div className="space-y-1.5">
           <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-            CSS personalizado
+            {__("CSS personalizado")}
           </label>
           <textarea
             value={s.customCss || ""}
@@ -741,13 +741,13 @@ export function AdvancedTab({
 
       <div className="grid grid-cols-2 gap-2">
         <SelectControl
-          label="Posición"
+          label={__("Posición")}
           value={s.position || "static"}
           onChange={(v) => handleUpdateStyle({ position: v as any })}
           options={POSITION_OPTIONS}
         />
         <SpacingControl
-          label="Z-Index"
+          label={__("Z-Index")}
           value={s.zIndex || ""}
           onChange={(v) => handleUpdateStyle({ zIndex: v })}
           min={-100}
@@ -759,15 +759,15 @@ export function AdvancedTab({
       <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
         <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block flex items-center gap-1">
           <Sparkles className="w-3 h-3 text-indigo-500" />
-          Efectos de Movimiento
+          {__("Efectos de Movimiento")}
         </span>
 
         <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-2">
           <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-            Animación de entrada
+            {__("Animación de entrada")}
           </span>
           <SelectControl
-            label="Animación"
+            label={__("Animación")}
             value={s.animationType || "none"}
             onChange={(v) => handleUpdateStyle({ animationType: v as any })}
             options={[
@@ -785,7 +785,7 @@ export function AdvancedTab({
             <>
               <div className="grid grid-cols-2 gap-2">
                 <MotionNumberField
-                  label="Duración"
+                  label={__("Duración")}
                   value={parseInt(s.animationDuration || "800", 10).toString()}
                   onChange={(value) =>
                     handleUpdateStyle({
@@ -798,7 +798,7 @@ export function AdvancedTab({
                   suffix="ms"
                 />
                 <MotionNumberField
-                  label="Retardo"
+                  label={__("Retardo")}
                   value={parseInt(s.animationDelay || "0", 10).toString()}
                   onChange={(value) =>
                     handleUpdateStyle({
@@ -812,7 +812,7 @@ export function AdvancedTab({
                 />
               </div>
               <SelectControl
-                label="Activación"
+                label={__("Activación")}
                 value={s.animationTrigger || "load"}
                 onChange={(v) => handleUpdateStyle({ animationTrigger: v as any })}
                 options={[
@@ -826,15 +826,14 @@ export function AdvancedTab({
 
         <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-2">
           <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-            Efectos de scroll
+            {__("Efectos de scroll")}
           </span>
           <p className="text-[8px] leading-relaxed text-slate-400">
-            Los valores se interpolan según la posición del elemento en la
-            ventana. Usa 0 para desactivar cada efecto.
+            {__("Los valores se interpolan según la posición del elemento en la ventana. Usa 0 para desactivar cada efecto.")}
           </p>
           <div className="grid grid-cols-2 gap-2">
             <MotionNumberField
-              label="Vertical"
+              label={__("Vertical")}
               value={s.motionScrollVertical}
               onChange={(value) => handleUpdateStyle({ motionScrollVertical: value })}
               min={-400}
@@ -844,7 +843,7 @@ export function AdvancedTab({
               suffix="px"
             />
             <MotionNumberField
-              label="Horizontal"
+              label={__("Horizontal")}
               value={s.motionScrollHorizontal}
               onChange={(value) => handleUpdateStyle({ motionScrollHorizontal: value })}
               min={-400}
@@ -854,7 +853,7 @@ export function AdvancedTab({
               suffix="px"
             />
             <MotionNumberField
-              label="Rotación"
+              label={__("Rotación")}
               value={s.motionScrollRotate}
               onChange={(value) => handleUpdateStyle({ motionScrollRotate: value })}
               min={-180}
@@ -864,7 +863,7 @@ export function AdvancedTab({
               suffix="deg"
             />
             <MotionNumberField
-              label="Escala"
+              label={__("Escala")}
               value={s.motionScrollScale}
               onChange={(value) => handleUpdateStyle({ motionScrollScale: value })}
               min={0.2}
@@ -874,7 +873,7 @@ export function AdvancedTab({
               suffix="x"
             />
             <MotionNumberField
-              label="Desenfoque"
+              label={__("Desenfoque")}
               value={s.motionScrollBlur}
               onChange={(value) => handleUpdateStyle({ motionScrollBlur: value })}
               min={0}
@@ -884,7 +883,7 @@ export function AdvancedTab({
               suffix="px"
             />
             <MotionNumberField
-              label="Transparencia"
+              label={__("Transparencia")}
               value={s.motionScrollOpacity}
               onChange={(value) => handleUpdateStyle({ motionScrollOpacity: value })}
               min={0}
@@ -908,13 +907,13 @@ export function AdvancedTab({
               className="rounded accent-indigo-600"
             />
             <span className="text-[10px] font-semibold text-slate-700">
-              Parallax
+              {__("Parallax")}
             </span>
           </label>
           {s.motionParallax === "1" && (
             <div className="grid grid-cols-2 gap-2">
               <MotionNumberField
-                label="Intensidad"
+                label={__("Intensidad")}
                 value={s.motionParallaxSpeed || "0.5"}
                 onChange={(value) =>
                   handleUpdateStyle({ motionParallaxSpeed: value })
@@ -925,7 +924,7 @@ export function AdvancedTab({
                 suffix="x"
               />
               <SelectControl
-                label="Eje"
+                label={__("Eje")}
                 value={s.motionParallaxAxis || "y"}
                 onChange={(v) =>
                   handleUpdateStyle({ motionParallaxAxis: v as "y" | "x" })
@@ -952,12 +951,12 @@ export function AdvancedTab({
               className="rounded accent-indigo-600"
             />
             <span className="text-[10px] font-semibold text-slate-700">
-              Sticky
+              {__("Sticky")}
             </span>
           </label>
           {s.motionSticky === "1" && (
             <MotionNumberField
-              label="Separación superior"
+              label={__("Separación superior")}
               value={s.motionStickyOffset || "0"}
               onChange={(value) => handleUpdateStyle({ motionStickyOffset: value })}
               min={0}
@@ -970,11 +969,11 @@ export function AdvancedTab({
 
         <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-2">
           <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-            Efectos de ratón
+            {__("Efectos de ratón")}
           </span>
           <div className="grid grid-cols-2 gap-2">
             <MotionNumberField
-              label="3D Tilt"
+              label={__("3D Tilt")}
               value={s.motionMouseTilt}
               onChange={(value) => handleUpdateStyle({ motionMouseTilt: value })}
               min={0}
@@ -984,7 +983,7 @@ export function AdvancedTab({
               suffix="deg"
             />
             <MotionNumberField
-              label="Mouse track"
+              label={__("Mouse track")}
               value={s.motionMouseTrack}
               onChange={(value) => handleUpdateStyle({ motionMouseTrack: value })}
               min={0}
@@ -998,10 +997,10 @@ export function AdvancedTab({
 
         <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-2">
           <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-            Scroll snap
+            {__("Scroll snap")}
           </span>
           <SelectControl
-            label="Tipo"
+            label={__("Tipo")}
             value={s.motionScrollSnap || "none"}
             onChange={(v) =>
               handleUpdateStyle({
@@ -1017,7 +1016,7 @@ export function AdvancedTab({
           {s.motionScrollSnap && s.motionScrollSnap !== "none" && (
             <div className="grid grid-cols-2 gap-2">
               <SelectControl
-                label="Eje"
+                label={__("Eje")}
                 value={s.motionScrollSnapAxis || "y"}
                 onChange={(v) =>
                   handleUpdateStyle({ motionScrollSnapAxis: v as "y" | "x" })
@@ -1029,7 +1028,7 @@ export function AdvancedTab({
               />
               {s.motionScrollSnap === "item" && (
                 <SelectControl
-                  label="Alineación"
+                  label={__("Alineación")}
                   value={s.motionScrollSnapAlign || "start"}
                   onChange={(v) =>
                     handleUpdateStyle({
@@ -1058,18 +1057,17 @@ export function AdvancedTab({
           />
           <span>
             <span className="block text-[10px] font-semibold text-indigo-800">
-              Aplicar efectos en móvil
+              {__("Aplicar efectos en móvil")}
             </span>
             <span className="block text-[8px] leading-relaxed text-indigo-700/70">
-              Por defecto scroll, parallax, sticky y ratón se desactivan en
-              pantallas pequeñas para no romper el responsive.
+              {__("Por defecto scroll, parallax, sticky y ratón se desactivan en pantallas pequeñas para no romper el responsive.")}
             </span>
           </span>
         </label>
       </div>
 
       <SelectControl
-        label="Overflow"
+        label={__("Overflow")}
         value={s.overflow || "visible"}
         onChange={(v) => handleUpdateStyle({ overflow: v as any })}
         options={[
@@ -1083,7 +1081,7 @@ export function AdvancedTab({
       <div className="border-t border-slate-200 pt-3 mt-3">
         <div className="flex items-center justify-between mb-2">
           <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-            Binding Dinámico WP
+            {__("Binding Dinámico WP")}
           </label>
           <button
             onClick={() => {
@@ -1116,7 +1114,7 @@ export function AdvancedTab({
         {dynamicEnabled && element.dynamicBinding && (
           <div className="space-y-2">
             <SelectControl
-              label="Campo"
+              label={__("Campo")}
               value={element.dynamicBinding.fieldKey}
               onChange={(v) =>
                 onUpdateElement(element.id, {
@@ -1144,7 +1142,7 @@ export function AdvancedTab({
             />
             <div className="space-y-1.5">
               <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                Valor de respaldo
+                {__("Valor de respaldo")}
               </label>
               <input
                 type="text"

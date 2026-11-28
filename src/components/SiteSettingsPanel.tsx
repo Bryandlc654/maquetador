@@ -3,6 +3,7 @@ import { Image as ImageIcon, Save, Trash2, X, Upload, Type, Shapes, Wrench } fro
 import { saveDesignSystemNow, useThemeStore } from "../store/themeStore";
 import { usePagesStore } from "../store/pagesStore";
 import { useWpMedia } from "../hooks/useWpMedia";
+import { __ } from "../i18n";
 
 const fieldClass =
   "w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500";
@@ -180,9 +181,9 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
       <div className="flex max-h-[84vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-3">
           <div>
-            <h2 className="text-sm font-bold text-slate-800">Ajustes del sitio</h2>
+            <h2 className="text-sm font-bold text-slate-800">{__("Ajustes del sitio")}</h2>
             <p className="text-[10px] text-slate-500">
-              Una sola pantalla alimenta el CSS global: identidad, tipografía, colores, breakpoints y CSS.
+              {__("Una sola pantalla alimenta el CSS global: identidad, tipografía, colores, breakpoints y CSS.")}
             </p>
           </div>
           <div className="flex items-center space-x-2">
@@ -206,7 +207,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
               className="flex items-center space-x-1 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Guardar</span>
+              <span>{__("Guardar")}</span>
             </button>
             <button type="button" onClick={onClose} className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600">
               <X className="h-4 w-4" />
@@ -216,21 +217,21 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
 
         {!canEdit && (
           <div className="border-b border-amber-200 bg-amber-50 px-5 py-2 text-[10px] text-amber-800">
-            Solo los usuarios con permiso de edición de tema pueden guardar los ajustes del sitio.
+            {__("Solo los usuarios con permiso de edición de tema pueden guardar los ajustes del sitio.")}
           </div>
         )}
 
         <fieldset disabled={!canEdit} className="flex-1 overflow-y-auto p-5">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <section className="space-y-3 rounded-xl border border-slate-200 p-3">
-              <h3 className="text-[11px] font-bold text-slate-800">Identidad</h3>
+              <h3 className="text-[11px] font-bold text-slate-800">{__("Identidad")}</h3>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <label className={labelClass}>Logo</label>
+                  <label className={labelClass}>{__("Logo")}</label>
                   {design.site.logoUrl ? (
                     <div className="flex items-center gap-2">
                       <img src={design.site.logoUrl} alt="" className="h-10 w-24 rounded border border-slate-200 object-contain" />
-                      <button type="button" onClick={() => updateSite({ logoId: 0, logoUrl: "" })} className="rounded p-1 text-slate-400 hover:text-red-500" title="Quitar logo">
+                      <button type="button" onClick={() => updateSite({ logoId: 0, logoUrl: "" })} className="rounded p-1 text-slate-400 hover:text-red-500" title={__("Quitar logo")}>
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
@@ -240,15 +241,15 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                     </button>
                   )}
                   {design.site.logoUrl && (
-                    <button type="button" onClick={openLogo} className="text-[10px] font-semibold text-indigo-600">Cambiar logo</button>
+                    <button type="button" onClick={openLogo} className="text-[10px] font-semibold text-indigo-600">{__("Cambiar logo")}</button>
                   )}
                 </div>
                 <div className="space-y-2">
-                  <label className={labelClass}>Favicon</label>
+                  <label className={labelClass}>{__("Favicon")}</label>
                   {design.site.faviconUrl ? (
                     <div className="flex items-center gap-2">
                       <img src={design.site.faviconUrl} alt="" className="h-10 w-10 rounded border border-slate-200 object-contain" />
-                      <button type="button" onClick={() => updateSite({ faviconId: 0, faviconUrl: "" })} className="rounded p-1 text-slate-400 hover:text-red-500" title="Quitar favicon">
+                      <button type="button" onClick={() => updateSite({ faviconId: 0, faviconUrl: "" })} className="rounded p-1 text-slate-400 hover:text-red-500" title={__("Quitar favicon")}>
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
@@ -258,21 +259,21 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                     </button>
                   )}
                   {design.site.faviconUrl && (
-                    <button type="button" onClick={openFavicon} className="text-[10px] font-semibold text-indigo-600">Cambiar favicon</button>
+                    <button type="button" onClick={openFavicon} className="text-[10px] font-semibold text-indigo-600">{__("Cambiar favicon")}</button>
                   )}
                 </div>
               </div>
               <div>
-                <label className={labelClass}>Ancho de contenido global</label>
+                <label className={labelClass}>{__("Ancho de contenido global")}</label>
                 <input value={design.site.contentWidth} onChange={(event) => updateSite({ contentWidth: event.target.value })} className={fieldClass} placeholder="1200px" />
                 <p className="mt-1 text-[9px] text-slate-400">Disponible como <code>var(--velocita-content-width)</code>.</p>
               </div>
             </section>
 
             <section className="space-y-3 rounded-xl border border-slate-200 p-3">
-              <h3 className="text-[11px] font-bold text-slate-800">Tipografía base</h3>
+              <h3 className="text-[11px] font-bold text-slate-800">{__("Tipografía base")}</h3>
               <div>
-                <label className={labelClass}>Fuente del cuerpo</label>
+                <label className={labelClass}>{__("Fuente del cuerpo")}</label>
                 <select value={design.fonts.body} onChange={(event) => setGlobalFont("body", event.target.value)} className={fieldClass}>
                   {design.fontOptions.map((font) => (
                     <option key={font.key} value={font.key}>{font.label}</option>
@@ -280,7 +281,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 </select>
               </div>
               <div>
-                <label className={labelClass}>Fuente de títulos</label>
+                <label className={labelClass}>{__("Fuente de títulos")}</label>
                 <select value={design.fonts.heading} onChange={(event) => setGlobalFont("heading", event.target.value)} className={fieldClass}>
                   {design.fontOptions.map((font) => (
                     <option key={font.key} value={font.key}>{font.label}</option>
@@ -289,11 +290,11 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className={labelClass}>Tamaño base</label>
+                  <label className={labelClass}>{__("Tamaño base")}</label>
                   <input value={design.themeStyle.body.fontSize} onChange={(event) => updateBody({ fontSize: event.target.value })} className={fieldClass} placeholder="16px" />
                 </div>
                 <div>
-                  <label className={labelClass}>Altura de línea</label>
+                  <label className={labelClass}>{__("Altura de línea")}</label>
                   <input value={design.themeStyle.body.lineHeight} onChange={(event) => updateBody({ lineHeight: event.target.value })} className={fieldClass} placeholder="1.6" />
                 </div>
               </div>
@@ -302,13 +303,13 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
             <section className="space-y-3 rounded-xl border border-slate-200 p-3">
               <div className="flex items-center gap-2">
                 <Type className="h-4 w-4 text-indigo-500" />
-                <h3 className="text-[11px] font-bold text-slate-800">Fuentes personalizadas</h3>
+                <h3 className="text-[11px] font-bold text-slate-800">{__("Fuentes personalizadas")}</h3>
               </div>
               <p className="text-[9px] leading-relaxed text-slate-400">
-                Sube woff2, woff, ttf u otf. Cada archivo representa un peso y estilo de la familia. La familia aparecerá automáticamente en los selectores.
+                {__("Sube woff2, woff, ttf u otf. Cada archivo representa un peso y estilo de la familia. La familia aparecerá automáticamente en los selectores.")}
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <input value={fontFamily} onChange={(event) => setFontFamily(event.target.value)} className={fieldClass} placeholder="Familia (ej. Mi Fuente)" />
+                <input value={fontFamily} onChange={(event) => setFontFamily(event.target.value)} className={fieldClass} placeholder={__("Familia (ej. Mi Fuente)")} />
                 <div className="grid grid-cols-2 gap-2">
                   <select value={fontWeight} onChange={(event) => setFontWeight(event.target.value)} className={fieldClass}>
                     {["100", "200", "300", "400", "500", "600", "700", "800", "900", "normal", "bold"].map((weight) => (
@@ -316,8 +317,8 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                     ))}
                   </select>
                   <select value={fontStyle} onChange={(event) => setFontStyle(event.target.value as "normal" | "italic")} className={fieldClass}>
-                    <option value="normal">Normal</option>
-                    <option value="italic">Italic</option>
+                    <option value="normal">{__("Normal")}</option>
+                    <option value="italic">{__("Italic")}</option>
                   </select>
                 </div>
               </div>
@@ -341,7 +342,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                         <div className="truncate text-[11px] font-semibold text-slate-700" style={{ fontFamily: `'${font.family}', sans-serif` }}>{font.label}</div>
                         <div className="text-[9px] text-slate-400">{font.faces.length} archivo(s) · {font.family}</div>
                       </div>
-                      <button type="button" onClick={() => removeFont(font.id)} disabled={assetBusy} className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-500" title="Eliminar fuente">
+                      <button type="button" onClick={() => removeFont(font.id)} disabled={assetBusy} className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-500" title={__("Eliminar fuente")}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -353,13 +354,13 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
             <section className="space-y-3 rounded-xl border border-slate-200 p-3">
               <div className="flex items-center gap-2">
                 <Shapes className="h-4 w-4 text-emerald-500" />
-                <h3 className="text-[11px] font-bold text-slate-800">Iconos personalizados</h3>
+                <h3 className="text-[11px] font-bold text-slate-800">{__("Iconos personalizados")}</h3>
               </div>
               <p className="text-[9px] leading-relaxed text-slate-400">
-                Sube SVG limpios. El saneado elimina scripts, eventos y enlaces peligrosos. Podrás elegirlos en el widget Icono + Texto.
+                {__("Sube SVG limpios. El saneado elimina scripts, eventos y enlaces peligrosos. Podrás elegirlos en el widget Icono + Texto.")}
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <input value={iconName} onChange={(event) => setIconName(event.target.value)} className={fieldClass} placeholder="Nombre del icono (opcional)" />
+                <input value={iconName} onChange={(event) => setIconName(event.target.value)} className={fieldClass} placeholder={__("Nombre del icono (opcional)")} />
                 <input
                   type="file"
                   accept=".svg,image/svg+xml"
@@ -377,7 +378,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                     <div key={icon.id} className="relative flex flex-col items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-2">
                       <span className="vb-icon-preview flex h-7 w-7 items-center justify-center text-slate-700" dangerouslySetInnerHTML={{ __html: icon.svg }} />
                       <span className="w-full truncate text-center text-[9px] text-slate-500">{icon.name}</span>
-                      <button type="button" onClick={() => removeIcon(icon.id)} disabled={assetBusy} className="absolute right-1 top-1 rounded p-0.5 text-slate-300 hover:bg-red-50 hover:text-red-500" title="Eliminar icono">
+                      <button type="button" onClick={() => removeIcon(icon.id)} disabled={assetBusy} className="absolute right-1 top-1 rounded p-0.5 text-slate-300 hover:bg-red-50 hover:text-red-500" title={__("Eliminar icono")}>
                         <X className="h-3 w-3" />
                       </button>
                     </div>
@@ -393,7 +394,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
             )}
 
             <section className="space-y-3 rounded-xl border border-slate-200 p-3">
-              <h3 className="text-[11px] font-bold text-slate-800">Colores base</h3>
+              <h3 className="text-[11px] font-bold text-slate-800">{__("Colores base")}</h3>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { key: "primary", label: "Primario" },
@@ -415,33 +416,33 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 ))}
               </div>
               <p className="text-[9px] text-slate-400">
-                El texto y el fondo base también se aplican al Theme Style del body.
+                {__("El texto y el fondo base también se aplican al Theme Style del body.")}
               </p>
             </section>
 
             <section className="space-y-3 rounded-xl border border-slate-200 p-3">
-              <h3 className="text-[11px] font-bold text-slate-800">Breakpoints</h3>
+              <h3 className="text-[11px] font-bold text-slate-800">{__("Breakpoints")}</h3>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className={labelClass}>Tablet (px)</label>
+                  <label className={labelClass}>{__("Tablet (px)")}</label>
                   <input type="number" min={320} max={2000} value={design.site.tabletBreakpoint} onChange={(event) => updateSite({ tabletBreakpoint: event.target.value })} className={fieldClass} />
                 </div>
                 <div>
-                  <label className={labelClass}>Móvil (px)</label>
+                  <label className={labelClass}>{__("Móvil (px)")}</label>
                   <input type="number" min={240} max={1999} value={design.site.mobileBreakpoint} onChange={(event) => updateSite({ mobileBreakpoint: event.target.value })} className={fieldClass} />
                 </div>
               </div>
               <p className="text-[9px] text-slate-400">
-                Se sincronizan con los breakpoints de WordPress y el CSS generado.
+                {__("Se sincronizan con los breakpoints de WordPress y el CSS generado.")}
               </p>
             </section>
           </div>
 
           <section className="mt-5 space-y-3 rounded-xl border border-slate-200 p-3">
             <div>
-              <h3 className="text-[11px] font-bold text-slate-800">Transiciones de página</h3>
+              <h3 className="text-[11px] font-bold text-slate-800">{__("Transiciones de página")}</h3>
               <p className="text-[9px] leading-relaxed text-slate-400">
-                Anima la entrada y la salida al navegar entre páginas del sitio. Se respeta la preferencia del usuario de movimiento reducido.
+                {__("Anima la entrada y la salida al navegar entre páginas del sitio. Se respeta la preferencia del usuario de movimiento reducido.")}
               </p>
             </div>
 
@@ -460,7 +461,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 className="rounded accent-indigo-600"
               />
               <span className="text-[10px] font-semibold text-slate-700">
-                Activar transiciones entre páginas
+                {__("Activar transiciones entre páginas")}
               </span>
             </label>
 
@@ -468,7 +469,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
               <>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div>
-                    <label className={labelClass}>Estilo</label>
+                    <label className={labelClass}>{__("Estilo")}</label>
                     <select
                       value={design.site.pageTransition.style}
                       onChange={(event) =>
@@ -481,15 +482,15 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                       }
                       className={fieldClass}
                     >
-                      <option value="fade">Fundido</option>
-                      <option value="slide">Deslizar</option>
-                      <option value="scale">Escalar</option>
-                      <option value="blur">Desenfoque</option>
-                      <option value="wipe">Barrido</option>
+                      <option value="fade">{__("Fundido")}</option>
+                      <option value="slide">{__("Deslizar")}</option>
+                      <option value="scale">{__("Escalar")}</option>
+                      <option value="blur">{__("Desenfoque")}</option>
+                      <option value="wipe">{__("Barrido")}</option>
                     </select>
                   </div>
                   <div>
-                    <label className={labelClass}>Duración (ms)</label>
+                    <label className={labelClass}>{__("Duración (ms)")}</label>
                     <input
                       type="number"
                       min={100}
@@ -525,7 +526,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                       className="rounded accent-indigo-600"
                     />
                     <span className="text-[10px] font-medium text-slate-600">
-                      Entrada
+                      {__("Entrada")}
                     </span>
                   </label>
                   <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-100 bg-white px-2 py-1.5">
@@ -543,7 +544,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                       className="rounded accent-indigo-600"
                     />
                     <span className="text-[10px] font-medium text-slate-600">
-                      Salida
+                      {__("Salida")}
                     </span>
                   </label>
                 </div>
@@ -555,10 +556,10 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
             <div>
               <div className="flex items-center gap-2">
                 <Wrench className="h-4 w-4 text-amber-500" />
-                <h3 className="text-[11px] font-bold text-slate-800">Mantenimiento / Próximamente</h3>
+                <h3 className="text-[11px] font-bold text-slate-800">{__("Mantenimiento / Próximamente")}</h3>
               </div>
               <p className="mt-1 text-[9px] leading-relaxed text-slate-400">
-                Muestra una página creada con el builder a los visitantes mientras trabajas en el sitio.
+                {__("Muestra una página creada con el builder a los visitantes mientras trabajas en el sitio.")}
               </p>
             </div>
 
@@ -577,7 +578,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 className="rounded accent-indigo-600"
               />
               <span className="text-[10px] font-semibold text-slate-700">
-                Activar modo mantenimiento / próximamente
+                {__("Activar modo mantenimiento / próximamente")}
               </span>
             </label>
 
@@ -585,7 +586,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
               <>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div>
-                    <label className={labelClass}>Modo</label>
+                    <label className={labelClass}>{__("Modo")}</label>
                     <select
                       value={design.site.maintenance.mode}
                       onChange={(event) =>
@@ -598,12 +599,12 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                       }
                       className={fieldClass}
                     >
-                      <option value="maintenance">Mantenimiento (503)</option>
-                      <option value="coming_soon">Próximamente (200)</option>
+                      <option value="maintenance">{__("Mantenimiento (503)")}</option>
+                      <option value="coming_soon">{__("Próximamente (200)")}</option>
                     </select>
                   </div>
                   <div>
-                    <label className={labelClass}>Página del builder</label>
+                    <label className={labelClass}>{__("Página del builder")}</label>
                     <select
                       value={String(design.site.maintenance.pageId || 0)}
                       onChange={(event) =>
@@ -616,7 +617,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                       }
                       className={fieldClass}
                     >
-                      <option value="0">Contenido por defecto</option>
+                      <option value="0">{__("Contenido por defecto")}</option>
                       {pages
                         .filter((page) => (page.type || "page") === "page" && page.status === "publish")
                         .map((page) => (
@@ -644,21 +645,21 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                   />
                   <span>
                     <span className="block text-[10px] font-semibold text-indigo-800">
-                      Excluir administradores
+                      {__("Excluir administradores")}
                     </span>
                     <span className="block text-[8px] leading-relaxed text-indigo-700/70">
-                      Los administradores seguirán viendo el sitio normal y podrán editar la página.
+                      {__("Los administradores seguirán viendo el sitio normal y podrán editar la página.")}
                     </span>
                   </span>
                 </label>
 
                 {design.site.maintenance.pageId > 0 ? (
                   <p className="text-[9px] leading-relaxed text-slate-400">
-                    Los visitantes verán la página seleccionada. Publica esa página para que sus cambios estén disponibles.
+                    {__("Los visitantes verán la página seleccionada. Publica esa página para que sus cambios estén disponibles.")}
                   </p>
                 ) : (
                   <p className="text-[9px] leading-relaxed text-amber-700">
-                    No has seleccionado página. Se mostrará un mensaje genérico.
+                    {__("No has seleccionado página. Se mostrará un mensaje genérico.")}
                   </p>
                 )}
               </>
@@ -667,7 +668,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
 
           <section className="mt-5 space-y-3 rounded-xl border border-slate-200 p-3">
             <div>
-              <h3 className="text-[11px] font-bold text-slate-800">CSS global</h3>
+              <h3 className="text-[11px] font-bold text-slate-800">{__("CSS global")}</h3>
               <p className="text-[9px] text-slate-400">
                 Se inyecta al final del CSS base en el editor y en el frontend. No incluyas etiquetas <code>&lt;style&gt;</code>.
               </p>
@@ -683,7 +684,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
             </div>
 
             <div>
-              <h3 className="text-[11px] font-bold text-slate-800">JavaScript global en el head</h3>
+              <h3 className="text-[11px] font-bold text-slate-800">{__("JavaScript global en el head")}</h3>
               <p className="text-[9px] text-slate-400">
                 Se imprime dentro de una etiqueta <code>&lt;script&gt;</code> en el <code>&lt;head&gt;</code> del frontend. No incluyas las etiquetas script.
               </p>
@@ -718,10 +719,10 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
 
         <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-2.5">
           <span className="text-[10px] text-slate-400">
-            Este panel sustituye la configuración dispersa de identidad, tipografía, colores, breakpoints y CSS.
+            {__("Este panel sustituye la configuración dispersa de identidad, tipografía, colores, breakpoints y CSS.")}
           </span>
           <button type="button" onClick={onClose} className="rounded-lg bg-slate-900 px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">
-            Listo
+            {__("Listo")}
           </button>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronDown, ImageOff, Shapes } from "lucide-react";
 import { useThemeStore } from "../../store/themeStore";
+import { __ } from "../../i18n";
 
 interface IconPickerProps {
   value?: string;
@@ -52,7 +53,7 @@ export function IconPicker({ value = "", onChange, label }: IconPickerProps) {
           {icons.length === 0 ? (
             <div className="px-2 py-3 text-center text-[10px] leading-relaxed text-slate-500">
               <Shapes className="mx-auto mb-1 h-4 w-4 text-slate-300" />
-              No hay iconos personalizados. Súbelos en Ajustes del sitio → Iconos.
+              {__("No hay iconos personalizados. Súbelos en Ajustes del sitio → Iconos.")}
             </div>
           ) : (
             <div className="grid grid-cols-5 gap-1.5">
@@ -65,9 +66,9 @@ export function IconPicker({ value = "", onChange, label }: IconPickerProps) {
                 className={`flex h-9 items-center justify-center rounded-lg border text-[9px] font-semibold ${
                   value === "" ? "border-indigo-400 bg-indigo-50 text-indigo-700" : "border-slate-200 text-slate-500 hover:border-indigo-200"
                 }`}
-                title="Sin icono"
+                title={__("Sin icono")}
               >
-                Ninguno
+                {__("Ninguno")}
               </button>
               {icons.map((icon) => (
                 <button
