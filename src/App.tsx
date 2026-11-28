@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback, useState, useRef, useEffect } from "react";
+import React, { useMemo, useCallback, useState, useRef, useEffect, lazy, Suspense } from "react";
 import { AppProvider, useAppContext, updateElementRecursive, deleteElementRecursive } from "./context/AppContext";
 import { useUIStore } from "./store/uiStore";
 import { usePagesStore } from "./store/pagesStore";
@@ -7,7 +7,7 @@ import { themeVariablesCSS, themeStyleCSS, siteGlobalCSS, customFontsCSS } from 
 import { useClassesStore, globalClassesCSS } from "./store/classesStore";
 import { useVariablesStore, variablesDeclarations } from "./store/variablesStore";
 import { useComponentsStore, expandComponentInstance } from "./store/componentsStore";import { useGlobalsStore } from "./store/globalsStore";
-import { ComponentsManagerModal } from "./components/ComponentsManagerModal";
+
 import { useTemplatesStore } from "./store/templatesStore";
 import type { SavedTemplate } from "./types";
 import { useSelectionStore } from "./store/selectionStore";
@@ -19,16 +19,16 @@ import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import Canvas from "./components/Canvas";
 import StructurePanel from "./components/StructurePanel";
-import { GlobalDesignPanel } from "./components/inspector/GlobalDesignPanel";
-import { ClassManagerModal } from "./components/ClassManagerModal";
-import { VariablesManagerModal } from "./components/VariablesManagerModal";
-import { SiteSettingsPanel } from "./components/SiteSettingsPanel";
-import { SavedTemplatesPanel } from "./components/SavedTemplatesPanel";
-import { DisplayConditionsModal } from "./components/DisplayConditionsModal";
-import { PopupTriggersModal } from "./components/PopupTriggersModal";
-import { RevisionsModal } from "./components/RevisionsModal";
-import { PageSettingsModal } from "./components/PageSettingsModal";
-import { PageManagerModal } from "./components/PageManagerModal";
+
+
+
+
+
+
+
+
+
+
 import { Finder } from "./components/Finder";
 import { finderRegistry, type FinderCommand } from "./finder/FinderRegistry";
 import { ComponentRegistry } from "./core/registry/ComponentRegistry";
@@ -40,6 +40,20 @@ import { generateId, defaultStyles, generateWPBlockMarkup } from "./data";
 import { getDefaultStyle } from "./utils/styleBuilder";
 import { mergeLocalOverrides } from "./utils/styleBuilder";
 import { sanitizePageCss } from "./utils/customAttributes";
+
+// Modales y paneles que solo se usan al abrirlos: se cargan bajo demanda
+// para que el bundle inicial del editor sea mas ligero.
+const GlobalDesignPanel = lazy(() => import("./components/inspector/GlobalDesignPanel").then((m) => ({ default: m.GlobalDesignPanel })));
+const ClassManagerModal = lazy(() => import("./components/ClassManagerModal").then((m) => ({ default: m.ClassManagerModal })));
+const VariablesManagerModal = lazy(() => import("./components/VariablesManagerModal").then((m) => ({ default: m.VariablesManagerModal })));
+const ComponentsManagerModal = lazy(() => import("./components/ComponentsManagerModal").then((m) => ({ default: m.ComponentsManagerModal })));
+const SiteSettingsPanel = lazy(() => import("./components/SiteSettingsPanel").then((m) => ({ default: m.SiteSettingsPanel })));
+const SavedTemplatesPanel = lazy(() => import("./components/SavedTemplatesPanel").then((m) => ({ default: m.SavedTemplatesPanel })));
+const DisplayConditionsModal = lazy(() => import("./components/DisplayConditionsModal").then((m) => ({ default: m.DisplayConditionsModal })));
+const PopupTriggersModal = lazy(() => import("./components/PopupTriggersModal").then((m) => ({ default: m.PopupTriggersModal })));
+const RevisionsModal = lazy(() => import("./components/RevisionsModal").then((m) => ({ default: m.RevisionsModal })));
+const PageSettingsModal = lazy(() => import("./components/PageSettingsModal").then((m) => ({ default: m.PageSettingsModal })));
+const PageManagerModal = lazy(() => import("./components/PageManagerModal").then((m) => ({ default: m.PageManagerModal })));
 
 initWidgetRegistry();
 
@@ -2014,8 +2028,9 @@ function AppInner() {
           )}
         </div>
       </div>
+      <Suspense fallback={null}>
       {capabilities.design && showGlobalDesign && <GlobalDesignPanel onClose={() => setShowGlobalDesign(false)} />}
-      <ClassManagerModal
+      {capabilities.design && showClasses && <ClassManagerModal
         isOpen={capabilities.design && showClasses}
         onClose={() => setShowClasses(false)}
         elements={activeElements}
@@ -2024,13 +2039,13 @@ function AppInner() {
           setShowClasses(false);
           setShowVariables(true);
         }}
-      />
-      <VariablesManagerModal
+      />}
+      {capabilities.design && showVariables && <VariablesManagerModal
         isOpen={capabilities.design && showVariables}
         onClose={() => setShowVariables(false)}
         elements={activeElements}
-      />
-      <ComponentsManagerModal
+      />}
+      {capabilities.templates && showComponents && <ComponentsManagerModal
         isOpen={capabilities.templates && showComponents}
         onClose={() => setShowComponents(false)}
         elements={activeElements}
@@ -2039,7 +2054,7 @@ function AppInner() {
         onEditComponent={startComponentEdit}
         onInsertGlobal={handleInsertGlobal}
         onCreated={handleComponentCreated}
-      />
+      />}
       {capabilities.design && showSiteSettings && <SiteSettingsPanel onClose={() => setShowSiteSettings(false)} />}
       {capabilities.templates && showTemplates && (
         <SavedTemplatesPanel
@@ -2117,7 +2132,9 @@ function AppInner() {
           }}
         />
       )}
+      </Suspense>
       <Finder isOpen={showFinder} onClose={() => setShowFinder(false)} />
+      <Suspense fallback={null}>
       {showPageSettings && activePage && (
         <PageSettingsModal
           isOpen={showPageSettings}
@@ -2127,7 +2144,7 @@ function AppInner() {
           onChange={handlePageSettingsChange}
         />
       )}
-      <PageManagerModal
+      {showPages && <PageManagerModal
         isOpen={showPages}
         onClose={() => setShowPages(false)}
         pages={pagesState.pages.filter((page) => !page.id.startsWith("component-") && !page.id.startsWith("template-"))}
@@ -2136,7 +2153,8 @@ function AppInner() {
         onCreate={handleCreatePage}
         onDuplicate={handleDuplicatePage}
         onTrash={handleTrashPage}
-      />
+      />}
+      </Suspense>
     </div>
   );
 }

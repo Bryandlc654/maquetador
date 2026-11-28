@@ -28,6 +28,7 @@ require_once __DIR__ . '/includes/menus.php';
 require_once __DIR__ . '/includes/custom-code.php';
 require_once __DIR__ . '/includes/maintenance.php';
 require_once __DIR__ . '/includes/element-index.php';
+require_once __DIR__ . '/includes/audit-log.php';
 require_once __DIR__ . '/includes/render/css-generator.php';
 require_once __DIR__ . '/includes/render/widgets.php';
 require_once __DIR__ . '/includes/render/frontend.php';
@@ -44,3 +45,7 @@ require_once __DIR__ . '/includes/forms.php';
 require_once __DIR__ . '/includes/admin/dashboard.php';
 require_once __DIR__ . '/includes/admin/site-settings.php';
 require_once __DIR__ . '/includes/admin/breakpoints.php';
+
+register_deactivation_hook( __FILE__, function () {
+	wp_clear_scheduled_hook( 'velocita_builder_audit_purge' );
+} );

@@ -5,6 +5,9 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Rutas relativas: los chunks se resuelven junto a velocita-builder.js,
+  // este donde este instalado el plugin.
+  base: "./",
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "."),
@@ -14,18 +17,25 @@ export default defineConfig({
     outDir: "dist-wp",
     emptyOutDir: true,
     cssCodeSplit: false,
-    // Code splitting strategy:
-    // - Admin: single JS bundle (velocita-builder.js) = React + lucide + app
-    // - Frontend: ZERO JavaScript. Pure PHP rendering via velocita-builder.php
-    // - CSS: separated into velocita-builder.css via assetFileNames
-    // - For larger apps, move widgets to dynamic imports: import("./widgets/Accordion")
+    // Estrategia de carga:
+    // - Admin: velocita-builder.js (modulo ES) + chunks/vendor-*.js con las
+    //   dependencias (hash estable entre versiones del plugin -> cache del
+    //   navegador) + chunks/* de modales que se cargan al abrirlos.
+    //   WordPress lo encola con type="module" (includes/admin/menu.php).
+    // - Frontend: CERO JavaScript del editor. Render PHP puro.
+    // - CSS: un unico velocita-builder.css.
     rollupOptions: {
       output: {
-        format: "iife",
-        inlineDynamicImports: true,
-        manualChunks: undefined,
-        assetFileNames: "velocita-builder.[ext]",
+        format: "es",
         entryFileNames: "velocita-builder.js",
+        chunkFileNames: "chunks/[name]-[hash].js",
+        assetFileNames: "velocita-builder.[ext]",
+        manualChunks(id) {
+          if (id.includes("node_modules")) {
+            return "vendor";
+          }
+          return undefined;
+        },
       },
     },
   },

@@ -23,6 +23,54 @@ function velocita_builder_inner_class( $base_class ) {
 	return $first !== '' ? $first . '-inner' : $base_class . '-inner';
 }
 
+/**
+ * Convierte lo que escribe el usuario en una URL que Google permite
+ * mostrar en un iframe. Los enlaces normales (maps.google.com/?q=...,
+ * /maps/place/...) llevan X-Frame-Options: SAMEORIGIN y salen como
+ * "conexion rechazada"; solo /maps/embed u output=embed se pueden incrustar.
+ * Acepta tambien una direccion en texto ("Av. Larco 123, Lima").
+ */
+function velocita_builder_maps_embed_url( $raw ) {
+	$raw = trim( wp_strip_all_tags( (string) $raw ) );
+	if ( '' === $raw ) {
+		return '';
+	}
+	$embed = function ( $q ) {
+		return 'https://maps.google.com/maps?q=' . rawurlencode( $q ) . '&output=embed';
+	};
+	if ( ! preg_match( '#^(https?:)?//#i', $raw ) ) {
+		return $embed( $raw ); // Direccion o coordenadas en texto.
+	}
+	$url   = 0 === strpos( $raw, '//' ) ? 'https:' . $raw : $raw;
+	$parts = wp_parse_url( $url );
+	$host  = strtolower( $parts['host'] ?? '' );
+	$path  = $parts['path'] ?? '';
+	$is_google = (bool) preg_match( '/(^|\.)google\.[a-z.]+$/', $host );
+	if ( ! $is_google ) {
+		return $url; // Otro proveedor (OpenStreetMap, etc.): se valida fuera.
+	}
+	if ( false !== strpos( $path, '/maps/embed' ) ) {
+		return $url;
+	}
+	parse_str( $parts['query'] ?? '', $query );
+	if ( isset( $query['output'] ) && 'embed' === $query['output'] ) {
+		return $url;
+	}
+	if ( ! empty( $query['q'] ) ) {
+		return $embed( (string) $query['q'] );
+	}
+	if ( ! empty( $query['query'] ) ) {
+		return $embed( (string) $query['query'] );
+	}
+	if ( preg_match( '#/maps/(?:place|search)/([^/@]+)#', $path, $m ) ) {
+		return $embed( str_replace( '+', ' ', urldecode( $m[1] ) ) );
+	}
+	if ( preg_match( '#@(-?\d+\.\d+),(-?\d+\.\d+)#', $path, $m ) ) {
+		return $embed( $m[1] . ',' . $m[2] );
+	}
+	return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . 'output=embed';
+}
+
 function velocita_register_widget( $type, $render ) {	$GLOBALS['velocita_widget_registry'][ $type ] = $render;
 }
 
@@ -1088,55 +1136,6 @@ function velocita_init_widgets() {
 	} );
 
 	// --- GOOGLE_MAPS ---
-	if ( ! function_exists( 'velocita_builder_maps_embed_url' ) ) {
-		/**
-		 * Convierte lo que escribe el usuario en una URL que Google permite
-		 * mostrar en un iframe. Los enlaces normales (maps.google.com/?q=...,
-		 * /maps/place/...) llevan X-Frame-Options: SAMEORIGIN y salen como
-		 * "conexion rechazada"; solo /maps/embed u output=embed se pueden incrustar.
-		 * Acepta tambien una direccion en texto ("Av. Larco 123, Lima").
-		 */
-		function velocita_builder_maps_embed_url( $raw ) {
-			$raw = trim( wp_strip_all_tags( (string) $raw ) );
-			if ( '' === $raw ) {
-				return '';
-			}
-			$embed = function ( $q ) {
-				return 'https://maps.google.com/maps?q=' . rawurlencode( $q ) . '&output=embed';
-			};
-			if ( ! preg_match( '#^(https?:)?//#i', $raw ) ) {
-				return $embed( $raw ); // Direccion o coordenadas en texto.
-			}
-			$url   = 0 === strpos( $raw, '//' ) ? 'https:' . $raw : $raw;
-			$parts = wp_parse_url( $url );
-			$host  = strtolower( $parts['host'] ?? '' );
-			$path  = $parts['path'] ?? '';
-			$is_google = (bool) preg_match( '/(^|\.)google\.[a-z.]+$/', $host );
-			if ( ! $is_google ) {
-				return $url; // Otro proveedor (OpenStreetMap, etc.): se valida fuera.
-			}
-			if ( false !== strpos( $path, '/maps/embed' ) ) {
-				return $url;
-			}
-			parse_str( $parts['query'] ?? '', $query );
-			if ( isset( $query['output'] ) && 'embed' === $query['output'] ) {
-				return $url;
-			}
-			if ( ! empty( $query['q'] ) ) {
-				return $embed( (string) $query['q'] );
-			}
-			if ( ! empty( $query['query'] ) ) {
-				return $embed( (string) $query['query'] );
-			}
-			if ( preg_match( '#/maps/(?:place|search)/([^/@]+)#', $path, $m ) ) {
-				return $embed( str_replace( '+', ' ', urldecode( $m[1] ) ) );
-			}
-			if ( preg_match( '#@(-?\d+\.\d+),(-?\d+\.\d+)#', $path, $m ) ) {
-				return $embed( $m[1] . ',' . $m[2] );
-			}
-			return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . 'output=embed';
-		}
-	}
 	velocita_register_widget( 'google_maps', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
 		$content = isset( $el['content'] ) ? $el['content'] : array();
 		$trusted = ! empty( $el['vbTrusted'] );

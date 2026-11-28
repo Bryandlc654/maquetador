@@ -1,0 +1,172 @@
+<?php
+/**
+ * Tests unitarios de PHP (sin WordPress). Ejecutar: npm run test:php
+ * Cada bloque cubre un fallo real ya corregido para que no reaparezca.
+ */
+require __DIR__ . '/bootstrap.php';
+
+/* ---------- JSON guardado ---------- */
+vb_test( 'decode: JSON corrupto devuelve [] (antes: recursion infinita)', function () {
+	vb_eq( array(), velocita_builder_decode_json_value( '{"a":' ) );
+} );
+vb_test( 'decode: valido con acentos escapados', function () {
+	vb_eq( array( array( 't' => 'página' ) ), velocita_builder_decode_json_value( '[{"t":"página"}]' ) );
+} );
+vb_test( 'decode: con barras de mas', function () {
+	vb_eq( array( array( 'a' => 'b' ) ), velocita_builder_decode_json_value( '[{\"a\":\"b\"}]' ) );
+} );
+vb_test( 'decode: vacio y arrays', function () {
+	vb_eq( array(), velocita_builder_decode_json_value( '' ) );
+	vb_eq( array( 1 ), velocita_builder_decode_json_value( array( 1 ) ) );
+} );
+
+/* ---------- URLs ---------- */
+vb_test( 'url: esquemas peligrosos eliminados', function () {
+	foreach ( array( 'javascript:alert(1)', " JaVa\tScRiPt:x", 'javascript&colon;x', 'vbscript:x', 'data:text/html;base64,xx' ) as $bad ) {
+		vb_eq( '', velocita_builder_sanitize_url_value( $bad ), $bad );
+	}
+} );
+vb_test( 'url: valores legitimos intactos', function () {
+	foreach ( array( 'https://a.com/x?y=1', '{post_url}', '#contacto', '/tienda', 'tel:+51999', 'mailto:a@b.c', 'data:image/png;base64,xx' ) as $ok ) {
+		vb_eq( $ok, velocita_builder_sanitize_url_value( $ok ), $ok );
+	}
+} );
+
+/* ---------- Sanitizacion segun el autor (vbTrusted) ---------- */
+$els = array(
+	array( 'id' => 'hb', 'type' => 'html_block', 'content' => array( 'html' => '<div>x</div><script>1</script>' ), 'style' => array( 'customCss' => 'background:url(a.png);position:fixed;' ) ),
+	array( 'id' => 'bt', 'type' => 'button', 'content' => array( 'text' => 'Ir', 'linkUrl' => 'javascript:x', 'items' => array( array( 'url' => 'vbscript:x' ) ) ), 'style' => array( 'color' => 'red;}body{x:1' ),
+		'customAttributes' => array( array( 'name' => 'data-ok', 'value' => '1' ), array( 'name' => 'onclick', 'value' => 'x' ), array( 'name' => 'data-vb-x', 'value' => '1' ) ) ),
+);
+vb_test( 'autor sin unfiltered_html: todo saneado y vbTrusted=false', function () use ( $els ) {
+	vb_test_set_caps( array() );
+	$out = velocita_builder_sanitize_elements( $els );
+	vb_eq( false, $out[0]['vbTrusted'] );
+	vb_true( false === strpos( $out[0]['content']['html'], '<script' ), 'script no eliminado' );
+	vb_true( false === strpos( $out[0]['style']['customCss'], 'url(' ), 'url() no eliminado' );
+	vb_true( false !== strpos( $out[0]['style']['customCss'], 'position: relative' ), 'position:fixed no neutralizado' );
+	vb_eq( '', $out[1]['content']['linkUrl'] );
+	vb_eq( '', $out[1]['content']['items'][0]['url'] );
+	vb_eq( 'red;bodyx:1', $out[1]['style']['color'] );
+	vb_eq( array( array( 'name' => 'data-ok', 'value' => '1' ) ), $out[1]['customAttributes'] );
+} );
+vb_test( 'autor con unfiltered_html: conserva script y url() del CSS', function () use ( $els ) {
+	vb_test_set_caps( array( 'unfiltered_html' ) );
+	$out = velocita_builder_sanitize_elements( $els );
+	vb_eq( true, $out[0]['vbTrusted'] );
+	vb_true( false !== strpos( $out[0]['content']['html'], '<script>1</script>' ) );
+	vb_true( false !== strpos( $out[0]['style']['customCss'], 'url(a.png)' ) );
+	vb_eq( '', $out[1]['content']['linkUrl'], 'javascript: se elimina siempre' );
+	vb_test_set_caps( array() );
+} );
+vb_test( 'vbTrusted enviado por el cliente se sobrescribe', function () {
+	vb_test_set_caps( array() );
+	$out = velocita_builder_sanitize_elements( array( array( 'id' => 'a', 'type' => 'html_block', 'vbTrusted' => true, 'content' => array( 'html' => '<script>1</script>' ) ) ) );
+	vb_eq( false, $out[0]['vbTrusted'] );
+} );
+
+/* ---------- iframes ---------- */
+vb_test( 'iframe: sandbox del autor reemplazado por el del servidor', function () {
+	$k = velocita_builder_kses( '<iframe src="https://www.youtube.com/embed/x" sandbox="allow-top-navigation"></iframe>', false );
+	vb_true( false === strpos( $k, 'allow-top-navigation' ), $k );
+	vb_eq( 1, substr_count( $k, 'sandbox=' ) );
+	vb_true( false !== strpos( $k, 'allow-same-origin' ), 'YouTube necesita allow-same-origin' );
+} );
+vb_test( 'iframe: mismo sitio sin allow-same-origin', function () {
+	$k = velocita_builder_kses( '<iframe src="https://example.com/pagina"></iframe>', false );
+	vb_true( false !== strpos( $k, 'sandbox=' ) && false === strpos( $k, 'allow-same-origin' ), $k );
+} );
+vb_test( 'iframe: dominio no permitido -> about:blank', function () {
+	vb_true( false !== strpos( velocita_builder_kses( '<iframe src="https://evil.test/x"></iframe>', false ), 'about:blank' ) );
+} );
+vb_test( 'iframe: autor confiable sin cambios', function () {
+	$k = velocita_builder_kses( '<iframe src="https://evil.test/x"></iframe>', true );
+	vb_true( false !== strpos( $k, 'evil.test' ) && false === strpos( $k, 'sandbox' ), $k );
+} );
+vb_test( 'is_same_site_url', function () {
+	vb_eq( true, velocita_builder_is_same_site_url( '/ruta' ) );
+	vb_eq( true, velocita_builder_is_same_site_url( 'https://cdn.example.com/x' ) );
+	vb_eq( false, velocita_builder_is_same_site_url( 'https://example.com.evil.test/' ) );
+	vb_eq( false, velocita_builder_is_same_site_url( '//youtube.com/x' ) );
+} );
+
+/* ---------- Google Maps ---------- */
+vb_test( 'maps: enlaces y direcciones -> URL de insercion', function () {
+	$cases = array(
+		'https://maps.google.com/?q=New+York' => 'https://maps.google.com/maps?q=New%20York&output=embed',
+		'Av. Larco 123, Lima'                 => 'https://maps.google.com/maps?q=Av.%20Larco%20123%2C%20Lima&output=embed',
+		'https://www.google.com/maps/place/Parque+Kennedy/@-12.1,-77.0,17z' => 'https://maps.google.com/maps?q=Parque%20Kennedy&output=embed',
+		'https://www.google.com/maps/@-12.1211,-77.0297,15z' => 'https://maps.google.com/maps?q=-12.1211%2C-77.0297&output=embed',
+		'https://www.google.com/maps/embed?pb=xyz' => 'https://www.google.com/maps/embed?pb=xyz',
+		''                                    => '',
+	);
+	foreach ( $cases as $in => $exp ) {
+		vb_eq( $exp, velocita_builder_maps_embed_url( $in ), $in );
+	}
+} );
+
+/* ---------- IP del visitante ---------- */
+vb_test( 'ip_in_cidr v4/v6 y bordes', function () {
+	vb_eq( true, velocita_builder_ip_in_cidr( '104.23.255.255', '104.16.0.0/13' ) );
+	vb_eq( false, velocita_builder_ip_in_cidr( '104.24.0.0', '104.16.0.0/13' ) );
+	vb_eq( true, velocita_builder_ip_in_cidr( '2606:4700:10::1', '2606:4700::/32' ) );
+	vb_eq( false, velocita_builder_ip_in_cidr( '1.2.3.4', '2606:4700::/32' ) );
+} );
+vb_test( 'client_ip: cabeceras solo desde proxy de confianza', function () {
+	$set = function ( $s ) { $_SERVER = $s; return velocita_builder_client_ip(); };
+	vb_eq( '190.1.1.1', $set( array( 'REMOTE_ADDR' => '190.1.1.1', 'HTTP_X_FORWARDED_FOR' => '6.6.6.6' ) ), 'XFF falsificado' );
+	vb_eq( '190.1.1.1', $set( array( 'REMOTE_ADDR' => '190.1.1.1', 'HTTP_CF_CONNECTING_IP' => '6.6.6.6' ) ), 'CF falsificado' );
+	vb_eq( '190.1.1.2', $set( array( 'REMOTE_ADDR' => '162.158.1.1', 'HTTP_CF_CONNECTING_IP' => '190.1.1.2' ) ), 'Cloudflare' );
+	vb_eq( '190.1.1.3', $set( array( 'REMOTE_ADDR' => '104.16.1.1', 'HTTP_X_FORWARDED_FOR' => '6.6.6.6, 190.1.1.3, 172.64.0.9' ) ), 'cadena XFF' );
+	vb_eq( '0.0.0.0', $set( array() ) );
+} );
+
+/* ---------- Localizacion de elementos (load more / formularios) ---------- */
+$tree = array( array( 'id' => 'S', 'type' => 'section', 'children' => array(
+	array( 'id' => 'LoopA', 'type' => 'loop_grid', 'content' => array( 'q' => 1 ) ),
+	array( 'id' => 'f-1', 'type' => 'form', 'content' => array( 'x' => 1 ) ),
+) ) );
+vb_test( 'find_loop_by_key usa el id saneado y solo loop_grid', function () use ( $tree ) {
+	vb_eq( array( 'q' => 1 ), velocita_builder_find_loop_by_key( $tree, 'loopa' )['content'] );
+	vb_eq( null, velocita_builder_find_loop_by_key( $tree, 's' ) );
+} );
+vb_test( 'indice: recoge solo form y loop_grid', function () use ( $tree ) {
+	$index = array();
+	velocita_builder_collect_indexed_elements( $tree, 7, '_velocita_elements_json', $index );
+	vb_eq( array( 'loopa' => array( 7, '_velocita_elements_json' ) ), $index['loop_grid'] );
+	vb_eq( array( 'f-1' => array( 7, '_velocita_elements_json' ) ), $index['form'] );
+	vb_eq( false, isset( $index['section'] ) );
+} );
+vb_test( 'indice: widget global (un solo elemento)', function () {
+	$index = array();
+	velocita_builder_collect_indexed_elements( array( 'id' => 'G', 'type' => 'form', 'content' => array() ), 9, '_velocita_global_element', $index );
+	vb_eq( array( 9, '_velocita_global_element' ), $index['form']['G'] );
+} );
+
+/* ---------- Render de widgets ---------- */
+velocita_init_widgets();
+vb_test( 'section: htmlTag malicioso no llega al HTML', function () {
+	$render = $GLOBALS['velocita_widget_registry']['section'];
+	$html   = $render( array( 'id' => 's', 'type' => 'section', 'content' => array(), 'style' => array( 'htmlTag' => 'img src=x onerror=alert(1)' ) ), '', 'vb-el-s', null, 0 );
+	vb_true( false === stripos( $html, 'onerror' ) && 0 === strpos( $html, '<section' ), $html );
+} );
+vb_test( 'divider: sin estilo en linea en el <hr> (antes anulaba la linea)', function () {
+	$render = $GLOBALS['velocita_widget_registry']['divider'];
+	$html   = $render( array( 'id' => 'd', 'type' => 'divider', 'content' => array(), 'style' => array() ), '', 'vb-el-d', null, 0 );
+	vb_true( false !== strpos( $html, '<hr />' ), $html );
+} );
+vb_test( 'html_block: no confiable pasa por kses aunque lo vea un admin', function () {
+	vb_test_set_caps( array( 'unfiltered_html' ) );
+	$render = $GLOBALS['velocita_widget_registry']['html_block'];
+	$html   = $render( array( 'id' => 'h', 'type' => 'html_block', 'content' => array( 'html' => '<script>1</script><p>ok</p>' ), 'vbTrusted' => false ), '', 'vb-el-h', null, 0 );
+	vb_test_set_caps( array() );
+	vb_true( false === strpos( $html, '<script' ) && false !== strpos( $html, '<p>ok</p>' ), $html );
+} );
+
+/* ---------- Resultado ---------- */
+$r = $GLOBALS['vb_test_results'];
+foreach ( $r['fail'] as $f ) {
+	echo "FAIL  $f\n";
+}
+echo sprintf( "\nTests PHP: %d OK, %d fallidos\n", $r['pass'], count( $r['fail'] ) );
+exit( $r['fail'] ? 1 : 0 );

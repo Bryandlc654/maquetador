@@ -7,9 +7,11 @@
     "build:wp": "vite build --config vite.wp.config.ts",
     "build": "vite build --config vite.wp.config.ts",
     "lint": "tsc --noEmit",
+    "test:php": "php tests/php/unit.php",
     "verify:principles": "node scripts/verify-principles.mjs",
-    "verify": "npm run lint && npm run verify:principles",
-    "package:wp": "npm run build:wp && node scripts/package-wp.mjs"
+    "verify": "npm run lint && npm run test:php && npm run verify:principles",
+    "package:wp": "npm run build:wp && node scripts/package-wp.mjs",
+    "test": "npm run verify"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",

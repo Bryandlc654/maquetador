@@ -18,7 +18,7 @@ import { useLoopItemsStore } from "../store/loopItemsStore";
 import { useThemeStore } from "../store/themeStore";
 import { useUIStore } from "../store/uiStore";
 import { customAttributesToProps } from "../utils/customAttributes";
-import { useSavedTemplates } from "./SavedTemplatesPanel";
+import { useSavedTemplates } from "../hooks/useSavedTemplates";
 import { ComponentRegistry } from "../core/registry/ComponentRegistry";
 import { FormPreview } from "./widgets/FormPreview";
 import { MenuPreview, ThemePreview } from "./widgets/ThemePreviews";

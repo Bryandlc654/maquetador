@@ -20,21 +20,7 @@ import {
   useTemplatesStore,
 } from "../store/templatesStore";
 
-/** Compatibilidad: guarda una plantilla de elemento desde el menu contextual. */
-export function useSavedTemplates() {
-  const templates = useTemplatesStore((state) => state.templates);
-  const saveTemplate = useTemplatesStore((state) => state.saveTemplate);
-  const deleteTemplate = useTemplatesStore((state) => state.deleteTemplate);
-  const renameTemplate = useTemplatesStore((state) => state.updateTemplate);
-
-  return {
-    templates,
-    saveTemplate: (name: string, elements: PageElement[]) =>
-      saveTemplate({ name, elements, kind: elements.length > 1 ? "section" : "element" }),
-    deleteTemplate,
-    renameTemplate: (id: string, name: string) => renameTemplate(id, { name }),
-  };
-}
+export { useSavedTemplates } from "../hooks/useSavedTemplates";
 
 function PreviewElement({ element, depth = 0 }: { element: PageElement; depth?: number }) {
   if (!element || depth > 5) return null;

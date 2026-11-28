@@ -247,6 +247,21 @@ function velocita_builder_render_app() {
 /**
  * Encola los assets compilados del builder en el admin de WP.
  */
+/**
+ * Anade type="module" al script del editor (solo a ese handle).
+ */
+function velocita_builder_module_script_tag( $tag, $handle, $src ) {
+	if ( 'velocita-builder-app' !== $handle || false !== strpos( $tag, 'type="module"' ) ) {
+		return $tag;
+	}
+	// $tag puede incluir scripts en linea del mismo handle: solo se toca la
+	// etiqueta que carga el archivo (la que tiene src).
+	return preg_replace_callback( '/<script\b[^>]*\ssrc=[^>]*>/i', function ( $m ) {
+		$open = preg_replace( '/\stype=("|\')[^"\']*\1/i', '', $m[0] );
+		return preg_replace( '/^<script\b/i', '<script type="module"', $open );
+	}, $tag, 1 );
+}
+
 function velocita_builder_enqueue_admin_assets( $hook ) {
 	if ( 'toplevel_page_velocita-builder' !== $hook ) {
 		return;
@@ -265,6 +280,8 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 		$js_ver,
 		true
 	);
+	// El editor se compila como modulo ES (chunks cargados bajo demanda).
+	add_filter( 'script_loader_tag', 'velocita_builder_module_script_tag', 10, 3 );
 	
 	wp_enqueue_style(
 		'velocita-builder-css',

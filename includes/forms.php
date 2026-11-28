@@ -31,30 +31,7 @@ function velocita_builder_validate_external_url( $url ) {
 	return $validated;
 }
 
-// Helper: Registro de Auditoría de Seguridad
-function velocita_builder_log_audit( $action, $post_id = 0, $details = '' ) {
-	$user = wp_get_current_user();
-	$log_entry = array(
-		'timestamp' => current_time( 'mysql' ),
-		'user_id'   => $user->ID,
-		'user_login'=> $user->user_login ? $user->user_login : 'anonymous',
-		'action'    => sanitize_text_field( $action ),
-		'post_id'   => intval( $post_id ),
-		'details'   => sanitize_text_field( $details ),
-		'ip'        => velocita_builder_client_ip(),
-	);
-
-	$logs = get_option( '_velocita_audit_logs', array() );
-	if ( ! is_array( $logs ) ) $logs = array();
-
-	array_unshift( $logs, $log_entry );
-	if ( count( $logs ) > 100 ) {
-		$logs = array_slice( $logs, 0, 100 );
-	}
-
-	update_option( '_velocita_audit_logs', $logs, false );
-	do_action( 'velocita_builder_audit_log', $log_entry );
-}
+// velocita_builder_log_audit() vive en includes/audit-log.php (tabla propia).
 
 // Helper: Rate limiting para peticiones AJAX de administración
 function velocita_builder_check_authenticated_rate_limit( $action = 'builder_action', $max_requests = 40, $period_seconds = 60 ) {
@@ -260,9 +237,10 @@ function velocita_builder_is_trusted_proxy( $ip ) {
  * En X-Forwarded-For se toma la primera IP desde la derecha que no sea proxy.
  */
 function velocita_builder_client_ip() {
-	static $cached = null;
-	if ( null !== $cached ) {
-		return $cached;
+	static $cache = array();
+	$cache_key = ( $_SERVER['REMOTE_ADDR'] ?? '' ) . '|' . ( $_SERVER['HTTP_CF_CONNECTING_IP'] ?? '' ) . '|' . ( $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '' );
+	if ( isset( $cache[ $cache_key ] ) ) {
+		return $cache[ $cache_key ];
 	}
 	$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) $_SERVER['REMOTE_ADDR'] ) : '';
 	$ip     = filter_var( $remote, FILTER_VALIDATE_IP ) ? $remote : '0.0.0.0';
@@ -284,8 +262,8 @@ function velocita_builder_client_ip() {
 			}
 		}
 	}
-	$cached = (string) apply_filters( 'velocita_client_ip', $ip );
-	return $cached;
+	$cache[ $cache_key ] = (string) apply_filters( 'velocita_client_ip', $ip );
+	return $cache[ $cache_key ];
 }
 
 /**

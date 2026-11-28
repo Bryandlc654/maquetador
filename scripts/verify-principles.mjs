@@ -269,8 +269,16 @@ check("10. Responsive, undo/redo y revisiones siguen conectados", () => {
   if (!canvas.includes("responsiveOverrides")) throw new Error("Canvas no aplica overrides responsive");
   if (!sidebar.includes("device !== \"desktop\"")) throw new Error("Sidebar no guarda overrides por dispositivo");
   if (!history.includes("captureRedo")) throw new Error("historyStore no soporta redo");
-  if (!php.includes("add_action( 'post_updated', 'velocita_builder_save_revision'")) {
+  // La instantanea se toma DESPUES de guardar el meta (en post_updated aun es
+  // el anterior) y con update_metadata (update_post_meta redirige al padre).
+  if (php.includes("add_action( 'post_updated', 'velocita_builder_save_revision'")) {
+    throw new Error("revisiones enganchadas a post_updated (guardan el estado anterior)");
+  }
+  if (!functionBody(php, "velocita_builder_ajax_save_page").includes("velocita_builder_save_revision( $post_id )")) {
     throw new Error("no se guardan revisiones desde el editor");
+  }
+  if (!functionBody(php, "velocita_builder_save_revision").includes("update_metadata( 'post', $revision_id")) {
+    throw new Error("la revision no usa update_metadata (se escribiria en el post padre)");
   }
   if (!php.includes("add_action( 'wp_restore_post_revision'")) {
     throw new Error("no se restauran revisiones");
@@ -1065,8 +1073,13 @@ check("25. P1-02 Loop Builder maduro", () => {
   }
 
   const ajax = functionBody(php, "velocita_builder_ajax_load_more_posts");
-  for (const token of ["template_id", "alt_template_id", "filters", "start_index"]) {
+  // Endpoint publico: la consulta, los hijos y las plantillas salen de la
+  // configuracion guardada, nunca del cliente.
+  for (const token of ["velocita_builder_find_public_loop_element", "filters", "start_index"]) {
     if (!ajax.includes(token)) throw new Error(`load more sin ${token}`);
+  }
+  for (const forbidden of ["$_POST['query']", "$_POST['children']", "$_POST['template_id']", "$_POST['alt_template_id']"]) {
+    if (ajax.includes(forbidden)) throw new Error(`load more acepta ${forbidden} del cliente`);
   }
 
   const panel = fs.readFileSync(path.join(root, "src/components/inspector/QueryBuilderPanel.tsx"), "utf8");
@@ -1339,7 +1352,7 @@ check("31. P1-08 Custom attributes + global/page code", () => {
   if (!/function velocita_builder_ajax_save_design_system[\s\S]{0,700}velocita_builder_user_can\( 'design' \)/.test(phpSource)) {
     throw new Error("El código global no exige permiso de diseño/rol");
   }
-  if (!/function velocita_builder_ajax_save_page[\s\S]{0,500}edit_post/.test(phpSource)) {
+  if (!/current_user_can\( 'edit_post', \$post_id \)/.test(functionBody(phpSource, "velocita_builder_ajax_save_page")) || !functionBody(phpSource, "velocita_builder_ajax_save_page").includes("velocita_builder_user_can( 'code', $post_id )")) {
     throw new Error("El código por página no exige edit_post");
   }
 
