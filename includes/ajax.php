@@ -17,6 +17,11 @@ function velocita_builder_ajax_save_page() {
 	$post_id_raw      = isset( $_POST['post_id'] ) ? sanitize_text_field( wp_unslash( $_POST['post_id'] ) ) : '';
 	$post_id          = intval( $post_id_raw );
 
+	// El gestor de roles no solo oculta el menu: tambien bloquea el guardado.
+	if ( ! velocita_builder_user_can( 'builder', $post_id ) ) {
+		wp_send_json_error( array( 'message' => 'Tu rol no tiene acceso al builder.' ) );
+	}
+
 	if ( $post_id > 0 ) {
 		if ( ! current_user_can( 'edit_post', $post_id ) ) {
 			wp_send_json_error( array( 'message' => 'Permisos insuficientes para editar esta página.' ) );
@@ -198,6 +203,9 @@ function velocita_builder_ajax_save_page() {
 		velocita_builder_save_css_file( $post_id, $decoded_elements );
 	}
 
+	// Instantanea en el historial con el JSON ya actualizado.
+	velocita_builder_save_revision( $post_id );
+
 	if ( 'velocita_popup' === get_post_type( $post_id ) ) {
 		if ( isset( $_POST['popup_triggers'] ) ) {
 			$popup_triggers = json_decode( wp_unslash( $_POST['popup_triggers'] ), true );
@@ -227,7 +235,7 @@ function velocita_builder_ajax_autosave() {
 	$post_id       = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
 	$elements_json = isset( $_POST['elements'] ) ? wp_unslash( $_POST['elements'] ) : '[]';
 
-	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) ) {
+	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) || ! velocita_builder_user_can( 'builder', $post_id ) ) {
 		wp_send_json_error( array( 'message' => 'Permisos insuficientes para auto-guardar esta página.' ) );
 	}
 
@@ -262,7 +270,7 @@ function velocita_builder_register_rest_routes() {
 			'callback'            => 'velocita_builder_rest_get_page',
 			'permission_callback' => function ( $request ) {
 				$id = intval( $request['id'] );
-				return current_user_can( 'edit_post', $id );
+				return current_user_can( 'edit_post', $id ) && velocita_builder_user_can( 'builder', $id );
 			},
 		),
 		array(
@@ -270,7 +278,7 @@ function velocita_builder_register_rest_routes() {
 			'callback'            => 'velocita_builder_rest_autosave',
 			'permission_callback' => function ( $request ) {
 				$id = intval( $request['id'] );
-				return current_user_can( 'edit_post', $id );
+				return current_user_can( 'edit_post', $id ) && velocita_builder_user_can( 'builder', $id );
 			},
 		),
 		array(
@@ -417,8 +425,11 @@ function velocita_builder_ajax_duplicate_page() {
 	}
 
 	// Copiar solo metadatos seguros del builder/WP.
-	$meta = get_post_meta( $post_id );
-	foreach ( $meta as $key => $values ) {
+	// get_post_meta( $id, $key, false ) ya devuelve los valores deserializados
+	// una sola vez (sin maybe_unserialize extra) y add_post_meta() hace
+	// wp_unslash, asi que se re-escapa con wp_slash para no romper el JSON
+	// (á, \" ...).
+	foreach ( array_keys( get_post_meta( $post_id ) ) as $key ) {
 		if ( '_velocita_css_path' === $key ) {
 			continue; // Se regenera para la nueva página.
 		}
@@ -427,8 +438,8 @@ function velocita_builder_ajax_duplicate_page() {
 		if ( ! $copy ) {
 			continue;
 		}
-		foreach ( $values as $value ) {
-			add_post_meta( $new_id, $key, maybe_unserialize( $value ) );
+		foreach ( get_post_meta( $post_id, $key, false ) as $value ) {
+			add_post_meta( $new_id, $key, wp_slash( $value ) );
 		}
 	}
 

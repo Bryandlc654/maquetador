@@ -151,6 +151,10 @@ function velocita_builder_get_loop_item_elements( $template_id ) {
 	if ( ! $template_post || ! in_array( $template_post->post_type, array( 'velocita_loop_item', 'velocita_template', 'velocita_popup' ), true ) ) {
 		return array();
 	}
+	// Plantillas en borrador/privadas solo para quien puede editarlas.
+	if ( 'publish' !== $template_post->post_status && ! current_user_can( 'edit_post', $template_id ) ) {
+		return array();
+	}
 	$raw      = get_post_meta( $template_id, '_velocita_elements_json', true );
 	$elements = velocita_builder_decode_json_value( (string) $raw );
 	return is_array( $elements ) ? $elements : array();
@@ -355,7 +359,10 @@ function velocita_init_widgets() {
 	// --- SECTION ---
 	velocita_register_widget( 'section', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
 		$style = isset( $el['style'] ) && is_array( $el['style'] ) ? $el['style'] : array();
-		$tag = isset( $style['htmlTag'] ) && $style['htmlTag'] !== '' ? esc_attr( $style['htmlTag'] ) : 'section';
+		// Lista blanca (las mismas opciones del inspector): esc_attr() no basta
+		// para un nombre de etiqueta ("img src=x onerror=..." no lleva comillas).
+		$allowed_tags = array( 'section', 'div', 'main', 'article', 'header', 'footer', 'nav', 'aside', 'h1', 'h2', 'h3', 'h4', 'p', 'span' );
+		$tag = isset( $style['htmlTag'] ) && in_array( $style['htmlTag'], $allowed_tags, true ) ? $style['htmlTag'] : 'section';
 		$inner_class = velocita_builder_inner_class( $base_class );
 
 		$div_color   = ! empty( $style['shapeDividerColor'] ) ? velocita_builder_css_color( $style['shapeDividerColor'], '#ffffff' ) : ( ! empty( $style['backgroundColor'] ) ? velocita_builder_css_color( $style['backgroundColor'], '#ffffff' ) : '#ffffff' );
@@ -720,12 +727,6 @@ function velocita_init_widgets() {
 			$button_label = ! empty( $content['loadMoreText'] ) ? $content['loadMoreText'] : 'Cargar más entradas';
 			$html .= '<div class="vb-load-more-container" data-loop-id="' . esc_attr( $el_id ) . '">';
 			$html .= '<button type="button" class="vb-load-more-btn"'
-				. ' data-query="' . esc_attr( wp_json_encode( $content ) ) . '"'
-				. ' data-children="' . esc_attr( wp_json_encode( $children ) ) . '"'
-				. ' data-template="' . intval( isset( $content['loopTemplateId'] ) ? $content['loopTemplateId'] : 0 ) . '"'
-				. ' data-alt-template="' . intval( isset( $content['loopTemplateAltId'] ) ? $content['loopTemplateAltId'] : 0 ) . '"'
-				. ' data-alt-every="' . intval( isset( $content['loopAltEvery'] ) ? $content['loopAltEvery'] : 0 ) . '"'
-				. ' data-alt-positions="' . esc_attr( isset( $content['loopAltPositions'] ) ? $content['loopAltPositions'] : '' ) . '"'
 				. ' data-loop-id="' . esc_attr( $el_id ) . '"'
 				. ' data-index="' . intval( $rendered['count'] ) . '"'
 				. ' data-page="' . intval( $paged ) . '"'
@@ -743,10 +744,11 @@ function velocita_init_widgets() {
 	velocita_register_widget( 'html_block', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
 		$content  = isset( $el['content'] ) ? $el['content'] : array();
 		$html_raw = isset( $content['html'] ) ? $content['html'] : '';
-		if ( current_user_can( 'unfiltered_html' ) ) {
+		// La confianza depende de quien GUARDO el elemento, no de quien lo ve.
+		if ( ! empty( $el['vbTrusted'] ) ) {
 			return '<div class="' . esc_attr( $base_class ) . '">' . $html_raw . '</div>';
 		}
-		return '<div class="' . esc_attr( $base_class ) . '">' . velocita_builder_kses( $html_raw ) . '</div>';
+		return '<div class="' . esc_attr( $base_class ) . '">' . velocita_builder_kses( $html_raw, false ) . '</div>';
 	} );
 
 	// --- SITE_LOGO ---

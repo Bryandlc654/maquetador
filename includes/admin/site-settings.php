@@ -50,9 +50,12 @@ function velocita_builder_render_site_settings_page() {
 		$design['site']['contentWidth'] = sanitize_text_field( wp_unslash( $_POST['site_content_width'] ?? '1200px' ) );
 		$design['site']['tabletBreakpoint'] = sanitize_text_field( wp_unslash( $_POST['site_tablet_bp'] ?? '768' ) );
 		$design['site']['mobileBreakpoint'] = sanitize_text_field( wp_unslash( $_POST['site_mobile_bp'] ?? '480' ) );
-		$design['site']['globalCss'] = wp_unslash( $_POST['site_global_css'] ?? '' );
-		$design['site']['globalJsHead'] = wp_unslash( $_POST['site_global_js_head'] ?? '' );
-		$design['site']['globalJsBody'] = wp_unslash( $_POST['site_global_js_body'] ?? '' );
+		// Sin permiso de codigo (requiere unfiltered_html) se conserva el valor actual.
+		if ( velocita_builder_user_can( 'code' ) ) {
+			$design['site']['globalCss'] = wp_unslash( $_POST['site_global_css'] ?? '' );
+			$design['site']['globalJsHead'] = wp_unslash( $_POST['site_global_js_head'] ?? '' );
+			$design['site']['globalJsBody'] = wp_unslash( $_POST['site_global_js_body'] ?? '' );
+		}
 		$design['site']['pageTransition'] = array(
 			'enabled'  => ! empty( $_POST['site_transition_enabled'] ),
 			'style'    => sanitize_key( wp_unslash( $_POST['site_transition_style'] ?? 'fade' ) ),

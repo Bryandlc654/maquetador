@@ -93,42 +93,97 @@ function velocita_get_breakpoint_widths() {
 	return $widths;
 }
 
+/**
+ * Busca un elemento loop_grid por su id saneado (el mismo que se imprime en
+ * data-loop-id) dentro de un arbol de elementos.
+ */
+function velocita_builder_find_loop_by_key( $elements, $loop_id ) {
+	if ( ! is_array( $elements ) ) {
+		return null;
+	}
+	foreach ( $elements as $el ) {
+		if ( ! is_array( $el ) ) {
+			continue;
+		}
+		if ( isset( $el['id'], $el['type'] ) && 'loop_grid' === $el['type'] && sanitize_key( (string) $el['id'] ) === $loop_id ) {
+			return $el;
+		}
+		if ( ! empty( $el['children'] ) ) {
+			$found = velocita_builder_find_loop_by_key( $el['children'], $loop_id );
+			if ( $found ) {
+				return $found;
+			}
+		}
+	}
+	return null;
+}
+
+/**
+ * Localiza la configuracion guardada de un Loop Grid visible publicamente:
+ * primero en el post indicado (si el visitante puede verlo) y despues en las
+ * plantillas publicadas (theme builder, popups, loop items, globales).
+ */
+function velocita_builder_find_public_loop_element( $loop_id, $post_id ) {
+	$sources = array();
+	if ( $post_id > 0 ) {
+		$post = get_post( $post_id );
+		if ( $post && ( is_post_publicly_viewable( $post ) || current_user_can( 'read_post', $post_id ) ) ) {
+			$sources[] = array( $post_id, '_velocita_elements_json' );
+		}
+	}
+	$candidates = get_posts( array(
+		'post_type'        => array( 'velocita_layout', 'velocita_popup', 'velocita_template', 'velocita_loop_item' ),
+		'post_status'      => 'publish',
+		'numberposts'      => 200,
+		'fields'           => 'ids',
+		'meta_key'         => '_velocita_elements_json',
+		'suppress_filters' => true,
+	) );
+	foreach ( $candidates as $candidate_id ) {
+		$sources[] = array( (int) $candidate_id, '_velocita_elements_json' );
+	}
+	$globals = get_posts( array(
+		'post_type'        => 'velocita_global_widget',
+		'post_status'      => 'publish',
+		'numberposts'      => 200,
+		'fields'           => 'ids',
+		'suppress_filters' => true,
+	) );
+	foreach ( $globals as $global_id ) {
+		$sources[] = array( (int) $global_id, '_velocita_global_element' );
+	}
+
+	foreach ( $sources as $source ) {
+		$data = velocita_builder_decode_json_value( (string) get_post_meta( $source[0], $source[1], true ) );
+		if ( '_velocita_global_element' === $source[1] && isset( $data['type'] ) ) {
+			$data = array( $data );
+		}
+		$found = velocita_builder_find_loop_by_key( $data, $loop_id );
+		if ( $found ) {
+			return $found;
+		}
+	}
+	return null;
+}
+
 // AJAX: Process Load More for Loop Grid
 function velocita_builder_ajax_load_more_posts() {
 	check_ajax_referer( 'velocita_load_more', 'nonce' );
 
-	$content_raw  = isset( $_POST['query'] ) ? wp_unslash( $_POST['query'] ) : '';
-	$children_raw = isset( $_POST['children'] ) ? wp_unslash( $_POST['children'] ) : '';
-	$paged        = isset( $_POST['page'] ) ? intval( $_POST['page'] ) : 2;
-	$post_id      = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
-	$loop_id      = isset( $_POST['loop_id'] ) ? sanitize_key( (string) wp_unslash( $_POST['loop_id'] ) ) : '';
-	$start_index  = isset( $_POST['index'] ) ? max( 0, intval( $_POST['index'] ) ) : 0;
+	$paged       = isset( $_POST['page'] ) ? intval( $_POST['page'] ) : 2;
+	$post_id     = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
+	$loop_id     = isset( $_POST['loop_id'] ) ? sanitize_key( (string) wp_unslash( $_POST['loop_id'] ) ) : '';
+	$start_index = isset( $_POST['index'] ) ? max( 0, intval( $_POST['index'] ) ) : 0;
+	$paged       = max( 1, min( $paged, 1000 ) );
 
-	$content  = json_decode( $content_raw, true );
-	$children = json_decode( $children_raw, true );
-
-	if ( ! is_array( $content ) ) {
-		wp_send_json_error( array( 'message' => 'Parámetros de consulta inválidos.' ) );
+	// Seguridad: la consulta, los hijos y las plantillas se leen SIEMPRE de la
+	// configuracion guardada del Loop Grid, nunca del cliente (endpoint publico).
+	$loop_el = '' !== $loop_id ? velocita_builder_find_public_loop_element( $loop_id, $post_id ) : null;
+	if ( ! $loop_el ) {
+		wp_send_json_error( array( 'message' => 'Loop no encontrado.' ), 404 );
 	}
-	if ( ! is_array( $children ) ) {
-		$children = array();
-	}
-	$children = velocita_builder_sanitize_elements( array_slice( $children, 0, 100 ) );
-	$paged    = max( 1, min( $paged, 1000 ) );
-
-	// P1-02: independent loop item templates.
-	$template_id     = isset( $_POST['template_id'] ) ? intval( $_POST['template_id'] ) : 0;
-	$alt_template_id = isset( $_POST['alt_template_id'] ) ? intval( $_POST['alt_template_id'] ) : 0;
-	$alt_every       = isset( $_POST['alt_every'] ) ? max( 0, intval( $_POST['alt_every'] ) ) : 0;
-	$alt_positions   = isset( $_POST['alt_positions'] ) ? sanitize_text_field( wp_unslash( $_POST['alt_positions'] ) ) : '';
-	if ( $template_id > 0 ) {
-		$content['loopTemplateId'] = $template_id;
-	}
-	if ( $alt_template_id > 0 ) {
-		$content['loopTemplateAltId'] = $alt_template_id;
-	}
-	$content['loopAltEvery']     = $alt_every;
-	$content['loopAltPositions'] = $alt_positions;
+	$content  = isset( $loop_el['content'] ) && is_array( $loop_el['content'] ) ? $loop_el['content'] : array();
+	$children = isset( $loop_el['children'] ) && is_array( $loop_el['children'] ) ? $loop_el['children'] : array();
 
 	// P1-02: keep the active frontend filters across AJAX pages.
 	$filters_raw   = isset( $_POST['filters'] ) ? wp_unslash( $_POST['filters'] ) : '{}';
@@ -211,8 +266,6 @@ function velocita_builder_loop_script() {
 				var btn = e.target.closest(".vb-load-more-btn");
 				if (!btn) return;
 				e.preventDefault();
-				var query = btn.getAttribute("data-query");
-				var children = btn.getAttribute("data-children");
 				var currentPage = parseInt(btn.getAttribute("data-page") || "1", 10);
 				var nextPage = currentPage + 1;
 				var maxPages = parseInt(btn.getAttribute("data-max-pages") || "1", 10);
@@ -226,15 +279,9 @@ function velocita_builder_loop_script() {
 				var formData = new FormData();
 				formData.append("action", "velocita_load_more_posts");
 				formData.append("nonce", nonce);
-				formData.append("query", query);
-				formData.append("children", children);
 				formData.append("page", nextPage);
 				formData.append("post_id", postId);
 				formData.append("loop_id", btn.getAttribute("data-loop-id") || "");
-				formData.append("template_id", btn.getAttribute("data-template") || "0");
-				formData.append("alt_template_id", btn.getAttribute("data-alt-template") || "0");
-				formData.append("alt_every", btn.getAttribute("data-alt-every") || "0");
-				formData.append("alt_positions", btn.getAttribute("data-alt-positions") || "");
 				formData.append("index", btn.getAttribute("data-index") || "0");
 				formData.append("filters", JSON.stringify(collectFilters()));
 

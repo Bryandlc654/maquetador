@@ -653,18 +653,10 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id, $dept
 			}
 		}
 
-		// Custom CSS (sanitized with unfiltered_html capability check)
+		// Custom CSS: la confianza se fijo al guardar segun el autor (vbTrusted),
+		// asi regenerar el CSS no depende de quien lo dispare.
 		if ( ! empty( $style['customCss'] ) ) {
-			$raw_css = wp_strip_all_tags( $style['customCss'] );
-			if ( ! current_user_can( 'unfiltered_html' ) ) {
-				// Strict CSS sanitization for users without 'unfiltered_html' capability
-				$raw_css = preg_replace( '/url\s*\([^\)]*\)/i', '', $raw_css );
-				$raw_css = preg_replace( '/@import[^\x1b;]*;/i', '', $raw_css );
-				$raw_css = preg_replace( '/expression\s*\([^\)]*\)/i', '', $raw_css );
-				$raw_css = preg_replace( '/-moz-binding/i', '', $raw_css );
-				$raw_css = preg_replace( '/behavior\s*:/i', '', $raw_css );
-				$raw_css = preg_replace( '/position\s*:\s*(fixed|absolute)/i', 'position: relative', $raw_css );
-			}
+			$raw_css = velocita_builder_sanitize_element_css( $style['customCss'], ! empty( $el['vbTrusted'] ) );
 			if ( $raw_css !== '' ) {
 				// The inspector field takes plain declarations ("color:red;"). Wrap
 				// them in the element selector instead of emitting them at the top

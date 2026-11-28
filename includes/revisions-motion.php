@@ -16,12 +16,10 @@ function velocita_builder_limit_revisions( $num, $post ) {
 }
 add_filter( 'wp_revisions_to_keep', 'velocita_builder_limit_revisions', 10, 2 );
 
-// Clean up revision meta on revision delete
-function velocita_builder_delete_revision_meta( $revision_id ) {
-	delete_post_meta( $revision_id, '_velocita_elements_json' );
-	delete_post_meta( $revision_id, '_velocita_element_count' );
-}
-add_action( 'delete_post', 'velocita_builder_delete_revision_meta' );
+// Nota: no hace falta limpiar el meta de una revision al borrarla.
+// wp_delete_post() ya elimina todo su meta. Ademas delete_post_meta()
+// redirige las revisiones al post padre, asi que un hook en 'delete_post'
+// borraba el _velocita_elements_json de la pagina real al purgar revisiones.
 
 // Add "Revisions" button in admin bar for Velocita pages
 function velocita_builder_admin_bar_revisions( $wp_admin_bar ) {

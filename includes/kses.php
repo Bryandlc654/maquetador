@@ -60,11 +60,16 @@ function velocita_builder_allowed_html() {
 }
 
 // Helper: Validar dominio de iframe embebido contra lista blanca
-function velocita_builder_is_allowed_embed_domain( $url ) {
+// $trusted: null = usar los permisos del usuario actual (solo valido al GUARDAR,
+// cuando el usuario actual es el autor). Al renderizar pasar siempre un booleano.
+function velocita_builder_is_allowed_embed_domain( $url, $trusted = null ) {
 	if ( empty( $url ) ) return false;
-	
-	// Si el usuario tiene la capacidad 'unfiltered_html', permitir cualquier dominio
-	if ( current_user_can( 'unfiltered_html' ) ) {
+	if ( null === $trusted ) {
+		$trusted = current_user_can( 'unfiltered_html' );
+	}
+
+	// Autor con 'unfiltered_html': cualquier dominio.
+	if ( $trusted ) {
 		return true;
 	}
 
@@ -105,26 +110,46 @@ function velocita_builder_is_allowed_embed_domain( $url ) {
 }
 
 // Override sanitization in element content to use custom allowed tags + iframe domain whitelist & sandboxing
-function velocita_builder_kses( $content ) {
-	$sanitized = wp_kses( $content, velocita_builder_allowed_html() );
+function velocita_builder_kses( $content, $trusted = null ) {
+	if ( null === $trusted ) {
+		$trusted = current_user_can( 'unfiltered_html' );
+	}
+	$sanitized = wp_kses( (string) $content, velocita_builder_allowed_html() );
 	if ( strpos( $sanitized, '<iframe' ) !== false ) {
-		$sanitized = preg_replace_callback( '/<iframe(\s+[^>]*)>/i', function( $matches ) {
+		$sanitized = preg_replace_callback( '/<iframe(\s+[^>]*)>/i', function( $matches ) use ( $trusted ) {
 			$tag_inside = $matches[1];
 			// Extract src
 			if ( preg_match( '/src=["\']([^"\']+)["\']/i', $tag_inside, $src_match ) ) {
 				$url = $src_match[1];
-				if ( ! velocita_builder_is_allowed_embed_domain( $url ) ) {
+				if ( ! velocita_builder_is_allowed_embed_domain( $url, $trusted ) ) {
 					$tag_inside = str_replace( $src_match[1], 'about:blank', $tag_inside );
 				}
 			}
 			// Enforce sandbox attribute if missing and not unfiltered_html
-			if ( ! current_user_can( 'unfiltered_html' ) && strpos( strtolower( $tag_inside ), 'sandbox=' ) === false ) {
+			if ( ! $trusted && strpos( strtolower( $tag_inside ), 'sandbox=' ) === false ) {
 				$tag_inside .= ' sandbox="allow-scripts allow-same-origin allow-popups allow-forms"';
 			}
 			return '<iframe' . $tag_inside . '>';
 		}, $sanitized );
 	}
 	return $sanitized;
+}
+
+/**
+ * CSS personalizado de un elemento. Sin tags siempre; para autores sin
+ * 'unfiltered_html' ademas se quitan url(), @import, expression(), etc.
+ */
+function velocita_builder_sanitize_element_css( $css, $trusted ) {
+	$css = wp_strip_all_tags( (string) $css );
+	if ( ! $trusted ) {
+		$css = preg_replace( '/url\s*\([^\)]*\)/i', '', $css );
+		$css = preg_replace( '/@import[^;]*;?/i', '', $css );
+		$css = preg_replace( '/expression\s*\([^\)]*\)/i', '', $css );
+		$css = preg_replace( '/-moz-binding/i', '', $css );
+		$css = preg_replace( '/behavior\s*:/i', '', $css );
+		$css = preg_replace( '/position\s*:\s*(fixed|absolute)/i', 'position: relative', $css );
+	}
+	return substr( (string) $css, 0, 20000 );
 }
 
 // Update the sanitize elements function to use custom kses

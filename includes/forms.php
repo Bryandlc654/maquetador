@@ -7,7 +7,7 @@
  */
 
 /* ==========================================================================
-   ADVANCED FORMS � Submission, Webhooks, Email, Redirect, Multi-step
+   ADVANCED FORMS - Submission, Webhooks, Email, Redirect, Multi-step
    ========================================================================== */
 
 // Helper: Validar URL externa previniendo SSRF hacia IPs privadas/redes internas
@@ -570,7 +570,7 @@ function velocita_builder_mailchimp_settings() {
 			echo '<div class="updated"><p>Configuracion guardada.</p></div>';
 		}
 		$api_key = get_option( 'velocita_mailchimp_api_key', '' );
-		echo '<div class="wrap"><h1>Velocita Forms � Configuracion</h1>';
+		echo '<div class="wrap"><h1>Velocita Forms - Configuracion</h1>';
 		echo '<form method="post"><table class="form-table"><tr><th>Mailchimp API Key</th><td><input type="text" name="velocita_mailchimp_api_key" value="' . esc_attr( $api_key ) . '" class="regular-text" placeholder="xxxxxxxx-usXX" /></td></tr></table>';
 		wp_nonce_field( 'velocita_forms_save' );
 		echo '<p class="submit"><input type="submit" class="button-primary" value="Guardar"></p></form></div>';

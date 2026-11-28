@@ -1,3 +1,4 @@
+# Dependencias y builds
 node_modules/
 build/
 dist/
@@ -5,10 +6,47 @@ dist-plugin/
 coverage/
 .build/
 plugin-test/
-.DS_Store
-*.log
 *.zip
+
+# Scripts temporales
 fix-*.cjs
 test-converter.cjs
+
+# Logs y sistema
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores / herramientas locales
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# ---- Datos sensibles ----
+# Variables de entorno (claves de API: Gemini, reCAPTCHA, Mailchimp...)
 .env*
 !.env.example
+
+# Configuracion y volcados de WordPress
+wp-config.php
+wp-config-local.php
+*.sql
+*.sql.gz
+*.sqlite
+*.db
+
+# Claves, certificados y credenciales
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+*.ppk
+.htpasswd
+auth.json
+credentials*.json
+secrets*.json
+service-account*.json
+*.secret

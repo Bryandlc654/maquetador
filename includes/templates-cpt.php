@@ -153,9 +153,10 @@ function velocita_builder_ajax_get_revisions() {
 	foreach ( $revisions_posts as $rev ) {
 		$elements_json = get_metadata( 'post', $rev->ID, '_velocita_elements_json', true );
 		if ( empty( $elements_json ) ) {
-			$elements_json = get_post_meta( $post_id, '_velocita_elements_json', true );
+			// Revision nativa sin datos del builder: no mostrar el estado actual como si fuera historico.
+			continue;
 		}
-		$elements_array = ! empty( $elements_json ) ? velocita_builder_decode_json_value( $elements_json ) : array();
+		$elements_array = velocita_builder_decode_json_value( $elements_json );
 		$author         = get_userdata( $rev->post_author );
 
 		$revisions[] = array(
@@ -188,15 +189,16 @@ function velocita_builder_ajax_restore_revision() {
 
 	$elements_json = get_metadata( 'post', $revision_id, '_velocita_elements_json', true );
 	if ( empty( $elements_json ) ) {
-		$elements_json = get_post_meta( $post_id, '_velocita_elements_json', true );
+		wp_send_json_error( array( 'message' => 'Esta revisión no contiene datos del builder.' ) );
 	}
 
-	$decoded = ! empty( $elements_json ) ? velocita_builder_decode_json_value( $elements_json ) : array();
+	$decoded = velocita_builder_decode_json_value( $elements_json );
+	if ( empty( $decoded ) ) {
+		wp_send_json_error( array( 'message' => 'Los datos de esta revisión están dañados.' ) );
+	}
 	update_post_meta( $post_id, '_velocita_elements_json', wp_slash( wp_json_encode( $decoded ) ) );
-
-	if ( ! empty( $decoded ) ) {
-		velocita_builder_save_css_file( $post_id, $decoded );
-	}
+	velocita_builder_save_css_file( $post_id, $decoded );
+	velocita_builder_save_revision( $post_id );
 
 	velocita_builder_log_audit( 'restore_revision', $post_id, 'Revision #' . $revision_id );
 	wp_send_json_success( array( 'message' => 'Revisión restaurada con éxito.', 'elements' => $decoded ) );
@@ -418,7 +420,7 @@ add_action( 'wp_ajax_velocita_update_template', 'velocita_builder_ajax_update_te
 // AJAX: List templates
 function velocita_builder_ajax_list_templates() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
-	if ( ! current_user_can( 'edit_posts' ) ) { wp_send_json_error( array( 'message' => 'Permisos insuficientes.' ) ); }
+	if ( ! velocita_builder_user_can( 'builder' ) ) { wp_send_json_error( array( 'message' => 'Permisos insuficientes.' ) ); }
 	wp_send_json_success( array( 'templates' => velocita_builder_get_templates_data() ) );
 }
 add_action( 'wp_ajax_velocita_list_templates', 'velocita_builder_ajax_list_templates' );
@@ -656,7 +658,8 @@ add_action( 'wp_ajax_velocita_import_kit', 'velocita_builder_ajax_import_kit' );
 // AJAX: Make widget global
 function velocita_builder_ajax_make_global() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
-	if ( ! current_user_can( 'edit_posts' ) ) { wp_send_json_error( array( 'message' => 'Permisos insuficientes.' ) ); }
+	velocita_builder_check_authenticated_rate_limit( 'make_global', 30, 60 );
+	if ( ! current_user_can( 'edit_posts' ) || ! velocita_builder_user_can( 'templates' ) ) { wp_send_json_error( array( 'message' => 'Permisos insuficientes.' ) ); }
 	$element_json = isset( $_POST['element'] ) ? wp_unslash( $_POST['element'] ) : '{}';
 	$element = json_decode( $element_json, true );
 	if ( ! is_array( $element ) || empty( $element['type'] ) ) { wp_send_json_error( array( 'message' => 'Elemento no valido.' ) ); }
@@ -674,7 +677,7 @@ add_action( 'wp_ajax_velocita_make_global', 'velocita_builder_ajax_make_global' 
 // AJAX: Get global widgets
 function velocita_builder_ajax_get_globals() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
-	if ( ! current_user_can( 'edit_posts' ) ) { wp_send_json_error( array( 'message' => 'Permisos insuficientes.' ) ); }
+	if ( ! velocita_builder_user_can( 'builder' ) ) { wp_send_json_error( array( 'message' => 'Permisos insuficientes.' ) ); }
 	$posts = get_posts( array( 'post_type' => 'velocita_global_widget', 'posts_per_page' => 100, 'post_status' => 'publish' ) );
 	$globals = array();
 	foreach ( $posts as $p ) {

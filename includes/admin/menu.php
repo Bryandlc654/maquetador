@@ -93,6 +93,12 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 	if ( ! is_user_logged_in() ) {
 		return false;
 	}
+	// CSS/JS personalizado = ejecutar codigo arbitrario en el sitio. Exige
+	// 'unfiltered_html' tambien a administradores (en multisite solo lo tiene
+	// el super admin), igual que hace WordPress con el HTML sin filtrar.
+	if ( 'code' === $permission && ! current_user_can( 'unfiltered_html' ) ) {
+		return false;
+	}
 	if ( current_user_can( 'manage_options' ) ) {
 		return true;
 	}

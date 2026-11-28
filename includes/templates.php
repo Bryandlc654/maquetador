@@ -418,29 +418,81 @@ function velocita_builder_find_matching_template( $type ) {
 }
 
 
-// Save element JSON into WordPress revision system
-function velocita_builder_save_revision( $post_id ) {
-	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) return;
-	if ( wp_is_post_revision( $post_id ) ) return;
-	if ( wp_is_post_autosave( $post_id ) ) return;
-	$elements_json = get_post_meta( $post_id, '_velocita_elements_json', true );
-	if ( empty( $elements_json ) ) return;
-	// Only create revision if elements changed
-	$last_revision = wp_get_post_revisions( $post_id, array( 'posts_per_page' => 1 ) );
-	if ( ! empty( $last_revision ) ) {
-		$last = reset( $last_revision );
-		$last_json = get_post_meta( $last->ID, '_velocita_elements_json', true );
-		if ( $last_json === $elements_json ) return; // No changes
-	}
-	$elements = velocita_builder_decode_json_value( $elements_json );
-	$count = is_array( $elements ) ? velocita_builder_count_elements( $elements ) : 0;
-	$revision_id = wp_save_post_revision( $post_id );
-	if ( $revision_id ) {
-		update_post_meta( $revision_id, '_velocita_elements_json', wp_slash( $elements_json ) );
-		update_post_meta( $revision_id, '_velocita_element_count', $count );
+/**
+ * Recuerda las revisiones que WordPress crea durante esta peticion para
+ * poder adjuntarles el JSON del builder una vez guardado el meta.
+ */
+function velocita_builder_track_core_revision( $revision_id ) {
+	$parent_id = wp_is_post_revision( $revision_id );
+	if ( $parent_id ) {
+		$GLOBALS['velocita_pending_revisions'][ (int) $parent_id ] = (int) $revision_id;
 	}
 }
-add_action( 'post_updated', 'velocita_builder_save_revision', 20 );
+add_action( '_wp_put_post_revision', 'velocita_builder_track_core_revision' );
+
+/**
+ * Guarda una instantanea de los elementos del builder en una revision.
+ *
+ * Se llama explicitamente DESPUES de actualizar _velocita_elements_json
+ * (en post_updated el meta todavia es el anterior). Usa update_metadata()
+ * porque update_post_meta() redirige las revisiones al post padre.
+ */
+function velocita_builder_save_revision( $post_id ) {
+	$post_id = (int) $post_id;
+	if ( $post_id <= 0 || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+		return;
+	}
+	$post = get_post( $post_id );
+	if ( ! $post || ! wp_revisions_enabled( $post ) ) {
+		return;
+	}
+	$elements_json = (string) get_post_meta( $post_id, '_velocita_elements_json', true );
+	if ( '' === $elements_json ) {
+		return;
+	}
+
+	// Solo crear revision si los elementos cambiaron respecto a la ultima instantanea.
+	foreach ( wp_get_post_revisions( $post_id, array( 'posts_per_page' => 5 ) ) as $rev ) {
+		$rev_json = get_metadata( 'post', $rev->ID, '_velocita_elements_json', true );
+		if ( '' === (string) $rev_json ) {
+			continue;
+		}
+		if ( $rev_json === $elements_json ) {
+			return;
+		}
+		break;
+	}
+
+	// Reutiliza la revision que WordPress acaba de crear en esta peticion, o crea una.
+	$revision_id = isset( $GLOBALS['velocita_pending_revisions'][ $post_id ] ) ? (int) $GLOBALS['velocita_pending_revisions'][ $post_id ] : 0;
+	unset( $GLOBALS['velocita_pending_revisions'][ $post_id ] );
+	if ( $revision_id <= 0 || ! get_post( $revision_id ) ) {
+		$revision_id = _wp_put_post_revision( $post );
+		if ( ! $revision_id || is_wp_error( $revision_id ) ) {
+			return;
+		}
+		unset( $GLOBALS['velocita_pending_revisions'][ $post_id ] );
+	}
+
+	$elements = velocita_builder_decode_json_value( $elements_json );
+	update_metadata( 'post', $revision_id, '_velocita_elements_json', wp_slash( $elements_json ) );
+	update_metadata( 'post', $revision_id, '_velocita_element_count', is_array( $elements ) ? velocita_builder_count_elements( $elements ) : 0 );
+
+	// _wp_put_post_revision() no purga: respetar wp_revisions_to_keep.
+	$keep = wp_revisions_to_keep( $post );
+	if ( $keep > 0 ) {
+		$all = wp_get_post_revisions( $post_id, array( 'order' => 'ASC', 'orderby' => 'date ID' ) );
+		$excess = count( $all ) - $keep;
+		foreach ( $all as $old ) {
+			if ( $excess-- <= 0 ) {
+				break;
+			}
+			if ( (int) $old->ID !== (int) $revision_id ) {
+				wp_delete_post_revision( $old->ID );
+			}
+		}
+	}
+}
 
 // Count elements recursively
 function velocita_builder_count_elements( $elements ) {
@@ -456,7 +508,7 @@ function velocita_builder_count_elements( $elements ) {
 
 // Restore element JSON when revision is restored
 function velocita_builder_restore_revision( $post_id, $revision_id ) {
-	$elements_json = get_post_meta( $revision_id, '_velocita_elements_json', true );
+	$elements_json = get_metadata( 'post', $revision_id, '_velocita_elements_json', true );
 	if ( ! empty( $elements_json ) ) {
 		update_post_meta( $post_id, '_velocita_elements_json', wp_slash( $elements_json ) );
 		$elements = velocita_builder_decode_json_value( $elements_json );

@@ -231,8 +231,16 @@ function velocita_builder_decode_json_value( $raw ) {
 	if ( is_array( $decoded ) ) {
 		return $decoded;
 	}
-	$decoded = velocita_builder_decode_json_value( $raw );
-	return is_array( $decoded ) ? $decoded : array();
+	// Fallback para valores guardados con barras de mas (doble slash).
+	// Nunca volver a llamar a esta funcion con el mismo valor: recursion infinita.
+	$unslashed = wp_unslash( $raw );
+	if ( $unslashed !== $raw ) {
+		$decoded = json_decode( $unslashed, true );
+		if ( is_array( $decoded ) ) {
+			return $decoded;
+		}
+	}
+	return array();
 }
 
 /**
