@@ -52,7 +52,11 @@ rmSync(outFile, { force: true });
 if (process.platform === "win32") {
   // Compress-Archive y ZipFile (PowerShell 5.1) escriben separadores "\" y
   // rompen la instalacion en Linux. bsdtar (tar.exe) genera "/" correctamente.
-  const result = spawnSync("tar.exe", ["-a", "-c", "-f", outFile, "-C", stageRoot, "velocita-builder"], {
+  // Ruta absoluta: desde Git Bash "tar.exe" resuelve al GNU tar de Git, que
+  // no crea ZIP e interpreta "C:" como host remoto.
+  const systemTar = join(process.env.SystemRoot || "C:\Windows", "System32", "tar.exe");
+  const tarBin = existsSync(systemTar) ? systemTar : "tar.exe";
+  const result = spawnSync(tarBin, ["-a", "-c", "-f", outFile, "-C", stageRoot, "velocita-builder"], {
     stdio: "inherit",
   });
   if (result.error) {

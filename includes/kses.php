@@ -159,6 +159,12 @@ function velocita_builder_sanitize_text_field( $text ) {
 
 // CSS file cleanup on page delete
 function velocita_builder_delete_css_file( $post_id, $delete_elements = true ) {
+	// Las revisiones no tienen CSS propio, y delete_post_meta() sobre una
+	// revision se redirige al post padre: al purgar revisiones se borraba el
+	// _velocita_elements_json de la pagina real.
+	if ( wp_is_post_revision( $post_id ) ) {
+		return;
+	}
 	global $wp_filesystem;
 	if ( empty( $wp_filesystem ) ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
