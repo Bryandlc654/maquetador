@@ -1,4 +1,4 @@
-import{u as y,b as C,g as b,t as p,w as v,x as T,y as k,z as x,A as j,E as w,G as E,H as L,I as P,d as O,J as G}from"../velocita-builder.js";import"./vendor-FGJj3N6n.js";class d{static cssPropertiesToString(t){return Object.entries(t).map(([s,a])=>{const o=s.replace(/([A-Z])/g,"-$1").toLowerCase();return typeof a=="string"&&a.startsWith("var(")?`${o}: ${a};`:`${o}: ${a};`}).join(" ")}static generateGlobalCSS(t){return`:root {
+import{u as y,b as C,g as b,t as p,w as v,x as T,y as k,z as x,A as j,E as w,G as E,H as L,I as P,d as O,J as G}from"./app-B5eWKkvP.js";import"./vendor-FGJj3N6n.js";class d{static cssPropertiesToString(t){return Object.entries(t).map(([s,a])=>{const o=s.replace(/([A-Z])/g,"-$1").toLowerCase();return typeof a=="string"&&a.startsWith("var(")?`${o}: ${a};`:`${o}: ${a};`}).join(" ")}static generateGlobalCSS(t){return`:root {
   ${Object.entries(t).map(([a,o])=>`--velocita-${a}: ${o};`).join(`
   `)}
 }

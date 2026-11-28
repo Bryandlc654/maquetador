@@ -1664,8 +1664,12 @@ check("39. UX quick wins", () => {
   }
 
   const header = fs.readFileSync(path.join(root, "src/components/Header.tsx"), "utf8");
-  for (const token of ["HeaderMenu", "label=\"Global\"", "label=\"Más\"", "previewUrl", "Ver página publicada"]) {
+  for (const token of ["HeaderMenu", "previewUrl", "Ver página publicada"]) {
     if (!header.includes(token)) throw new Error(`Header sin ${token}`);
+  }
+  // Los textos de interfaz pueden ir envueltos en __() (src/i18n.ts).
+  for (const label of ["Global", "Más"]) {
+    if (!header.includes(`label="${label}"`) && !header.includes(`label={__("${label}")}`)) throw new Error(`Header sin label="${label}"`);
   }
 
   const structure = fs.readFileSync(path.join(root, "src/components/StructurePanel.tsx"), "utf8");
@@ -1698,6 +1702,19 @@ check("40. Section widget completo", () => {
   }
 
   return "layout flex/grid + fondos + video + overlay + divisores + enlace + responsive";
+});
+
+check("42. Bundle del editor: los chunks nunca importan la entrada", () => {
+  // WordPress carga velocita-builder.js?ver=N. Si un chunk importara
+  // "../velocita-builder.js" (sin ?ver) el navegador evaluaria la app dos
+  // veces (stores/contextos duplicados) o usaria una copia vieja de la cache.
+  const dir = path.join(root, "dist-wp/chunks");
+  if (!fs.existsSync(dir)) return "sin build (omitido)";
+  const offenders = fs.readdirSync(dir).filter((f) => f.endsWith(".js") && fs.readFileSync(path.join(dir, f), "utf8").includes("velocita-builder.js"));
+  if (offenders.length) throw new Error(`chunks que importan la entrada: ${offenders.join(", ")}`);
+  const entry = fs.readFileSync(path.join(root, "dist-wp/velocita-builder.js"), "utf8");
+  if (entry.length > 5000) throw new Error("la entrada deberia ser una fachada minima (codigo en chunks/app-*.js)");
+  return `${fs.readdirSync(dir).length} chunks sin dependencia de la entrada`;
 });
 
 check("41. Container widget completo", () => {
