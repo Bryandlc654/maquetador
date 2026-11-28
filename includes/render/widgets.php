@@ -774,7 +774,18 @@ function velocita_init_widgets() {
 
 	// --- DIVIDER ---
 	velocita_register_widget( 'divider', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
-		return '<div class="' . esc_attr( $base_class ) . '"><hr style="border:none;width:100%;margin:0;border-top:inherit" /></div>';
+		// Sin estilo en linea: la linea la define la regla ".vb-el-X hr" del
+		// generador de CSS (un style inline la anulaba y el separador no se veia).
+		$content = isset( $el['content'] ) && is_array( $el['content'] ) ? $el['content'] : array();
+		$style   = isset( $el['style'] ) && is_array( $el['style'] ) ? $el['style'] : array();
+		$html    = '<div class="' . esc_attr( $base_class ) . '"><hr />';
+		if ( ! empty( $content['text'] ) && is_string( $content['text'] ) ) {
+			// Texto centrado sobre la linea, igual que en el editor.
+			$bg    = ! empty( $style['backgroundColor'] ) ? velocita_builder_css_color( $style['backgroundColor'], '#ffffff' ) : '#ffffff';
+			$color = ! empty( $style['textColor'] ) ? velocita_builder_css_color( $style['textColor'], '#94a3b8' ) : '#94a3b8';
+			$html .= '<div style="display:flex;align-items:center;margin-top:-10px"><span style="margin:0 auto;padding:0 12px;background:' . esc_attr( $bg ) . ';font-size:11px;color:' . esc_attr( $color ) . '">' . esc_html( wp_strip_all_tags( $content['text'] ) ) . '</span></div>';
+		}
+		return $html . '</div>';
 	} );
 
 	// --- SPACER ---

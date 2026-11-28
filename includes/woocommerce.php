@@ -66,6 +66,10 @@ function velocita_builder_register_woo_widgets() {
 
 		$limit    = ! empty( $content['queryLimit'] ) ? intval( $content['queryLimit'] ) : 4;
 		$products = wc_get_products( array( 'limit' => $limit, 'status' => 'publish' ) );
+		if ( empty( $products ) ) {
+			// Mismo mensaje que la vista de tienda, en lugar de un bloque vacio.
+			return '<div class="' . esc_attr( $base_class ) . '"><p class="vb-wc-empty">' . esc_html__( 'No hay productos disponibles.', 'velocita-builder' ) . '</p></div>';
+		}
 		$html = '<div class="' . esc_attr( $base_class ) . '" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px">';
 		foreach ( $products as $product ) {
 			$html .= '<div class="vb-product-card" style="background:#fff;border-radius:8px;overflow:hidden;border:1px solid #e2e8f0">';

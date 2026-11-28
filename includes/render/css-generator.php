@@ -175,6 +175,10 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id, $dept
 				// interior, igual que en el editor.
 				unset( $outer_style['minHeight'], $outer_style['height'], $outer_style['maxHeight'] );
 			}
+			if ( $type === 'divider' ) {
+				// El borde del separador es la linea del <hr>, no un marco del wrapper.
+				unset( $outer_style['borderWidth'], $outer_style['borderColor'], $outer_style['borderStyle'] );
+			}
 			if ( $type === 'section' && ! empty( $outer_style['backgroundOverlay'] ) ) {
 				// El overlay se pinta como capa propia para cubrir también el video.
 				unset( $outer_style['backgroundOverlay'] );
@@ -376,6 +380,15 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id, $dept
 						if ( $type === 'container' ) {
 							// El tamano del container se controla desde el inner.
 							unset( $rules_overrides['minHeight'], $rules_overrides['height'], $rules_overrides['maxHeight'] );
+						}
+						if ( $type === 'divider' ) {
+							// Bordes responsive del separador -> linea del <hr>.
+							$hr_rules = '';
+							if ( isset( $rules_overrides['borderWidth'] ) ) $hr_rules .= 'border-top-width:' . esc_attr( $rules_overrides['borderWidth'] ) . ';';
+							if ( isset( $rules_overrides['borderStyle'] ) ) $hr_rules .= 'border-top-style:' . esc_attr( $rules_overrides['borderStyle'] ) . ';';
+							if ( isset( $rules_overrides['borderColor'] ) ) $hr_rules .= 'border-top-color:' . esc_attr( $rules_overrides['borderColor'] ) . ';';
+							if ( '' !== $hr_rules ) { $css .= '@media(max-width:' . intval( $bps[ $bk ] ) . 'px){.vb-el-' . $id . ' hr{' . $hr_rules . '}}' . "\n"; }
+							unset( $rules_overrides['borderWidth'], $rules_overrides['borderColor'], $rules_overrides['borderStyle'] );
 						}
 						$rules = velocita_builder_style_to_css( $rules_overrides );
 						if ( ! empty( $rules ) ) { $css .= '@media(max-width:' . intval( $bps[ $bk ] ) . 'px){.vb-el-' . $id . '{' . $rules . '}}' . "\n"; }
