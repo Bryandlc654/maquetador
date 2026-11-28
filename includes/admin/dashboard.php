@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - dashboard
+ * Velocita Builder - admin/dashboard
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Pagina de inicio de Velocita Builder en el admin.
  */
 
-/* ==========================================================================
-   VELOCITA DASHBOARD HOME PAGE
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function velocita_builder_add_dashboard_page() {
 	add_submenu_page(
@@ -20,8 +19,8 @@ function velocita_builder_add_dashboard_page() {
 		'velocita_builder_render_home'
 	);
 }
-add_action( 'admin_menu', 'velocita_builder_add_dashboard_page', 20 );
 
+add_action( 'admin_menu', 'velocita_builder_add_dashboard_page', 20 );
 
 function velocita_builder_render_home() {
 	$total_pages = count( get_posts( array( 'post_type' => array( 'page', 'post' ), 'posts_per_page' => -1, 'meta_key' => '_velocita_elements_json', 'post_status' => 'any' ) ) );
@@ -129,7 +128,3 @@ function velocita_builder_render_home() {
 	</div>
 	<?php
 }
-
-
-
-

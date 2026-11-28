@@ -1,15 +1,8 @@
 <?php
 /**
- * Velocita Builder - indice de elementos para endpoints publicos.
+ * Velocita Builder - core/element-index
  *
- * Los endpoints anonimos (envio de formularios, "Cargar mas" del Loop Grid)
- * necesitan la configuracion guardada de un elemento. Si no estaba en la
- * pagina actual se decodificaba el JSON de hasta 200-400 posts en CADA
- * peticion, lo que facilitaba tumbar el sitio a base de peticiones.
- *
- * Este indice guarda "id de elemento -> post donde vive" solo para los tipos
- * que lo necesitan (form, loop_grid). Se construye una vez y se invalida
- * cuando cambia contenido del builder.
+ * Indice cacheado de formularios y loops para los endpoints publicos.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const VELOCITA_ELEMENT_INDEX_OPTION  = 'velocita_element_index';
+
 const VELOCITA_ELEMENT_INDEX_VERSION = 1;
 
 /** Tipos de elemento indexados. */
@@ -170,8 +164,11 @@ function velocita_builder_maybe_invalidate_index_on_meta( $meta_id, $object_id, 
 		velocita_builder_invalidate_element_index();
 	}
 }
+
 add_action( 'added_post_meta', 'velocita_builder_maybe_invalidate_index_on_meta', 10, 3 );
+
 add_action( 'updated_post_meta', 'velocita_builder_maybe_invalidate_index_on_meta', 10, 3 );
+
 add_action( 'deleted_post_meta', 'velocita_builder_maybe_invalidate_index_on_meta', 10, 3 );
 
 function velocita_builder_maybe_invalidate_index_on_status( $new_status, $old_status, $post ) {
@@ -179,6 +176,7 @@ function velocita_builder_maybe_invalidate_index_on_status( $new_status, $old_st
 		velocita_builder_invalidate_element_index();
 	}
 }
+
 add_action( 'transition_post_status', 'velocita_builder_maybe_invalidate_index_on_status', 10, 3 );
 
 function velocita_builder_maybe_invalidate_index_on_delete( $post_id ) {
@@ -187,4 +185,5 @@ function velocita_builder_maybe_invalidate_index_on_delete( $post_id ) {
 		velocita_builder_invalidate_element_index();
 	}
 }
+
 add_action( 'deleted_post', 'velocita_builder_maybe_invalidate_index_on_delete' );

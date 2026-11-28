@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - components
+ * Velocita Builder - features/components
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Componentes reutilizables y sincronizacion de widgets globales.
  */
 
-/* ==========================================================================
-   P0-06 COMPONENTS + GLOBAL WIDGET SYNC
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function velocita_builder_register_component_cpt() {
 	register_post_type(
@@ -27,6 +26,7 @@ function velocita_builder_register_component_cpt() {
 		)
 	);
 }
+
 add_action( 'init', 'velocita_builder_register_component_cpt', 10 );
 
 function velocita_builder_get_component_elements( $component_id ) {
@@ -197,10 +197,6 @@ function velocita_builder_tree_has_slot( $elements ) {
 	return false;
 }
 
-/* ==========================================================================
-   P0-06 AJAX: COMPONENT CRUD + GLOBAL SYNC
-   ========================================================================== */
-
 function velocita_builder_ajax_create_component() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 	velocita_builder_check_authenticated_rate_limit( 'create_component', 30, 60 );
@@ -241,6 +237,7 @@ function velocita_builder_ajax_create_component() {
 		)
 	);
 }
+
 add_action( 'wp_ajax_velocita_create_component', 'velocita_builder_ajax_create_component' );
 
 function velocita_builder_ajax_save_component() {
@@ -285,6 +282,7 @@ function velocita_builder_ajax_save_component() {
 		)
 	);
 }
+
 add_action( 'wp_ajax_velocita_save_component', 'velocita_builder_ajax_save_component' );
 
 function velocita_builder_ajax_delete_component() {
@@ -301,6 +299,7 @@ function velocita_builder_ajax_delete_component() {
 	velocita_builder_regenerate_all_css();
 	wp_send_json_success( array( 'message' => 'Componente eliminado.' ) );
 }
+
 add_action( 'wp_ajax_velocita_delete_component', 'velocita_builder_ajax_delete_component' );
 
 function velocita_builder_ajax_update_global() {
@@ -345,5 +344,5 @@ function velocita_builder_ajax_update_global() {
 		)
 	);
 }
-add_action( 'wp_ajax_velocita_update_global', 'velocita_builder_ajax_update_global' );
 
+add_action( 'wp_ajax_velocita_update_global', 'velocita_builder_ajax_update_global' );

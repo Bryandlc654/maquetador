@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - custom-code
+ * Velocita Builder - render/custom-code
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Salida del CSS/JS personalizado (global y por pagina) y transiciones de pagina.
  */
 
-/* ==========================================================================
-   P1-08 CUSTOM CODE OUTPUT (global + per page)
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function velocita_builder_custom_js_markup( $js, $id ) {
 	$js = (string) $js;
@@ -27,10 +26,6 @@ function velocita_builder_custom_css_markup( $css, $id ) {
 	$css = str_ireplace( '</style', '<\/style', $css );
 	return '<style id="' . esc_attr( $id ) . '">' . "\n" . $css . "\n" . '</style>' . "\n";
 }
-
-/* ==========================================================================
-   P1-12 PAGE TRANSITIONS
-   ========================================================================== */
 
 function velocita_builder_get_page_transition_settings() {
 	$design = velocita_builder_get_design_system();
@@ -105,6 +100,7 @@ function velocita_builder_print_page_transitions() {
 	echo velocita_builder_page_transition_css();
 	velocita_builder_page_transition_boot();
 }
+
 add_action( 'wp_head', 'velocita_builder_print_page_transitions', 98 );
 
 function velocita_builder_enqueue_page_transitions() {
@@ -126,5 +122,58 @@ function velocita_builder_enqueue_page_transitions() {
 	);
 	wp_localize_script( 'velocita-page-transitions', 'velocitaPageTransition', $settings );
 }
+
 add_action( 'wp_enqueue_scripts', 'velocita_builder_enqueue_page_transitions', 20 );
 
+function velocita_builder_get_page_custom_code( $post_id = 0 ) {
+	if ( $post_id <= 0 && ! empty( $GLOBALS['velocita_maintenance_post_id'] ) ) {
+		$post_id = (int) $GLOBALS['velocita_maintenance_post_id'];
+	}
+	if ( $post_id <= 0 ) {
+		$post_id = (int) get_queried_object_id();
+	}
+	if ( $post_id <= 0 ) {
+		return array( 'css' => '', 'js_head' => '', 'js_body' => '' );
+	}
+	return array(
+		'css'     => (string) get_post_meta( $post_id, '_velocita_page_custom_css', true ),
+		'js_head' => (string) get_post_meta( $post_id, '_velocita_page_custom_js_head', true ),
+		'js_body' => (string) get_post_meta( $post_id, '_velocita_page_custom_js_body', true ),
+	);
+}
+
+function velocita_builder_print_custom_code_head() {
+	if ( is_admin() || is_feed() ) {
+		return;
+	}
+
+	$design = velocita_builder_get_design_system();
+	$site   = isset( $design['site'] ) && is_array( $design['site'] ) ? $design['site'] : array();
+	$page   = ( is_singular() || ! empty( $GLOBALS['velocita_maintenance_post_id'] ) ) ? velocita_builder_get_page_custom_code() : array( 'css' => '', 'js_head' => '', 'js_body' => '' );
+
+	echo velocita_builder_custom_css_markup( $page['css'], 'velocita-page-css' );
+	echo velocita_builder_custom_js_markup( $site['globalJsHead'] ?? '', 'velocita-global-js-head' );
+	echo velocita_builder_custom_js_markup( $page['js_head'], 'velocita-page-js-head' );
+}
+
+add_action( 'wp_head', 'velocita_builder_print_custom_code_head', 99 );
+
+function velocita_builder_print_custom_code_body() {
+	if ( is_admin() || is_feed() ) {
+		return;
+	}
+
+	$design = velocita_builder_get_design_system();
+	$site   = isset( $design['site'] ) && is_array( $design['site'] ) ? $design['site'] : array();
+	$page   = ( is_singular() || ! empty( $GLOBALS['velocita_maintenance_post_id'] ) ) ? velocita_builder_get_page_custom_code() : array( 'css' => '', 'js_head' => '', 'js_body' => '' );
+
+	echo velocita_builder_custom_js_markup( $site['globalJsBody'] ?? '', 'velocita-global-js-body' );
+	echo velocita_builder_custom_js_markup( $page['js_body'], 'velocita-page-js-body' );
+}
+
+add_action( 'wp_footer', 'velocita_builder_print_custom_code_body', 1000 );
+
+function velocita_builder_global_custom_css() {
+	$design = velocita_builder_get_design_system();
+	return isset( $design['site']['globalCss'] ) ? (string) $design['site']['globalCss'] : '';
+}

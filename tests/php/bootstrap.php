@@ -64,14 +64,13 @@ function wp_kses( $html, $allowed ) {
 }
 
 // --- Modulos reales del plugin ---
-require VB_ROOT . '/includes/maintenance.php';
-require VB_ROOT . '/includes/design-system.php';
-require VB_ROOT . '/includes/kses.php';
-require VB_ROOT . '/includes/settings-save.php';
-require VB_ROOT . '/includes/forms.php';
-require VB_ROOT . '/includes/element-index.php';
-require VB_ROOT . '/includes/render/widgets.php';
-require VB_ROOT . '/includes/admin/breakpoints.php';
+foreach ( array(
+	'core/helpers', 'core/security', 'core/permissions', 'core/sanitize', 'core/element-index',
+	'design/design-system', 'design/global-classes', 'design/variables',
+	'render/element-extras', 'render/widgets', 'render/loop',
+) as $vb_module ) {
+	require VB_ROOT . '/includes/' . $vb_module . '.php';
+}
 
 // --- Mini framework de asserts ---
 $GLOBALS['vb_test_results'] = array( 'pass' => 0, 'fail' => array() );

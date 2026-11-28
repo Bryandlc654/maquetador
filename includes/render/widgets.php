@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - widgets
+ * Velocita Builder - render/widgets
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Registro y render PHP de los widgets.
  */
 
-/* ==========================================================================
-   WIDGET REGISTRY - Plugin system for extensible widget renderers
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 $GLOBALS['velocita_widget_registry'] = array();
 
@@ -185,221 +184,6 @@ function velocita_builder_render_archive_posts( $el, $base_class, $portfolio = f
 	}
 	$html .= '</div>';
 	return $html;
-}
-
-/**
- * P1-02: resolves the elements of an independent Loop Item template.
- */
-function velocita_builder_get_loop_item_elements( $template_id ) {
-	$template_id = intval( $template_id );
-	if ( $template_id <= 0 ) {
-		return array();
-	}
-	$template_post = get_post( $template_id );
-	if ( ! $template_post || ! in_array( $template_post->post_type, array( 'velocita_loop_item', 'velocita_template', 'velocita_popup' ), true ) ) {
-		return array();
-	}
-	// Plantillas en borrador/privadas solo para quien puede editarlas.
-	if ( 'publish' !== $template_post->post_status && ! current_user_can( 'edit_post', $template_id ) ) {
-		return array();
-	}
-	$raw      = get_post_meta( $template_id, '_velocita_elements_json', true );
-	$elements = velocita_builder_decode_json_value( (string) $raw );
-	return is_array( $elements ) ? $elements : array();
-}
-
-/**
- * P1-02: inline CSS for independent Loop Item templates. The loop item is a
- * separate post, so its generated CSS is not part of the page stylesheet.
- */
-function velocita_builder_loop_item_style_markup( $template_id ) {
-	static $printed = array();
-	// The initial page already printed the template CSS; AJAX fragments only add items.
-	if ( ! empty( $GLOBALS['velocita_skip_loop_item_css'] ) ) {
-		return '';
-	}
-	$template_id = intval( $template_id );
-	if ( $template_id <= 0 || isset( $printed[ $template_id ] ) ) {
-		return '';
-	}
-	$printed[ $template_id ] = true;
-	$elements = velocita_builder_get_loop_item_elements( $template_id );
-	if ( empty( $elements ) ) {
-		return '';
-	}
-	$css = velocita_builder_generate_css_from_elements( $elements, $template_id );
-	if ( '' === trim( (string) $css ) ) {
-		return '';
-	}
-	return '<style class="vb-loop-item-css" data-loop-template="' . intval( $template_id ) . '">' . $css . '</style>';
-}
-
-function velocita_builder_loop_filter_taxonomies( $content ) {	$taxonomies = array();
-	if ( ! empty( $content['filtersTaxonomies'] ) ) {
-		$raw_taxonomies = $content['filtersTaxonomies'];
-		$raw_taxonomies = is_array( $raw_taxonomies ) ? $raw_taxonomies : explode( ',', (string) $raw_taxonomies );
-		$taxonomies = array_filter( array_map( 'sanitize_key', $raw_taxonomies ) );
-	}
-	if ( empty( $taxonomies ) && ! empty( $content['queryTaxonomy'] ) ) {
-		$taxonomies = array( sanitize_key( $content['queryTaxonomy'] ) );
-	}
-	return array_values( array_unique( $taxonomies ) );
-}
-
-function velocita_builder_loop_filter_value( $taxonomy, $el_id ) {
-	$keys = array();
-	if ( $el_id !== '' ) {
-		$keys[] = 'vb_filter_' . $el_id . '_' . $taxonomy;
-		$keys[] = 'vb_filter_' . $el_id;
-	}
-	$keys[] = 'vb_filter_' . $taxonomy;
-	foreach ( $keys as $key ) {
-		if ( isset( $_GET[ $key ] ) ) {
-			return sanitize_text_field( wp_unslash( (string) $_GET[ $key ] ) );
-		}
-	}
-	return '';
-}
-
-function velocita_builder_render_loop_filters( $el, $content ) {
-	if ( empty( $content['filtersEnabled'] ) ) {
-		return '';
-	}
-	$taxonomies = velocita_builder_loop_filter_taxonomies( $content );
-	if ( empty( $taxonomies ) ) {
-		return '';
-	}
-	$el_id  = isset( $el['id'] ) ? sanitize_key( (string) $el['id'] ) : '';
-	$single = 1 === count( $taxonomies );
-	$html   = '<form class="vb-loop-filters" method="get" data-loop="' . esc_attr( $el_id ) . '">';
-	foreach ( $taxonomies as $taxonomy ) {
-		if ( ! taxonomy_exists( $taxonomy ) ) {
-			continue;
-		}
-		$terms = get_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => true, 'number' => 300 ) );
-		if ( is_wp_error( $terms ) || empty( $terms ) ) {
-			continue;
-		}
-		$active = velocita_builder_loop_filter_value( $taxonomy, $el_id );
-		$name   = $el_id !== '' ? ( $single ? 'vb_filter_' . $el_id : 'vb_filter_' . $el_id . '_' . $taxonomy ) : 'vb_filter_' . $taxonomy;
-		$tax_obj = get_taxonomy( $taxonomy );
-		$label   = ! empty( $content['filtersLabel'] ) ? $content['filtersLabel'] : ( $tax_obj && isset( $tax_obj->labels->singular_name ) ? $tax_obj->labels->singular_name : $taxonomy );
-		$html   .= '<label class="vb-loop-filter">';
-		$html   .= '<span class="vb-loop-filter-label">' . esc_html( $label ) . '</span>';
-		$html   .= '<select class="vb-loop-filter-select" name="' . esc_attr( $name ) . '" data-param="' . esc_attr( $name ) . '">';
-		$html   .= '<option value="">' . esc_html( ! empty( $content['filtersAllLabel'] ) ? $content['filtersAllLabel'] : 'Todas' ) . '</option>';
-		foreach ( $terms as $term ) {
-			$html .= '<option value="' . esc_attr( $term->slug ) . '"' . selected( $active, $term->slug, false ) . '>' . esc_html( $term->name ) . '</option>';
-		}
-		$html .= '</select></label>';
-	}
-	$html .= '<noscript><button type="submit" class="vb-loop-filter-submit">Filtrar</button></noscript>';
-	$html .= '</form>';
-	return $html;
-}
-
-function velocita_builder_parse_loop_positions( $value ) {
-	$positions = array();
-	if ( is_array( $value ) ) {
-		$parts = $value;
-	} else {
-		$parts = explode( ',', (string) $value );
-	}
-	foreach ( $parts as $part ) {
-		$position = intval( trim( (string) $part ) );
-		if ( $position > 0 ) {
-			$positions[] = $position;
-		}
-	}
-	return array_values( array_unique( $positions ) );
-}
-
-function velocita_builder_render_loop_items( $posts, $content, $inline_children, $start_index = 0 ) {
-	$loop_depth = isset( $GLOBALS['velocita_loop_render_depth'] ) ? intval( $GLOBALS['velocita_loop_render_depth'] ) : 0;
-	if ( $loop_depth > 4 ) {
-		return array( 'html' => '', 'count' => 0 );
-	}
-	$GLOBALS['velocita_loop_render_depth'] = $loop_depth + 1;
-
-	$base_elements = array();
-	if ( ! empty( $content['loopTemplateId'] ) ) {
-		$base_elements = velocita_builder_get_loop_item_elements( $content['loopTemplateId'] );
-	}
-	if ( empty( $base_elements ) && is_array( $inline_children ) ) {
-		$base_elements = $inline_children;
-	}
-	$alt_elements = array();
-	if ( ! empty( $content['loopTemplateAltId'] ) ) {
-		$alt_elements = velocita_builder_get_loop_item_elements( $content['loopTemplateAltId'] );
-	}
-	$alt_every     = isset( $content['loopAltEvery'] ) ? max( 0, intval( $content['loopAltEvery'] ) ) : 0;
-	$alt_positions = isset( $content['loopAltPositions'] ) ? velocita_builder_parse_loop_positions( $content['loopAltPositions'] ) : array();
-
-	$html  = '';
-	$count = 0;
-	if ( ! empty( $base_elements ) && ! empty( $content['loopTemplateId'] ) ) {
-		$html .= velocita_builder_loop_item_style_markup( $content['loopTemplateId'] );
-	}
-	if ( ! empty( $alt_elements ) && ! empty( $content['loopTemplateAltId'] ) ) {
-		$html .= velocita_builder_loop_item_style_markup( $content['loopTemplateAltId'] );
-	}
-	foreach ( (array) $posts as $post ) {
-		if ( ! $post instanceof WP_Post ) {
-			continue;
-		}
-		setup_postdata( $post );
-		$index    = intval( $start_index ) + $count;
-		$is_alt   = false;
-		if ( ! empty( $alt_elements ) ) {
-			if ( $alt_every > 0 && ( ( $index + 1 ) % $alt_every ) === 0 ) {
-				$is_alt = true;
-			}
-			if ( in_array( $index + 1, $alt_positions, true ) ) {
-				$is_alt = true;
-			}
-		}
-		$elements = $is_alt ? $alt_elements : $base_elements;
-
-		$html .= '<div class="vb-loop-item' . ( $is_alt ? ' vb-loop-item-alt' : '' ) . '" data-index="' . intval( $index ) . '">';
-		if ( ! empty( $elements ) ) {
-			foreach ( $elements as $child_el ) {
-				$html .= velocita_builder_render_element( $child_el, $post->ID );
-			}
-		} else {
-			$excerpt = velocita_builder_get_safe_excerpt( $post );
-			if ( '' === $excerpt ) {
-				$excerpt = wp_trim_words( wp_strip_all_tags( $post->post_content ), 22 );
-			}
-			$html .= '<div class="vb-loop-default-item">';
-			$html .= '<a href="' . esc_url( get_permalink( $post ) ) . '"><h3>' . esc_html( get_the_title( $post ) ) . '</h3></a>';
-			$html .= '<p>' . esc_html( $excerpt ) . '</p>';
-			$html .= '</div>';
-		}
-		$html .= '</div>';
-		$count++;
-	}
-	wp_reset_postdata();
-	$GLOBALS['velocita_loop_render_depth'] = $loop_depth;
-	return array( 'html' => $html, 'count' => $count );
-}
-
-function velocita_builder_render_loop_empty( $content ) {
-	if ( isset( $content['emptyStateShow'] ) && false === $content['emptyStateShow'] ) {
-		return '';
-	}
-	$inner = '';
-	if ( ! empty( $content['emptyStateTemplateId'] ) ) {
-		$elements = velocita_builder_get_loop_item_elements( $content['emptyStateTemplateId'] );
-		$inner .= velocita_builder_loop_item_style_markup( $content['emptyStateTemplateId'] );
-		foreach ( $elements as $child_el ) {
-			$inner .= velocita_builder_render_element( $child_el, 0 );
-		}
-	}
-	if ( '' === $inner ) {
-		$text = ! empty( $content['emptyStateText'] ) ? $content['emptyStateText'] : 'No se encontraron publicaciones.';
-		$inner = '<p>' . esc_html( $text ) . '</p>';
-	}
-	return '<div class="vb-loop-empty">' . $inner . '</div>';
 }
 
 function velocita_init_widgets() {
@@ -1386,5 +1170,5 @@ function velocita_init_widgets() {
 		return $html;
 	} );
 }
-add_action( 'init', 'velocita_init_widgets', 5 );
 
+add_action( 'init', 'velocita_init_widgets', 5 );

@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - variables
+ * Velocita Builder - design/variables
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Variables globales (custom properties).
  */
 
-/* ==========================================================================
-   P0-05 GLOBAL VARIABLES (--vb-*)
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function velocita_builder_variable_types() {
 	return array( 'color', 'font', 'spacing', 'radius', 'shadow' );
@@ -127,4 +126,3 @@ function velocita_builder_variables_map() {
 	}
 	return $map;
 }
-

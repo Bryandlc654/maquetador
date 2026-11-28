@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - popups
+ * Velocita Builder - features/popups
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Popup builder: tipo de contenido, disparadores, segmentacion y render.
  */
 
-/* ==========================================================================
-   POPUP BUILDER
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 // Register velocita_popup CPT
 function velocita_builder_register_popup_cpt() {
@@ -18,6 +17,7 @@ function velocita_builder_register_popup_cpt() {
 		'capability_type' => 'post', 'supports' => array( 'title' ),
 	) );
 }
+
 add_action( 'init', 'velocita_builder_register_popup_cpt', 11 );
 
 // Cached list of enabled popups (shared by asset detection and footer render).
@@ -373,8 +373,8 @@ function velocita_builder_inject_popups() {
 	}
 	velocita_builder_popup_print_script();
 }
-add_action( 'wp_footer', 'velocita_builder_inject_popups', 999 );
 
+add_action( 'wp_footer', 'velocita_builder_inject_popups', 999 );
 
 // Motion Effects IntersectionObserver script for viewport animations
 function velocita_builder_motion_effects_script() {
@@ -424,6 +424,7 @@ function velocita_builder_popup_meta_box() {
 		echo '</select></p>';
 	}, 'velocita_popup', 'side' );
 }
+
 add_action( 'add_meta_boxes', 'velocita_builder_popup_meta_box' );
 
 function velocita_builder_save_popup_meta( $post_id ) {
@@ -439,6 +440,79 @@ function velocita_builder_save_popup_meta( $post_id ) {
 	if ( isset( $_POST['velocita_popup_auto_close'] ) ) update_post_meta( $post_id, '_velocita_popup_auto_close', intval( $_POST['velocita_popup_auto_close'] ) );
 	if ( isset( $_POST['velocita_popup_pages'] ) ) update_post_meta( $post_id, '_velocita_popup_pages', sanitize_text_field( $_POST['velocita_popup_pages'] ) );
 }
+
 add_action( 'save_post', 'velocita_builder_save_popup_meta' );
 
+function velocita_builder_sanitize_popup_config( $decoded ) {
+	if ( ! is_array( $decoded ) ) {
+		return array();
+	}
+	$allowed_triggers   = array( 'load', 'scroll', 'exit', 'click', 'inactivity' );
+	$allowed_frequency  = array( 'always', 'session', 'days', 'impressions' );
+	$allowed_positions  = array( 'center', 'top_bar', 'bottom_bar', 'slide_in', 'fullscreen', 'fly_in' );
+	$allowed_devices    = array( 'all', 'desktop', 'tablet', 'mobile' );
+	$allowed_visitors   = array( 'all', 'logged_in', 'logged_out' );
+	$allowed_url_rules  = array( 'all', 'contains', 'exact', 'not_contains' );
+	$allowed_animations = array( 'fade', 'slideUp', 'slideDown', 'slideLeft', 'slideRight', 'zoom', 'none' );
+	$date_pattern       = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/';
 
+	$start_date = sanitize_text_field( $decoded['startDate'] ?? '' );
+	$end_date   = sanitize_text_field( $decoded['endDate'] ?? '' );
+	if ( ! preg_match( $date_pattern, $start_date ) ) { $start_date = ''; }
+	if ( ! preg_match( $date_pattern, $end_date ) ) { $end_date = ''; }
+
+	return array(
+		'triggerType'       => in_array( $decoded['triggerType'] ?? '', $allowed_triggers, true ) ? $decoded['triggerType'] : 'load',
+		'delaySeconds'      => min( 3600, max( 0, intval( $decoded['delaySeconds'] ?? 3 ) ) ),
+		'scrollPercentage'  => min( 100, max( 0, intval( $decoded['scrollPercentage'] ?? 50 ) ) ),
+		'clickSelector'     => sanitize_text_field( $decoded['clickSelector'] ?? '.open-popup-btn' ),
+		'inactivitySeconds' => min( 3600, max( 1, intval( $decoded['inactivitySeconds'] ?? 30 ) ) ),
+		'frequency'         => in_array( $decoded['frequency'] ?? '', $allowed_frequency, true ) ? $decoded['frequency'] : 'session',
+		'cookieDays'        => min( 365, max( 0, intval( $decoded['cookieDays'] ?? 7 ) ) ),
+		'maxImpressions'    => min( 100, max( 1, intval( $decoded['maxImpressions'] ?? 1 ) ) ),
+		'position'          => in_array( $decoded['position'] ?? '', $allowed_positions, true ) ? $decoded['position'] : 'center',
+		'animation'         => in_array( $decoded['animation'] ?? '', $allowed_animations, true ) ? $decoded['animation'] : 'fade',
+		'autoCloseSeconds'  => min( 600, max( 0, intval( $decoded['autoCloseSeconds'] ?? 0 ) ) ),
+		'closeOnOverlay'    => ! isset( $decoded['closeOnOverlay'] ) || ! empty( $decoded['closeOnOverlay'] ),
+		'closeOnEsc'        => ! isset( $decoded['closeOnEsc'] ) || ! empty( $decoded['closeOnEsc'] ),
+		'urlRule'           => in_array( $decoded['urlRule'] ?? '', $allowed_url_rules, true ) ? $decoded['urlRule'] : 'all',
+		'urlValue'          => sanitize_text_field( $decoded['urlValue'] ?? '' ),
+		'deviceRule'        => in_array( $decoded['deviceRule'] ?? '', $allowed_devices, true ) ? $decoded['deviceRule'] : 'all',
+		'visitorRule'       => in_array( $decoded['visitorRule'] ?? '', $allowed_visitors, true ) ? $decoded['visitorRule'] : 'all',
+		'referrerRule'      => in_array( $decoded['referrerRule'] ?? '', array( 'all', 'contains', 'not_contains' ), true ) ? $decoded['referrerRule'] : 'all',
+		'referrerValue'     => sanitize_text_field( $decoded['referrerValue'] ?? '' ),
+		'utmSource'         => sanitize_text_field( $decoded['utmSource'] ?? '' ),
+		'utmMedium'         => sanitize_text_field( $decoded['utmMedium'] ?? '' ),
+		'utmCampaign'       => sanitize_text_field( $decoded['utmCampaign'] ?? '' ),
+		'startDate'         => $start_date,
+		'endDate'           => $end_date,
+	);
+}
+
+// AJAX: Save popup triggers config
+function velocita_builder_ajax_save_popup_triggers() {
+	check_ajax_referer( 'velocita_builder_action', 'nonce' );
+	$post_id = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
+	$config  = isset( $_POST['config'] ) ? wp_unslash( $_POST['config'] ) : '{}';
+
+	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) ) {
+		wp_send_json_error( array( 'message' => 'Permisos insuficientes para configurar los disparadores del popup.' ) );
+	}
+
+	$decoded = json_decode( $config, true );
+	$clean   = velocita_builder_sanitize_popup_config( $decoded );
+
+	update_post_meta( $post_id, '_velocita_popup_triggers', wp_slash( wp_json_encode( $clean, JSON_UNESCAPED_UNICODE ) ) );
+
+	// Keep legacy meta in sync for the classic WordPress meta box.
+	update_post_meta( $post_id, '_velocita_popup_trigger', $clean['triggerType'] );
+	update_post_meta( $post_id, '_velocita_popup_delay', $clean['delaySeconds'] );
+	update_post_meta( $post_id, '_velocita_popup_scroll', $clean['scrollPercentage'] );
+	update_post_meta( $post_id, '_velocita_popup_frequency', $clean['cookieDays'] ?: 'session' );
+	update_post_meta( $post_id, '_velocita_popup_animation', $clean['animation'] );
+
+	velocita_builder_log_audit( 'save_popup_triggers', $post_id );
+	wp_send_json_success( array( 'message' => 'Disparadores guardados correctamente.', 'config' => $clean ) );
+}
+
+add_action( 'wp_ajax_velocita_save_popup_triggers', 'velocita_builder_ajax_save_popup_triggers' );

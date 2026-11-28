@@ -1,11 +1,8 @@
 <?php
 /**
- * Velocita Builder - registro de auditoria.
+ * Velocita Builder - core/audit-log
  *
- * Antes se guardaba en la opcion _velocita_audit_logs: cada guardado leia,
- * reescribia y serializaba un array de 100 entradas (y nada lo mostraba).
- * Ahora es una tabla propia con una insercion por evento, purga automatica
- * y una pantalla de consulta en Velocita Builder > Auditoria.
+ * Registro de auditoria en tabla propia y pantalla de consulta.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -68,6 +65,7 @@ function velocita_builder_maybe_create_audit_table() {
 	delete_option( '_velocita_audit_logs' );
 	update_option( 'velocita_audit_db_version', VELOCITA_AUDIT_DB_VERSION, false );
 }
+
 add_action( 'init', 'velocita_builder_maybe_create_audit_table', 5 );
 
 // Registro de auditoria de seguridad (misma firma que antes).
@@ -106,6 +104,7 @@ function velocita_builder_schedule_audit_purge() {
 		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'velocita_builder_audit_purge' );
 	}
 }
+
 add_action( 'init', 'velocita_builder_schedule_audit_purge' );
 
 function velocita_builder_run_audit_purge() {
@@ -114,12 +113,14 @@ function velocita_builder_run_audit_purge() {
 	$cutoff = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - velocita_builder_audit_retention_days() * DAY_IN_SECONDS );
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s", $cutoff ) );
 }
+
 add_action( 'velocita_builder_audit_purge', 'velocita_builder_run_audit_purge' );
 
 /* Pantalla de consulta. */
 function velocita_builder_audit_menu() {
 	add_submenu_page( 'velocita-builder', 'Auditoría', 'Auditoría', 'manage_options', 'velocita-audit', 'velocita_builder_render_audit_page' );
 }
+
 add_action( 'admin_menu', 'velocita_builder_audit_menu', 25 );
 
 function velocita_builder_render_audit_page() {

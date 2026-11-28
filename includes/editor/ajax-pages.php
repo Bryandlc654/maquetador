@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - ajax
+ * Velocita Builder - editor/ajax-pages
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * AJAX y REST de paginas: guardar, autoguardar, borrar, listar, duplicar.
  */
 
-/* ==========================================================================
-   AJAX HANDLERS - Save, autosave, delete
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function velocita_builder_ajax_save_page() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
@@ -226,6 +225,7 @@ function velocita_builder_ajax_save_page() {
 		'message'   => 'Pagina publicada con exito!',
 	) );
 }
+
 add_action( 'wp_ajax_velocita_save_page', 'velocita_builder_ajax_save_page' );
 
 function velocita_builder_ajax_autosave() {
@@ -257,11 +257,8 @@ function velocita_builder_ajax_autosave() {
 
 	wp_send_json_success( array( 'message' => 'Auto-guardado exitoso.' ) );
 }
-add_action( 'wp_ajax_velocita_autosave', 'velocita_builder_ajax_autosave' );
 
-/* ==========================================================================
-   REST API - Autosave via wp-json
-   ========================================================================== */
+add_action( 'wp_ajax_velocita_autosave', 'velocita_builder_ajax_autosave' );
 
 function velocita_builder_register_rest_routes() {
 	register_rest_route( 'velocita/v1', '/page/(?P<id>\d+)', array(
@@ -291,6 +288,7 @@ function velocita_builder_register_rest_routes() {
 		),
 	) );
 }
+
 add_action( 'rest_api_init', 'velocita_builder_register_rest_routes' );
 
 function velocita_builder_rest_get_page( $request ) {
@@ -357,10 +355,6 @@ function velocita_builder_rest_delete_page( $request ) {
 	return array( 'success' => true, 'message' => 'Pagina eliminada.' );
 }
 
-/* ==========================================================================
-   DELETE PAGE (AJAX)
-   ========================================================================== */
-
 function velocita_builder_ajax_delete_page() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 	velocita_builder_check_authenticated_rate_limit( 'delete_page', 20, 60 );
@@ -376,11 +370,8 @@ function velocita_builder_ajax_delete_page() {
 	wp_delete_post( $post_id, false );
 	wp_send_json_success( array( 'message' => 'Pagina enviada a la papelera.' ) );
 }
-add_action( 'wp_ajax_velocita_delete_page', 'velocita_builder_ajax_delete_page' );
 
-/* ==========================================================================
-   LIST / DUPLICATE PAGES (P0-02)
-   ========================================================================== */
+add_action( 'wp_ajax_velocita_delete_page', 'velocita_builder_ajax_delete_page' );
 
 function velocita_builder_ajax_list_pages() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
@@ -392,6 +383,7 @@ function velocita_builder_ajax_list_pages() {
 
 	wp_send_json_success( array( 'pages' => velocita_builder_get_saved_pages_data() ) );
 }
+
 add_action( 'wp_ajax_velocita_list_pages', 'velocita_builder_ajax_list_pages' );
 
 function velocita_builder_ajax_duplicate_page() {
@@ -457,11 +449,8 @@ function velocita_builder_ajax_duplicate_page() {
 		'message' => 'Página duplicada como borrador.',
 	) );
 }
-add_action( 'wp_ajax_velocita_duplicate_page', 'velocita_builder_ajax_duplicate_page' );
 
-/* ==========================================================================
-   ROW ACTIONS - "Editar con Velocita" en la tabla de paginas
-   ========================================================================== */
+add_action( 'wp_ajax_velocita_duplicate_page', 'velocita_builder_ajax_duplicate_page' );
 
 function velocita_builder_add_row_actions( $actions, $post ) {
 	if ( current_user_can( 'edit_post', $post->ID ) && in_array( $post->post_type, array( 'page', 'post', 'velocita_layout', 'velocita_loop_item', 'velocita_popup' ), true ) ) {
@@ -470,6 +459,7 @@ function velocita_builder_add_row_actions( $actions, $post ) {
 	}
 	return $actions;
 }
-add_filter( 'page_row_actions', 'velocita_builder_add_row_actions', 10, 2 );
-add_filter( 'post_row_actions', 'velocita_builder_add_row_actions', 10, 2 );
 
+add_filter( 'page_row_actions', 'velocita_builder_add_row_actions', 10, 2 );
+
+add_filter( 'post_row_actions', 'velocita_builder_add_row_actions', 10, 2 );

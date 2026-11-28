@@ -1,14 +1,71 @@
 <?php
 /**
- * Velocita Builder - css-generator
+ * Velocita Builder - render/css-generator
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Generacion, cacheo y limpieza de los archivos CSS por pagina.
  */
 
-/* ==========================================================================
-   CSS GENERATOR - Convierte el arbol de elementos JSON en CSS puro
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Regenera el CSS cacheado de las paginas que tengan elementos, para que el
+ * filtrado por clases (prioridad) quede consistente tras editar clases.
+ */
+function velocita_builder_regenerate_all_css() {
+	$ids = get_posts(
+		array(
+			'post_type'        => array( 'page', 'post', 'velocita_layout' ),
+			'post_status'      => 'any',
+			'numberposts'      => 200,
+			'fields'           => 'ids',
+			'meta_key'         => '_velocita_elements_json',
+			'suppress_filters' => true,
+		)
+	);
+
+	foreach ( $ids as $post_id ) {
+		$elements_json = get_post_meta( $post_id, '_velocita_elements_json', true );
+		if ( empty( $elements_json ) ) {
+			continue;
+		}
+		$elements = velocita_builder_decode_json_value( $elements_json );
+		if ( is_array( $elements ) && ! empty( $elements ) ) {
+			velocita_builder_save_css_file( $post_id, $elements );
+		}
+	}
+}
+
+// CSS file cleanup on page delete
+function velocita_builder_delete_css_file( $post_id, $delete_elements = true ) {
+	// Las revisiones no tienen CSS propio, y delete_post_meta() sobre una
+	// revision se redirige al post padre: al purgar revisiones se borraba el
+	// _velocita_elements_json de la pagina real.
+	if ( wp_is_post_revision( $post_id ) ) {
+		return;
+	}
+	global $wp_filesystem;
+	if ( empty( $wp_filesystem ) ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Filesystem();
+	}
+
+	$css_path = get_post_meta( $post_id, '_velocita_css_path', true );
+	if ( ! empty( $css_path ) ) {
+		$upload_dir = wp_upload_dir();
+		$full_path  = $upload_dir['basedir'] . '/' . $css_path;
+		if ( $wp_filesystem->exists( $full_path ) ) {
+			$wp_filesystem->delete( $full_path );
+		}
+	}
+	delete_post_meta( $post_id, '_velocita_css_path' );
+	if ( $delete_elements ) {
+		delete_post_meta( $post_id, '_velocita_elements_json' );
+	}
+}
+
+add_action( 'before_delete_post', 'velocita_builder_delete_css_file' );
 
 /**
  * Mapa CSSPropertyName -> valor. Convierte el modelo JSON en una cadena CSS.
@@ -720,4 +777,3 @@ function velocita_builder_save_css_file( $post_id, $elements ) {
 
 	return $css_rel_path;
 }
-

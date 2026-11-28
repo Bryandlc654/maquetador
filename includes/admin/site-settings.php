@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - site-settings
+ * Velocita Builder - admin/site-settings
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Ajustes del sitio (identidad, codigo global, mantenimiento...).
  */
 
-/* ==========================================================================
-   P0-11 SITE SETTINGS (single screen)
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function velocita_builder_site_settings_menu() {
 	add_submenu_page(
@@ -20,6 +19,7 @@ function velocita_builder_site_settings_menu() {
 		'velocita_builder_render_site_settings_page'
 	);
 }
+
 add_action( 'admin_menu', 'velocita_builder_site_settings_menu', 26 );
 
 function velocita_builder_site_color_value( $design, $key, $fallback = '#000000' ) {
@@ -312,4 +312,3 @@ function velocita_builder_render_site_settings_page() {
 	</script>
 	<?php
 }
-

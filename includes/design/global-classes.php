@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - global-classes
+ * Velocita Builder - design/global-classes
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Clases globales y su CSS.
  */
 
-/* ==========================================================================
-   P0-04 GLOBAL CLASSES
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Propiedades que una clase global puede controlar. Debe coincidir con
@@ -379,32 +378,3 @@ function velocita_builder_sanitize_class_ids( $ids ) {
 	}
 	return $clean;
 }
-
-/**
- * Regenera el CSS cacheado de las paginas que tengan elementos, para que el
- * filtrado por clases (prioridad) quede consistente tras editar clases.
- */
-function velocita_builder_regenerate_all_css() {
-	$ids = get_posts(
-		array(
-			'post_type'        => array( 'page', 'post', 'velocita_layout' ),
-			'post_status'      => 'any',
-			'numberposts'      => 200,
-			'fields'           => 'ids',
-			'meta_key'         => '_velocita_elements_json',
-			'suppress_filters' => true,
-		)
-	);
-
-	foreach ( $ids as $post_id ) {
-		$elements_json = get_post_meta( $post_id, '_velocita_elements_json', true );
-		if ( empty( $elements_json ) ) {
-			continue;
-		}
-		$elements = velocita_builder_decode_json_value( $elements_json );
-		if ( is_array( $elements ) && ! empty( $elements ) ) {
-			velocita_builder_save_css_file( $post_id, $elements );
-		}
-	}
-}
-

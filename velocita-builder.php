@@ -19,32 +19,49 @@ if ( ! defined( 'VELOCITA_BUILDER_DIR' ) ) {
 	define( 'VELOCITA_BUILDER_URL', plugin_dir_url( __FILE__ ) );
 }
 
-require_once __DIR__ . '/includes/admin/menu.php';
-require_once __DIR__ . '/includes/design-system.php';
-require_once __DIR__ . '/includes/global-classes.php';
-require_once __DIR__ . '/includes/variables.php';
-require_once __DIR__ . '/includes/components.php';
-require_once __DIR__ . '/includes/menus.php';
-require_once __DIR__ . '/includes/custom-code.php';
-require_once __DIR__ . '/includes/maintenance.php';
-require_once __DIR__ . '/includes/element-index.php';
-require_once __DIR__ . '/includes/audit-log.php';
+// Nucleo: utilidades, seguridad, permisos, sanitizacion y datos.
+require_once __DIR__ . '/includes/core/helpers.php';
+require_once __DIR__ . '/includes/core/security.php';
+require_once __DIR__ . '/includes/core/permissions.php';
+require_once __DIR__ . '/includes/core/sanitize.php';
+require_once __DIR__ . '/includes/core/post-types.php';
+require_once __DIR__ . '/includes/core/audit-log.php';
+require_once __DIR__ . '/includes/core/element-index.php';
+
+// Diseno global.
+require_once __DIR__ . '/includes/design/design-system.php';
+require_once __DIR__ . '/includes/design/global-classes.php';
+require_once __DIR__ . '/includes/design/variables.php';
+
+// Render del frontend.
 require_once __DIR__ . '/includes/render/css-generator.php';
+require_once __DIR__ . '/includes/render/element-extras.php';
+require_once __DIR__ . '/includes/render/custom-code.php';
+require_once __DIR__ . '/includes/render/dynamic.php';
 require_once __DIR__ . '/includes/render/widgets.php';
+require_once __DIR__ . '/includes/render/loop.php';
 require_once __DIR__ . '/includes/render/frontend.php';
-require_once __DIR__ . '/includes/ajax.php';
-require_once __DIR__ . '/includes/templates.php';
-require_once __DIR__ . '/includes/forms-admin.php';
-require_once __DIR__ . '/includes/templates-cpt.php';
-require_once __DIR__ . '/includes/settings-save.php';
-require_once __DIR__ . '/includes/kses.php';
-require_once __DIR__ . '/includes/popups.php';
-require_once __DIR__ . '/includes/revisions-motion.php';
-require_once __DIR__ . '/includes/woocommerce.php';
-require_once __DIR__ . '/includes/forms.php';
+
+// Funcionalidades.
+require_once __DIR__ . '/includes/features/components.php';
+require_once __DIR__ . '/includes/features/menus.php';
+require_once __DIR__ . '/includes/features/theme-builder.php';
+require_once __DIR__ . '/includes/features/popups.php';
+require_once __DIR__ . '/includes/features/forms.php';
+require_once __DIR__ . '/includes/features/woocommerce.php';
+require_once __DIR__ . '/includes/features/maintenance.php';
+require_once __DIR__ . '/includes/features/breakpoints.php';
+
+// Editor (admin + AJAX).
+require_once __DIR__ . '/includes/editor/app.php';
+require_once __DIR__ . '/includes/editor/ajax-pages.php';
+require_once __DIR__ . '/includes/editor/ajax-design.php';
+require_once __DIR__ . '/includes/editor/ajax-templates.php';
+require_once __DIR__ . '/includes/editor/revisions.php';
+
+// Pantallas del admin.
 require_once __DIR__ . '/includes/admin/dashboard.php';
 require_once __DIR__ . '/includes/admin/site-settings.php';
-require_once __DIR__ . '/includes/admin/breakpoints.php';
 
 register_deactivation_hook( __FILE__, function () {
 	wp_clear_scheduled_hook( 'velocita_builder_audit_purge' );

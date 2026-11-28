@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - frontend
+ * Velocita Builder - render/frontend
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Render del frontend y carga condicional de assets publicos.
  */
 
-/* ==========================================================================
-   FRONTEND RENDERER - Converts JSON element tree to HTML
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function velocita_builder_render_element( $el, $post_id = 0, $depth = 0 ) {
 	if ( ! is_array( $el ) || $depth > 12 ) {
@@ -152,6 +151,7 @@ function velocita_builder_disable_conflicting_filters() {
 	remove_filter( 'the_content', 'shortcode_unautop' );
 	remove_filter( 'the_content', 'prepend_attachment' );
 }
+
 add_action( 'wp', 'velocita_builder_disable_conflicting_filters', 0 );
 
 /**
@@ -204,6 +204,7 @@ function velocita_builder_frontend_render( $content ) {
 	}
 	return $html;
 }
+
 add_filter( 'the_content', 'velocita_builder_frontend_render', 1 );
 
 /**
@@ -242,6 +243,7 @@ function velocita_builder_enqueue_interactions() {
 		true
 	);
 }
+
 add_action( 'wp_enqueue_scripts', 'velocita_builder_enqueue_interactions', 20 );
 
 /**
@@ -264,6 +266,7 @@ function velocita_builder_enqueue_motion() {
 		true
 	);
 }
+
 add_action( 'wp_enqueue_scripts', 'velocita_builder_enqueue_motion', 20 );
 
 function velocita_builder_enqueue_public_assets() {
@@ -304,6 +307,7 @@ function velocita_builder_enqueue_public_assets() {
 		wp_enqueue_style( 'velocita-builder-styles', $css_url, array( 'velocita-base' ), $version );
 	}
 }
+
 add_action( 'wp_enqueue_scripts', 'velocita_builder_enqueue_public_assets' );
 
 /**
@@ -570,3 +574,15 @@ function velocita_builder_context_has_viewport_animation() {
 	} );
 }
 
+// SEO: Add schema-friendly wrapper to sections
+function velocita_builder_section_wrapper( $html, $el ) {
+	$type = isset( $el['type'] ) ? $el['type'] : '';
+	$content = isset( $el['content'] ) ? $el['content'] : array();
+	if ( $type === 'heading' && ! empty( $content['text'] ) ) {
+		$tag = isset( $el['style']['htmlTag'] ) && in_array( $el['style']['htmlTag'], array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ), true ) ? $el['style']['htmlTag'] : 'h2';
+		return str_replace( '<' . $tag, '<' . $tag . ' itemprop="headline"', $html );
+	}
+	return $html;
+}
+
+add_filter( 'velocita_render_element_html', 'velocita_builder_section_wrapper', 10, 2 );

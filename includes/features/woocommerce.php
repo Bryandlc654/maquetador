@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - woocommerce
+ * Velocita Builder - features/woocommerce
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Widgets de WooCommerce.
  */
 
-/* ==========================================================================
-   WOOCOMMERCE WIDGETS (Conditional)
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Ejecuta una plantilla de WooCommerce con $product (y su post) como
@@ -497,6 +496,7 @@ function velocita_builder_register_woo_widgets() {
 		return $html;
 	} );
 }
+
 add_action( 'init', 'velocita_builder_register_woo_widgets', 20 );
 
 // WooCommerce AJAX Fragment update for Mini-Cart
@@ -520,6 +520,7 @@ function velocita_builder_mini_cart_fragments( $fragments ) {
 
 	return $fragments;
 }
+
 add_filter( 'woocommerce_add_to_cart_fragments', 'velocita_builder_mini_cart_fragments' );
 
 // Script de eventos Off-Canvas Mini-Cart
@@ -528,7 +529,5 @@ function velocita_builder_mini_cart_script() {
 	if ( ! function_exists( 'WC' ) || ! velocita_builder_context_has_widget( 'wc_mini_cart' ) ) return;
 	echo '<script>(function(){document.addEventListener("DOMContentLoaded",function(){function openCart(){var d=document.querySelector(".velocita-mini-cart-drawer");var o=document.querySelector(".velocita-mini-cart-overlay");if(d){d.style.transform="translateX(0)";}if(o){o.style.display="block";}}function closeCart(){var d=document.querySelector(".velocita-mini-cart-drawer");var o=document.querySelector(".velocita-mini-cart-overlay");if(d){var pos=d.style.left==="0px"?"-100%":"100%";d.style.transform="translateX("+pos+")";}if(o){o.style.display="none";}}document.addEventListener("click",function(e){if(e.target.closest(".velocita-mini-cart-toggle")){e.preventDefault();openCart();}if(e.target.closest(".velocita-mini-cart-close")||e.target.matches(".velocita-mini-cart-overlay")){closeCart();}});if(typeof jQuery!=="undefined"){jQuery(document.body).on("added_to_cart",function(){openCart();});}});})();</script>';
 }
+
 add_action( 'wp_footer', 'velocita_builder_mini_cart_script', 997 );
-
-
-

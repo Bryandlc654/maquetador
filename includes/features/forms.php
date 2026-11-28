@@ -1,51 +1,12 @@
 <?php
 /**
- * Velocita Builder - forms
+ * Velocita Builder - features/forms
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Formularios: envio publico, archivos privados, integraciones y pantalla de envios.
  */
 
-/* ==========================================================================
-   ADVANCED FORMS - Submission, Webhooks, Email, Redirect, Multi-step
-   ========================================================================== */
-
-// Helper: Validar URL externa previniendo SSRF hacia IPs privadas/redes internas
-function velocita_builder_validate_external_url( $url ) {
-	if ( empty( $url ) ) return false;
-	$validated = wp_http_validate_url( $url );
-	if ( ! $validated ) return false;
-
-	$host = strtolower( (string) parse_url( $validated, PHP_URL_HOST ) );
-	if ( empty( $host ) || $host === 'localhost' || $host === '127.0.0.1' || $host === '::1' ) {
-		return false;
-	}
-
-	$ip = gethostbyname( $host );
-	if ( $ip && $ip !== $host ) {
-		if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) === false ) {
-			return false;
-		}
-	}
-
-	return $validated;
-}
-
-// velocita_builder_log_audit() vive en includes/audit-log.php (tabla propia).
-
-// Helper: Rate limiting para peticiones AJAX de administración
-function velocita_builder_check_authenticated_rate_limit( $action = 'builder_action', $max_requests = 40, $period_seconds = 60 ) {
-	$user_id = get_current_user_id();
-	if ( $user_id <= 0 ) return;
-
-	$key     = 'velocita_rl_' . $action . '_' . $user_id;
-	$current = (int) get_transient( $key );
-
-	if ( $current >= $max_requests ) {
-		wp_send_json_error( array( 'message' => 'Límite de solicitudes de edición excedido. Por favor espera un minuto.' ), 429 );
-	}
-
-	set_transient( $key, $current + 1, $period_seconds );
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
 // AJAX: Process form submission
@@ -81,6 +42,7 @@ function velocita_builder_maybe_create_submissions_table() {
 	dbDelta( $sql );
 	update_option( 'velocita_submissions_db_version', '1', false );
 }
+
 add_action( 'init', 'velocita_builder_maybe_create_submissions_table', 5 );
 
 function velocita_builder_form_field_types() {
@@ -175,97 +137,6 @@ function velocita_builder_submission_value_label( $field, $value ) {
 	return $label;
 }
 
-/* ==========================================================================
-   IP DEL VISITANTE (proxies de confianza)
-   ========================================================================== */
-
-/**
- * Comprueba si una IP (v4 o v6) pertenece a un rango CIDR.
- */
-function velocita_builder_ip_in_cidr( $ip, $cidr ) {
-	if ( false === strpos( $cidr, '/' ) ) {
-		$cidr .= ( false !== strpos( $cidr, ':' ) ) ? '/128' : '/32';
-	}
-	list( $subnet, $bits ) = explode( '/', $cidr, 2 );
-	$ip_bin     = @inet_pton( $ip );
-	$subnet_bin = @inet_pton( $subnet );
-	if ( false === $ip_bin || false === $subnet_bin || strlen( $ip_bin ) !== strlen( $subnet_bin ) ) {
-		return false;
-	}
-	$bits  = (int) $bits;
-	$bytes = intdiv( $bits, 8 );
-	if ( substr( $ip_bin, 0, $bytes ) !== substr( $subnet_bin, 0, $bytes ) ) {
-		return false;
-	}
-	$rem = $bits % 8;
-	if ( 0 === $rem ) {
-		return true;
-	}
-	$mask = chr( ( 0xFF << ( 8 - $rem ) ) & 0xFF );
-	return ( $ip_bin[ $bytes ] & $mask ) === ( $subnet_bin[ $bytes ] & $mask );
-}
-
-/**
- * Proxies cuyas cabeceras de IP se aceptan. Por defecto los rangos oficiales
- * de Cloudflare (https://www.cloudflare.com/ips/). Para otro proxy/balanceador:
- * add_filter( 'velocita_trusted_proxies', fn( $r ) => array_merge( $r, array( '10.0.0.0/8' ) ) );
- */
-function velocita_builder_trusted_proxies() {
-	$cloudflare = array(
-		'173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
-		'108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17',
-		'162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
-		'2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
-		'2a06:98c0::/29', '2c0f:f248::/32',
-	);
-	return (array) apply_filters( 'velocita_trusted_proxies', $cloudflare );
-}
-
-function velocita_builder_is_trusted_proxy( $ip ) {
-	foreach ( velocita_builder_trusted_proxies() as $range ) {
-		if ( velocita_builder_ip_in_cidr( $ip, trim( (string) $range ) ) ) {
-			return true;
-		}
-	}
-	return false;
-}
-
-/**
- * IP real del visitante. Las cabeceras CF-Connecting-IP / X-Forwarded-For
- * solo se aceptan si la conexion viene de un proxy de confianza; si no,
- * cualquiera podria falsificarlas para saltarse el limite de envios.
- * En X-Forwarded-For se toma la primera IP desde la derecha que no sea proxy.
- */
-function velocita_builder_client_ip() {
-	static $cache = array();
-	$cache_key = ( $_SERVER['REMOTE_ADDR'] ?? '' ) . '|' . ( $_SERVER['HTTP_CF_CONNECTING_IP'] ?? '' ) . '|' . ( $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '' );
-	if ( isset( $cache[ $cache_key ] ) ) {
-		return $cache[ $cache_key ];
-	}
-	$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) $_SERVER['REMOTE_ADDR'] ) : '';
-	$ip     = filter_var( $remote, FILTER_VALIDATE_IP ) ? $remote : '0.0.0.0';
-
-	if ( '0.0.0.0' !== $ip && velocita_builder_is_trusted_proxy( $ip ) ) {
-		$cf = isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ? trim( (string) $_SERVER['HTTP_CF_CONNECTING_IP'] ) : '';
-		if ( filter_var( $cf, FILTER_VALIDATE_IP ) ) {
-			$ip = $cf;
-		} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			$chain = array_reverse( array_map( 'trim', explode( ',', (string) $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
-			foreach ( $chain as $hop ) {
-				if ( ! filter_var( $hop, FILTER_VALIDATE_IP ) ) {
-					break;
-				}
-				$ip = $hop;
-				if ( ! velocita_builder_is_trusted_proxy( $hop ) ) {
-					break;
-				}
-			}
-		}
-	}
-	$cache[ $cache_key ] = (string) apply_filters( 'velocita_client_ip', $ip );
-	return $cache[ $cache_key ];
-}
-
 /**
  * Carpeta privada para archivos subidos en formularios:
  * uploads/velocita-private/forms/AAAA/MM, protegida con .htaccess.
@@ -335,6 +206,7 @@ function velocita_builder_download_submission_file() {
 	readfile( $abs );
 	exit;
 }
+
 add_action( 'admin_post_velocita_submission_file', 'velocita_builder_download_submission_file' );
 
 // AJAX: Process form submission
@@ -687,17 +559,10 @@ function velocita_builder_submit_form() {
 		)
 	);
 }
-add_action( 'wp_ajax_velocita_submit_form', 'velocita_builder_submit_form' );
-add_action( 'wp_ajax_nopriv_velocita_submit_form', 'velocita_builder_submit_form' );
 
-// Helper: find element by ID in tree
-function velocita_builder_find_element( $elements, $id ) {
-	foreach ( $elements as $el ) {
-		if ( isset( $el['id'] ) && $el['id'] === $id ) return $el;
-		if ( ! empty( $el['children'] ) ) { $found = velocita_builder_find_element( $el['children'], $id ); if ( $found ) return $found; }
-	}
-	return null;
-}
+add_action( 'wp_ajax_velocita_submit_form', 'velocita_builder_submit_form' );
+
+add_action( 'wp_ajax_nopriv_velocita_submit_form', 'velocita_builder_submit_form' );
 
 function velocita_builder_find_form_config( $element_id, $post_id ) {
 	// Endpoint publico: solo formularios de contenido publicado (o visible para
@@ -740,6 +605,7 @@ function velocita_builder_mailchimp_settings() {
 		echo '<p class="submit"><input type="submit" class="button-primary" value="Guardar"></p></form></div>';
 	} );
 }
+
 add_action( 'admin_menu', 'velocita_builder_mailchimp_settings' );
 
 // Localize AJAX URL + nonce for frontend forms
@@ -893,6 +759,7 @@ function velocita_builder_form_script() {
 		})();
 	' );
 }
+
 add_action( 'wp_enqueue_scripts', 'velocita_builder_form_script' );
 
 function velocita_builder_render_form_widget( $el, $children_html, $base_class, $resolve_text, $post_id ) {
@@ -1060,7 +927,127 @@ function velocita_builder_update_form_renderer() {
 		$GLOBALS['velocita_widget_registry']['form'] = 'velocita_builder_render_form_widget';
 	}
 }
+
 add_action( 'init', 'velocita_builder_update_form_renderer', 30 );
 
+function velocita_builder_submissions_menu() {
+	add_submenu_page(
+		'velocita-builder',
+		'Envios de formularios',
+		'Formularios',
+		'manage_options',
+		'velocita-form-submissions',
+		'velocita_builder_render_submissions_page'
+	);
+}
 
+add_action( 'admin_menu', 'velocita_builder_submissions_menu', 24 );
 
+function velocita_builder_render_submissions_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	global $wpdb;
+	$table = velocita_builder_submissions_table();
+	$rows  = $wpdb->get_results( "SELECT * FROM {$table} ORDER BY id DESC LIMIT 200" );
+
+	echo '<div class="wrap"><h1>Envios de formularios</h1>';
+	echo '<p>Registro de los ultimos 200 envios. Los datos se guardan en la base de datos de WordPress.</p>';
+	if ( empty( $rows ) ) {
+		echo '<div class="notice notice-info"><p>Aun no hay envios registrados.</p></div></div>';
+		return;
+	}
+
+	echo '<style>
+		.vb-sub-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2e8f0}
+		.vb-sub-table th,.vb-sub-table td{padding:10px 12px;text-align:left;border-bottom:1px solid #f1f5f9;font-size:13px;vertical-align:top}
+		.vb-sub-table th{background:#f8fafc;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#64748b}
+		.vb-sub-table details summary{cursor:pointer;color:#4f46e5;font-weight:600}
+		.vb-sub-values{margin:8px 0 0;display:grid;grid-template-columns:220px 1fr;gap:4px 12px;font-size:12px}
+		.vb-sub-values dt{color:#64748b;font-weight:600}
+		.vb-sub-values dd{margin:0;color:#0f172a}
+		.vb-sub-files a{color:#4f46e5;word-break:break-all}
+	</style>';
+	echo '<table class="vb-sub-table"><thead><tr><th>#</th><th>Formulario</th><th>Pagina</th><th>Email</th><th>Fecha</th><th>Detalle</th></tr></thead><tbody>';
+	foreach ( $rows as $row ) {
+		$data = json_decode( $row->data, true );
+		$values = isset( $data['values'] ) && is_array( $data['values'] ) ? $data['values'] : array();
+		$files  = json_decode( $row->files, true );
+		echo '<tr>';
+		echo '<td>' . intval( $row->id ) . '</td>';
+		echo '<td>' . esc_html( $row->form_name ? $row->form_name : $row->form_id ) . '</td>';
+		echo '<td>' . ( $row->post_id ? '<a href="' . esc_url( get_edit_post_link( $row->post_id ) ) . '">#' . intval( $row->post_id ) . '</a>' : '-' ) . '</td>';
+		echo '<td>' . esc_html( $row->email ) . '</td>';
+		echo '<td>' . esc_html( $row->created_at ) . '</td>';
+		echo '<td><details><summary>Ver datos</summary><dl class="vb-sub-values">';
+		foreach ( $values as $label => $value ) {
+			echo '<dt>' . esc_html( $label ) . '</dt><dd>' . nl2br( esc_html( $value ) ) . '</dd>';
+		}
+		if ( is_array( $files ) ) {
+			foreach ( $files as $file_name => $file ) {
+				if ( is_array( $file ) ) {
+					// Archivo privado: descarga protegida (permiso + nonce).
+					$dl = wp_nonce_url( admin_url( 'admin-post.php?action=velocita_submission_file&sub=' . intval( $row->id ) . '&field=' . rawurlencode( $file_name ) ), 'velocita_submission_file_' . intval( $row->id ) . '_' . $file_name );
+					echo '<dt>Archivo (' . esc_html( $file_name ) . ')</dt><dd class="vb-sub-files"><a href="' . esc_url( $dl ) . '">' . esc_html( $file['name'] ?? 'Descargar' ) . '</a></dd>';
+				} else {
+					// Envios antiguos: URL publica en uploads.
+					echo '<dt>Archivo (' . esc_html( $file_name ) . ')</dt><dd class="vb-sub-files"><a href="' . esc_url( $file ) . '" target="_blank" rel="noopener">' . esc_html( $file ) . '</a> <em>(publico)</em></dd>';
+				}
+			}
+		}
+		echo '</dl><p style="margin:8px 0 0;font-size:11px;color:#94a3b8">IP: ' . esc_html( $row->ip ) . ' · ' . esc_html( $row->user_agent ) . '</p></details></td>';
+		echo '</tr>';
+	}
+	echo '</tbody></table></div>';
+}
+
+function velocita_builder_crm_settings_menu() {	add_submenu_page(
+		'velocita-builder',
+		'Integraciones CRM',
+		'Integraciones CRM',
+		'manage_options',
+		'velocita-crm-settings',
+		'velocita_builder_crm_settings_page'
+	);
+}
+
+add_action( 'admin_menu', 'velocita_builder_crm_settings_menu', 25 );
+
+function velocita_builder_crm_settings_page() {
+	if ( ! current_user_can( 'manage_options' ) ) return;
+
+	if ( isset( $_POST['velocita_save_crm'] ) && check_admin_referer( 'velocita_crm_settings_nonce' ) ) {
+		update_option( 'velocita_mailchimp_api_key', sanitize_text_field( $_POST['velocita_mailchimp_api_key'] ) );
+		update_option( 'velocita_convertkit_api_key', sanitize_text_field( $_POST['velocita_convertkit_api_key'] ) );
+		update_option( 'velocita_ac_api_url', esc_url_raw( $_POST['velocita_ac_api_url'] ) );
+		update_option( 'velocita_ac_api_key', sanitize_text_field( $_POST['velocita_ac_api_key'] ) );
+		update_option( 'velocita_brevo_api_key', sanitize_text_field( $_POST['velocita_brevo_api_key'] ) );
+		update_option( 'velocita_recaptcha_site_key', sanitize_text_field( wp_unslash( $_POST['velocita_recaptcha_site_key'] ?? '' ) ) );
+		update_option( 'velocita_recaptcha_secret_key', sanitize_text_field( wp_unslash( $_POST['velocita_recaptcha_secret_key'] ?? '' ) ) );
+		echo '<div class="notice notice-success is-dismissible"><p>Claves API de CRM guardadas correctamente.</p></div>';
+	}
+
+	$mc_key    = get_option( 'velocita_mailchimp_api_key', '' );
+	$ck_key    = get_option( 'velocita_convertkit_api_key', '' );
+	$ac_url    = get_option( 'velocita_ac_api_url', '' );
+	$ac_key    = get_option( 'velocita_ac_api_key', '' );
+	$brevo_key = get_option( 'velocita_brevo_api_key', '' );
+	$rc_site   = get_option( 'velocita_recaptcha_site_key', '' );
+	$rc_secret = get_option( 'velocita_recaptcha_secret_key', '' );
+
+	echo '<div class="wrap">';
+	echo '<h1>Integraciones CRM & Email Marketing</h1>';
+	echo '<form method="post" action="">';
+	wp_nonce_field( 'velocita_crm_settings_nonce' );
+	echo '<table class="form-table">';
+	echo '<tr><th><label>Mailchimp API Key</label></th><td><input type="text" name="velocita_mailchimp_api_key" value="' . esc_attr( $mc_key ) . '" class="regular-text"></td></tr>';
+	echo '<tr><th><label>ConvertKit API Key</label></th><td><input type="text" name="velocita_convertkit_api_key" value="' . esc_attr( $ck_key ) . '" class="regular-text"></td></tr>';
+	echo '<tr><th><label>ActiveCampaign API URL</label></th><td><input type="url" name="velocita_ac_api_url" value="' . esc_attr( $ac_url ) . '" class="regular-text" placeholder="https://cuenta.api-us1.com"></td></tr>';
+	echo '<tr><th><label>ActiveCampaign API Key</label></th><td><input type="text" name="velocita_ac_api_key" value="' . esc_attr( $ac_key ) . '" class="regular-text"></td></tr>';
+	echo '<tr><th><label>Brevo (Sendinblue) API Key</label></th><td><input type="text" name="velocita_brevo_api_key" value="' . esc_attr( $brevo_key ) . '" class="regular-text"></td></tr>';
+	echo '<tr><th><label>reCAPTCHA v3 Site Key</label></th><td><input type="text" name="velocita_recaptcha_site_key" value="' . esc_attr( $rc_site ) . '" class="regular-text" placeholder="6Le..."><p class="description">Se usa en los formularios con reCAPTCHA activado.</p></td></tr>';
+	echo '<tr><th><label>reCAPTCHA v3 Secret Key</label></th><td><input type="text" name="velocita_recaptcha_secret_key" value="' . esc_attr( $rc_secret ) . '" class="regular-text" placeholder="6Le..."><p class="description">Verificacion server-side en cada envio.</p></td></tr>';
+	echo '</table>';
+	echo '<p class="submit"><input type="submit" name="velocita_save_crm" class="button button-primary" value="Guardar Ajustes CRM"></p>';
+	echo '</form></div>';
+}

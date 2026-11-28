@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - settings-save
+ * Velocita Builder - editor/ajax-design
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * AJAX del diseno global: sistema de diseno, fuentes, iconos, clases, variables, regenerar CSS.
  */
 
-/* ==========================================================================
-   CSS REGENERATION + SECURITY HARDENING
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 // AJAX: Regenerate all cached CSS files
 function velocita_builder_ajax_regenerate_css() {
@@ -34,11 +33,8 @@ function velocita_builder_ajax_regenerate_css() {
 	}
 	wp_send_json_success( array( 'deleted' => $count, 'regenerated' => $regen ) );
 }
-add_action( 'wp_ajax_velocita_regenerate_css', 'velocita_builder_ajax_regenerate_css' );
 
-/* ==========================================================================
-   P0-03 DESIGN SYSTEM SAVE
-   ========================================================================== */
+add_action( 'wp_ajax_velocita_regenerate_css', 'velocita_builder_ajax_regenerate_css' );
 
 function velocita_builder_ajax_save_design_system() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
@@ -108,6 +104,7 @@ function velocita_builder_ajax_save_design_system() {
 		'design_system' => $clean,
 	) );
 }
+
 add_action( 'wp_ajax_velocita_save_design_system', 'velocita_builder_ajax_save_design_system' );
 
 function velocita_builder_asset_upload_dir( $subdir ) {
@@ -241,6 +238,7 @@ function velocita_builder_ajax_upload_font() {
 		'url'     => $url,
 	) );
 }
+
 add_action( 'wp_ajax_velocita_upload_font', 'velocita_builder_ajax_upload_font' );
 
 function velocita_builder_ajax_delete_custom_font() {
@@ -266,6 +264,7 @@ function velocita_builder_ajax_delete_custom_font() {
 	update_option( 'velocita_design_system', wp_json_encode( $design, JSON_UNESCAPED_UNICODE ), false );
 	wp_send_json_success( array( 'message' => 'Fuente eliminada.', 'design' => $design ) );
 }
+
 add_action( 'wp_ajax_velocita_delete_custom_font', 'velocita_builder_ajax_delete_custom_font' );
 
 function velocita_builder_ajax_upload_icon() {
@@ -323,6 +322,7 @@ function velocita_builder_ajax_upload_icon() {
 		'icon'    => array( 'id' => $icon_id, 'name' => $name, 'url' => $url, 'svg' => $svg ),
 	) );
 }
+
 add_action( 'wp_ajax_velocita_upload_icon', 'velocita_builder_ajax_upload_icon' );
 
 function velocita_builder_ajax_delete_custom_icon() {
@@ -339,13 +339,8 @@ function velocita_builder_ajax_delete_custom_icon() {
 	update_option( 'velocita_design_system', wp_json_encode( $design, JSON_UNESCAPED_UNICODE ), false );
 	wp_send_json_success( array( 'message' => 'Icono eliminado.', 'design' => $design ) );
 }
+
 add_action( 'wp_ajax_velocita_delete_custom_icon', 'velocita_builder_ajax_delete_custom_icon' );
-
-
-
-/* ==========================================================================
-   P0-04 GLOBAL CLASSES SAVE
-   ========================================================================== */
 
 function velocita_builder_ajax_save_global_classes() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
@@ -375,11 +370,8 @@ function velocita_builder_ajax_save_global_classes() {
 		'global_classes' => $clean,
 	) );
 }
-add_action( 'wp_ajax_velocita_save_global_classes', 'velocita_builder_ajax_save_global_classes' );
 
-/* ==========================================================================
-   P0-05 VARIABLES SAVE
-   ========================================================================== */
+add_action( 'wp_ajax_velocita_save_global_classes', 'velocita_builder_ajax_save_global_classes' );
 
 function velocita_builder_ajax_save_variables() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
@@ -405,177 +397,5 @@ function velocita_builder_ajax_save_variables() {
 		'variables' => $clean,
 	) );
 }
+
 add_action( 'wp_ajax_velocita_save_variables', 'velocita_builder_ajax_save_variables' );
-
-// Security: Sanitize text fields in element content recursively
-function velocita_builder_sanitize_rich_text( $text, $allow_blocks = true ) {
-	$text = (string) $text;
-	// Remove dangerous element bodies entirely so their text does not leak
-	// into the paragraph (wp_kses would keep the inner text).
-	$text = preg_replace( '#<(script|style|iframe|object|embed)\b[^>]*>.*?</\1>#is', '', $text );
-	$allowed = array(
-		'strong' => array(), 'b' => array(), 'em' => array(), 'i' => array(),
-		'u' => array(), 's' => array(), 'strike' => array(), 'mark' => array(),
-		'code' => array(), 'sub' => array(), 'sup' => array(), 'br' => array(),
-		'span' => array(),
-		'a' => array( 'href' => true, 'title' => true, 'target' => true, 'rel' => true ),
-	);
-	if ( $allow_blocks ) {
-		$allowed['p'] = array();
-		$allowed['div'] = array();
-		$allowed['blockquote'] = array();
-		$allowed['ul'] = array();
-		$allowed['ol'] = array();
-		$allowed['li'] = array();
-	}
-	return wp_kses( (string) $text, $allowed );
-}
-
-/**
- * Neutraliza esquemas peligrosos (javascript:, vbscript:, data:text/html...)
- * en campos de URL. No usa esc_url_raw() porque romperia las etiquetas
- * dinamicas ({post_url}) y los valores relativos/anclas.
- */
-function velocita_builder_sanitize_url_value( $value ) {
-	$value = (string) $value;
-	$check = strtolower( preg_replace( '/[\x00-\x20]+/', '', html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
-	if ( preg_match( '/^([a-z][a-z0-9+.\-]*):/', $check, $m ) ) {
-		$scheme = $m[1];
-		if ( 'data' === $scheme ) {
-			return preg_match( '#^data:image/(png|jpe?g|gif|webp|avif);#', $check ) ? $value : '';
-		}
-		if ( ! in_array( $scheme, wp_allowed_protocols(), true ) ) {
-			return '';
-		}
-	}
-	return $value;
-}
-
-/**
- * Recorre los valores de content (incluidos arrays anidados como items,
- * slides o tabs). Las claves de URL se filtran por esquema; para autores
- * sin unfiltered_html cualquier texto con HTML pasa por kses.
- * text/subtext/html se tratan aparte en velocita_builder_sanitize_elements().
- */
-function velocita_builder_sanitize_content_values( $data, $trusted, $depth = 0 ) {
-	if ( ! is_array( $data ) || $depth > 8 ) {
-		return $data;
-	}
-	foreach ( $data as $key => $value ) {
-		if ( 0 === $depth && in_array( $key, array( 'text', 'subtext', 'html' ), true ) ) {
-			continue;
-		}
-		if ( is_array( $value ) ) {
-			$data[ $key ] = velocita_builder_sanitize_content_values( $value, $trusted, $depth + 1 );
-			continue;
-		}
-		if ( ! is_string( $value ) ) {
-			continue;
-		}
-		if ( is_string( $key ) && preg_match( '/(url|href|src|link)$/i', $key ) ) {
-			$data[ $key ] = velocita_builder_sanitize_url_value( $value );
-		} elseif ( ! $trusted && false !== strpos( $value, '<' ) ) {
-			$data[ $key ] = velocita_builder_kses( $value, false );
-		}
-	}
-	return $data;
-}
-
-/**
- * Valores de estilo: se usan dentro de CSS/atributos style. Para autores sin
- * unfiltered_html se eliminan caracteres que permiten salir de la declaracion.
- * customCss se trata aparte.
- */
-function velocita_builder_sanitize_style_values( $style, $trusted, $depth = 0 ) {
-	if ( ! is_array( $style ) || $depth > 4 ) {
-		return $style;
-	}
-	foreach ( $style as $key => $value ) {
-		if ( 'customCss' === $key ) {
-			continue;
-		}
-		if ( is_array( $value ) ) {
-			$style[ $key ] = velocita_builder_sanitize_style_values( $value, $trusted, $depth + 1 );
-		} elseif ( is_string( $value ) ) {
-			if ( ! $trusted ) {
-				$value = str_replace( array( '<', '>', '{', '}' ), '', $value );
-				$value = preg_replace( '/expression\s*\(|javascript:|@import/i', '', $value );
-			}
-			$style[ $key ] = $value;
-		}
-	}
-	return $style;
-}
-
-function velocita_builder_sanitize_elements( $elements ) {
-	if ( ! is_array( $elements ) ) return $elements;
-	// Se evalua con los permisos del AUTOR (quien guarda) y se persiste en
-	// 'vbTrusted' para que el render no dependa de quien visita la pagina.
-	$trusted = current_user_can( 'unfiltered_html' );
-	foreach ( $elements as &$el ) {
-		if ( ! is_array( $el ) ) {
-			continue;
-		}
-		$el['vbTrusted'] = $trusted;
-		$type = isset( $el['type'] ) ? sanitize_key( $el['type'] ) : '';
-		if ( isset( $el['content'] ) && is_array( $el['content'] ) ) {
-			if ( ! empty( $el['content']['text'] ) ) {
-				if ( 'heading' === $type ) {
-					$el['content']['text'] = velocita_builder_sanitize_rich_text( $el['content']['text'], false );
-				} elseif ( 'paragraph' === $type ) {
-					$el['content']['text'] = velocita_builder_sanitize_rich_text( $el['content']['text'], true );
-				} else {
-					$el['content']['text'] = velocita_builder_kses( $el['content']['text'] );
-				}
-			}
-			if ( ! empty( $el['content']['subtext'] ) ) $el['content']['subtext'] = velocita_builder_kses( $el['content']['subtext'] );
-			if ( ! empty( $el['content']['html'] ) ) {
-				// Autor con unfiltered_html: el bloque HTML se guarda tal cual (scripts incluidos).
-				$el['content']['html'] = ( $trusted && 'html_block' === $type )
-					? (string) $el['content']['html']
-					: velocita_builder_kses( $el['content']['html'], $trusted );
-			}
-		}
-		if ( isset( $el['content'] ) && is_array( $el['content'] ) ) {
-			$el['content'] = velocita_builder_sanitize_content_values( $el['content'], $trusted );
-		}
-		if ( isset( $el['style'] ) && is_array( $el['style'] ) ) {
-			$el['style'] = velocita_builder_sanitize_style_values( $el['style'], $trusted );
-			if ( isset( $el['style']['customCss'] ) ) {
-				$el['style']['customCss'] = velocita_builder_sanitize_element_css( $el['style']['customCss'], $trusted );
-			}
-		}
-		if ( isset( $el['customAttributes'] ) ) {
-			// Mismo criterio que el render: solo data-* / aria-* no internos.
-			$allowed_attrs = velocita_builder_sanitize_custom_attributes( $el['customAttributes'] );
-			$el['customAttributes'] = array_values( array_filter( (array) $el['customAttributes'], function( $attr ) use ( $allowed_attrs ) {
-				return is_array( $attr ) && isset( $allowed_attrs[ strtolower( trim( (string) ( $attr['name'] ?? '' ) ) ) ] );
-			} ) );
-		}
-		if ( ! empty( $el['children'] ) && is_array( $el['children'] ) ) {
-			$el['children'] = velocita_builder_sanitize_elements( $el['children'] );
-		}
-		if ( isset( $el['interactions'] ) ) {
-			$el['interactions'] = velocita_builder_sanitize_interactions( $el['interactions'] );
-		}
-	}
-	return $elements;
-}
-
-// Hook: sanitize elements before saving to DB
-add_filter( 'velocita_before_save_elements', 'velocita_builder_sanitize_elements' );
-
-// SEO: Add schema-friendly wrapper to sections
-function velocita_builder_section_wrapper( $html, $el ) {
-	$type = isset( $el['type'] ) ? $el['type'] : '';
-	$content = isset( $el['content'] ) ? $el['content'] : array();
-	if ( $type === 'heading' && ! empty( $content['text'] ) ) {
-		$tag = isset( $el['style']['htmlTag'] ) && in_array( $el['style']['htmlTag'], array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ), true ) ? $el['style']['htmlTag'] : 'h2';
-		return str_replace( '<' . $tag, '<' . $tag . ' itemprop="headline"', $html );
-	}
-	return $html;
-}
-add_filter( 'velocita_render_element_html', 'velocita_builder_section_wrapper', 10, 2 );
-
-
-

@@ -1,52 +1,19 @@
 <?php
 /**
- * Velocita Builder - revisions-motion
+ * Velocita Builder - render/dynamic
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Etiquetas dinamicas, contenido enlazado a datos y scripts de movimiento.
  */
 
-/* ==========================================================================
-   VERSION HISTORY (WordPress Revisions) — 100%
-   ========================================================================== */
-
-// Limit revisions to last 15 per page
-function velocita_builder_limit_revisions( $num, $post ) {
-	return 15;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
-add_filter( 'wp_revisions_to_keep', 'velocita_builder_limit_revisions', 10, 2 );
-
-// Nota: no hace falta limpiar el meta de una revision al borrarla.
-// wp_delete_post() ya elimina todo su meta. Ademas delete_post_meta()
-// redirige las revisiones al post padre, asi que un hook en 'delete_post'
-// borraba el _velocita_elements_json de la pagina real al purgar revisiones.
-
-// Add "Revisions" button in admin bar for Velocita pages
-function velocita_builder_admin_bar_revisions( $wp_admin_bar ) {
-	if ( is_admin() || ! is_singular( array( 'page', 'post' ) ) ) return;
-	$post_id = get_the_ID();
-	$elements = get_post_meta( $post_id, '_velocita_elements_json', true );
-	if ( empty( $elements ) ) return;
-	$revisions = wp_get_post_revisions( $post_id );
-	if ( count( $revisions ) <= 1 ) return;
-	$wp_admin_bar->add_node( array(
-		'id'    => 'velocita-revisions',
-		'title' => 'Historial (' . count( $revisions ) . ' revisiones)',
-		'href'  => admin_url( 'revision.php?revision=' . array_key_first( $revisions ) ),
-		'meta'  => array( 'title' => 'Ver historial de cambios de Velocita' ),
-	) );
-}
-add_action( 'admin_bar_menu', 'velocita_builder_admin_bar_revisions', 100 );
-
-
-/* ==========================================================================
-   MOTION EFFECTS � Sticky + Parallax + Scroll Animations
-   ========================================================================== */
 
 // Add motion data attributes to elements
 function velocita_builder_add_motion_attrs( $html, $el ) {
 	return velocita_builder_inject_html_attributes( $html, velocita_builder_motion_attributes_html( $el ) );
 }
+
 add_filter( 'velocita_render_element_html', 'velocita_builder_add_motion_attrs', 20, 2 );
 
 // Inject lightweight Intersection Observer for scroll animations + sticky + parallax + entrance
@@ -55,11 +22,6 @@ function velocita_builder_motion_script() {
 	if ( ! velocita_builder_context_has_motion() ) return;
 	echo '<script>(function(){/* P1-11: el motor vive en assets/motion.js */})();</script>';
 }
-
-
-/* ==========================================================================
-   DYNAMIC BINDING � ACF Integration
-   ========================================================================== */
 
 // Extended resolve_text with ACF support
 function velocita_builder_resolve_dynamic_text( $text, $field_key, $post_id, $db = array() ) {
@@ -226,5 +188,3 @@ function velocita_builder_resolve_inline_tags( $text, $post_id = 0 ) {
 		$text
 	);
 }
-
-

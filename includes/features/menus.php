@@ -1,14 +1,13 @@
 <?php
 /**
- * Velocita Builder - menus
+ * Velocita Builder - features/menus
  *
- * Modulo extraido de velocita-builder.php. No editar el bootstrap para
- * cambios de logica: cada seccion vive aqui.
+ * Widget de menu de navegacion.
  */
 
-/* ==========================================================================
-   P0-07 MENU / NAVIGATION
-   ========================================================================== */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function velocita_builder_menu_item_tree( $items, $parent = 0 ) {
 	$tree = array();
@@ -269,35 +268,5 @@ function velocita_builder_menu_script() {
 	</script>
 	<?php
 }
+
 add_action( 'wp_footer', 'velocita_builder_menu_script', 20 );
-
-function velocita_builder_render_template_widget( $el, $children_html, $base_class, $resolve_text, $post_id ) {
-	$content  = isset( $el['content'] ) && is_array( $el['content'] ) ? $el['content'] : array();
-	$template_id = isset( $content['templateId'] ) ? intval( $content['templateId'] ) : 0;
-	$inner = '';
-
-	if ( $template_id > 0 ) {
-		$template_post = get_post( $template_id );
-		if ( $template_post && 'velocita_template' === $template_post->post_type ) {
-			$raw = get_post_meta( $template_id, '_velocita_elements_json', true );
-			$elements = velocita_builder_decode_json_value( (string) $raw );
-			if ( is_array( $elements ) ) {
-				foreach ( $elements as $child ) {
-					$inner .= velocita_builder_render_element( $child, $post_id, 1 );
-				}
-			}
-		}
-	}
-
-	if ( $inner === '' ) {
-		$inner = '<div style="padding:16px;text-align:center;color:#b45309;font-size:11px;border:2px dashed #fcd34d;border-radius:8px">Plantilla enlazada no encontrada</div>';
-	}
-
-	return '<div class="vb-template-instance ' . esc_attr( $base_class ) . '" data-vb-template="' . esc_attr( $template_id ) . '">' . $inner . '</div>';
-}
-
-function velocita_builder_global_custom_css() {
-	$design = velocita_builder_get_design_system();
-	return isset( $design['site']['globalCss'] ) ? (string) $design['site']['globalCss'] : '';
-}
-

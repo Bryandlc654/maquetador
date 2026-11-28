@@ -1,0 +1,292 @@
+<?php
+/**
+ * Velocita Builder - editor/app
+ *
+ * Pagina del editor en el admin: menu, carga de assets (modulo ES) y datos iniciales.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+
+/**
+ * Registra el menu de administracion de Velocita Builder.
+ */
+function velocita_builder_add_admin_menu() {
+	add_menu_page(
+		'Velocita Builder',
+		'Velocita Builder',
+		'edit_posts',
+		'velocita-builder',
+		'velocita_builder_render_app',
+		'dashicons-performance',
+		59
+	);
+}
+
+add_action( 'admin_menu', 'velocita_builder_add_admin_menu' );
+
+
+
+/**
+ * Renderiza el contenedor de la aplicacion React.
+ */
+function velocita_builder_render_app() {
+	if ( ! velocita_builder_user_can( 'builder' ) ) {
+		wp_die( esc_html__( 'No tienes permiso para acceder al Velocita Builder.', 'velocita-builder' ) );
+	}
+	$is_fullscreen = isset( $_GET['velocita_fullscreen'] ) && $_GET['velocita_fullscreen'] === '1';
+	$container_style = $is_fullscreen
+		? 'background: #f8fafc; margin: 0; padding: 0;'
+		: 'background: #f8fafc; margin: 0; padding: 0;';
+	$root_style = $is_fullscreen
+		? 'min-height: 100vh; background: #f8fafc;'
+		: 'margin-top: 15px; margin-left: -20px; min-height: calc(100vh - 120px); background: #f8fafc;';
+	?>
+	<div class="wrap" style="<?php echo esc_attr( $container_style ); ?>">
+		<div id="root" style="<?php echo esc_attr( $root_style ); ?>">
+			<div style="padding: 40px; text-align: center; font-family: sans-serif; color: #4b5563;">
+				<h2 style="font-weight: 700; color: #1e1b4b; margin-bottom: 8px;">Cargando Velocita Builder...</h2>
+				<p>Por favor espera un momento mientras se inicia el entorno de diseno.</p>
+			</div>
+		</div>
+	</div>
+	<?php
+}
+
+
+
+/**
+ * Encola los assets compilados del builder en el admin de WP.
+ */
+/**
+ * Anade type="module" al script del editor (solo a ese handle).
+ */
+function velocita_builder_module_script_tag( $tag, $handle, $src ) {
+	if ( 'velocita-builder-app' !== $handle || false !== strpos( $tag, 'type="module"' ) ) {
+		return $tag;
+	}
+	// $tag puede incluir scripts en linea del mismo handle: solo se toca la
+	// etiqueta que carga el archivo (la que tiene src).
+	return preg_replace_callback( '/<script\b[^>]*\ssrc=[^>]*>/i', function ( $m ) {
+		$open = preg_replace( '/\stype=("|\')[^"\']*\1/i', '', $m[0] );
+		return preg_replace( '/^<script\b/i', '<script type="module"', $open );
+	}, $tag, 1 );
+}
+
+
+function velocita_builder_enqueue_admin_assets( $hook ) {
+	if ( 'toplevel_page_velocita-builder' !== $hook ) {
+		return;
+	}
+
+	$plugin_url = VELOCITA_BUILDER_URL;
+	$js_path    = VELOCITA_BUILDER_DIR . 'dist-wp/velocita-builder.js';
+	$css_path   = VELOCITA_BUILDER_DIR . 'dist-wp/velocita-builder.css';
+	$js_ver     = file_exists( $js_path ) ? filemtime( $js_path ) : '1.0.0';
+	$css_ver    = file_exists( $css_path ) ? filemtime( $css_path ) : '1.0.0';
+
+	wp_enqueue_script(
+		'velocita-builder-app',
+		$plugin_url . 'dist-wp/velocita-builder.js',
+		array(),
+		$js_ver,
+		true
+	);
+	// El editor se compila como modulo ES (chunks cargados bajo demanda).
+	add_filter( 'script_loader_tag', 'velocita_builder_module_script_tag', 10, 3 );
+	
+	wp_enqueue_style(
+		'velocita-builder-css',
+		$plugin_url . 'dist-wp/velocita-builder.css',
+		array(),
+		$css_ver
+	);
+
+	$saved_pages = velocita_builder_get_saved_pages_data();
+
+	wp_localize_script(
+		'velocita-builder-app',
+		'velocita_wp_config',
+		array(
+			'is_wp'       => true,
+			'ajax_url'    => admin_url( 'admin-ajax.php' ),
+			'rest_url'    => esc_url_raw( rest_url( 'velocita/v1/page/' ) ),
+			'nonce'       => wp_create_nonce( 'velocita_builder_action' ),
+			'rest_nonce'  => wp_create_nonce( 'wp_rest' ),
+			'site_title'  => get_bloginfo( 'name' ),
+			'saved_pages' => $saved_pages,
+			'page_templates' => velocita_builder_get_page_templates(),
+			'design_system' => velocita_builder_get_design_system(),
+			'design_system_can_edit' => velocita_builder_user_can( 'design' ),
+			'pages_can_edit_code' => velocita_builder_user_can( 'code' ),
+			'code_can_edit' => velocita_builder_user_can( 'code' ),
+			'advanced_can_edit' => velocita_builder_user_can( 'advanced' ),
+			'export_can_use' => velocita_builder_user_can( 'export' ),
+			'import_can_use' => velocita_builder_user_can( 'import' ),
+			'builder_can_use' => velocita_builder_user_can( 'builder' ),
+			'global_classes' => velocita_builder_get_global_classes(),
+			'global_classes_can_edit' => velocita_builder_user_can( 'design' ),
+			'variables' => velocita_builder_get_variables(),
+			'variables_can_edit' => velocita_builder_user_can( 'design' ),
+			'components' => velocita_builder_get_components_data(),
+			'components_can_edit' => velocita_builder_user_can( 'templates' ),
+			'global_widgets' => velocita_builder_get_globals_data(),
+			'menus' => velocita_builder_get_menus_data(),
+			'menu_locations' => function_exists( 'get_registered_nav_menus' ) ? get_registered_nav_menus() : array(),
+			'templates' => velocita_builder_get_templates_data(),
+			'loop_items' => velocita_builder_get_loop_items_data(),
+			'loop_items_can_edit' => velocita_builder_user_can( 'templates' ),
+			'templates_can_edit' => velocita_builder_user_can( 'templates' ),
+			'theme_archives' => velocita_builder_get_theme_archives_data(),
+			'admin_url'   => admin_url(),
+		)
+	);
+
+	// Full-screen mode: hide WordPress admin chrome
+	if ( isset( $_GET['velocita_fullscreen'] ) && $_GET['velocita_fullscreen'] === '1' ) {
+		add_action( 'admin_head', function() {
+			echo '<style>
+				#wpadminbar, #adminmenumain, #adminmenuback, #adminmenuwrap, #adminmenu,
+				#screen-meta-links, #screen-meta, .notice, .updated, .update-nag,
+				#footer, .wp-footer, .auto-fold #adminmenu, .auto-fold #adminmenuback { display:none !important; }
+				#wpcontent, #wpbody, #wpbody-content { margin:0 !important; padding:0 !important; }
+				html.wp-toolbar { padding-top:0 !important; }
+				#wpfooter { display:none !important; }
+			</style>';
+		} );
+	}
+}
+
+add_action( 'admin_enqueue_scripts', 'velocita_builder_enqueue_admin_assets' );
+
+
+
+/**
+ * Lista de plantillas de pagina disponibles del tema + predeterminada.
+ */
+function velocita_builder_get_page_templates() {
+	$templates = array( 'default' => 'Predeterminada del tema' );
+	$theme     = wp_get_theme();
+	if ( $theme && method_exists( $theme, 'get_page_templates' ) ) {
+		foreach ( $theme->get_page_templates() as $file => $name ) {
+			$templates[ $file ] = $name;
+		}
+	}
+	return $templates;
+}
+
+function velocita_builder_get_theme_archives_data() {
+	$post_types = array();
+	foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $type ) {
+		if ( in_array( $type->name, array( 'attachment', 'velocita_layout', 'velocita_template', 'velocita_component', 'velocita_popup' ), true ) ) {
+			continue;
+		}
+		$post_types[] = array(
+			'name'  => $type->name,
+			'label' => isset( $type->labels->singular_name ) ? $type->labels->singular_name : $type->name,
+		);
+	}
+	$taxonomies = array();
+	foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $taxonomy ) {
+		$taxonomies[] = array(
+			'name'  => $taxonomy->name,
+			'label' => isset( $taxonomy->labels->singular_name ) ? $taxonomy->labels->singular_name : $taxonomy->name,
+		);
+	}
+	return array( 'post_types' => $post_types, 'taxonomies' => $taxonomies );
+}
+
+/**
+ * Datos de una pagina/posta/plantilla para el editor.
+ */
+function velocita_builder_get_page_data( $p ) {
+	if ( is_numeric( $p ) ) {
+		$p = get_post( $p );
+	}
+	if ( ! $p instanceof WP_Post ) {
+		return null;
+	}
+
+	$elements_meta = get_post_meta( $p->ID, '_velocita_elements_json', true );
+	$elements = ! empty( $elements_meta ) ? velocita_builder_decode_json_value( $elements_meta ) : array();
+	if ( ! is_array( $elements ) ) {
+		$elements = array();
+	}
+	$page_data = array(
+		'id'        => (string) $p->ID,
+		'title'     => wp_kses_post( $p->post_title ),
+		'slug'      => sanitize_title( $p->post_name ),
+		'status'    => $p->post_status,
+		'type'      => $p->post_type,
+		'elements'  => $elements,
+		'permalink' => get_permalink( $p->ID ),
+		'layout'    => get_post_meta( $p->ID, '_velocita_page_layout', true ) ?: 'default',
+		'hideTitle' => get_post_meta( $p->ID, '_velocita_hide_title', true ) === '1',
+		'pageTemplate' => get_post_meta( $p->ID, '_wp_page_template', true ) ?: 'default',
+		'featuredImageId' => (int) get_post_thumbnail_id( $p->ID ),
+		'featuredImageUrl' => get_the_post_thumbnail_url( $p->ID, 'full' ) ?: '',
+		'customCss' => (string) get_post_meta( $p->ID, '_velocita_page_custom_css', true ),
+		'customJsHead' => (string) get_post_meta( $p->ID, '_velocita_page_custom_js_head', true ),
+		'customJsBody' => (string) get_post_meta( $p->ID, '_velocita_page_custom_js_body', true ),
+	);
+
+	if ( 'velocita_layout' === $p->post_type ) {
+		$page_data['template_type'] = get_post_meta( $p->ID, '_velocita_template_type', true );
+		$conditions_json = get_post_meta( $p->ID, '_velocita_template_conditions', true );
+		$page_data['template_conditions'] = json_decode( $conditions_json, true );
+	}
+
+	if ( 'velocita_popup' === $p->post_type ) {
+		$triggers_raw = get_post_meta( $p->ID, '_velocita_popup_triggers', true );
+		$page_data['popup_triggers'] = velocita_builder_decode_json_value( $triggers_raw );
+		$page_data['popup_enabled']  = get_post_meta( $p->ID, '_velocita_popup_enabled', true ) === '1';
+	}
+
+	return $page_data;
+}
+
+/**
+ * Arbol inicial que consume el editor (paginas, posts y plantillas).
+ */
+function velocita_builder_get_saved_pages_data() {
+	$posts = get_posts( array(
+		'post_type'      => array( 'page', 'post', 'velocita_layout', 'velocita_loop_item', 'velocita_popup' ),
+		'posts_per_page' => -1,
+		'post_status'    => 'any',
+	) );
+
+	$saved_pages = array();
+	foreach ( $posts as $p ) {
+		if ( ! current_user_can( 'edit_post', $p->ID ) ) {
+			continue;
+		}
+		$page_data = velocita_builder_get_page_data( $p );
+		if ( $page_data ) {
+			$saved_pages[] = $page_data;
+		}
+	}
+
+	if ( empty( $saved_pages ) ) {
+		$saved_pages[] = array(
+			'id'        => 'default-home',
+			'title'     => 'Pagina de Inicio Velocita',
+			'slug'      => 'inicio-velocita',
+			'status'    => 'draft',
+			'type'      => 'page',
+			'elements'  => array(),
+			'permalink' => '',
+			'layout'    => 'default',
+			'hideTitle' => false,
+			'pageTemplate' => 'default',
+			'featuredImageId' => 0,
+			'featuredImageUrl' => '',
+			'customCss' => '',
+			'customJsHead' => '',
+			'customJsBody' => '',
+		);
+	}
+
+	return $saved_pages;
+}
