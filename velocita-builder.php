@@ -27,6 +27,7 @@ require_once __DIR__ . '/includes/components.php';
 require_once __DIR__ . '/includes/menus.php';
 require_once __DIR__ . '/includes/custom-code.php';
 require_once __DIR__ . '/includes/maintenance.php';
+require_once __DIR__ . '/includes/element-index.php';
 require_once __DIR__ . '/includes/render/css-generator.php';
 require_once __DIR__ . '/includes/render/widgets.php';
 require_once __DIR__ . '/includes/render/frontend.php';

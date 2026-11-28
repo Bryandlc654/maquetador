@@ -41,7 +41,7 @@ function velocita_builder_log_audit( $action, $post_id = 0, $details = '' ) {
 		'action'    => sanitize_text_field( $action ),
 		'post_id'   => intval( $post_id ),
 		'details'   => sanitize_text_field( $details ),
-		'ip'        => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '0.0.0.0',
+		'ip'        => velocita_builder_client_ip(),
 	);
 
 	$logs = get_option( '_velocita_audit_logs', array() );
@@ -183,7 +183,7 @@ function velocita_builder_insert_submission( $form_id, $post_id, $form_name, $da
 			'data'       => wp_json_encode( $data ),
 			'files'      => wp_json_encode( $files ),
 			'email'      => substr( (string) $email, 0, 190 ),
-			'ip'         => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '',
+			'ip'         => velocita_builder_client_ip(),
 			'user_agent' => isset( $_SERVER['HTTP_USER_AGENT'] ) ? substr( sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ), 0, 255 ) : '',
 			'status'     => 'new',
 			'created_at' => current_time( 'mysql' ),
@@ -196,6 +196,96 @@ function velocita_builder_insert_submission( $form_id, $post_id, $form_name, $da
 function velocita_builder_submission_value_label( $field, $value ) {
 	$label = isset( $field['label'] ) ? $field['label'] : ( isset( $field['name'] ) ? $field['name'] : '' );
 	return $label;
+}
+
+/* ==========================================================================
+   IP DEL VISITANTE (proxies de confianza)
+   ========================================================================== */
+
+/**
+ * Comprueba si una IP (v4 o v6) pertenece a un rango CIDR.
+ */
+function velocita_builder_ip_in_cidr( $ip, $cidr ) {
+	if ( false === strpos( $cidr, '/' ) ) {
+		$cidr .= ( false !== strpos( $cidr, ':' ) ) ? '/128' : '/32';
+	}
+	list( $subnet, $bits ) = explode( '/', $cidr, 2 );
+	$ip_bin     = @inet_pton( $ip );
+	$subnet_bin = @inet_pton( $subnet );
+	if ( false === $ip_bin || false === $subnet_bin || strlen( $ip_bin ) !== strlen( $subnet_bin ) ) {
+		return false;
+	}
+	$bits  = (int) $bits;
+	$bytes = intdiv( $bits, 8 );
+	if ( substr( $ip_bin, 0, $bytes ) !== substr( $subnet_bin, 0, $bytes ) ) {
+		return false;
+	}
+	$rem = $bits % 8;
+	if ( 0 === $rem ) {
+		return true;
+	}
+	$mask = chr( ( 0xFF << ( 8 - $rem ) ) & 0xFF );
+	return ( $ip_bin[ $bytes ] & $mask ) === ( $subnet_bin[ $bytes ] & $mask );
+}
+
+/**
+ * Proxies cuyas cabeceras de IP se aceptan. Por defecto los rangos oficiales
+ * de Cloudflare (https://www.cloudflare.com/ips/). Para otro proxy/balanceador:
+ * add_filter( 'velocita_trusted_proxies', fn( $r ) => array_merge( $r, array( '10.0.0.0/8' ) ) );
+ */
+function velocita_builder_trusted_proxies() {
+	$cloudflare = array(
+		'173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
+		'108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17',
+		'162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+		'2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
+		'2a06:98c0::/29', '2c0f:f248::/32',
+	);
+	return (array) apply_filters( 'velocita_trusted_proxies', $cloudflare );
+}
+
+function velocita_builder_is_trusted_proxy( $ip ) {
+	foreach ( velocita_builder_trusted_proxies() as $range ) {
+		if ( velocita_builder_ip_in_cidr( $ip, trim( (string) $range ) ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * IP real del visitante. Las cabeceras CF-Connecting-IP / X-Forwarded-For
+ * solo se aceptan si la conexion viene de un proxy de confianza; si no,
+ * cualquiera podria falsificarlas para saltarse el limite de envios.
+ * En X-Forwarded-For se toma la primera IP desde la derecha que no sea proxy.
+ */
+function velocita_builder_client_ip() {
+	static $cached = null;
+	if ( null !== $cached ) {
+		return $cached;
+	}
+	$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) $_SERVER['REMOTE_ADDR'] ) : '';
+	$ip     = filter_var( $remote, FILTER_VALIDATE_IP ) ? $remote : '0.0.0.0';
+
+	if ( '0.0.0.0' !== $ip && velocita_builder_is_trusted_proxy( $ip ) ) {
+		$cf = isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ? trim( (string) $_SERVER['HTTP_CF_CONNECTING_IP'] ) : '';
+		if ( filter_var( $cf, FILTER_VALIDATE_IP ) ) {
+			$ip = $cf;
+		} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+			$chain = array_reverse( array_map( 'trim', explode( ',', (string) $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
+			foreach ( $chain as $hop ) {
+				if ( ! filter_var( $hop, FILTER_VALIDATE_IP ) ) {
+					break;
+				}
+				$ip = $hop;
+				if ( ! velocita_builder_is_trusted_proxy( $hop ) ) {
+					break;
+				}
+			}
+		}
+	}
+	$cached = (string) apply_filters( 'velocita_client_ip', $ip );
+	return $cached;
 }
 
 /**
@@ -280,13 +370,17 @@ function velocita_builder_submit_form() {
 	}
 
 	// 2. IP Rate Limiting (Máx 5 envíos por minuto por IP)
-	$ip       = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '0.0.0.0';
+	$ip       = velocita_builder_client_ip();
 	$rl_key   = 'velocita_form_rl_' . md5( $ip );
-	$rl_count = (int) get_transient( $rl_key );
+	// Ventana fija de 60 s desde el primer envio (set_transient renovaba el
+	// plazo en cada intento y alargaba el bloqueo indefinidamente).
+	$rl       = get_transient( $rl_key );
+	$rl       = is_array( $rl ) ? $rl : array( 'count' => 0, 'start' => time() );
+	$rl_count = (int) $rl['count'];
 	if ( $rl_count >= 5 ) {
 		wp_send_json_error( array( 'message' => 'Demasiados envíos desde tu IP. Por favor espera un minuto antes de reintentar.' ), 429 );
 	}
-	set_transient( $rl_key, $rl_count + 1, 60 );
+	set_transient( $rl_key, array( 'count' => $rl_count + 1, 'start' => (int) $rl['start'] ), max( 1, 60 - ( time() - (int) $rl['start'] ) ) );
 
 	$element_id = isset( $_POST['vb_element_id'] ) ? sanitize_text_field( wp_unslash( $_POST['vb_element_id'] ) ) : '';
 	$post_id    = isset( $_POST['vb_post_id'] ) ? intval( $_POST['vb_post_id'] ) : 0;
@@ -637,31 +731,18 @@ function velocita_builder_find_form_config( $element_id, $post_id ) {
 	if ( ! empty( $meta ) ) {
 		$parsed = velocita_builder_decode_json_value( $meta );
 		$found  = is_array( $parsed ) ? velocita_builder_find_element( $parsed, $element_id ) : null;
-		if ( $found && isset( $found['content'] ) ) {
+		// Solo elementos de tipo formulario (antes valia cualquier id: un
+		// encabezado pasaba como "configuracion" y disparaba emails vacios).
+		if ( $found && 'form' === ( $found['type'] ?? '' ) && isset( $found['content'] ) && is_array( $found['content'] ) ) {
 			return $found['content'];
 		}
 	}
 
-	// Formularios dentro de plantillas (header/footer/popups) no viven en la pagina actual.
-	$candidates = get_posts(
-		array(
-			'post_type'        => array( 'page', 'post', 'velocita_layout', 'velocita_popup' ),
-			'post_status'      => 'publish',
-			'numberposts'      => 200,
-			'meta_key'         => '_velocita_elements_json',
-			'suppress_filters' => true,
-		)
-	);
-	foreach ( $candidates as $candidate ) {
-		$candidate_meta = get_post_meta( $candidate->ID, '_velocita_elements_json', true );
-		$parsed = velocita_builder_decode_json_value( $candidate_meta );
-		if ( ! is_array( $parsed ) ) {
-			continue;
-		}
-		$found = velocita_builder_find_element( $parsed, $element_id );
-		if ( $found && isset( $found['content'] ) ) {
-			return $found['content'];
-		}
+	// Formularios en plantillas (header/footer/popups/componentes): indice
+	// cacheado en lugar de decodificar cientos de posts por peticion.
+	$indexed = velocita_builder_find_indexed_element( 'form', (string) $element_id );
+	if ( $indexed && isset( $indexed['content'] ) && is_array( $indexed['content'] ) ) {
+		return $indexed['content'];
 	}
 
 	return array();

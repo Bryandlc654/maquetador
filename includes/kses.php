@@ -109,6 +109,23 @@ function velocita_builder_is_allowed_embed_domain( $url, $trusted = null ) {
 	return false;
 }
 
+/**
+ * True si la URL apunta al propio sitio (mismo host o subdominio) o es
+ * relativa / sin host (que el navegador resuelve contra el propio sitio).
+ */
+function velocita_builder_is_same_site_url( $url ) {
+	$url = trim( (string) $url );
+	if ( 0 === strpos( $url, '//' ) ) {
+		$url = 'https:' . $url;
+	}
+	$host = strtolower( (string) parse_url( $url, PHP_URL_HOST ) );
+	if ( '' === $host ) {
+		return true;
+	}
+	$site = strtolower( (string) parse_url( get_home_url(), PHP_URL_HOST ) );
+	return $host === $site || ( '' !== $site && substr( $host, -strlen( '.' . $site ) ) === '.' . $site );
+}
+
 // Override sanitization in element content to use custom allowed tags + iframe domain whitelist & sandboxing
 function velocita_builder_kses( $content, $trusted = null ) {
 	if ( null === $trusted ) {
@@ -116,18 +133,30 @@ function velocita_builder_kses( $content, $trusted = null ) {
 	}
 	$sanitized = wp_kses( (string) $content, velocita_builder_allowed_html() );
 	if ( strpos( $sanitized, '<iframe' ) !== false ) {
-		$sanitized = preg_replace_callback( '/<iframe(\s+[^>]*)>/i', function( $matches ) use ( $trusted ) {
-			$tag_inside = $matches[1];
-			// Extract src
-			if ( preg_match( '/src=["\']([^"\']+)["\']/i', $tag_inside, $src_match ) ) {
+		$sanitized = preg_replace_callback( '/<iframe(\s+[^>]*)?>/i', function( $matches ) use ( $trusted ) {
+			$tag_inside = isset( $matches[1] ) ? $matches[1] : '';
+			$url        = '';
+			if ( preg_match( '/\ssrc=["\']([^"\']+)["\']/i', ' ' . $tag_inside, $src_match ) ) {
 				$url = $src_match[1];
 				if ( ! velocita_builder_is_allowed_embed_domain( $url, $trusted ) ) {
 					$tag_inside = str_replace( $src_match[1], 'about:blank', $tag_inside );
+					$url        = 'about:blank';
 				}
 			}
-			// Enforce sandbox attribute if missing and not unfiltered_html
-			if ( ! $trusted && strpos( strtolower( $tag_inside ), 'sandbox=' ) === false ) {
-				$tag_inside .= ' sandbox="allow-scripts allow-same-origin allow-popups allow-forms"';
+			if ( ! $trusted ) {
+				// El sandbox lo decide siempre el servidor: se descarta el que
+				// escriba el autor (podia darse a si mismo cualquier permiso).
+				$tag_inside = preg_replace( '/\s+sandbox\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]*)/i', '', $tag_inside );
+				$tag_inside = preg_replace( '/\s+sandbox(?=[\s>]|$)/i', '', $tag_inside );
+				// allow-scripts + allow-same-origin sobre una URL del MISMO sitio
+				// anula el sandbox (el iframe podria quitarselo y leer la pagina
+				// padre). Solo los embeds de terceros conservan allow-same-origin,
+				// que YouTube, Vimeo, Maps... necesitan para funcionar.
+				$tokens = array( 'allow-scripts', 'allow-popups', 'allow-forms', 'allow-presentation' );
+				if ( '' !== $url && 'about:blank' !== $url && ! velocita_builder_is_same_site_url( $url ) ) {
+					$tokens[] = 'allow-same-origin';
+				}
+				$tag_inside .= ' sandbox="' . implode( ' ', $tokens ) . '"';
 			}
 			return '<iframe' . $tag_inside . '>';
 		}, $sanitized );

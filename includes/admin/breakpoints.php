@@ -124,46 +124,18 @@ function velocita_builder_find_loop_by_key( $elements, $loop_id ) {
  * plantillas publicadas (theme builder, popups, loop items, globales).
  */
 function velocita_builder_find_public_loop_element( $loop_id, $post_id ) {
-	$sources = array();
 	if ( $post_id > 0 ) {
 		$post = get_post( $post_id );
 		if ( $post && ( is_post_publicly_viewable( $post ) || current_user_can( 'read_post', $post_id ) ) ) {
-			$sources[] = array( $post_id, '_velocita_elements_json' );
+			$found = velocita_builder_find_loop_by_key( velocita_builder_decode_json_value( (string) get_post_meta( $post_id, '_velocita_elements_json', true ) ), $loop_id );
+			if ( $found ) {
+				return $found;
+			}
 		}
 	}
-	$candidates = get_posts( array(
-		'post_type'        => array( 'velocita_layout', 'velocita_popup', 'velocita_template', 'velocita_loop_item' ),
-		'post_status'      => 'publish',
-		'numberposts'      => 200,
-		'fields'           => 'ids',
-		'meta_key'         => '_velocita_elements_json',
-		'suppress_filters' => true,
-	) );
-	foreach ( $candidates as $candidate_id ) {
-		$sources[] = array( (int) $candidate_id, '_velocita_elements_json' );
-	}
-	$globals = get_posts( array(
-		'post_type'        => 'velocita_global_widget',
-		'post_status'      => 'publish',
-		'numberposts'      => 200,
-		'fields'           => 'ids',
-		'suppress_filters' => true,
-	) );
-	foreach ( $globals as $global_id ) {
-		$sources[] = array( (int) $global_id, '_velocita_global_element' );
-	}
-
-	foreach ( $sources as $source ) {
-		$data = velocita_builder_decode_json_value( (string) get_post_meta( $source[0], $source[1], true ) );
-		if ( '_velocita_global_element' === $source[1] && isset( $data['type'] ) ) {
-			$data = array( $data );
-		}
-		$found = velocita_builder_find_loop_by_key( $data, $loop_id );
-		if ( $found ) {
-			return $found;
-		}
-	}
-	return null;
+	// Loops en plantillas/componentes/globales: indice cacheado (antes se
+	// decodificaban hasta 400 posts en cada peticion anonima).
+	return velocita_builder_find_indexed_element( 'loop_grid', $loop_id );
 }
 
 // AJAX: Process Load More for Loop Grid

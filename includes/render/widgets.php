@@ -1088,13 +1088,71 @@ function velocita_init_widgets() {
 	} );
 
 	// --- GOOGLE_MAPS ---
+	if ( ! function_exists( 'velocita_builder_maps_embed_url' ) ) {
+		/**
+		 * Convierte lo que escribe el usuario en una URL que Google permite
+		 * mostrar en un iframe. Los enlaces normales (maps.google.com/?q=...,
+		 * /maps/place/...) llevan X-Frame-Options: SAMEORIGIN y salen como
+		 * "conexion rechazada"; solo /maps/embed u output=embed se pueden incrustar.
+		 * Acepta tambien una direccion en texto ("Av. Larco 123, Lima").
+		 */
+		function velocita_builder_maps_embed_url( $raw ) {
+			$raw = trim( wp_strip_all_tags( (string) $raw ) );
+			if ( '' === $raw ) {
+				return '';
+			}
+			$embed = function ( $q ) {
+				return 'https://maps.google.com/maps?q=' . rawurlencode( $q ) . '&output=embed';
+			};
+			if ( ! preg_match( '#^(https?:)?//#i', $raw ) ) {
+				return $embed( $raw ); // Direccion o coordenadas en texto.
+			}
+			$url   = 0 === strpos( $raw, '//' ) ? 'https:' . $raw : $raw;
+			$parts = wp_parse_url( $url );
+			$host  = strtolower( $parts['host'] ?? '' );
+			$path  = $parts['path'] ?? '';
+			$is_google = (bool) preg_match( '/(^|\.)google\.[a-z.]+$/', $host );
+			if ( ! $is_google ) {
+				return $url; // Otro proveedor (OpenStreetMap, etc.): se valida fuera.
+			}
+			if ( false !== strpos( $path, '/maps/embed' ) ) {
+				return $url;
+			}
+			parse_str( $parts['query'] ?? '', $query );
+			if ( isset( $query['output'] ) && 'embed' === $query['output'] ) {
+				return $url;
+			}
+			if ( ! empty( $query['q'] ) ) {
+				return $embed( (string) $query['q'] );
+			}
+			if ( ! empty( $query['query'] ) ) {
+				return $embed( (string) $query['query'] );
+			}
+			if ( preg_match( '#/maps/(?:place|search)/([^/@]+)#', $path, $m ) ) {
+				return $embed( str_replace( '+', ' ', urldecode( $m[1] ) ) );
+			}
+			if ( preg_match( '#@(-?\d+\.\d+),(-?\d+\.\d+)#', $path, $m ) ) {
+				return $embed( $m[1] . ',' . $m[2] );
+			}
+			return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . 'output=embed';
+		}
+	}
 	velocita_register_widget( 'google_maps', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
 		$content = isset( $el['content'] ) ? $el['content'] : array();
-		$url = isset( $content['url'] ) ? esc_url( $content['url'] ) : '';
+		$trusted = ! empty( $el['vbTrusted'] );
+		$url     = velocita_builder_maps_embed_url( isset( $content['url'] ) ? (string) $content['url'] : '' );
+		// Autores sin unfiltered_html: solo dominios de la lista blanca de embeds.
+		if ( '' !== $url && ! $trusted && ! velocita_builder_is_allowed_embed_domain( $url, false ) ) {
+			$url = '';
+		}
 		if ( $url === '' ) {
 			return '<div class="' . esc_attr( $base_class ) . '" style="display:flex;align-items:center;justify-content:center;min-height:200px;background:#f1f5f9;border-radius:12px"><span style="color:#94a3b8;font-size:14px">Ingresa la URL del mapa</span></div>';
 		}
-		return '<div class="' . esc_attr( $base_class ) . '"><iframe src="' . $url . '" width="100%" height="300" style="border:0;border-radius:12px" allowfullscreen="" loading="lazy"></iframe></div>';
+		$sandbox = '';
+		if ( ! $trusted ) {
+			$sandbox = ' sandbox="allow-scripts allow-popups allow-forms allow-presentation' . ( velocita_builder_is_same_site_url( $url ) ? '' : ' allow-same-origin' ) . '"';
+		}
+		return '<div class="' . esc_attr( $base_class ) . '"><iframe src="' . esc_url( $url ) . '" width="100%" height="300" style="border:0;border-radius:12px" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="' . esc_attr__( 'Mapa', 'velocita-builder' ) . '"' . $sandbox . '></iframe></div>';
 	} );
 
 	// --- CTA ---
