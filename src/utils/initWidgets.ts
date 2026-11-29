@@ -166,4 +166,46 @@ export function initWidgetRegistry() {
     icon: "Type",
     defaultContent: { level: "h2", linkHome: true },
   });
+  ComponentRegistry.register({
+    type: ElementType.PRICE_LIST,
+    name: "Lista de precios",
+    label: "Lista de precios",
+    desc: "Menu o servicios con precio y etiqueta",
+    group: "Dinamicos",
+    icon: "ReceiptText",
+    defaultContent: {
+      showDividers: true,
+      items: [
+        { name: "Cafe de especialidad", description: "Grano de origen, tueste medio", price: "$4.50", badge: "Popular" },
+        { name: "Prensa francesa", description: "Para dos personas", price: "$6.00", badge: "" },
+        { name: "Postre del dia", description: "Consulta disponibilidad", price: "$5.50", badge: "" },
+      ],
+    },
+  });
+  ComponentRegistry.register({
+    type: ElementType.HOTSPOT,
+    name: "Imagen con hotspots",
+    label: "Imagen con hotspots",
+    desc: "Puntos interactivos sobre una imagen",
+    group: "Medios",
+    icon: "MapPin",
+    defaultContent: {
+      imageUrl: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1200&q=80",
+      imageAlt: "Espacio de trabajo",
+      items: [
+        { x: 25, y: 30, label: "Wi-Fi", text: "Red de alta velocidad incluida." },
+        { x: 60, y: 45, label: "Cafeteria", text: "Bebidas y snacks durante todo el dia." },
+        { x: 75, y: 70, label: "Terraza", text: "Zona exterior para reuniones informales." },
+      ],
+    },
+  });
+  ComponentRegistry.register({
+    type: ElementType.SOUNDCLOUD,
+    name: "SoundCloud",
+    label: "SoundCloud",
+    desc: "Reproductor embed de SoundCloud",
+    group: "Medios",
+    icon: "Music",
+    defaultContent: { url: "", height: 166, color: "" },
+  });
 }

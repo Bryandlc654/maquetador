@@ -13,7 +13,7 @@ import { doAction } from "./utils/hooks";
 import { useCanvasStore } from "./store/canvasStore";
 import { useHistoryStore } from "./store/historyStore";
 import { UpdateElementCommand } from "./core/commands/UpdateElementCommand";
-import { appendChildrenRecursive, cloneWithNewIds, collectAllIds, collectTopLevelSelected, deleteElementsRecursive, duplicateElementsRecursive, isNestableElement, moveElementsRecursive, normalizeImportedElements } from "./utils/elementTree";
+import { appendChildrenRecursive, cloneWithNewIds, collectAllIds, collectTopLevelSelected, deleteElementsRecursive, duplicateElementsRecursive, isNestableElement, moveElementsRecursive, normalizeImportedElements, reparentElement } from "./utils/elementTree";
 import { convertHtmlToVelocity } from "./utils/htmlToVelocity";
 import { getTemplate, type TemplateName } from "./templates";
 import { expandComponentInstance, useComponentsStore } from "./store/componentsStore";
@@ -535,6 +535,48 @@ function AppInner() {
     editorDispatch({ type: "SET_DIRTY", dirty: true });
   }, [pushHistory, setElementsForActivePage, editorDispatch]);
 
+  /**
+   * Reparentado accesible (WCAG 2.5.7): mete el elemento en el contenedor
+   * hermano anterior ("into") o lo saca un nivel ("out"). Mantiene la
+   * selección, el foco y anuncia el resultado en la región aria-live.
+   */
+  const handleReparentSelection = useCallback((direction: "into" | "out", elementId?: string) => {
+    const selection = useSelectionStore.getState();
+    const id = elementId || selection.activeElement?.id || selection.selectedIds[0];
+    if (!id) return;
+    const current = useCanvasStore.getState().elements;
+    const result = reparentElement(current, id, direction);
+    if (!result.moved) return;
+
+    const focusWasInTree = typeof document !== "undefined"
+      && document.activeElement instanceof Element
+      && !!document.activeElement.closest(".velocita-structure-tree");
+
+    pushHistory();
+    setElementsForActivePage(result.elements);
+    const moved = findElement(result.elements, id) || null;
+    setSelectedIds([id], moved);
+    editorDispatch({ type: "SET_DIRTY", dirty: true });
+
+    const destination = direction === "into"
+      ? findElement(result.elements, result.parentId || "")
+      : findElement(result.elements, result.fromParentId || "");
+    const typeLabel = destination ? destination.type.replace(/_/g, " ") : __("la raíz");
+    editorDispatch({
+      type: "SET_SAVE_STATUS",
+      status: direction === "into"
+        ? `${__("Elemento movido dentro de")} ${typeLabel}`
+        : `${__("Elemento movido fuera de")} ${typeLabel}`,
+    });
+    window.setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 2600);
+
+    // Devuelve el foco al elemento movido (canvas o árbol de estructura).
+    window.setTimeout(() => {
+      const selector = focusWasInTree ? `[data-treeitem-id="${id}"]` : `[data-el-id="${id}"]`;
+      document.querySelector<HTMLElement>(selector)?.focus();
+    }, 60);
+  }, [pushHistory, setElementsForActivePage, setSelectedIds, editorDispatch]);
+
   const handleCopySelection = useCallback(async () => {
     const current = useCanvasStore.getState().elements;
     const selection = new Set(useSelectionStore.getState().selectedIds);
@@ -821,6 +863,10 @@ function AppInner() {
         e.preventDefault();
         void handlePasteElements();
       }
+      if (e.ctrlKey && e.shiftKey && (e.key === "ArrowRight" || e.key === "ArrowLeft") && ids.length > 0) {
+        e.preventDefault();
+        handleReparentSelection(e.key === "ArrowRight" ? "into" : "out");
+      }
       if (e.altKey && e.key === "ArrowUp" && ids.length > 0) {
         e.preventDefault();
         handleMoveSelection("up");
@@ -838,7 +884,7 @@ function AppInner() {
     window.addEventListener("dragstart", onDragStart);
     window.addEventListener("dragend", onDragEnd);
     return () => { window.removeEventListener("keydown", handleKeyDown); window.removeEventListener("dragstart", onDragStart); window.removeEventListener("dragend", onDragEnd); };
-  }, [handleDeleteElement, handleUpdateElement, handleCopyStyle, handlePasteStyle, handleDuplicateElement, handleDeleteSelection, handleDuplicateSelection, handleCopySelection, handlePasteElements, handleMoveSelection, handleSelectAll, setActiveElement, setShowFinder]);
+  }, [handleDeleteElement, handleUpdateElement, handleCopyStyle, handlePasteStyle, handleDuplicateElement, handleDeleteSelection, handleDuplicateSelection, handleCopySelection, handlePasteElements, handleMoveSelection, handleReparentSelection, handleSelectAll, setActiveElement, setShowFinder]);
 
   function findParentId(list: PageElement[], id: string): string | undefined {
     for (const el of list) {
@@ -1632,6 +1678,22 @@ function AppInner() {
         run: redo,
       },
       {
+        id: "action:reparent-into",
+        title: "Mover dentro del contenedor anterior",
+        description: "Meter el elemento seleccionado en el contenedor hermano anterior",
+        keywords: ["mover", "dentro", "contenedor", "anidar", "reparent", "ctrl", "shift"],
+        shortcut: "Ctrl Mayús →",
+        run: () => handleReparentSelection("into"),
+      },
+      {
+        id: "action:reparent-out",
+        title: "Mover fuera al siguiente contenedor",
+        description: "Sacar el elemento seleccionado un nivel y colocarlo tras su contenedor",
+        keywords: ["mover", "fuera", "contenedor", "desanidar", "reparent", "ctrl", "shift"],
+        shortcut: "Ctrl Mayús ←",
+        run: () => handleReparentSelection("out"),
+      },
+      {
         id: "action:regenerate-css",
         title: "Regenerar CSS",
         description: "Reconstruir el CSS generado de la página",
@@ -1693,6 +1755,7 @@ function AppInner() {
     handleRegenerateCSS,
     handleImportJson,
     handleRestoreBackup,
+    handleReparentSelection,
     editorDispatch,
     capabilities,
     disabledWidgets,
@@ -1924,7 +1987,11 @@ function AppInner() {
               : undefined
           }
         />
-        <div className="flex-1 overflow-auto bg-slate-100 flex justify-center relative p-4 lg:p-8" id="velocita-canvas-container">
+          <div
+            className="flex-1 overflow-auto bg-slate-100 flex justify-center relative p-4 lg:p-8"
+            id="velocita-canvas-container"
+            title={__("Ctrl+Mayús+→ mover dentro del contenedor anterior · Ctrl+Mayús+← mover fuera al siguiente contenedor")}
+          >
           {(() => {
             const design = useThemeStore((s) => s.design);
             const globalClasses = useClassesStore((s) => s.classes);
@@ -1955,6 +2022,7 @@ function AppInner() {
             onCopyStyle={handleCopyStyle}
             onPasteStyle={handlePasteStyle}
             hasCopiedStyle={copiedStyleRef.current !== null}
+            onReparent={handleReparentSelection}
           />
           {showStructure && (
             <StructurePanel

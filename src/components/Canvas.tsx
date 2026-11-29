@@ -91,6 +91,8 @@ interface CanvasProps {
   onPasteStyle?: () => void;
   hasCopiedStyle?: boolean;
   selectedIds?: string[];
+  /** Reparentado accesible (Ctrl+Mayús+←/→) desde el menú contextual. */
+  onReparent?: (direction: "into" | "out", elementId?: string) => void;
 }
 
 function Canvas({
@@ -107,6 +109,7 @@ function Canvas({
   onCopyStyle,
   onPasteStyle,
   hasCopiedStyle,
+  onReparent,
   device,
   onClearAll,
   wpMetaSimulation,
@@ -278,6 +281,10 @@ function Canvas({
             } else if (action === "edit") {
               onSelectElement(contextMenu.element);
               setEditingId(contextMenu.element.id);
+            } else if (action === "reparent_into") {
+              onReparent?.("into", contextMenu.element.id);
+            } else if (action === "reparent_out") {
+              onReparent?.("out", contextMenu.element.id);
             }
             setContextMenu(null);
           }}
@@ -976,6 +983,8 @@ function ContextMenu({ x, y, element, onAction, onClose }: { x: number; y: numbe
   const items = [
     { label: "Editar contenido", action: "edit" },
     { label: "Duplicar", action: "duplicate" },
+    { label: "Mover dentro del contenedor anterior", action: "reparent_into" },
+    { label: "Mover fuera al siguiente contenedor", action: "reparent_out" },
     { label: "Guardar como plantilla", action: "save_template" },
     ...(hasWp ? [{ label: "Hacer widget global", action: "make_global" }] : []),
     { label: "Eliminar", action: "delete", danger: true },

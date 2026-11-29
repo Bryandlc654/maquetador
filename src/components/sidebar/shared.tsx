@@ -1,5 +1,5 @@
 import React, { useId } from "react";
-import { ArrowDown, ArrowUp, BarChart3, ChevronDown, ChevronRight, Code, Copy, CreditCard, ExternalLink, Hash, Image as ImageIcon, Layers, LayoutGrid, LayoutTemplate, Link2, List, Menu as MenuIcon, Palette, Plus, ShoppingBag, ShoppingCart, SlidersHorizontal, Sparkles, Star, Tag, Trash2, Type, Wand2, Zap } from "lucide-react";
+import { ArrowDown, ArrowUp, BarChart3, ChevronDown, ChevronRight, Code, Copy, CreditCard, ExternalLink, Hash, Image as ImageIcon, Layers, LayoutGrid, LayoutTemplate, Link2, List, MapPin, Menu as MenuIcon, Music, Palette, Plus, ReceiptText, ShoppingBag, ShoppingCart, SlidersHorizontal, Sparkles, Star, Tag, Trash2, Type, Wand2, Zap } from "lucide-react";
 import { ElementType, PageElement } from "../../types";
 import { useWpMedia } from "../../hooks/useWpMedia";
 import { __ } from "../../i18n";
@@ -9,7 +9,8 @@ export const IconMap: Record<string, React.ElementType> = {
   Plus, Trash2, ArrowUp, ArrowDown, Copy, Layers, Type, Palette, SlidersHorizontal,
   Wand2, ChevronDown, ChevronRight, Sparkles, Zap, ExternalLink, Code, Link2,
   Image: ImageIcon, Hash, BarChart3, List, LayoutGrid, LayoutTemplate,
-  ShoppingBag, ShoppingCart, CreditCard, Tag, Star, Menu: MenuIcon
+  ShoppingBag, ShoppingCart, CreditCard, Tag, Star, Menu: MenuIcon,
+  ReceiptText, MapPin, Music
 };
 
 export type InspectorTab = "content" | "style" | "advanced" | "interactions";

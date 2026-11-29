@@ -221,7 +221,7 @@ function Sidebar({
                 </button>
               </div>
               <p className="vbe-help mt-4">
-                {__("Ctrl/Cmd+C copiar · Ctrl/Cmd+V pegar · Alt+↑/↓ mover · Supr eliminar")}
+                {__("Ctrl/Cmd+C copiar · Ctrl/Cmd+V pegar · Alt+↑/↓ mover · Ctrl+Mayús+←/→ mover dentro/fuera de un contenedor · Supr eliminar")}
               </p>
             </div>
           );

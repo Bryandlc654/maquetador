@@ -189,6 +189,72 @@ try {
 	vb_w( 'site title: nombre del sitio', false !== strpos( $st, esc_html( get_bloginfo( 'name' ) ) ), $st );
 	$st_plain = velocita_builder_render_element( array( 'id' => 'st2', 'type' => 'site_title', 'content' => array( 'level' => 'h3', 'linkHome' => false ), 'style' => array() ), $page_id, 0 );
 	vb_w( 'site title: h3 sin enlace', false !== strpos( $st_plain, '<h3' ) && false === strpos( $st_plain, '<a ' ), $st_plain );
+
+	WP_CLI::log( 'P1-19 cierre: Price List, Hotspot y SoundCloud' );
+	$GLOBALS['vb_ctx'] = 'p160/price_list';
+	$pl = velocita_builder_render_element( array(
+		'id'      => 'pl1',
+		'type'    => 'price_list',
+		'content' => array(
+			'showDividers' => true,
+			'items'        => array(
+				array( 'name' => 'Cafe "Especial" & <b>tostado</b>', 'description' => 'R & D <script>alert(1)</script>', 'price' => '$4.50', 'badge' => 'Popular' ),
+				array( 'name' => 'Prensa francesa', 'description' => 'Para dos', 'price' => '$6.00', 'badge' => '' ),
+			),
+		),
+		'style'   => array(),
+	), $page_id, 0 );
+	vb_w( 'price list: lista semantica', false !== strpos( $pl, '<ul' ) && false !== strpos( $pl, '<li' ) && false !== strpos( $pl, 'vb-price-list__item' ), $pl );
+	vb_w( 'price list: nombre, precio y badge', false !== strpos( $pl, 'Prensa francesa' ) && false !== strpos( $pl, '$4.50' ) && false !== strpos( $pl, 'Popular' ), $pl );
+	vb_w( 'price list: escape de comillas y ampersand', false !== strpos( $pl, '&quot;' ) && false !== strpos( $pl, '&amp;' ), $pl );
+	vb_w( 'price list: sin script', false === strpos( $pl, '<script>' ), $pl );
+	vb_w( 'price list: separadores activos', false !== strpos( $pl, 'vb-price-list--dividers' ), $pl );
+	$pl_plain = velocita_builder_render_element( array( 'id' => 'pl2', 'type' => 'price_list', 'content' => array( 'showDividers' => false, 'items' => array( array( 'name' => 'Unico', 'price' => '$1' ) ) ), 'style' => array() ), $page_id, 0 );
+	vb_w( 'price list: sin separadores', false === strpos( $pl_plain, 'vb-price-list--dividers' ), $pl_plain );
+	$pl_default = velocita_builder_render_element( array( 'id' => 'pl3', 'type' => 'price_list', 'content' => array(), 'style' => array() ), $page_id, 0 );
+	vb_w( 'price list: ejemplos por defecto', false !== strpos( $pl_default, 'Cafe de especialidad' ) && false !== strpos( $pl_default, 'Postre del dia' ), $pl_default );
+
+	$GLOBALS['vb_ctx'] = 'p160/hotspot';
+	$hs = velocita_builder_render_element( array(
+		'id'      => 'hs1',
+		'type'    => 'hotspot',
+		'content' => array(
+			'imageUrl' => 'https://example.com/sala.jpg',
+			'imageAlt' => 'Sala "principal" & <b>luz</b>',
+			'items'    => array(
+				array( 'x' => 25, 'y' => 30, 'label' => 'Wi-Fi <b>5G</b>', 'text' => 'Red & <script>alert(1)</script>' ),
+				array( 'x' => 150, 'y' => -5, 'label' => '', 'text' => '' ),
+			),
+		),
+		'style'   => array(),
+	), $page_id, 0 );
+	vb_w( 'hotspot: figura e imagen lazy', false !== strpos( $hs, '<figure' ) && false !== strpos( $hs, '<img' ) && false !== strpos( $hs, 'loading="lazy"' ), $hs );
+	vb_w( 'hotspot: botones accesibles', false !== strpos( $hs, 'aria-expanded="false"' ) && false !== strpos( $hs, 'aria-controls="vb-hotspot-hs1-1"' ), $hs );
+	vb_w( 'hotspot: etiqueta del boton', false !== strpos( $hs, 'aria-label="Mostrar información: Wi-Fi 5G"' ), $hs );
+	vb_w( 'hotspot: posiciones y recorte', false !== strpos( $hs, '--vb-x:25%' ) && false !== strpos( $hs, '--vb-x:100%' ) && false !== strpos( $hs, '--vb-y:0%' ), $hs );
+	vb_w( 'hotspot: alt escapado', false !== strpos( $hs, '&quot;principal&quot;' ) && false !== strpos( $hs, '&amp;' ), $hs );
+	vb_w( 'hotspot: sin script', false === strpos( $hs, '<script>' ), $hs );
+	vb_w( 'hotspot: panel oculto', false !== strpos( $hs, 'vb-hotspot__panel' ) && false !== strpos( $hs, 'hidden' ), $hs );
+	$hs_bad = velocita_builder_render_element( array( 'id' => 'hs2', 'type' => 'hotspot', 'content' => array( 'imageUrl' => 'javascript:alert(1)', 'items' => array() ), 'style' => array() ), $page_id, 0 );
+	vb_w( 'hotspot: URL peligrosa sin imagen', false === strpos( $hs_bad, '<img' ) && false === strpos( $hs_bad, 'javascript:' ), $hs_bad );
+	$hs_default = velocita_builder_render_element( array( 'id' => 'hs3', 'type' => 'hotspot', 'content' => array(), 'style' => array() ), $page_id, 0 );
+	vb_w( 'hotspot: ejemplos e imagen por defecto', false !== strpos( $hs_default, 'images.unsplash.com' ) && false !== strpos( $hs_default, 'Wi-Fi' ) && false !== strpos( $hs_default, 'Terraza' ), $hs_default );
+
+	$GLOBALS['vb_ctx'] = 'p160/soundcloud';
+	$sc = velocita_builder_render_element( array(
+		'id'      => 'sc1',
+		'type'    => 'soundcloud',
+		'content' => array( 'url' => 'https://soundcloud.com/artista/tema', 'height' => 300, 'color' => '#ff5500' ),
+		'style'   => array(),
+	), $page_id, 0 );
+	vb_w( 'soundcloud: iframe oficial', false !== strpos( $sc, '<iframe' ) && false !== strpos( $sc, 'w.soundcloud.com/player/?url=' ), $sc );
+	vb_w( 'soundcloud: altura y lazy', false !== strpos( $sc, 'height="300"' ) && false !== strpos( $sc, 'loading="lazy"' ), $sc );
+	vb_w( 'soundcloud: title, allow y color', false !== strpos( $sc, 'title="Reproductor de SoundCloud"' ) && false !== strpos( $sc, 'allow="autoplay; encrypted-media"' ) && false !== strpos( $sc, 'color=ff5500' ), $sc );
+	foreach ( array( 'https://evil.com/a', 'http://soundcloud.com/a', 'javascript:alert(1)', '' ) as $bad_url ) {
+		$sc_bad = velocita_builder_render_element( array( 'id' => 'sc2', 'type' => 'soundcloud', 'content' => array( 'url' => $bad_url ), 'style' => array() ), $page_id, 0 );
+		vb_w( 'soundcloud: URL invalida sin iframe (' . ( '' === $bad_url ? 'vacia' : $bad_url ) . ')', false === strpos( $sc_bad, '<iframe' ) && false === strpos( $sc_bad, 'javascript:' ), $sc_bad );
+	}
+
 	vb_w( 'P1-19: sin warnings nuevos', empty( $GLOBALS['vb_errs'] ), wp_json_encode( $GLOBALS['vb_errs'] ) );
 } finally {
 	restore_error_handler();

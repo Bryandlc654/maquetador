@@ -1,6 +1,18 @@
-# Velocita Builder 1.5.0
+# Velocita Builder 1.6.0
 
 Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 1.6.0 — Catálogo y teclado
+
+- **93 widgets** con paridad editor/PHP.
+- Nuevos: **Price List**, **Hotspot** y **SoundCloud**.
+- **Reparentado por teclado** Ctrl+Mayús+←/→ para WCAG 2.5.7, también en
+  command palette y menú contextual, con undo/redo, anuncio y foco.
+- Hotspot accesible sin hover; SoundCloud validado y con lazy loading.
+- Lottie, Video Playlist y Slides documentados fuera de alcance (runtime
+  externo, reproductor propio o ya cubierto).
+- Verificación: **93 widgets / 465 renders** sin warnings, E2E **6/6**, axe
+  **0 graves** y reparentado probado en editor real con undo.
 
 ## Novedades 1.5.0 — A/B testing
 
@@ -161,14 +173,13 @@ lógica, datos ni render del sitio: el Canvas y el frontend siguen intactos.
   nativos, schema y redirecciones.
 - **Cookies**: no es un CMP certificado; solo activa scripts
   `type="text/plain" data-vb-consent="..."`. No bloquea scripts no marcados.
-- **WCAG**: auditoría 2.2 AA completada y P0/P1 corregidos; falta prueba con
-  NVDA/VoiceOver, zoom 400 % real y foco no tapado en runtime. Reparentar entre
-  contenedores sigue requiriendo arrastre.
+- **WCAG**: auditoría 2.2 AA completada y P0/P1 corregidos; reparentado por
+  teclado incluido. Falta prueba con NVDA/VoiceOver y zoom 400 % real.
 - **E2E**: arnés Playwright + axe ejecutado contra el WordPress de pruebas
   (6/6 y 0 violaciones graves). La CI sigue sin staging; para ejecutarlo hacen
   falta `VB_E2E_BASE_URL` y credenciales.
-- **Catálogo**: 90 widgets. P1-19 sigue abierto para Lottie, Hotspot,
-  SoundCloud/Video Playlist, Price List y Progress List avanzado.
+- **Catálogo**: 93 widgets. Fuera de alcance por ahora: Lottie (runtime
+  externo), Video Playlist (reproductor propio) y Slides (Carrusel/Slider).
 - **Rendimiento**: el payload inicial ya no incluye elementos; el resumen aún
   lista todos los posts editables (sin contenido pesado). Con miles de páginas
   conviene paginar el propio listado en una fase posterior.

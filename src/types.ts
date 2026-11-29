@@ -93,6 +93,9 @@ export enum ElementType {
   PROGRESS_TRACKER = "progress_tracker",
   SITEMAP = "sitemap",
   SITE_TITLE = "site_title",
+  PRICE_LIST = "price_list",
+  HOTSPOT = "hotspot",
+  SOUNDCLOUD = "soundcloud",
   SHORTCODE = "shortcode",
 }
 
@@ -464,6 +467,15 @@ export interface WidgetListItem {
   role?: string;
   rating?: number;
   imageUrl?: string;
+  /** P1-19 cierre: Price List. */
+  name?: string;
+  description?: string;
+  price?: string;
+  badge?: string;
+  /** P1-19 cierre: Hotspot (porcentajes 0-100). */
+  x?: number;
+  y?: number;
+  label?: string;
 }
 
 /** P1-19: paso del Progress Tracker. */
@@ -511,6 +523,13 @@ export interface PageElement {
     depth?: number;
     level?: "h1" | "h2" | "h3";
     linkHome?: boolean;
+    /** P1-19 cierre: Price List y Hotspot. */
+    showDividers?: boolean;
+    imageUrl?: string;
+    imageAlt?: string;
+    /** SoundCloud: altura del reproductor y color hex sin #. */
+    height?: 166 | 300 | 450;
+    color?: string;
     /** Etapa 2D: animación del texto resaltado (fade | underline). */
     headlineAnimation?: "fade" | "underline";
     /** Etapa 2D: shortcode de WordPress (solo usuarios con permiso `code`). */

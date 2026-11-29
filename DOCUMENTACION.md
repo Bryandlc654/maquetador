@@ -48,7 +48,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 
 | Metrica | Valor |
 |---------|-------|
-| Widgets disponibles | 90 |
+| Widgets disponibles | 93 |
 | Propiedades de estilo | 98 |
 | JavaScript en frontend | **0 KB** |
 | JavaScript en editor | ~830 KB (~219 KB gzip) en chunks |
@@ -56,7 +56,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 | CSS por pagina | Cacheado en `/uploads/velocita/css/` |
 | Tiempo de renderizado PHP | O(n) donde n = numero de elementos |
 | Historial de cambios | 50 niveles (undo/redo) |
-| Tests | 58 PHP unit + smoke WP (28) + widgets (450 renders) |
+| Tests | 63 PHP unit + smoke WP (28) + widgets (465 renders) |
 | CI | GitHub Actions: tests + build + ZIP |
 
 ### Principios de Diseno
@@ -83,7 +83,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 │  │  │  Header  │  │   Sidebar    │  │       Canvas          │ │ │
 │  │  │          │  │              │  │                       │ │ │
 │  │  │ • Undo   │  │ • Widgets    │  │ • RenderElement       │ │ │
-│  │  │ • Redo   │  │   Panel      │  │   (90 widgets)        │ │ │
+│  │  │ • Redo   │  │   Panel      │  │   (93 widgets)        │ │ │
 │  │  │ • Device │  │   (grid 2col)│  │ • inlineStyle         │ │ │
 │  │  │ • Save   │  │              │  │ • Drag & Drop          │ │ │
 │  │  │ • CSS    │  │ • Inspector  │  │   (reorder + insert)   │ │ │
@@ -647,15 +647,23 @@ Cada seccion genera:
 |-------|---------|-------|
 | **Estructura** | Section, Container, Template, Carousel, Divider, Spacer, MenuAnchor | 7 |
 | **Texto** | Heading, Paragraph, Blockquote, Button, IconBox, Accordion, Tabs, CTA, Icon List, Animated Headline, Site Title | 11 |
-| **Medios** | Image, Video, ImageSlider, Audio, Gallery, SiteLogo, FlipBox, Image Box | 8 |
-| **Dinamicos** | StatCard, Counter, ProgressBar, StarRating, Countdown, Testimonial, Testimonial Carousel, Progress Tracker, PriceTable, TeamMember, PostList, LoopGrid, HTML | 13 |
+| **Medios** | Image, Video, ImageSlider, Audio, Gallery, SiteLogo, FlipBox, Image Box, Hotspot, SoundCloud | 10 |
+| **Dinamicos** | StatCard, Counter, ProgressBar, StarRating, Countdown, Testimonial, Testimonial Carousel, Progress Tracker, Price List, PriceTable, TeamMember, PostList, LoopGrid, HTML | 14 |
 | **Utilidades** | Alert, SocialIcons, SharingButtons, GoogleMaps, Table of Contents, Shortcode | 6 |
 | **Formularios** | Form, Login, Newsletter, Search, TableWidget | 5 |
 | **Navegacion** | Menu, Breadcrumbs, ScrollTop, WhatsApp, Sitemap | 5 |
 | **Tema** | PostTitle, PostContent, PostExcerpt, PostFeaturedImage, PostInfo, PostComments, PostNavigation, AuthorBox, ArchivePosts, Portfolio | 10 |
 | **WooCommerce** | 24 widgets de tienda (producto, carrito, checkout, cuenta...) | 24 |
 | **Popups** | Popup | 1 |
-| **Total** | | **90** |
+| **Total** | | **93** |
+
+### 6.1.1 Fuera de alcance (P1-19)
+
+Estos widgets no se incorporan en 1.6.0 y quedan documentados para no prometer paridad inexistente:
+
+- **Lottie:** requiere cargar un runtime externo (lottie-web) y romperia el presupuesto de 0 KB de JavaScript en frontend. Se puede valorar como integracion opt-in con consentimiento y carga diferida en una fase posterior.
+- **Video Playlist:** implicaria construir un reproductor propio (controles, subtitulos, estados, analitica y accesibilidad de video), un coste alto y fuera del alcance de un widget SSR ligero. Se pospone.
+- **Slides:** ya esta cubierto por los widgets **Carrusel** e **Image Slider**; no se duplica.
 
 ### 6.2 Widget Registration API
 
@@ -703,7 +711,7 @@ const renderContent = () => {
       return <div style={inlineStyle}><a href={...}>{element.content.label}</a></div>;
     case ElementType.IMAGE:
       return <div style={inlineStyle}><img src={...} /></div>;
-    // ... casos para los widgets nativos (90 en total) ...
+    // ... casos para los widgets nativos (93 en total) ...
     default:
       return <div>Tipo desconocido</div>;
   }
@@ -825,7 +833,7 @@ function RenderElement({
 Sidebar
 │
 ├── WidgetsPanel (cuando no hay elemento activo)
-│   └── Grid 2-columnas con 90 widgets por grupo
+│   └── Grid 2-columnas con 93 widgets por grupo
 │       └── Cada widget: icono + nombre + descripcion
 │       └── Draggable para soltar en el canvas
 │       └── Click para agregar al final
@@ -1171,7 +1179,7 @@ add_filter('velocita_before_save_elements', 'velocita_builder_sanitize_elements'
 │  │ └ chunks/app-*.js (React + editor)   ││
 │  │ └ chunks/vendor-*.js (React/lucide)  ││
 │  │ └ chunks/*Modal-*.js (lazy al abrir) ││
-│  │ • 90 widgets en Canvas              ││
+│  │ • 93 widgets en Canvas              ││
 │  └─────────────────────────────────────┘│
 │  CSS: velocita-builder.css (~66 KB)      │
 └─────────────────────────────────────────┘

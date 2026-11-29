@@ -9,6 +9,7 @@ import { resolveTemplateElements } from "../../store/templatesStore";
 import { fillComponentSlots, resolveComponentElements } from "../../store/componentsStore";
 import { ComponentRegistry } from "../../core/registry/ComponentRegistry";
 import { ICON_LIST_MAP, DEFAULT_ICON_LIST_ICON } from "../../utils/iconList";
+import { soundcloudEmbedUrl, normalizeSoundcloudHeight } from "../../utils/soundcloud";
 import { canUseCodeWidgets } from "../../utils/capabilities";
 import { __ } from "../../i18n";
 
@@ -1126,6 +1127,168 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
               name
             )}
           </Tag>
+        );
+      }
+      case ElementType.PRICE_LIST: {
+        const defaults = [
+          { name: "Cafe de especialidad", description: "Grano de origen, tueste medio", price: "$4.50", badge: "Popular" },
+          { name: "Prensa francesa", description: "Para dos personas", price: "$6.00", badge: "" },
+          { name: "Postre del dia", description: "Consulta disponibilidad", price: "$5.50", badge: "" },
+        ];
+        const items = element.content.items?.length ? element.content.items : defaults;
+        const showDividers = element.content.showDividers !== false;
+        return (
+          <div className="vb-price-list" style={{ ...inlineStyle } as React.CSSProperties}>
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column" }}>
+              {items.map((item, index) => (
+                <li
+                  key={item.id || index}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    gap: "16px",
+                    padding: "12px 0",
+                    borderBottom: showDividers && index < items.length - 1 ? "1px solid #e2e8f0" : "none",
+                  }}
+                >
+                  <span style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: 0 }}>
+                    <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", fontSize: "14px", fontWeight: 700, color: s.textColor || "#1e293b" }}>
+                      {resolveText(item.name || "")}
+                      {item.badge ? (
+                        <span style={{ borderRadius: "999px", background: "#eef2ff", color: "#4338ca", padding: "2px 8px", fontSize: "9px", fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase" }}>
+                          {item.badge}
+                        </span>
+                      ) : null}
+                    </span>
+                    {item.description ? (
+                      <span style={{ fontSize: "12px", color: "#64748b", lineHeight: 1.5 }}>{resolveText(item.description)}</span>
+                    ) : null}
+                  </span>
+                  <span style={{ flexShrink: 0, color: "#4f46e5", fontSize: "14px", fontWeight: 800, whiteSpace: "nowrap", textAlign: "end", fontVariantNumeric: "tabular-nums" }}>
+                    {resolveText(item.price || "")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      }
+      case ElementType.HOTSPOT: {
+        const defaults = {
+          imageUrl: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1200&q=80",
+          imageAlt: "Espacio de trabajo",
+          items: [
+            { x: 25, y: 30, label: "Wi-Fi", text: "Red de alta velocidad incluida." },
+            { x: 60, y: 45, label: "Cafeteria", text: "Bebidas y snacks durante todo el dia." },
+            { x: 75, y: 70, label: "Terraza", text: "Zona exterior para reuniones informales." },
+          ],
+        };
+        const image = element.content.imageUrl === undefined
+          ? defaults.imageUrl
+          : safeWidgetUrl(element.content.imageUrl);
+        const imageAlt = element.content.imageAlt !== undefined ? element.content.imageAlt : defaults.imageAlt;
+        const items = element.content.items?.length ? element.content.items : defaults.items;
+        const position = (value: unknown, fallback = 50) => {
+          const number = Number(value);
+          return Number.isFinite(number) ? Math.min(100, Math.max(0, number)) : fallback;
+        };
+        return (
+          <figure className="vb-hotspot" style={{ ...inlineStyle, margin: 0 } as React.CSSProperties}>
+            {image ? (
+              <div style={{ position: "relative" }}>
+                <img src={image} alt={imageAlt} style={{ display: "block", width: "100%", height: "auto", borderRadius: "12px" }} />
+                {items.map((item, index) => {
+                  const x = position(item.x, 50);
+                  const y = position(item.y, 50);
+                  const label = item.label || `${__("Punto")} ${index + 1}`;
+                  return (
+                    <span
+                      key={item.id || index}
+                      role="img"
+                      aria-label={label}
+                      title={label}
+                      style={{
+                        position: "absolute",
+                        left: `${x}%`,
+                        top: `${y}%`,
+                        transform: "translate(-50%, -50%)",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: "28px",
+                        height: "28px",
+                        borderRadius: "50%",
+                        background: "#4f46e5",
+                        border: "2px solid #fff",
+                        boxShadow: "0 2px 8px rgba(15,23,42,.28)",
+                        color: "#fff",
+                        fontSize: "11px",
+                        fontWeight: 800,
+                      }}
+                    >
+                      {index + 1}
+                    </span>
+                  );
+                })}
+              </div>
+            ) : (
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "200px", padding: "16px", border: "1px dashed #cbd5e1", borderRadius: "12px", background: "#f8fafc", color: "#64748b", fontSize: "12px", textAlign: "center" }}>
+                {__("Sin imagen seleccionada")}
+              </div>
+            )}
+            {image && (
+              <figcaption style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
+                {items.map((item, index) => (
+                  <span key={item.id || index} style={{ borderRadius: "999px", background: "#eef2ff", color: "#4338ca", padding: "2px 8px", fontSize: "10px", fontWeight: 600 }}>
+                    {index + 1}. {item.label || `${__("Punto")} ${index + 1}`}
+                  </span>
+                ))}
+              </figcaption>
+            )}
+          </figure>
+        );
+      }
+      case ElementType.SOUNDCLOUD: {
+        const url = (element.content.url || "").trim();
+        const embed = soundcloudEmbedUrl(url, element.content.color || "");
+        const height = normalizeSoundcloudHeight(element.content.height);
+        return (
+          <div
+            className="vb-soundcloud"
+            style={{
+              ...inlineStyle,
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+              padding: "16px",
+              border: "1px dashed #cbd5e1",
+              borderRadius: "12px",
+              background: "#f8fafc",
+            } as React.CSSProperties}
+          >
+            <span style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+              <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "34px", height: "34px", flexShrink: 0, borderRadius: "50%", background: "#ff5500", color: "#fff", fontSize: "13px" }}>
+                ▶
+              </span>
+              <span style={{ minWidth: 0 }}>
+                <strong style={{ display: "block", color: "#1e293b", fontSize: "12px" }}>SoundCloud</strong>
+                <span style={{ display: "block", color: "#64748b", fontSize: "11px", wordBreak: "break-all" }}>
+                  {url || __("Añade una URL en el panel Contenido.")}
+                </span>
+              </span>
+            </span>
+            {url && !embed && (
+              <span style={{ color: "#b45309", fontSize: "11px" }}>
+                {__("URL no valida: solo https de soundcloud.com o on.soundcloud.com.")}
+              </span>
+            )}
+            {embed && (
+              <span style={{ color: "#94a3b8", fontSize: "10px" }}>
+                {`${height} px · ${__("El iframe se inserta en el frontend.")}`}
+              </span>
+            )}
+          </div>
         );
       }
       case ElementType.POPUP:

@@ -626,6 +626,44 @@ vb_test( 'ab: goal rechaza esquemas y hosts externos', function () {
 	vb_eq( 'https://example.com/x?y=1', velocita_ab_sanitize_goal_url( 'https://example.com/x?y=1' ) );
 } );
 
+/* ---------- 1.6: Price List, Hotspot y SoundCloud ---------- */
+vb_test( 'p160: defaults de Price List y Hotspot', function () {
+	vb_eq( 3, count( velocita_builder_p160_price_defaults() ) );
+	$hotspot = velocita_builder_p160_hotspot_defaults();
+	vb_eq( 3, count( $hotspot['items'] ) );
+	vb_true( false !== strpos( $hotspot['imageUrl'], 'https://' ) );
+} );
+vb_test( 'p160: posiciones de hotspot recortadas', function () {
+	vb_eq( 0.0, velocita_builder_p160_clamp_percent( -10 ) );
+	vb_eq( 100.0, velocita_builder_p160_clamp_percent( 150 ) );
+	vb_eq( 42.55, velocita_builder_p160_clamp_percent( '42.55' ) );
+	vb_eq( 50.0, velocita_builder_p160_clamp_percent( 'abc' ) );
+	vb_eq( 30.0, velocita_builder_p160_clamp_percent( null, 30 ) );
+} );
+vb_test( 'p160: SoundCloud solo https y hosts oficiales', function () {
+	vb_eq( 'https://soundcloud.com/artista/tema', velocita_builder_p160_soundcloud_url( 'https://soundcloud.com/artista/tema' ) );
+	vb_eq( 'https://on.soundcloud.com/abc', velocita_builder_p160_soundcloud_url( 'https://on.soundcloud.com/abc' ) );
+	vb_eq( 'https://soundcloud.com/artista/tema', velocita_builder_p160_soundcloud_url( 'https://www.soundcloud.com/artista/tema?si=123' ) );
+	foreach ( array( 'http://soundcloud.com/a', 'https://evil.com/a', 'https://soundcloud.com/', 'javascript:alert(1)', '', 'https://user:pass@soundcloud.com/a' ) as $bad ) {
+		vb_eq( '', velocita_builder_p160_soundcloud_url( $bad ), $bad );
+	}
+} );
+vb_test( 'p160: SoundCloud color y altura', function () {
+	vb_eq( 'ff5500', velocita_builder_p160_soundcloud_color( '#FF5500' ) );
+	vb_eq( 'ff5500', velocita_builder_p160_soundcloud_color( 'ff5500' ) );
+	vb_eq( '', velocita_builder_p160_soundcloud_color( 'red' ) );
+	vb_eq( 166, velocita_builder_p160_soundcloud_height( 999 ) );
+	vb_eq( 300, velocita_builder_p160_soundcloud_height( '300' ) );
+	vb_eq( 450, velocita_builder_p160_soundcloud_height( 450 ) );
+} );
+vb_test( 'p160: embed de SoundCloud escapado', function () {
+	$embed = velocita_builder_p160_soundcloud_embed_url( 'https://soundcloud.com/artista/tema', '#ff5500' );
+	vb_true( 0 === strpos( $embed, 'https://w.soundcloud.com/player/?url=' ), $embed );
+	vb_true( false !== strpos( $embed, 'soundcloud.com%2Fartista%2Ftema' ), $embed );
+	vb_true( false !== strpos( $embed, 'color=ff5500' ), $embed );
+	vb_eq( '', velocita_builder_p160_soundcloud_embed_url( 'https://evil.com/a' ) );
+} );
+
 /* ---------- Resultado ---------- */
 $r = $GLOBALS['vb_test_results'];
 foreach ( $r['fail'] as $f ) {

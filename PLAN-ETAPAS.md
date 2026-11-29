@@ -290,6 +290,14 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
 - Backlog opcional restante: Lottie/Hotspot/Video Playlist, `ExportModal`,
   reparentado por teclado y pruebas con lector de pantalla/zoom real.
 
+## Release 1.6.0 — Catálogo y teclado (2026-11-29)
+
+- Price List, Hotspot y SoundCloud: 93 widgets en paridad.
+- Reparentado por teclado Ctrl+Mayús+←/→, command palette y menú contextual;
+  undo/redo, `aria-live` y foco.
+- Fuera de alcance documentado: Lottie, Video Playlist y Slides.
+- Tests del helper de árbol, 63 tests PHP y E2E/axe.
+
 ## Roadmap 1.2 → 1.5 (backlog restante)
 
 | Fase | Alcance | Gate |
@@ -342,7 +350,7 @@ con su evidencia adjunta.
 
 ## Supuestos de trabajo
 
-- Versión canónica provisional: **1.5.0**; licencia **GPLv2 or later**
+- Versión canónica provisional: **1.6.0**; licencia **GPLv2 or later**
   (coherente en `package.json` y cabecera del plugin).
 - El WordPress de pruebas es el sitio actual, con backup previo verificado.
 - El presupuesto de bundle se mide; no se exige reducirlo en la Etapa 1.

@@ -11,7 +11,10 @@ import { ContainerPanel } from "../inspector/ContainerPanel";
 import { ListItemsPanel } from "../inspector/ListItemsPanel";
 import { TestimonialItemsPanel } from "../inspector/TestimonialItemsPanel";
 import { ProgressStepsPanel } from "../inspector/ProgressStepsPanel";
+import { PriceListItemsPanel } from "../inspector/PriceListItemsPanel";
+import { HotspotPanel } from "../inspector/HotspotPanel";
 import { canUseCodeWidgets } from "../../utils/capabilities";
+import { soundcloudEmbedUrl } from "../../utils/soundcloud";
 import { __ } from "../../i18n";
 
 export function ContentTab({
@@ -1037,6 +1040,102 @@ export function ContentTab({
           <p className="vbe-help">{__("Usa el nombre del sitio configurado en WordPress.")}</p>
         </div>
       )}
+
+      {element.type === ElementType.PRICE_LIST && (
+        <>
+          <PriceListItemsPanel
+            items={element.content.items || []}
+            onChange={(items) => updateContent({ items })}
+          />
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <label className="flex items-center justify-between gap-2 text-[11px] text-slate-700">
+              <span>{__("Mostrar separadores entre elementos")}</span>
+              <input
+                type="checkbox"
+                checked={element.content.showDividers !== false}
+                onChange={(event) => updateContent({ showDividers: event.target.checked })}
+                aria-label={__("Mostrar separadores entre elementos")}
+                className="rounded accent-indigo-600 cursor-pointer"
+              />
+            </label>
+            <p className="vbe-help mt-2">
+              {__("El precio se alinea al final de cada fila; en movil pasa debajo del nombre.")}
+            </p>
+          </div>
+        </>
+      )}
+
+      {element.type === ElementType.HOTSPOT && (
+        <HotspotPanel element={element} updateContent={updateContent} />
+      )}
+
+      {element.type === ElementType.SOUNDCLOUD && (() => {
+        const url = element.content.url || "";
+        const embed = soundcloudEmbedUrl(url, element.content.color || "");
+        return (
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
+            <div className="space-y-1.5">
+              <label htmlFor={`vb-soundcloud-url-${element.id}`} className="vbe-label">
+                {__("URL de SoundCloud")}
+              </label>
+              <input
+                id={`vb-soundcloud-url-${element.id}`}
+                type="url"
+                value={url}
+                onChange={(event) => updateContent({ url: event.target.value })}
+                placeholder="https://soundcloud.com/artista/tema"
+                aria-describedby={`vb-soundcloud-help-${element.id}`}
+                className="vbe-field font-mono"
+              />
+              <p id={`vb-soundcloud-help-${element.id}`} className="vbe-help">
+                {__("Solo enlaces https de soundcloud.com o on.soundcloud.com. No se cargan SDKs externos.")}
+              </p>
+              {url && !embed && (
+                <p className="text-[10px] font-semibold text-amber-600">
+                  {__("La URL no es valida. Se mostrara un estado vacio en el frontend.")}
+                </p>
+              )}
+            </div>
+
+            <SelectControl
+              label={__("Altura del reproductor")}
+              value={String(element.content.height === 300 || element.content.height === 450 ? element.content.height : 166)}
+              onChange={(value) => updateContent({ height: Number(value) as 166 | 300 | 450 })}
+              options={[
+                { label: "166 px", value: "166" },
+                { label: "300 px", value: "300" },
+                { label: "450 px", value: "450" },
+              ]}
+            />
+
+            <div className="space-y-1.5">
+              <label htmlFor={`vb-soundcloud-color-${element.id}`} className="vbe-label">
+                {__("Color de acento (opcional)")}
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id={`vb-soundcloud-color-${element.id}`}
+                  type="text"
+                  value={element.content.color || ""}
+                  onChange={(event) => updateContent({ color: event.target.value })}
+                  placeholder="ff5500"
+                  maxLength={7}
+                  aria-describedby={`vb-soundcloud-color-help-${element.id}`}
+                  className="vbe-field flex-1 font-mono"
+                />
+                <span
+                  aria-hidden="true"
+                  className="h-8 w-8 shrink-0 rounded-lg border border-slate-200"
+                  style={{ background: /^#?[0-9a-fA-F]{6}$/.test((element.content.color || "").trim()) ? `#${(element.content.color || "").trim().replace(/^#/, "")}` : "#e2e8f0" }}
+                />
+              </div>
+              <p id={`vb-soundcloud-color-help-${element.id}`} className="vbe-help">
+                {__("Hex de 6 digitos, con o sin #. Si no es valido se usa el color de SoundCloud.")}
+              </p>
+            </div>
+          </div>
+        );
+      })()}
 
       {element.type === ElementType.SHORTCODE && (
         <div className="space-y-1.5">

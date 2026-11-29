@@ -3,6 +3,28 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.6.0] — 2026-11-29
+
+### Catálogo P1-19 · cierre
+
+- **Price List**: filas nombre/descripción/precio con badge y separadores;
+  editor de lista y frontend SSR accesible.
+- **Hotspot**: imagen con puntos posicionados, paneles accesibles por click y
+  teclado, cierre con Escape y layout móvil propio.
+- **SoundCloud**: embed oficial validado (host, https, altura y color) con
+  `loading="lazy"` y sin SDK.
+- Catálogo: **93 widgets** en paridad editor/PHP.
+- Fuera de alcance documentado: Lottie (runtime externo), Video Playlist
+  (reproductor propio) y Slides (cubierto por Carrusel/Slider).
+
+### Accesibilidad
+
+- Reparentado por teclado (**Ctrl+Mayús+←/→**) para WCAG 2.5.7, con acciones
+  en command palette y menú contextual, undo/redo, anuncio `aria-live` y foco
+  devuelto al elemento movido.
+- Guarda de contenedor bloqueado y límites de raíz respetados.
+- Tests del helper de árbol y E2E/axe sin regresiones.
+
 ## [1.5.0] — 2026-11-29
 
 ### A/B testing (P2-08)

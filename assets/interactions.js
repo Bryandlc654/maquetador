@@ -414,8 +414,44 @@
         panelNode.hidden = !active;
         panelNode.classList.toggle("is-active", active);
       });
+      return;
+    }
+
+    var dot = event.target.closest(".vb-hotspot__dot");
+    if (dot) {
+      event.preventDefault();
+      var figure = dot.closest(".vb-hotspot");
+      if (!figure) return;
+      var expanded = dot.getAttribute("aria-expanded") === "true";
+      all(figure, ".vb-hotspot__dot").forEach(function (other) {
+        other.setAttribute("aria-expanded", "false");
+        var otherPanel = document.getElementById(other.getAttribute("aria-controls"));
+        if (otherPanel) otherPanel.hidden = true;
+      });
+      if (!expanded) {
+        dot.setAttribute("aria-expanded", "true");
+        var panel = document.getElementById(dot.getAttribute("aria-controls"));
+        if (panel) {
+          panel.hidden = false;
+          try {
+            panel.focus({ preventScroll: true });
+          } catch (e) {
+            panel.focus();
+          }
+        }
+      }
     }
   }, false);
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    var openDot = document.querySelector('.vb-hotspot__dot[aria-expanded="true"]');
+    if (!openDot) return;
+    var panel = document.getElementById(openDot.getAttribute("aria-controls"));
+    openDot.setAttribute("aria-expanded", "false");
+    if (panel) panel.hidden = true;
+    openDot.focus();
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () { init(document); });

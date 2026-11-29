@@ -278,6 +278,103 @@ function velocita_builder_p119_sitemap_posts( $order_by ) {
 
 
 
+/**
+ * P1-19 cierre: ejemplos y utilidades de Price List, Hotspot y SoundCloud.
+ */
+function velocita_builder_p160_price_defaults() {
+	return array(
+		array( 'name' => 'Cafe de especialidad', 'description' => 'Grano de origen, tueste medio', 'price' => '$4.50', 'badge' => 'Popular' ),
+		array( 'name' => 'Prensa francesa', 'description' => 'Para dos personas', 'price' => '$6.00', 'badge' => '' ),
+		array( 'name' => 'Postre del dia', 'description' => 'Consulta disponibilidad', 'price' => '$5.50', 'badge' => '' ),
+	);
+}
+
+function velocita_builder_p160_hotspot_defaults() {
+	return array(
+		'imageUrl' => 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1200&q=80',
+		'imageAlt' => 'Espacio de trabajo',
+		'items'    => array(
+			array( 'x' => 25, 'y' => 30, 'label' => 'Wi-Fi', 'text' => 'Red de alta velocidad incluida.' ),
+			array( 'x' => 60, 'y' => 45, 'label' => 'Cafeteria', 'text' => 'Bebidas y snacks durante todo el dia.' ),
+			array( 'x' => 75, 'y' => 70, 'label' => 'Terraza', 'text' => 'Zona exterior para reuniones informales.' ),
+		),
+	);
+}
+
+function velocita_builder_p160_clamp_percent( $value, $fallback = 50 ) {
+	if ( ! is_numeric( $value ) ) {
+		return (float) $fallback;
+	}
+	return round( max( 0, min( 100, (float) $value ) ), 2 );
+}
+
+/** Acepta solo https de soundcloud.com u on.soundcloud.com. */
+function velocita_builder_p160_soundcloud_url( $raw ) {
+	$url = trim( (string) $raw );
+	if ( '' === $url || strlen( $url ) > 2048 ) {
+		return '';
+	}
+	if ( preg_match( '/[\x00-\x20\x7F<>"\']/', $url ) ) {
+		return '';
+	}
+
+	$parts = wp_parse_url( $url );
+	if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+		return '';
+	}
+	if ( 'https' !== strtolower( (string) $parts['scheme'] ) ) {
+		return '';
+	}
+	if ( isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+		return '';
+	}
+
+	$host = preg_replace( '/^www\./i', '', strtolower( (string) $parts['host'] ) );
+	if ( ! in_array( $host, array( 'soundcloud.com', 'on.soundcloud.com' ), true ) ) {
+		return '';
+	}
+
+	$path = isset( $parts['path'] ) ? trim( (string) $parts['path'], '/' ) : '';
+	if ( '' === $path ) {
+		return '';
+	}
+
+	return 'https://' . $host . '/' . $path;
+}
+
+function velocita_builder_p160_soundcloud_color( $raw ) {
+	$hex = ltrim( trim( (string) $raw ), '#' );
+	return preg_match( '/^[0-9a-fA-F]{6}$/', $hex ) ? strtolower( $hex ) : '';
+}
+
+function velocita_builder_p160_soundcloud_height( $raw ) {
+	$height = intval( $raw );
+	return in_array( $height, array( 166, 300, 450 ), true ) ? $height : 166;
+}
+
+function velocita_builder_p160_soundcloud_embed_url( $url, $color = '' ) {
+	$safe = velocita_builder_p160_soundcloud_url( $url );
+	if ( '' === $safe ) {
+		return '';
+	}
+
+	$args = array(
+		'url'           => $safe,
+		'auto_play'     => 'false',
+		'hide_related'  => 'true',
+		'show_comments' => 'false',
+		'show_user'     => 'true',
+		'show_reposts'  => 'false',
+		'visual'        => 'false',
+	);
+	$safe_color = velocita_builder_p160_soundcloud_color( $color );
+	if ( '' !== $safe_color ) {
+		$args['color'] = $safe_color;
+	}
+
+	return 'https://w.soundcloud.com/player/?' . http_build_query( $args, '', '&', PHP_QUERY_RFC3986 );
+}
+
 function velocita_init_widgets() {
 	// --- SECTION ---
 	velocita_register_widget( 'section', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
@@ -1576,6 +1673,126 @@ function velocita_init_widgets() {
 		$html .= '</' . $level . '>';
 		return $html;
 	} );
+
+	// --- P1-19 cierre: PRICE_LIST ---
+	velocita_register_widget( 'price_list', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
+		$content = isset( $el['content'] ) && is_array( $el['content'] ) ? $el['content'] : array();
+		$items   = isset( $content['items'] ) && is_array( $content['items'] ) ? array_values( array_filter( $content['items'], 'is_array' ) ) : array();
+		if ( empty( $items ) ) {
+			$items = velocita_builder_p160_price_defaults();
+		}
+		$show_dividers = ! isset( $content['showDividers'] ) || ! empty( $content['showDividers'] );
+
+		$html  = '<div class="' . esc_attr( $base_class ) . ' vb-price-list' . ( $show_dividers ? ' vb-price-list--dividers' : '' ) . '">';
+		$html .= '<ul class="vb-price-list__items" aria-label="' . esc_attr__( 'Lista de precios', 'velocita-builder' ) . '">';
+
+		foreach ( $items as $item ) {
+			$name  = esc_html( wp_strip_all_tags( (string) ( isset( $item['name'] ) ? $item['name'] : '' ) ) );
+			$desc  = esc_html( wp_strip_all_tags( (string) ( isset( $item['description'] ) ? $item['description'] : '' ) ) );
+			$price = esc_html( wp_strip_all_tags( (string) ( isset( $item['price'] ) ? $item['price'] : '' ) ) );
+			$badge = esc_html( wp_strip_all_tags( (string) ( isset( $item['badge'] ) ? $item['badge'] : '' ) ) );
+
+			if ( '' === $name && '' === $price ) {
+				continue;
+			}
+
+			$html .= '<li class="vb-price-list__item">';
+			$html .= '<span class="vb-price-list__main">';
+			$html .= '<span class="vb-price-list__name">' . $name;
+			if ( '' !== $badge ) {
+				$html .= '<span class="vb-price-list__badge">' . $badge . '</span>';
+			}
+			$html .= '</span>';
+			if ( '' !== $desc ) {
+				$html .= '<span class="vb-price-list__desc">' . $desc . '</span>';
+			}
+			$html .= '</span>';
+			$html .= '<span class="vb-price-list__price">' . $price . '</span>';
+			$html .= '</li>';
+		}
+
+		$html .= '</ul></div>';
+		return $html;
+	} );
+
+	// --- P1-19 cierre: HOTSPOT ---
+	velocita_register_widget( 'hotspot', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
+		$content  = isset( $el['content'] ) && is_array( $el['content'] ) ? $el['content'] : array();
+		$defaults = velocita_builder_p160_hotspot_defaults();
+		$items    = isset( $content['items'] ) && is_array( $content['items'] ) ? array_values( array_filter( $content['items'], 'is_array' ) ) : array();
+		if ( empty( $items ) ) {
+			$items = $defaults['items'];
+		}
+
+		$raw_image = array_key_exists( 'imageUrl', $content ) ? (string) $content['imageUrl'] : $defaults['imageUrl'];
+		$image_url = '' !== $raw_image ? velocita_builder_sanitize_url_value( $raw_image ) : '';
+		$image_alt = isset( $content['imageAlt'] ) ? esc_attr( wp_strip_all_tags( (string) $content['imageAlt'] ) ) : esc_attr( $defaults['imageAlt'] );
+
+		$html = '<figure class="' . esc_attr( $base_class ) . ' vb-hotspot">';
+
+		if ( '' === $image_url ) {
+			$html .= '<div class="vb-hotspot__empty" role="status">' . esc_html__( 'Añade una imagen para mostrar los puntos interactivos.', 'velocita-builder' ) . '</div>';
+		} else {
+			$uid = sanitize_html_class( (string) ( isset( $el['id'] ) ? $el['id'] : '' ) );
+			if ( '' === $uid ) {
+				$uid = 'hotspot';
+			}
+
+			$html .= '<div class="vb-hotspot__media">';
+			$html .= '<img src="' . esc_url( $image_url ) . '" alt="' . $image_alt . '" loading="lazy" decoding="async" />';
+
+			$panels = '';
+			foreach ( $items as $index => $item ) {
+				$x     = velocita_builder_p160_clamp_percent( isset( $item['x'] ) ? $item['x'] : 50 );
+				$y     = velocita_builder_p160_clamp_percent( isset( $item['y'] ) ? $item['y'] : 50 );
+				$label = esc_html( wp_strip_all_tags( (string) ( isset( $item['label'] ) ? $item['label'] : '' ) ) );
+				$text  = esc_html( wp_strip_all_tags( (string) ( isset( $item['text'] ) ? $item['text'] : '' ) ) );
+				$panel_id = 'vb-hotspot-' . $uid . '-' . ( $index + 1 );
+				$button_label = '' !== $label ? $label : sprintf( __( 'Punto %d', 'velocita-builder' ), $index + 1 );
+
+				$html .= '<button type="button" class="vb-hotspot__dot" style="--vb-x:' . esc_attr( $x ) . '%;--vb-y:' . esc_attr( $y ) . '%"'
+					. ' aria-label="' . esc_attr( sprintf( __( 'Mostrar información: %s', 'velocita-builder' ), $button_label ) ) . '"'
+					. ' aria-expanded="false" aria-controls="' . esc_attr( $panel_id ) . '">'
+					. '<span aria-hidden="true">' . ( $index + 1 ) . '</span></button>';
+
+				$panels .= '<div class="vb-hotspot__panel" id="' . esc_attr( $panel_id ) . '" role="group" aria-label="' . esc_attr( $button_label ) . '" tabindex="-1" hidden>';
+				if ( '' !== $label ) {
+					$panels .= '<strong>' . $label . '</strong>';
+				}
+				if ( '' !== $text ) {
+					$panels .= '<p>' . $text . '</p>';
+				}
+				$panels .= '</div>';
+			}
+
+			$html .= '</div>';
+			$html .= '<div class="vb-hotspot__panels">' . $panels . '</div>';
+		}
+
+		$html .= '</figure>';
+		return $html;
+	} );
+
+	// --- P1-19 cierre: SOUNDCLOUD ---
+	velocita_register_widget( 'soundcloud', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {
+		$content = isset( $el['content'] ) && is_array( $el['content'] ) ? $el['content'] : array();
+		$url     = isset( $content['url'] ) ? (string) $content['url'] : '';
+		$height  = velocita_builder_p160_soundcloud_height( isset( $content['height'] ) ? $content['height'] : 166 );
+		$color   = isset( $content['color'] ) ? (string) $content['color'] : '';
+		$embed   = velocita_builder_p160_soundcloud_embed_url( $url, $color );
+
+		if ( '' === $embed ) {
+			return '<div class="' . esc_attr( $base_class ) . ' vb-soundcloud vb-soundcloud--empty" role="status">'
+				. esc_html__( 'Añade una URL válida de SoundCloud.', 'velocita-builder' )
+				. '</div>';
+		}
+
+		$html  = '<div class="' . esc_attr( $base_class ) . ' vb-soundcloud">';
+		$html .= '<iframe src="' . esc_url( $embed ) . '" title="' . esc_attr__( 'Reproductor de SoundCloud', 'velocita-builder' ) . '"'
+			. ' width="100%" height="' . esc_attr( $height ) . '" loading="lazy" allow="autoplay; encrypted-media" frameborder="0" scrolling="no"></iframe>';
+		$html .= '</div>';
+		return $html;
+	} );
 }
 
 /**
@@ -1588,7 +1805,7 @@ function velocita_builder_p119_enqueue_styles() {
 	$base_enqueued = wp_style_is( 'velocita-base', 'enqueued' );
 	$needed = $base_enqueued;
 	if ( ! $needed && function_exists( 'velocita_builder_context_has_widget' ) ) {
-		foreach ( array( 'testimonial_carousel', 'progress_tracker', 'sitemap', 'site_title' ) as $widget_type ) {
+		foreach ( array( 'testimonial_carousel', 'progress_tracker', 'sitemap', 'site_title', 'price_list', 'hotspot', 'soundcloud' ) as $widget_type ) {
 			if ( velocita_builder_context_has_widget( $widget_type ) ) {
 				$needed = true;
 				break;
@@ -1630,7 +1847,7 @@ function velocita_builder_p119_enqueue_scripts() {
 	if ( is_admin() || ! function_exists( 'velocita_builder_context_has_widget' ) ) {
 		return;
 	}
-	if ( ! velocita_builder_context_has_widget( 'testimonial_carousel' ) ) {
+	if ( ! velocita_builder_context_has_widget( 'testimonial_carousel' ) && ! velocita_builder_context_has_widget( 'hotspot' ) ) {
 		return;
 	}
 	if ( wp_script_is( 'velocita-interactions', 'enqueued' ) ) {
