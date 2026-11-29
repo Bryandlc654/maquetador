@@ -49,6 +49,12 @@ Sí. En **Más → Gestor de elementos** puedes activar/desactivar widgets por
 sitio y ocultarlos por rol. Un widget desactivado en el sitio deja de imprimir
 su HTML, pero el contenido guardado se conserva y se puede reactivar.
 
+= ¿Puedo mover el design system entre sitios? =
+
+Sí. En **Global → Design kit** puedes exportar colores, tipografía, clases y
+variables a un JSON con manifiesto, e importarlo con preview y estrategias
+Mantener, Sobrescribir o Copia.
+
 = ¿Dónde se guarda el CSS? =
 
 En `wp-content/uploads/velocita/css/`, con versionado por `filemtime`.

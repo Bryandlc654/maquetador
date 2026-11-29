@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Gauge, LayoutTemplate, ListTree, Undo2, Redo2, Monitor, Tablet, Smartphone, Palette, Boxes, Braces, Layers, FolderOpen, RefreshCw, History, FileJson, Settings, Files, Sparkles, Search, ChevronDown, Globe, MoreHorizontal, ExternalLink, Download, Code2 } from "lucide-react";
+import { Gauge, LayoutTemplate, ListTree, Undo2, Redo2, Monitor, Tablet, Smartphone, Palette, Boxes, Braces, Layers, FolderOpen, RefreshCw, History, FileJson, Settings, Files, Sparkles, Search, ChevronDown, Globe, MoreHorizontal, ExternalLink, Download, Code2, Package } from "lucide-react";
 import { EditorThemeToggle } from "./EditorThemeToggle";
 import { __ } from "../i18n";
 import type { AutoSaveState } from "../store/uiStore";
@@ -54,6 +54,8 @@ interface HeaderProps {
   onConfigurePopup?: () => void;
   onOpenFinder?: () => void;
   onOpenElementManager?: () => void;
+  onToggleDesignKit?: () => void;
+  showDesignKit?: boolean;
 }
 
 const TEMPLATE_COLORS: Record<string, string> = {
@@ -145,7 +147,7 @@ function HeaderMenuItem({
   );
 }
 
-export default function Header({ onSavePage, isSaving, isTemplate, templateType, templateLabel, onToggleStructure, showStructure, canUndo, canRedo, onUndo, onRedo, device, onDeviceChange, onToggleDesign, showDesign, onToggleClasses, showClasses, onToggleVariables, showVariables, onToggleComponents, showComponents, onToggleSiteSettings, showSiteSettings, previewContext, onPreviewContextChange, onToggleTemplates, showTemplates, onToggleConditions, showConditions, autoSaveState, autoSaveAt, isDirty, onRegenerateCSS, onRestore, onImportJson, onExportHTML, onExportJSON, onTogglePageSettings, showPageSettings, onTogglePages, showPages, pageTitle, pageStatus, previewUrl, isNewPage, isPopupPage, onConfigurePopup, onOpenFinder, onOpenElementManager }: HeaderProps) {
+export default function Header({ onSavePage, isSaving, isTemplate, templateType, templateLabel, onToggleStructure, showStructure, canUndo, canRedo, onUndo, onRedo, device, onDeviceChange, onToggleDesign, showDesign, onToggleClasses, showClasses, onToggleVariables, showVariables, onToggleComponents, showComponents, onToggleSiteSettings, showSiteSettings, previewContext, onPreviewContextChange, onToggleTemplates, showTemplates, onToggleConditions, showConditions, autoSaveState, autoSaveAt, isDirty, onRegenerateCSS, onRestore, onImportJson, onExportHTML, onExportJSON, onTogglePageSettings, showPageSettings, onTogglePages, showPages, pageTitle, pageStatus, previewUrl, isNewPage, isPopupPage, onConfigurePopup, onOpenFinder, onOpenElementManager, onToggleDesignKit, showDesignKit }: HeaderProps) {
   const autoSaveLabel = autoSaveState === "saving"
     ? __("Guardando…")
     : autoSaveState === "saved"
@@ -283,7 +285,7 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
           <span>{__("Estructura")}</span>
         </button>
 
-        {(onToggleDesign || onToggleClasses || onToggleVariables || onToggleComponents || onToggleSiteSettings || onToggleTemplates || onToggleConditions) && (
+        {(onToggleDesign || onToggleClasses || onToggleVariables || onToggleComponents || onToggleSiteSettings || onToggleTemplates || onToggleConditions || onToggleDesignKit) && (
           <HeaderMenu
             label={__("Global")}
             icon={Globe}
@@ -294,7 +296,8 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
               !!showComponents ||
               !!showSiteSettings ||
               !!showTemplates ||
-              !!showConditions
+              !!showConditions ||
+              !!showDesignKit
             }
           >
             {(close) => (
@@ -321,6 +324,14 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
                     label={__("Variables globales")}
                     description={__("Tokens CSS --vb-*")}
                     onClick={() => { onToggleVariables(); close(); }}
+                  />
+                )}
+                {onToggleDesignKit && (
+                  <HeaderMenuItem
+                    icon={Package}
+                    label={__("Design kit")}
+                    description={__("Exportar o importar tokens, clases y variables")}
+                    onClick={() => { onToggleDesignKit(); close(); }}
                   />
                 )}
                 {onToggleComponents && (

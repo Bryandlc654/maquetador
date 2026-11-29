@@ -26,7 +26,7 @@ el estado del repositorio y la evidencia de despliegue de la Stage 1A.
 | **1A. Hardening servidor** ✅ | Rechazar JSON inválido, redirect seguro, popups con permiso `templates`, rate limit REST, CI y README. | Dev + QA | Etapa 0 | Desplegada + smoke 28/0. |
 | **1B. Integridad de guardado** ✅ | Autosave con `isDirty`, captura de página al programar, estado veraz, borrador local y aviso al salir. | Dev + QA | 1A | Guardar → recargar → cambiar de página sin pérdida; error visible; verificado en editor real. |
 | **1C. Verificación y cierre** ✅ | CI ejecutado, re-smoke tras 1B, docs y ZIP final. | QA + PM | 1B | CI success (run 46215934042) + smoke/widgets/stage1/landing + editor real. |
-| **2. Producto** | 2B landing ✅; 2A widgets+rol ✅ (toggle por categoría pendiente); 2C design kit; 2D widgets. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
+| **2. Producto** | 2B landing ✅; 2A widgets+rol ✅ (categoría pendiente); 2C design kit ✅; 2D widgets. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
 | **3. Experiencia** | A11y, dark mode, cookies, SEO y RTL. | UX + Dev | 1C (puede solaparse con 2) | Auditoría UX + checks de accesibilidad. |
 | **4. Release** | Rendimiento, paquete, documentación, notas y rollback. | PM + QA | 2 y 3 cerradas o recortadas por escrito | QA `GO` + ZIP instalado en staging. |
 
@@ -110,8 +110,22 @@ Implementado y verificado:
 - `tests/wp/element-manager.php`: 20/0; QA real de desactivar/reactivar y rol.
 - Evidencia: `agents/reports/qa-stage2a.md`.
 
-Pendiente de Stage 2: toggle masivo por categoría, design kit (2C) y ampliación
-de catálogo (2D).
+## Stage 2C — Design kit
+
+Implementado y verificado:
+
+- Kit `velocita-design-kit` v1 con manifest, versión, origen, conteos y hash.
+- Exporta design system, clases y variables; excluye páginas/plantillas/
+  componentes y binarios.
+- Import con preview, estrategias Mantener/Sobrescribir/Copia (`-copy-2`),
+  remapeo `var(--vb-*)`, backup/rollback y auditoría.
+- Permisos `export` + `design` / `import` + `design`; límite 5 MB.
+- Modal accesible desde Global → Design kit y Finder.
+- `tests/wp/design-kit.php`: **75 OK, 0 fallidos**; UI real verificada.
+- Evidencia: `agents/reports/qa-stage2c.md`.
+
+Pendiente de Stage 2: toggle masivo por categoría (2A.2) y ampliación de
+catálogo (2D).
 
 ## Criterios de salida de la Etapa 1 (1A+1B+1C)
 

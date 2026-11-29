@@ -58,6 +58,7 @@ require_once __DIR__ . '/includes/features/element-manager.php';
 require_once __DIR__ . '/includes/editor/app.php';
 require_once __DIR__ . '/includes/editor/ajax-pages.php';
 require_once __DIR__ . '/includes/editor/ajax-design.php';
+require_once __DIR__ . '/includes/editor/ajax-design-kit.php';
 require_once __DIR__ . '/includes/editor/ajax-templates.php';
 require_once __DIR__ . '/includes/editor/revisions.php';
 

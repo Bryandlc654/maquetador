@@ -586,7 +586,9 @@ Ventaja actual a conservar:
     Técnico:
     - Registry + settings store + PHP registry.
 
-[ ] P1-18 EXPORT/IMPORT DE DESIGN SYSTEM
+[x] P1-18 EXPORT/IMPORT DE DESIGN SYSTEM
+    Estado: kit v1 con manifest/hash, preview, Mantener/Sobrescribir/Copia,
+    rollback, permisos y tests/wp/design-kit.php (75/0).
     Alcance:
     - Exportar variables/clases.
     - Importarlas en otro sitio.

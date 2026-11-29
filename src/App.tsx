@@ -48,6 +48,7 @@ const RevisionsModal = lazy(() => import("./components/RevisionsModal").then((m)
 const PageSettingsModal = lazy(() => import("./components/PageSettingsModal").then((m) => ({ default: m.PageSettingsModal })));
 const PageManagerModal = lazy(() => import("./components/PageManagerModal").then((m) => ({ default: m.PageManagerModal })));
 const ElementManagerModal = lazy(() => import("./components/ElementManagerModal").then((m) => ({ default: m.ElementManagerModal })));
+const DesignKitModal = lazy(() => import("./components/DesignKitModal").then((m) => ({ default: m.DesignKitModal })));
 
 initWidgetRegistry();
 
@@ -73,6 +74,7 @@ function AppInner() {
   const [showPages, setShowPages] = useState(false);
   const [showFinder, setShowFinder] = useState(false);
   const [showElementManager, setShowElementManager] = useState(false);
+  const [showDesignKit, setShowDesignKit] = useState(false);
   const [clipboardCount, setClipboardCount] = useState(() => ClipboardEngine.getMemoryCount());
   const savedTemplates = useTemplatesStore((state) => state.templates);
   const autoSaveState = useUIStore((state) => state.autoSaveState);
@@ -1474,6 +1476,13 @@ function AppInner() {
         run: () => setShowElementManager(true),
       },
       {
+        id: "setting:design-kit",
+        title: "Design kit",
+        description: "Exportar o importar tokens, clases y variables con vista previa",
+        keywords: ["design kit", "kit", "design system", "tokens", "clases", "variables", "exportar", "importar", "migrar"],
+        run: () => setShowDesignKit(true),
+      },
+      {
         id: "setting:templates",
         title: "Biblioteca de plantillas",
         description: "Plantillas guardadas, secciones y kits",
@@ -1515,6 +1524,8 @@ function AppInner() {
       const templateSettings = ["setting:components", "setting:templates", "setting:conditions"];
       if (designSettings.includes(setting.id) && !capabilities.design) return;
       if (setting.id === "setting:element-manager" && !widgetVisibilityConfigured) return;
+      if (setting.id === "setting:design-kit" && !capabilities.design) return;
+      if (setting.id === "setting:design-kit" && !capabilities.export && !capabilities.import) return;
       if (templateSettings.includes(setting.id) && !capabilities.templates) return;
       if (setting.id === "setting:revisions" && !capabilities.import) return;
       commands.push({ ...setting, category: "setting" });
@@ -1674,6 +1685,12 @@ function AppInner() {
                 ? () => setShowElementManager(true)
                 : undefined
             }
+            onToggleDesignKit={
+              capabilities.design && (capabilities.export || capabilities.import)
+                ? () => setShowDesignKit((p) => !p)
+                : undefined
+            }
+            showDesignKit={capabilities.design && showDesignKit}
             onToggleStructure={() => setShowStructure((p) => !p)}
             showStructure={showStructure}
             onToggleDesign={capabilities.design ? () => setShowGlobalDesign((p) => !p) : undefined}
@@ -1978,6 +1995,14 @@ function AppInner() {
         <ElementManagerModal
           isOpen={showElementManager}
           onClose={() => setShowElementManager(false)}
+        />
+      )}
+      {capabilities.design && (capabilities.export || capabilities.import) && (
+        <DesignKitModal
+          isOpen={showDesignKit}
+          onClose={() => setShowDesignKit(false)}
+          canExport={capabilities.export}
+          canImport={capabilities.import}
         />
       )}
       </Suspense>

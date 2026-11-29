@@ -23,6 +23,13 @@ versionado del plugin.
 - Borradores locales restaurados, aviso al salir y copia de rescate.
 - Dark mode base del editor y toggle en «Más».
 
+### Etapa 2C · Design kit
+
+- Export/import de design system, clases y variables con manifiesto y hash.
+- Preview, estrategias Mantener/Sobrescribir/Copia y rollback atómico.
+- Permisos, límite de tamaño, auditoría y modal accesible.
+- `tests/wp/design-kit.php` (75 aserciones).
+
 ### Etapa 2A · Element Manager
 
 - Activar/desactivar widgets por sitio con supresión del HTML publicado.

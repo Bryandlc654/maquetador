@@ -730,6 +730,23 @@ El modal vive en `src/components/ElementManagerModal.tsx` y el store en
 `src/store/widgetVisibilityStore.ts`. El guardado exige nonce y permiso
 `design`; el backend está en `includes/features/element-manager.php`.
 
+### 6.5 Design kit
+
+`includes/editor/ajax-design-kit.php` exporta e importa un JSON
+`velocita-design-kit` v1:
+
+- `designSystem` (colores, tipografía, spacing, radios, sombras, theme style y
+  ajustes de sitio), `classes` y `variables`.
+- `manifest` con esquema, versión, fecha, origen, conteos y hash SHA-256.
+- No incluye páginas, plantillas, componentes, fuentes/iconos binarios, CSS/JS
+  global, logo/favicon ni mantenimiento.
+
+La importación valida esquema, tipos y tamaño (≤5 MB), muestra preview y aplica
+por sección con estrategia `keep`, `overwrite` o `copy`. `copy` usa sufijos
+`-copy-N` y remapea referencias `var(--vb-*)`. El proceso guarda backup, es
+atómico y hace rollback ante cualquier error. Permisos: `export + design` para
+exportar, `import + design` para importar.
+
 ### 7.1 Canvas.tsx - RenderElement
 
 ```typescript

@@ -486,6 +486,10 @@ function velocita_builder_sanitize_design_system( $input, $base = null ) {
 
 function velocita_builder_get_design_system() {
 	static $design = null;
+	if ( ! empty( $GLOBALS['velocita_design_system_cache_reset'] ) ) {
+		$design = null;
+		unset( $GLOBALS['velocita_design_system_cache_reset'] );
+	}
 	if ( $design !== null ) {
 		return $design;
 	}
@@ -513,6 +517,14 @@ function velocita_builder_get_design_system() {
 
 	$design = $base;
 	return $design;
+}
+
+/**
+ * Fuerza a releer la opcion en la siguiente llamada. Se usa despues de
+ * importar un design kit dentro de la misma peticion.
+ */
+function velocita_builder_reset_design_system_cache() {
+	$GLOBALS['velocita_design_system_cache_reset'] = true;
 }
 
 function velocita_builder_design_system_css() {
