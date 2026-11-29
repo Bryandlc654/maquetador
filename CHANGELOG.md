@@ -3,7 +3,7 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
-## [Unreleased]
+## [1.0.0] — 2026-11-29
 
 ### Etapa 1A · Hardening de servidor y CI
 
@@ -78,8 +78,8 @@ versionado del plugin.
 - Toggle masivo por categoría con tri-state y aviso agregado de uso.
 - `tests/wp/element-manager.php` (20 aserciones).
 
-## [1.0.0] — 2026-11-28
+## [0.9.0] — 2026-11-28
 
-- Editor visual React con frontend SSR en PHP.
+- Primera base: editor visual React con frontend SSR en PHP.
 - 81 widgets, Theme Builder, popups, formularios, WooCommerce e i18n.
 - CSS por página cacheado y frontend sin React.

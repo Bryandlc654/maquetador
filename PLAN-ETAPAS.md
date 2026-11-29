@@ -28,7 +28,7 @@ el estado del repositorio y la evidencia de despliegue de la Stage 1A.
 | **1C. Verificación y cierre** ✅ | CI ejecutado, re-smoke tras 1B, docs y ZIP final. | QA + PM | 1B | CI success (run 46215934042) + smoke/widgets/stage1/landing + editor real. |
 | **2. Producto** | 2B landing ✅; 2A widgets/rol/categorías ✅; 2C design kit ✅; 2D 5 widgets ✅. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
 | **3. Experiencia** | Dark base ✅; SEO ✅; A11y ✅; cookies ✅; RTL/dark completo y WCAG formal pendientes. | UX + Dev | 1C (solapa con 2) | Auditoría UX + checks de accesibilidad. |
-| **4. Release** | Rendimiento, paquete, documentación, notas y rollback. | PM + QA | 2 y 3 cerradas o recortadas por escrito | QA `GO` + ZIP instalado en staging. |
+| **4. Release** | RC 1.0.0 preparado; rendimiento, paquete, notas y rollback. | PM + QA | 2 y 3 cerradas o recortadas por escrito | QA `GO` + ZIP instalado en staging. |
 
 ## Stage 1A — cerrada (evidencia)
 
@@ -195,6 +195,19 @@ Inspector accesible (2026-11-29):
 
 Pendiente de Stage 3: checklist WCAG formal/lector de pantalla, RTL, SEO
 avanzado (AIOSEO/SEOPress) y dark mode completo.
+
+## Release 1.0.0 — RC (2026-11-29)
+
+- Versión/licencia decididas: **1.0.0 / GPLv2+**.
+- Features: 86 widgets, autosave, Element Manager, landing, design kit, SEO,
+  cookies y accesibilidad de Estructura/Canvas/Inspector.
+- Regresión final: 41 tests PHP, 46/46 principios, PHP lint 41, smoke 28/0,
+  widgets 430/0, stage1 23/0, landing 23/0, element-manager 20/0,
+  design-kit 75/0, SEO 50/0, shortcode 3/0, cookies 61/0; home/nosotros/shop 200.
+- CI en verde y ZIP portable con `readme.txt`.
+- Notas y límites: `RELEASE-NOTES.md`.
+- Diferido a 1.1: RTL/multisite, auditoría completa de dark mode, WCAG formal,
+  mapeo AIOSEO/SEOPress, E2E de navegador, más widgets P1-19 y A/B testing.
 
 ## Criterios de salida de la Etapa 1 (1A+1B+1C)
 
