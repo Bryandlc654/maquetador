@@ -13,6 +13,7 @@ import {
   Search,
 } from "lucide-react";
 import type { Page } from "../state/pages";
+import type { AbExperiment } from "../types";
 import { useWpMedia } from "../hooks/useWpMedia";
 import { __ } from "../i18n";
 import { useModalA11y } from "./ui/useModalA11y";
@@ -60,6 +61,10 @@ export function PageSettingsModal({
 }: PageSettingsModalProps) {
   const [slug, setSlug] = useState(page.slug || "");
   const [title, setTitle] = useState(page.title || "");
+  const [abStats, setAbStats] = useState<{
+    a: { impressions: number; conversions: number };
+    b: { impressions: number; conversions: number };
+  } | null>(null);
   const fieldId = useId();
   const { dialogRef } = useModalA11y({ onClose });
   const canEditCode =
@@ -70,6 +75,74 @@ export function PageSettingsModal({
     setSlug(page.slug || "");
     setTitle(page.title || "");
   }, [page.id, page.slug, page.title]);
+
+  const abExperiment: AbExperiment = {
+    enabled: false,
+    variant_id: 0,
+    split: 50,
+    goal_url: "",
+    ...(page.abExperiment || {}),
+  };
+
+  const updateAb = (patch: Partial<AbExperiment>) =>
+    onChange({ abExperiment: { ...abExperiment, ...patch } });
+
+  const variantOptions = useMemo(() => {
+    const config = typeof window !== "undefined" ? (window as any).velocita_wp_config : undefined;
+    const saved = Array.isArray(config?.saved_pages) ? config.saved_pages : [];
+    return saved
+      .filter(
+        (item: any) =>
+          String(item?.id) !== String(page.id) &&
+          (item?.type || "page") === "page" &&
+          item?.status === "publish" &&
+          /^\d+$/.test(String(item?.id))
+      )
+      .map((item: any) => ({
+        id: String(item.id),
+        title: String(item.title || `#${item.id}`),
+      }));
+  }, [page.id]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setAbStats(null);
+
+    if (page.type && page.type !== "page") return;
+
+    const config = typeof window !== "undefined" ? (window as any).velocita_wp_config : undefined;
+    if (!config?.ajax_url || !config?.nonce || !/^\d+$/.test(String(page.id))) {
+      return;
+    }
+
+    let cancelled = false;
+    const body = new FormData();
+    body.append("action", "velocita_ab_stats");
+    body.append("nonce", config.nonce);
+    body.append("post_id", String(page.id));
+
+    fetch(config.ajax_url, { method: "POST", body })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.success) {
+          setAbStats(data.data?.stats || null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setAbStats(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, page.id, page.type]);
+
+  const hasAbStats = !!abStats && (
+    abStats.a.impressions > 0 ||
+    abStats.a.conversions > 0 ||
+    abStats.b.impressions > 0 ||
+    abStats.b.conversions > 0
+  );
 
   const openMedia = useWpMedia((url, _alt, id) => {
     onChange({ featuredImageUrl: url, featuredImageId: id || 0 });
@@ -580,6 +653,145 @@ export function PageSettingsModal({
               </label>
             </div>
           </div>
+
+          {(!page.type || page.type === "page") && (
+          <div className="space-y-3 rounded-xl border border-slate-200 p-3">
+            <div>
+              <h3 className="text-[11px] font-bold text-slate-800">{__("Experimento A/B")}</h3>
+              <p className="mt-1 text-[10px] leading-relaxed vbe-text-muted">
+                {__("Opt-in por pagina. La pagina actual es el control A; la variante B debe ser otra pagina publicada. Los editores ven siempre A.")}
+              </p>
+            </div>
+
+            <label htmlFor={`${fieldId}-ab-enabled`} className="flex cursor-pointer items-start space-x-2">
+              <input
+                id={`${fieldId}-ab-enabled`}
+                type="checkbox"
+                checked={abExperiment.enabled}
+                onChange={(e) => updateAb({ enabled: e.target.checked })}
+                aria-describedby={`${fieldId}-ab-help`}
+                className="mt-0.5 rounded accent-indigo-600"
+              />
+              <span>
+                <span className="block text-xs font-semibold text-slate-700">{__("Activar experimento A/B")}</span>
+                <span id={`${fieldId}-ab-help`} className="block text-[10px] vbe-text-muted">
+                  {__("Si lo desactivas no se asignan cookies ni se redirige. Sin experimento la pagina no cambia.")}
+                </span>
+              </span>
+            </label>
+
+            <div className="space-y-1.5">
+              <label htmlFor={`${fieldId}-ab-variant`} className="vbe-label">
+                {__("Pagina variante (B)")}
+              </label>
+              <select
+                id={`${fieldId}-ab-variant`}
+                value={String(abExperiment.variant_id || "")}
+                onChange={(e) => updateAb({ variant_id: parseInt(e.target.value, 10) || 0 })}
+                disabled={!abExperiment.enabled}
+                aria-describedby={`${fieldId}-ab-variant-help`}
+                className="vbe-field"
+              >
+                <option value="">{__("Selecciona una pagina publicada")}</option>
+                {variantOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.title}
+                  </option>
+                ))}
+              </select>
+              <p id={`${fieldId}-ab-variant-help`} className="vbe-help">
+                {__("Solo aparecen paginas publicadas que puedes editar. El servidor rechaza cualquier otra.")}
+              </p>
+              {abExperiment.enabled && !abExperiment.variant_id && (
+                <p className="text-[10px] font-semibold text-amber-600">
+                  {__("Selecciona una variante publicada para activar el reparto.")}
+                </p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label htmlFor={`${fieldId}-ab-split`} className="vbe-label">
+                  {__("Trafico a B (%)")}
+                </label>
+                <input
+                  id={`${fieldId}-ab-split`}
+                  type="number"
+                  min={1}
+                  max={99}
+                  value={abExperiment.split}
+                  onChange={(e) => {
+                    const next = parseInt(e.target.value, 10);
+                    updateAb({ split: Number.isFinite(next) ? Math.min(99, Math.max(1, next)) : 50 });
+                  }}
+                  disabled={!abExperiment.enabled}
+                  aria-describedby={`${fieldId}-ab-split-help`}
+                  className="vbe-field"
+                />
+                <p id={`${fieldId}-ab-split-help`} className="vbe-help">
+                  {__("Porcentaje de visitas nuevas que ven B. El resto ve A.")}
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor={`${fieldId}-ab-goal`} className="vbe-label">
+                  {__("URL objetivo")}
+                </label>
+                <input
+                  id={`${fieldId}-ab-goal`}
+                  type="url"
+                  value={abExperiment.goal_url}
+                  onChange={(e) => updateAb({ goal_url: e.target.value })}
+                  disabled={!abExperiment.enabled}
+                  maxLength={2048}
+                  spellCheck={false}
+                  placeholder={page.permalink || "https://ejemplo.com/gracias"}
+                  aria-describedby={`${fieldId}-ab-goal-help`}
+                  className="vbe-field font-mono"
+                />
+                <p id={`${fieldId}-ab-goal-help`} className="vbe-help">
+                  {__("Ruta como /gracias o URL del mismo dominio. Al visitarla se cuenta una conversion por cookie.")}
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-slate-200 bg-white p-2" role="group" aria-label={__("Metricas del experimento")}>
+              <table className="w-full text-[11px]">
+                <caption className="pb-1 text-start text-[10px] font-bold uppercase tracking-wider vbe-text-muted">
+                  {__("Metricas")}
+                </caption>
+                <thead>
+                  <tr className="text-[10px] uppercase tracking-wider vbe-text-muted">
+                    <th scope="col" className="py-1 text-start font-semibold">{__("Version")}</th>
+                    <th scope="col" className="py-1 text-end font-semibold">{__("Impresiones")}</th>
+                    <th scope="col" className="py-1 text-end font-semibold">{__("Conversiones")}</th>
+                  </tr>
+                </thead>
+                <tbody className="text-slate-700">
+                  <tr>
+                    <th scope="row" className="py-1 text-start font-semibold">{__("A (control)")}</th>
+                    <td className="py-1 text-end tabular-nums">{abStats ? abStats.a.impressions : "—"}</td>
+                    <td className="py-1 text-end tabular-nums">{abStats ? abStats.a.conversions : "—"}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="py-1 text-start font-semibold">{__("B (variante)")}</th>
+                    <td className="py-1 text-end tabular-nums">{abStats ? abStats.b.impressions : "—"}</td>
+                    <td className="py-1 text-end tabular-nums">{abStats ? abStats.b.conversions : "—"}</td>
+                  </tr>
+                </tbody>
+              </table>
+              {!hasAbStats && (
+                <p className="mt-2 text-[10px] vbe-text-muted">
+                  {__("Sin datos todavía. Las metricas aparecen con las primeras visitas.")}
+                </p>
+              )}
+            </div>
+
+            <p className="vbe-help">
+              {__("Usa cookies vb_ab_* de 30 dias (SameSite=Lax). Si el consentimiento de cookies esta activo y no se acepto analitica, se sirve A sin asignar cookie.")}
+            </p>
+          </div>
+          )}
         </div>
 
         <div className="vbe-modal-footer">

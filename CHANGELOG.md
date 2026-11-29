@@ -3,6 +3,25 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.5.0] — 2026-11-29
+
+### A/B testing (P2-08)
+
+- Experimento opt-in por página: activar, página variante, split 1-99 % y URL
+  objetivo. Desactivado por defecto: sin experimento no hay cookies,
+  redirecciones ni escrituras.
+- Asignación por cookie `vb_ab_*` a 30 días con `SameSite=Lax`, `HttpOnly` y
+  `Secure` en SSL; editores ven siempre A y el filtro
+  `velocita_ab_force_bucket` permite QA.
+- La variante se sirve con 302, `noindex` y canonical hacia el control; nunca
+  vuelve a ejecutar experimentos.
+- Métricas en `{prefix}velocita_ab_stats` con incrementos atómicos; conversión
+  única por cookie y URL objetivo.
+- Respeto del consentimiento `analytics` cuando el banner está activo.
+- UI en Ajustes de página + AJAX `velocita_ab_stats` con nonce y capability.
+- Tests unitarios y `tests/wp/ab-testing.php` (tabla, guardado, redirect,
+  noindex/canonical, cookie, contadores y consentimiento).
+
 ## [1.4.0] — 2026-11-29
 
 ### Catálogo P1-19

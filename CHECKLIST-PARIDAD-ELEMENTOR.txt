@@ -698,7 +698,11 @@ Ventaja actual a conservar:
     Técnico:
     - Page Settings + hooks de plugins SEO.
 
-[ ] P2-08 A/B TESTING (OPCIONAL)
+[x] P2-08 A/B TESTING (OPCIONAL)
+    Estado: experimento opt-in por página con variante, split, cookie de 30
+    días, consentimiento analytics, noindex/canonical y métricas atómicas en
+    tabla propia. Límites: una variante, sin segmentación ni significancia;
+    requiere PHP por visita.
     Alcance:
     - Variantes de página/sección.
     - Métricas básicas.

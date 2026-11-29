@@ -40,6 +40,7 @@ function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
 function esc_url( $s ) { return (string) $s; }
+function esc_url_raw( $s ) { return (string) $s; }
 function get_home_url() { return 'https://example.com'; }
 function home_url( $p = '' ) { return 'https://example.com' . $p; }
 function wp_allowed_protocols() { return array( 'http', 'https', 'ftp', 'ftps', 'mailto', 'news', 'irc', 'gopher', 'nntp', 'feed', 'telnet', 'mms', 'rtsp', 'sms', 'svn', 'tel', 'fax', 'xmpp', 'webcal', 'urn' ); }

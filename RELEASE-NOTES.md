@@ -1,6 +1,19 @@
-# Velocita Builder 1.4.0
+# Velocita Builder 1.5.0
 
 Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 1.5.0 — A/B testing
+
+- **Experimento opt-in por página** (A/B) con página variante, split 1-99 % y
+  URL objetivo. Sin experimento no cambia nada.
+- Asignación por cookie de 30 días, editores ven A, filtro de QA y respeto del
+  consentimiento `analytics`.
+- Variante con 302, `noindex` y canonical al control, sin bucles.
+- Métricas atómicas de impresiones/conversiones en tabla propia y panel en
+  Ajustes de página.
+- Tests unitarios y de integración con WP-CLI.
+- Verificación real: **33/33** tests de A/B, flujo HTTP 302 → cookie → variante
+  `noindex` → conversión, y E2E **6/6** con axe 0 violaciones graves.
 
 ## Novedades 1.4.0 — Catálogo
 
@@ -159,7 +172,9 @@ lógica, datos ni render del sitio: el Canvas y el frontend siguen intactos.
 - **Rendimiento**: el payload inicial ya no incluye elementos; el resumen aún
   lista todos los posts editables (sin contenido pesado). Con miles de páginas
   conviene paginar el propio listado en una fase posterior.
-- **A/B testing (P2-08)**: no incluido.
+- **A/B testing**: una sola variante por página, sin segmentación ni
+  significancia estadística; requiere PHP en cada visita (las cachés de página
+  completa lo desactivan).
 
 ## Rollback
 

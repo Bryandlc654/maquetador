@@ -279,6 +279,17 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
 - Diferido a 1.5: A/B testing (P2-08), Lottie/Hotspot/Video Playlist,
   `ExportModal` y reparentado por teclado.
 
+## Release 1.5.0 — A/B testing (2026-11-29)
+
+- Experimento opt-in por página con variante, split 1-99 % y URL objetivo;
+  desactivado por defecto.
+- Cookie 30 días, consentimiento analytics, editores en A y filtro de QA.
+- Variante 302 + noindex + canonical al control; sin bucles.
+- Tabla `velocita_ab_stats` con incrementos atómicos y panel en Ajustes.
+- Tests unitarios + `tests/wp/ab-testing.php`.
+- Backlog opcional restante: Lottie/Hotspot/Video Playlist, `ExportModal`,
+  reparentado por teclado y pruebas con lector de pantalla/zoom real.
+
 ## Roadmap 1.2 → 1.5 (backlog restante)
 
 | Fase | Alcance | Gate |
@@ -286,7 +297,7 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
 | **1.2.0 · Accesibilidad, RTL y SEO** | P2-03 (WCAG 2.2 AA + correcciones), P2-05 (multisite + RTL), cierre de P2-06, P2-07 (AIOSEO/SEOPress/TSF) y arnés E2E/a11y. | Auditoría con FAIL corregidos o aceptados; tests y build verdes; QA claro/oscuro. |
 | **1.3.0 · Rendimiento** | Summary de páginas, detalle bajo demanda, contador cacheado y overlay de carga. | Payload acotado y editor funcional con muchas páginas. |
 | **1.4.0 · Catálogo P1-19** | Testimonial Carousel, Progress Tracker, Sitemap y Site Title; editores de listas. | 90 widgets en paridad editor/PHP y tests de render. |
-| **1.5.0 · A/B testing (P2-08)** | Variantes de página/sección y métrica básica. | Decisión de producto + módulo de experimentos con nonce/capability. |
+| **1.5.0 · A/B testing (P2-08)** | Experimento opt-in por página, variante, split, cookie, noindex y métricas atómicas. | Módulo default-off con tests y documento de límites. |
 
 Cada fase se cierra con `npm test`, build, QA real, notas y tag propio. Las
 decisiones de producto (P2-08, retención de PII) siguen requiriendo firma del PO
@@ -331,7 +342,7 @@ con su evidencia adjunta.
 
 ## Supuestos de trabajo
 
-- Versión canónica provisional: **1.4.0**; licencia **GPLv2 or later**
+- Versión canónica provisional: **1.5.0**; licencia **GPLv2 or later**
   (coherente en `package.json` y cabecera del plugin).
 - El WordPress de pruebas es el sitio actual, con backup previo verificado.
 - El presupuesto de bundle se mide; no se exige reducirlo en la Etapa 1.

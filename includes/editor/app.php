@@ -353,6 +353,8 @@ function velocita_builder_get_page_data( $p ) {
 		'seoCanonical' => (string) get_post_meta( $p->ID, '_velocita_seo_canonical', true ),
 		'seoImageUrl' => (string) get_post_meta( $p->ID, '_velocita_seo_image', true ),
 		'seoNoindex' => '1' === get_post_meta( $p->ID, '_velocita_seo_noindex', true ),
+		// P2-08: experimento A/B opt-in (siempre normalizado para el editor).
+		'abExperiment' => velocita_ab_get_experiment( $p->ID ),
 	);
 
 	if ( 'velocita_layout' === $p->post_type ) {

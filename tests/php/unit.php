@@ -5,6 +5,7 @@
  */
 require __DIR__ . '/bootstrap.php';
 require VB_ROOT . '/includes/features/seo.php';
+require VB_ROOT . '/includes/features/ab-testing.php';
 
 /* ---------- JSON guardado ---------- */
 vb_test( 'decode: JSON corrupto devuelve [] (antes: recursion infinita)', function () {
@@ -565,6 +566,64 @@ vb_test( 'p119: estrellas 1-5 con recorte', function () {
 	vb_eq( '★☆☆☆☆', velocita_builder_p119_rating_stars( 1 ) );
 	vb_eq( '★★★★★', velocita_builder_p119_rating_stars( 99 ) );
 	vb_eq( '★☆☆☆☆', velocita_builder_p119_rating_stars( 0 ) );
+} );
+
+/* ---------- 1.5: A/B testing ---------- */
+vb_test( 'ab: normaliza enabled/variant/split/goal', function () {
+	$exp = velocita_ab_normalize_experiment( array(
+		'enabled'    => '1',
+		'variant_id' => '42',
+		'split'      => 150,
+		'goal_url'   => '/gracias',
+	) );
+	vb_eq( true, $exp['enabled'] );
+	vb_eq( 42, $exp['variant_id'] );
+	vb_eq( 99, $exp['split'] );
+	vb_eq( 'https://example.com/gracias', $exp['goal_url'] );
+} );
+vb_test( 'ab: split fuera de rango y JSON corrupto', function () {
+	vb_eq( 1, velocita_ab_normalize_experiment( array( 'split' => 0 ) )['split'] );
+	vb_eq( 99, velocita_ab_normalize_experiment( array( 'split' => 200 ) )['split'] );
+	vb_eq( 50, velocita_ab_normalize_experiment( array() )['split'] );
+	$default = velocita_ab_normalize_experiment( '{"enabled":' );
+	vb_eq( false, $default['enabled'] );
+	vb_eq( 0, $default['variant_id'] );
+	vb_eq( 50, $default['split'] );
+	vb_eq( '', $default['goal_url'] );
+} );
+vb_test( 'ab: bucket deterministico por roll', function () {
+	vb_eq( 'b', velocita_ab_bucket_from_roll( 1, 50 ) );
+	vb_eq( 'b', velocita_ab_bucket_from_roll( 50, 50 ) );
+	vb_eq( 'a', velocita_ab_bucket_from_roll( 51, 50 ) );
+	vb_eq( 'a', velocita_ab_bucket_from_roll( 100, 99 ) );
+	vb_eq( 'b', velocita_ab_bucket_from_roll( 1, 0 ) );
+	vb_eq( 'a', velocita_ab_bucket_from_roll( 100, 150 ) );
+} );
+vb_test( 'ab: filtro fuerza bucket', function () {
+	$GLOBALS['vb_ab_forced'] = 'b';
+	add_filter( 'velocita_ab_force_bucket', function ( $value ) {
+		return $GLOBALS['vb_ab_forced'];
+	} );
+	vb_eq( 'b', velocita_ab_force_bucket( 7, array( 'split' => 1 ) ) );
+	$GLOBALS['vb_ab_forced'] = 'invalido';
+	vb_eq( '', velocita_ab_force_bucket( 7, array( 'split' => 1 ) ) );
+	$GLOBALS['vb_ab_forced'] = '';
+} );
+vb_test( 'ab: goal coincide por ruta y host', function () {
+	vb_eq( true, velocita_ab_urls_match( 'https://example.com/gracias/', 'https://example.com/gracias' ) );
+	vb_eq( true, velocita_ab_urls_match( 'https://www.example.com/gracias', 'https://example.com/gracias/' ) );
+	vb_eq( true, velocita_ab_urls_match( 'https://example.com/gracias', 'https://example.com/gracias?utm=1' ) );
+	vb_eq( true, velocita_ab_urls_match( 'https://example.com/gracias?x=1', 'https://example.com/gracias?x=1' ) );
+	vb_eq( false, velocita_ab_urls_match( 'https://example.com/gracias?x=1', 'https://example.com/gracias?x=2' ) );
+	vb_eq( false, velocita_ab_urls_match( 'https://example.com/gracias', 'https://example.com/otra' ) );
+	vb_eq( false, velocita_ab_urls_match( 'https://otro.com/gracias', 'https://example.com/gracias' ) );
+} );
+vb_test( 'ab: goal rechaza esquemas y hosts externos', function () {
+	vb_eq( '', velocita_ab_sanitize_goal_url( 'javascript:alert(1)' ) );
+	vb_eq( '', velocita_ab_sanitize_goal_url( 'https://otro.com/x' ) );
+	vb_eq( '', velocita_ab_sanitize_goal_url( '//otro.com/x' ) );
+	vb_eq( 'https://example.com/gracias', velocita_ab_sanitize_goal_url( '/gracias' ) );
+	vb_eq( 'https://example.com/x?y=1', velocita_ab_sanitize_goal_url( 'https://example.com/x?y=1' ) );
 } );
 
 /* ---------- Resultado ---------- */

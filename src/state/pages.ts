@@ -1,4 +1,4 @@
-import type { PageElement } from "../types";
+import type { PageElement, AbExperiment } from "../types";
 
 /**
  * Modelo unico de pagina compartido por el store de Zustand y la fachada de
@@ -31,6 +31,8 @@ export interface Page {
   seoCanonical?: string;
   seoImageUrl?: string;
   seoNoindex?: boolean;
+  /** P2-08: experimento A/B opt-in; undefined en summaries no cargados. */
+  abExperiment?: AbExperiment;
   /** P2-05/1.3: summary ligero; el detalle se carga al activar la pagina. */
   elementCount?: number;
   modified?: string;

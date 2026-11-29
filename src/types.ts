@@ -473,6 +473,14 @@ export interface ProgressStep {
   description?: string;
 }
 
+/** P2-08: experimento A/B por pagina (meta `_velocita_ab_experiment`). */
+export interface AbExperiment {
+  enabled: boolean;
+  variant_id: number;
+  split: number;
+  goal_url: string;
+}
+
 export interface PageElement {
   id: string;
   type: ElementType;

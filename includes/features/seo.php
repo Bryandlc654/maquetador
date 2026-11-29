@@ -166,12 +166,29 @@ function velocita_builder_seo_get_meta( $post_id = 0 ) {
 	}
 
 	$keys = velocita_builder_seo_meta_keys();
+	$canonical = velocita_builder_sanitize_seo_canonical( get_post_meta( $post_id, $keys['canonical'], true ) );
+	$noindex   = '1' === (string) get_post_meta( $post_id, $keys['noindex'], true );
+
+	// P2-08: la variante de un experimento A/B nunca se indexa y apunta al
+	// control como canonical (salvo que tenga un canonical propio). Asi los
+	// filtros de Yoast/Rank Math/AIOSEO/SEOPress/TSF y la salida propia
+	// comparten el mismo valor sin duplicar etiquetas.
+	if ( function_exists( 'velocita_ab_variant_control_id' ) ) {
+		$ab_control = (int) velocita_ab_variant_control_id( $post_id );
+		if ( $ab_control > 0 ) {
+			$noindex = true;
+			if ( '' === $canonical ) {
+				$canonical = (string) get_permalink( $ab_control );
+			}
+		}
+	}
+
 	return array(
 		'title'       => velocita_builder_sanitize_seo_title( get_post_meta( $post_id, $keys['title'], true ) ),
 		'description' => velocita_builder_sanitize_seo_description( get_post_meta( $post_id, $keys['description'], true ) ),
-		'canonical'   => velocita_builder_sanitize_seo_canonical( get_post_meta( $post_id, $keys['canonical'], true ) ),
+		'canonical'   => $canonical,
 		'image'       => velocita_builder_sanitize_seo_image( get_post_meta( $post_id, $keys['image'], true ) ),
-		'noindex'     => '1' === (string) get_post_meta( $post_id, $keys['noindex'], true ),
+		'noindex'     => $noindex,
 	);
 }
 

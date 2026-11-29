@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo, useCallback, useRef, useEffect, type ReactNode } from "react";
-import { PageElement, ElementType, WPAdminWidget, CURRENT_SCHEMA_VERSION } from "../types";
+import { PageElement, ElementType, WPAdminWidget, CURRENT_SCHEMA_VERSION, AbExperiment } from "../types";
 import { type Page, type PagesState, type PagesAction } from "../state/pages";
 import { type EditorState, type EditorAction, updateElementRecursive, deleteElementRecursive } from "../state/editor";
 import { useLocalStorage } from "../hooks/useLocalStorage";
@@ -69,6 +69,7 @@ interface WPPageData {
   seoCanonical?: string;
   seoImageUrl?: string;
   seoNoindex?: boolean;
+  abExperiment?: AbExperiment;
 }
 
 function buildWpPage(p: WPPageData): Page {
@@ -109,6 +110,7 @@ function buildWpPage(p: WPPageData): Page {
     seoCanonical: p.seoCanonical || "",
     seoImageUrl: p.seoImageUrl || "",
     seoNoindex: !!p.seoNoindex,
+    abExperiment: p.abExperiment,
   };
 }
 

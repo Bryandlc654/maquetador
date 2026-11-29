@@ -254,6 +254,16 @@ function velocita_builder_ajax_save_page() {
 		}
 	}
 
+	// P2-08: experimento A/B. Solo se toca si el cliente envia el campo; un
+	// cliente antiguo (o una carga summary) conserva lo ya configurado.
+	if ( isset( $_POST['ab_experiment'] ) ) {
+		$ab_raw = json_decode( wp_unslash( $_POST['ab_experiment'] ), true );
+		// JSON invalido no borra un experimento existente.
+		if ( is_array( $ab_raw ) ) {
+			velocita_ab_save_experiment( $post_id, $ab_raw );
+		}
+	}
+
 	$encoded_json = wp_json_encode( $decoded_elements );
 	update_post_meta( $post_id, '_velocita_elements_json', wp_slash( $encoded_json ) );
 

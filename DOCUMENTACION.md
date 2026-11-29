@@ -31,6 +31,7 @@
 20. [Referencia de Hooks](#20-referencia-de-hooks)
 21. [Despliegue y Operaciones](#21-despliegue-y-operaciones)
 22. [Resolucion de Problemas](#22-resolucion-de-problemas)
+23. [A/B Testing](#23-ab-testing-p2-08)
 
 ---
 
@@ -55,7 +56,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 | CSS por pagina | Cacheado en `/uploads/velocita/css/` |
 | Tiempo de renderizado PHP | O(n) donde n = numero de elementos |
 | Historial de cambios | 50 niveles (undo/redo) |
-| Tests | 25 PHP unit + smoke WP (28) + widgets (450 renders) |
+| Tests | 58 PHP unit + smoke WP (28) + widgets (450 renders) |
 | CI | GitHub Actions: tests + build + ZIP |
 
 ### Principios de Diseno
@@ -1654,6 +1655,52 @@ php -l velocita-builder.php
 3. Verifica que el widget este en `WidgetsPanel` (Sidebar.tsx)
 4. Verifica que `renderContent` tenga el caso en Canvas.tsx
 5. Re-compila: `npm run build:wp`
+
+---
+
+## 23. A/B Testing (P2-08)
+
+Modulo opt-in por pagina. **Por defecto esta desactivado**: si una pagina no tiene un experimento valido no se asigna cookie, no se redirige y no se escribe en la base de datos.
+
+### 23.1 Configuracion
+
+En `Ajustes de pagina` → `Experimento A/B`:
+
+- Activar experimento.
+- Seleccionar la pagina variante (B): otra pagina publicada y editable; nunca la misma.
+- Trafico a B (1-99 %); el resto ve A.
+- URL objetivo: ruta (`/gracias`) o URL del mismo dominio.
+
+Se guarda en el meta `_velocita_ab_experiment` de la pagina control (A) con el guardado normal:
+
+```json
+{ "enabled": true, "variant_id": 123, "split": 50, "goal_url": "https://ejemplo.com/gracias" }
+```
+
+El servidor normaliza el split a 1-99, descarta URLs de otros dominios o esquemas peligrosos y desactiva el experimento si la variante no es una pagina publicada editable.
+
+### 23.2 Flujo de asignacion
+
+- Solo peticiones GET de frontend; se excluyen admin, AJAX, REST, cron, preview, feed, 404 y WP-CLI.
+- Los usuarios con `edit_posts` ven siempre A y no reciben cookie.
+- Cookie `vb_ab_{control_id}` = `a|b`, 30 dias, `path=/`, `SameSite=Lax`, `HttpOnly` y `Secure` con SSL.
+- Sin cookie se reparte segun `split`; se guarda y se cuenta una impresion. Con bucket B se hace `wp_safe_redirect` 302 a la variante (sin query adicional que pueda provocar bucles).
+- La variante no vuelve a ejecutar experimentos; recibe `noindex` via `wp_robots` y canonical hacia el control (salvo que tenga un canonical propio configurado).
+- Conversion: al visitar `goal_url` con cookie se incrementa una vez por cookie (`vb_ab_conv_{control_id}`).
+- El filtro `velocita_ab_force_bucket` permite forzar `a` o `b` en QA/tests.
+
+### 23.3 Metricas
+
+Tabla `{prefix}velocita_ab_stats` (`experiment_id`, `bucket`, `impressions`, `conversions`, indice unico `experiment_id+bucket`). Los incrementos usan `INSERT ... ON DUPLICATE KEY UPDATE`; no se escribe ninguna option por visita. Helpers: `velocita_ab_get_stats($id)` y `velocita_ab_reset_stats($id)`. La seccion del editor muestra A/B por AJAX (`velocita_ab_stats`, nonce + `edit_post`).
+
+Prueba de integracion: `wp eval-file tests/wp/ab-testing.php --user=<id-admin>`.
+
+### 23.4 Privacidad y limites
+
+- Si el banner de consentimiento esta activo y la categoria `analytics` no fue aceptada, se sirve A, no se asigna cookie y no se cuenta impresion.
+- No hay significancia estadistica, segmentacion, pruebas multi-variante ni experimentos en entradas: solo paginas y dos variantes.
+- No gestiona caches externas: si una cache sirve HTML sin pasar por PHP, el reparto y las metricas no se ejecutan. Configura `Vary: Cookie` o excluye la pagina de la cache.
+- Los editores y las peticiones de QA no contaminan las metricas.
 
 ---
 

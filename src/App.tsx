@@ -197,6 +197,11 @@ function AppInner() {
     formData.append("seo_canonical", activePage.seoCanonical || "");
     formData.append("seo_image_url", activePage.seoImageUrl || "");
     formData.append("seo_noindex", activePage.seoNoindex ? "1" : "0");
+    // P2-08: solo las paginas con detalle cargado envian el experimento; un
+    // summary sin abExperiment no toca el meta existente.
+    if (activePage.abExperiment !== undefined) {
+      formData.append("ab_experiment", JSON.stringify(activePage.abExperiment));
+    }
     if (activePage.type === "velocita_popup") {
       formData.append("popup_triggers", JSON.stringify(activePage.popup_triggers || {}));
       formData.append("popup_enabled", activePage.popup_enabled === false ? "0" : "1");
