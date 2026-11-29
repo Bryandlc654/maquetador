@@ -461,7 +461,6 @@ function AppInner() {
 
   const handleDuplicateElement = useCallback((id: string) => {
     try { localStorage.setItem("velocita-backup", JSON.stringify(useCanvasStore.getState().elements)); } catch {}
-    pushHistory();
     const el = findElement(useCanvasStore.getState().elements, id);
     if (!el) return;
     const clone = cloneWithNewIds(el);
@@ -472,9 +471,13 @@ function AppInner() {
         const children = [...(parent.children || [])];
         const idx = children.findIndex((c) => c.id === el.id);
         children.splice(idx + 1, 0, clone);
+        // `handleUpdateElement` ya registra un unico UpdateElementCommand.
+        // El pushHistory previo anadia un segundo paso y hacia falta pulsar
+        // undo dos veces (la segunda no cambiaba nada) tras duplicar un hijo.
         handleUpdateElement(parentId, { children });
       }
     } else {
+      pushHistory();
       setElementsForActivePage((prev) => {
         const copy = [...prev];
         const idx = copy.findIndex((c) => c.id === el.id);

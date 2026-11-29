@@ -27,6 +27,16 @@ export const username = (process.env.VB_E2E_USER || "").trim();
 export const password = process.env.VB_E2E_PASS || "";
 export const hasCredentials = username !== "" && password !== "";
 
+/** Estado de sesión generado por `support/global-setup.ts` cuando hay credenciales. */
+export const generatedStorageStatePath = resolve("tests/e2e/.auth/state.json");
+
+/** Storage state que debe usar Playwright (explícito o generado en el setup). */
+export const effectiveStorageStatePath = storageStateExists
+  ? storageStatePath
+  : hasCredentials
+    ? generatedStorageStatePath
+    : "";
+
 /** Motivo por el que el arnés no puede ejecutarse; cadena vacía si está listo. */
 export function skipReason(): string {
   if (!baseURL) {

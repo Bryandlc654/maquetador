@@ -3,6 +3,25 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.6.2] — 2026-11-29
+
+### QA de interacción de widgets
+
+- **Duplicar un hijo** generaba dos pasos de historial: el clon se deshacía con
+  dos Ctrl+Z (el segundo no cambiaba nada). Ahora solo los elementos raíz
+  registran snapshot extra; un hijo se revierte con un único undo.
+- **Auto-scroll al arrastrar** no funcionaba en páginas altas: se hacía scroll
+  sobre `#canvas-inner` (overflow visible) y se medían los bordes del contenido
+  completo. Ahora usa el scrollport padre.
+- Nuevo `tests/e2e/widgets.spec.ts` con 13 casos: click, drag anidado, drag
+  entre contenedores, duplicar, borrar/undo/redo, insertar/undo/redo, Price
+  List, Hotspot, SoundCloud, Testimonial Carousel y Progress Tracker.
+- `global-setup` de Playwright: un solo login por ejecución mediante storage
+  state generado.
+- Toolbar del primer nodo reposicionada dentro del nodo (`--vb-node-toolbar-top`)
+  para que no se recorte en el borde superior; test E2E incluido.
+- Total E2E: **20 casos** en verde.
+
 ## [1.6.1] — 2026-11-29
 
 ### Correcciones

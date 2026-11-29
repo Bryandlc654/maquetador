@@ -73,8 +73,37 @@ versionan.
 
 | Spec | Comprobaciones |
 |---|---|
-| `editor.spec.ts` | Shell, cabecera, barra lateral, paleta, canvas, command palette (Ctrl/Cmd+K + Escape), Design kit (Global → abrir/cerrar con Escape) y panel Estructura. Falla si hay errores de consola o `pageerror`. **No guarda ni publica contenido.** |
+| `editor.spec.ts` | Shell, cabecera, barra lateral, paleta, canvas, command palette (desde Buscar + Escape), Design kit (Global → abrir/cerrar) y panel Estructura. Falla si hay errores de consola o `pageerror`. **No guarda ni publica contenido.** |
+| `widgets.spec.ts` | Interacciones: click de tile (Section, Container, Heading, Price List), drag de Heading a Section, drag entre contenedores, duplicar Section con hijos, borrar + undo/redo, insertar + undo/redo y paneles nuevos (Price List, Hotspot, SoundCloud, Testimonial Carousel, Progress Tracker). Crea **páginas locales** desde Page Manager. |
 | `a11y.spec.ts` | axe con etiquetas WCAG 2.0/2.1/2.2 A y AA sobre el dashboard (`#velocita-dashboard`) y el chrome del editor (`#app-root` sin `#canvas-inner`, que es contenido del usuario). Imprime el resumen y falla solo con impacto `serious` o `critical`. |
+
+## Páginas de prueba
+
+`widgets.spec.ts` no pulsa Publicar/Actualizar. Crea una página nueva desde
+Page Manager: `handleCreatePage` la añade solo al estado del editor
+(`page-<id>` local), así que no existe en WordPress y desaparece al cerrar el
+contexto del navegador. No se editan ni borran páginas reales.
+
+## Casos manuales (no automatizables con DragEvent sintético)
+
+- Arrastre real con ratón: imagen de arrastre, auto-scroll cerca de los bordes y
+  soltar en una posición concreta (el test usa `clientX/clientY = 0`).
+- Arrastre táctil en tablet/móvil (HTML5 DnD no aplica igual).
+- Orden exacto al soltar entre hijos (antes/después) y reordenar dentro del
+  mismo contenedor.
+- Barra flotante del nodo cuando el elemento está en el borde superior del
+  canvas: el scroll interno la recorta; usar el inspector como alternativa.
+- Render real de SoundCloud en frontend (el editor solo muestra el placeholder
+  del iframe) y tooltips de Hotspot.
+- Guardar/publicar, recargar y comprobar persistencia (fuera del alcance de
+  estos tests por seguridad del sitio).
+- Lector de pantalla anunciando el resultado de un drag y del undo/redo.
+- Estrés: dobles clicks rápidos, drag-and-drop repetido y duplicar varios
+  elementos con multiselección.
+
+El caso “duplicar un hijo se deshace en un solo paso” está marcado `fixme`
+hasta desplegar el build con el fix de historial (el staging actual sirve un
+build anterior); se valida en local con el src corregido.
 
 ## Notas
 

@@ -1,8 +1,20 @@
-# Velocita Builder 1.6.1
+# Velocita Builder 1.6.2
 
 Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
 
-## Corrección 1.6.1
+## Correcciones 1.6.2
+
+- **Duplicar un hijo** requería dos Ctrl+Z; ahora un solo undo revierte el clon
+  (solo los elementos raíz añaden snapshot extra).
+- **Auto-scroll al arrastrar** usa el scrollport real del canvas y funciona en
+  páginas altas.
+- **QA E2E de widgets**: 13 casos nuevos (click, drag anidado, drag entre
+  contenedores, duplicar, borrar/undo/redo, insertar/undo/redo y los paneles de
+  Price List, Hotspot, SoundCloud, Testimonial Carousel y Progress Tracker).
+- Login único por ejecución con storage state generado.
+- Toolbar del primer nodo reposicionada para no recortarse; **20/20** E2E.
+
+## Novedades 1.6.1 — Fix de drop duplicado
 
 - **Arrastrar al lienzo vacío duplicaba**: un solo drop insertaba Section/
   Container/widget tres veces porque el evento burbujeaba por tres ancestros

@@ -141,14 +141,18 @@ function Canvas({
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
-    // Auto-scroll when dragging near edges
+    // Auto-scroll when dragging near edges. `#canvas-inner` es el marco de la
+    // pagina (overflow visible); el scroll real vive en su contenedor padre.
+    // Los bordes se miden sobre el scrollport, no sobre el contenido completo:
+    // si no, en paginas altas el auto-scroll solo se activaba al final del todo.
     const canvas = document.getElementById("canvas-inner");
-    if (canvas) {
-      const rect = canvas.getBoundingClientRect();
+    const scroller = canvas?.parentElement;
+    if (scroller) {
+      const rect = scroller.getBoundingClientRect();
       const scrollSpeed = 10;
       const edgeSize = 50;
-      if (e.clientY < rect.top + edgeSize) canvas.scrollBy(0, -scrollSpeed);
-      else if (e.clientY > rect.bottom - edgeSize) canvas.scrollBy(0, scrollSpeed);
+      if (e.clientY < rect.top + edgeSize) scroller.scrollBy(0, -scrollSpeed);
+      else if (e.clientY > rect.bottom - edgeSize) scroller.scrollBy(0, scrollSpeed);
     }
   }, []);
 

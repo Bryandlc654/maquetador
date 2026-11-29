@@ -116,3 +116,7 @@ body {
 /* P1-19: Sitemap y Site Title */
 .vb-sitemap__list { list-style: none; }
 .vb-site-title a { color: inherit; text-decoration: none; }
+
+/* La toolbar flotante del primer nodo se recortaba en el borde superior del
+   scrollport. Se desplaza dentro del nodo solo en ese caso. */
+#velocita-canvas-content > .velocita-canvas-node:first-child { --vb-node-toolbar-top: 4px; }

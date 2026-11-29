@@ -305,6 +305,13 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
 - Regresión E2E: una Sección soltada en página vacía produce 1 nodo.
 - `data-vb-dropzone` para pruebas estables.
 
+## Release 1.6.2 — QA de widgets (2026-11-29)
+
+- Fix: duplicar un hijo requería dos undo; ahora solo los raíz añaden snapshot.
+- Fix: auto-scroll del canvas usa el scrollport padre y funciona en páginas altas.
+- 13 casos E2E nuevos de interacción y paneles; login único con storage state.
+- Toolbar del primer nodo reposicionada y test E2E; 20/20 en verde.
+
 ## Roadmap 1.2 → 1.5 (backlog restante)
 
 | Fase | Alcance | Gate |
@@ -357,7 +364,7 @@ con su evidencia adjunta.
 
 ## Supuestos de trabajo
 
-- Versión canónica provisional: **1.6.1**; licencia **GPLv2 or later**
+- Versión canónica provisional: **1.6.2**; licencia **GPLv2 or later**
   (coherente en `package.json` y cabecera del plugin).
 - El WordPress de pruebas es el sitio actual, con backup previo verificado.
 - El presupuesto de bundle se mide; no se exige reducirlo en la Etapa 1.

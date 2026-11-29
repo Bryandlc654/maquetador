@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { baseURL, storageStateExists, storageStatePath } from "./support/env";
+import { baseURL, effectiveStorageStatePath } from "./support/env";
 
 /**
  * Arnés E2E de Velocita Builder.
@@ -13,6 +13,7 @@ export default defineConfig({
   testDir: ".",
   testMatch: "**/*.spec.ts",
   outputDir: "test-results",
+  globalSetup: "./support/global-setup.ts",
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
@@ -22,7 +23,7 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: baseURL || undefined,
-    storageState: storageStateExists ? storageStatePath : undefined,
+    storageState: effectiveStorageStatePath || undefined,
     locale: "es-ES",
     timezoneId: "Europe/Madrid",
     trace: "retain-on-failure",
