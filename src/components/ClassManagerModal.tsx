@@ -129,7 +129,7 @@ export function ClassManagerModal({
               </p>
             </div>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             <span className="vbe-help">
               {!isWP
                 ? "Guardado local"
@@ -172,7 +172,7 @@ export function ClassManagerModal({
 
         <div className="vbe-modal-body is-flush">
         <fieldset disabled={!canEdit} className="flex min-h-0 flex-1">
-          <div className="flex w-72 shrink-0 flex-col border-r border-slate-100">
+          <div className="flex w-72 shrink-0 flex-col border-e border-slate-100">
             <div className="flex items-center space-x-1 border-b border-slate-100 p-3">
               <input
                 value={newName}
@@ -213,7 +213,7 @@ export function ClassManagerModal({
                     <button
                       type="button"
                       onClick={() => setSelectedId(cls.id)}
-                      className="block min-w-0 flex-1 text-left"
+                      className="block min-w-0 flex-1 text-start"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-[11px] font-semibold text-[color:var(--vbe-text)]">
@@ -287,7 +287,7 @@ export function ClassManagerModal({
 
           <div className="min-w-0 flex-1 overflow-y-auto p-4">
             {!selected ? (
-              <div className="flex h-full items-center justify-center text-center text-[11px] text-slate-400">
+              <div className="flex h-full items-center justify-center text-center text-[11px] vbe-text-muted">
                 {__("Selecciona o crea una clase para editarla.")}
               </div>
             ) : (

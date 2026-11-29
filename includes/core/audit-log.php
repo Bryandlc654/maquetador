@@ -137,7 +137,7 @@ function velocita_builder_render_audit_page() {
 	$rows     = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} {$where} ORDER BY id DESC LIMIT %d OFFSET %d", $per_page, ( $paged - 1 ) * $per_page ) );
 	$actions  = $wpdb->get_col( "SELECT DISTINCT action FROM {$table} ORDER BY action" );
 
-	echo '<div class="wrap velocita-admin">';
+	echo '<main class="wrap velocita-admin">';
 	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Auditoría</h1><p class="vb-page-desc">Acciones relevantes del builder (guardados, plantillas, diseño global, restauraciones...). Se conservan ' . intval( velocita_builder_audit_retention_days() ) . ' días.</p></header>';
 	echo '<div class="vb-card"><div class="vb-card-body">';
 	echo '<form method="get" class="vb-filter"><input type="hidden" name="page" value="velocita-audit"><label class="screen-reader-text" for="velocita-audit-action">Filtrar por acción</label><select id="velocita-audit-action" name="audit_action"><option value="">Todas las acciones</option>';
@@ -147,7 +147,7 @@ function velocita_builder_render_audit_page() {
 	echo '</select> <button class="button">Filtrar</button></form>';
 
 	if ( ! $rows ) {
-		echo '<div class="vb-empty"><span class="vb-empty-icon" aria-hidden="true">&#128203;</span><h2>No hay entradas</h2><p>Todavía no se ha registrado actividad del builder para este filtro.</p></div></div></div></div>';
+		echo '<div class="vb-empty"><span class="vb-empty-icon" aria-hidden="true">&#128203;</span><h2>No hay entradas</h2><p>Todavía no se ha registrado actividad del builder para este filtro.</p></div></div></div></main>';
 		return;
 	}
 	echo '<div class="vb-table-wrap"><table class="widefat striped"><caption class="screen-reader-text">Registro de auditoría</caption><thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Acción</th><th scope="col">Contenido</th><th scope="col">Detalle</th><th scope="col">IP</th></tr></thead><tbody>';
@@ -171,5 +171,5 @@ function velocita_builder_render_audit_page() {
 			'total'   => $pages,
 		) ) . '</div></div>';
 	}
-	echo '</div></div></div>';
+	echo '</div></div></main>';
 }

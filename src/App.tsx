@@ -23,6 +23,7 @@ import { customFontsCSS, siteGlobalCSS, themeStyleCSS, themeVariablesCSS, useThe
 import { globalClassesCSS, useClassesStore } from "./store/classesStore";
 import { useVariablesStore, variablesDeclarations } from "./store/variablesStore";
 import { finderRegistry, type FinderCommand } from "./finder/FinderRegistry";
+import { useEditorDirection } from "./hooks/useEditorDirection";
 import { ComponentRegistry } from "./core/registry/ComponentRegistry";
 import { isWidgetVisibleForPalette, useWidgetVisibilityStore } from "./store/widgetVisibilityStore";
 import Header from "./components/Header";
@@ -53,6 +54,7 @@ const DesignKitModal = lazy(() => import("./components/DesignKitModal").then((m)
 initWidgetRegistry();
 
 function AppInner() {
+  const editorDirection = useEditorDirection();
   const [showStructure, setShowStructure] = useState(false);
   const [showGlobalDesign, setShowGlobalDesign] = useState(false);
   const [showClasses, setShowClasses] = useState(false);
@@ -1687,9 +1689,19 @@ function AppInner() {
   };
 
   return (
-    <div className="vbe-shell h-screen flex flex-col bg-slate-50 font-sans text-slate-900 overflow-hidden relative" id="app-root">
+    <div
+      className="vbe-shell h-screen flex flex-col bg-slate-50 font-sans text-slate-900 overflow-hidden relative"
+      id="app-root"
+      dir={editorDirection}
+      data-vbe-dir={editorDirection}
+    >
       {editorState.saveStatus && (
-        <div className="absolute top-14 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2 rounded-lg z-50 shadow-lg">
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="absolute top-14 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2 rounded-lg z-50 shadow-lg"
+        >
           {editorState.saveStatus}
         </div>
       )}
@@ -1855,7 +1867,7 @@ function AppInner() {
         </div>
       )}
 
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className="vbe-workspace flex-1 flex overflow-hidden relative">
         <Sidebar
           onAddElement={handleAddElement}
           activeElement={editorState.activeElement}

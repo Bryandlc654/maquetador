@@ -277,7 +277,7 @@ function velocita_builder_register_woo_widgets() {
 			echo '<span class="velocita-cart-subtotal">' . $subtotal . '</span>';
 		}
 		if ( $show_badge ) {
-			echo '<span class="velocita-cart-badge" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:9999px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800">' . $count . '</span>';
+			echo '<span class="velocita-cart-badge" style="position:absolute;top:-6px;inset-inline-end:-6px;background:#ef4444;color:#fff;border-radius:9999px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800">' . $count . '</span>';
 		}
 		echo '</button>';
 
@@ -505,7 +505,7 @@ function velocita_builder_mini_cart_fragments( $fragments ) {
 	$count    = WC()->cart->get_cart_contents_count();
 	$subtotal = WC()->cart->get_cart_subtotal();
 
-	$fragments['span.velocita-cart-badge']    = '<span class="velocita-cart-badge" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:9999px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800">' . $count . '</span>';
+	$fragments['span.velocita-cart-badge']    = '<span class="velocita-cart-badge" style="position:absolute;top:-6px;inset-inline-end:-6px;background:#ef4444;color:#fff;border-radius:9999px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800">' . $count . '</span>';
 	$fragments['span.velocita-cart-subtotal'] = '<span class="velocita-cart-subtotal">' . $subtotal . '</span>';
 	$fragments['span.velocita-menu-cart-count'] = '<span class="velocita-menu-cart-count">' . intval( $count ) . '</span>';
 	$fragments['span.velocita-menu-cart-subtotal'] = '<span class="velocita-menu-cart-subtotal">' . $subtotal . '</span>';

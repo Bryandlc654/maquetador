@@ -481,6 +481,20 @@ function RenderElement({
       target.tagName === "A"
     ) return;
 
+    // Abrir el menú contextual por teclado (Shift+F10 o tecla Menú).
+    if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+      event.preventDefault();
+      event.stopPropagation();
+      const rect = event.currentTarget.getBoundingClientRect();
+      event.currentTarget.dispatchEvent(new MouseEvent("contextmenu", {
+        bubbles: true,
+        cancelable: true,
+        clientX: Math.round(rect.left + 16),
+        clientY: Math.round(rect.top + 16),
+      }));
+      return;
+    }
+
     if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
       event.preventDefault();
       event.stopPropagation();
@@ -857,12 +871,12 @@ function RenderElement({
 
       {isActive && (
         <div className="absolute -top-7 right-0 flex items-center bg-white border border-slate-200 rounded-lg shadow-md px-1 py-0.5 space-x-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity z-20" style={{ pointerEvents: "auto" }}>
-          <button type="button" onClick={(e) => { e.stopPropagation(); onMoveElement(element.id, "up"); }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer" aria-label={__("Mover elemento arriba")} title={__("Mover elemento arriba")}><ArrowUp aria-hidden="true" className="w-3 h-3" /></button>
-          <button type="button" onClick={(e) => { e.stopPropagation(); onMoveElement(element.id, "down"); }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer" aria-label={__("Mover elemento abajo")} title={__("Mover elemento abajo")}><ArrowDown aria-hidden="true" className="w-3 h-3" /></button>
-          <button type="button" onClick={(e) => { e.stopPropagation(); if (onDuplicateElement) { onDuplicateElement(element.id); } else { const clone = JSON.parse(JSON.stringify(element)); clone.id = `el-${crypto.randomUUID().replace(/-/g, "").substring(0, 12)}`; onUpdateElement(element.id, { children: [...(element.children || []), clone] }); } }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer" aria-label={__("Duplicar elemento")} title={__("Duplicar elemento")}><Copy aria-hidden="true" className="w-3 h-3" /></button>
-          {onCopyStyle && <button type="button" onClick={(e) => { e.stopPropagation(); onCopyStyle(); }} className="p-1 rounded hover:bg-indigo-100 text-indigo-500 cursor-pointer" aria-label={__("Copiar estilos (Ctrl+Shift+C)")} title={__("Copiar estilos (Ctrl+Shift+C)")}><Clipboard aria-hidden="true" className="w-3 h-3" /></button>}
-          {onPasteStyle && hasCopiedStyle && <button type="button" onClick={(e) => { e.stopPropagation(); onPasteStyle(); }} className="p-1 rounded hover:bg-indigo-100 text-indigo-500 cursor-pointer" aria-label={__("Pegar estilos (Ctrl+Shift+V)")} title={__("Pegar estilos (Ctrl+Shift+V)")}><ClipboardCheck aria-hidden="true" className="w-3 h-3" /></button>}
-          <button type="button" onClick={(e) => { e.stopPropagation(); if (!element.isLocked) onDeleteElement(element.id); }} className="p-1 rounded hover:bg-red-100 text-red-500 cursor-pointer" aria-label={__("Eliminar elemento")} title={__("Eliminar elemento")}><Trash2 aria-hidden="true" className="w-3 h-3" /></button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onMoveElement(element.id, "up"); }} className="shrink-0 rounded p-1.5 hover:bg-slate-100 vbe-text-muted cursor-pointer" aria-label={__("Mover elemento arriba")} title={__("Mover elemento arriba")}><ArrowUp aria-hidden="true" className="w-3 h-3" /></button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onMoveElement(element.id, "down"); }} className="shrink-0 rounded p-1.5 hover:bg-slate-100 vbe-text-muted cursor-pointer" aria-label={__("Mover elemento abajo")} title={__("Mover elemento abajo")}><ArrowDown aria-hidden="true" className="w-3 h-3" /></button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); if (onDuplicateElement) { onDuplicateElement(element.id); } else { const clone = JSON.parse(JSON.stringify(element)); clone.id = `el-${crypto.randomUUID().replace(/-/g, "").substring(0, 12)}`; onUpdateElement(element.id, { children: [...(element.children || []), clone] }); } }} className="shrink-0 rounded p-1.5 hover:bg-slate-100 vbe-text-muted cursor-pointer" aria-label={__("Duplicar elemento")} title={__("Duplicar elemento")}><Copy aria-hidden="true" className="w-3 h-3" /></button>
+          {onCopyStyle && <button type="button" onClick={(e) => { e.stopPropagation(); onCopyStyle(); }} className="shrink-0 rounded p-1.5 hover:bg-indigo-100 text-indigo-500 cursor-pointer" aria-label={__("Copiar estilos (Ctrl+Shift+C)")} title={__("Copiar estilos (Ctrl+Shift+C)")}><Clipboard aria-hidden="true" className="w-3 h-3" /></button>}
+          {onPasteStyle && hasCopiedStyle && <button type="button" onClick={(e) => { e.stopPropagation(); onPasteStyle(); }} className="shrink-0 rounded p-1.5 hover:bg-indigo-100 text-indigo-500 cursor-pointer" aria-label={__("Pegar estilos (Ctrl+Shift+V)")} title={__("Pegar estilos (Ctrl+Shift+V)")}><ClipboardCheck aria-hidden="true" className="w-3 h-3" /></button>}
+          <button type="button" onClick={(e) => { e.stopPropagation(); if (!element.isLocked) onDeleteElement(element.id); }} className="shrink-0 rounded p-1.5 hover:bg-red-100 text-red-500 cursor-pointer" aria-label={__("Eliminar elemento")} title={__("Eliminar elemento")}><Trash2 aria-hidden="true" className="w-3 h-3" /></button>
         </div>
       )}
 
@@ -918,6 +932,46 @@ function RenderElement({
 
 function ContextMenu({ x, y, element, onAction, onClose }: { x: number; y: number; element: PageElement; onAction: (action: string) => void; onClose: () => void }) {
   const { saveTemplate } = useSavedTemplates();
+  const menuRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const items = (): HTMLElement[] => {
+      const nodes: HTMLElement[] = [];
+      menuRef.current?.querySelectorAll('[role="menuitem"]').forEach((node) => {
+        if (node instanceof HTMLElement) nodes.push(node);
+      });
+      return nodes;
+    };
+    items()[0]?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeRef.current();
+        return;
+      }
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      const list = items();
+      if (list.length === 0) return;
+      event.preventDefault();
+      const current = list.indexOf(document.activeElement as HTMLElement);
+      let next = current;
+      if (event.key === "ArrowDown") next = (current + 1) % list.length;
+      else if (event.key === "ArrowUp") next = (current - 1 + list.length) % list.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = list.length - 1;
+      list[Math.max(0, next)]?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      if (previousFocus && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, []);
+
   const hasWp = typeof window !== "undefined" && !!(window as any).velocita_wp_config;
   const items = [
     { label: "Editar contenido", action: "edit" },
@@ -951,10 +1005,23 @@ function ContextMenu({ x, y, element, onAction, onClose }: { x: number; y: numbe
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="fixed z-50 bg-white border border-slate-200 rounded-xl shadow-2xl py-1 w-56" style={{ left: x, top: y }}>
-        <div className="px-3 py-1.5 border-b border-slate-100"><span className="text-[10px] text-slate-400 font-medium">{element.type.replace(/_/g, " ")}</span></div>
+      <div
+        ref={menuRef}
+        role="menu"
+        aria-label={__("Acciones del elemento")}
+        className="fixed z-50 bg-white border border-slate-200 rounded-xl shadow-2xl py-1 w-56"
+        style={{ left: x, top: y }}
+      >
+        <div className="px-3 py-1.5 border-b border-slate-100"><span className="text-[10px] vbe-text-muted font-medium">{element.type.replace(/_/g, " ")}</span></div>
         {items.map((item) => (
-          <button key={item.action} onClick={() => handleAction(item.action)} className={`w-full text-left px-3 py-1.5 text-xs flex items-center space-x-2 transition-colors cursor-pointer ${item.danger ? "text-red-600 hover:bg-red-50" : "text-slate-600 hover:bg-slate-50"}`}>
+          <button
+            key={item.action}
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => handleAction(item.action)}
+            className={`w-full text-start px-3 py-2 text-xs flex items-center space-x-2 transition-colors cursor-pointer ${item.danger ? "text-red-600 hover:bg-red-50" : "text-slate-600 hover:bg-slate-50"}`}
+          >
             <span>{item.label}</span>
           </button>
         ))}
@@ -979,7 +1046,7 @@ function EmptyCanvas({
       <div className="p-4" onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); onDragOver(e); }} onDragLeave={() => setIsDragOver(false)} onDrop={(e) => { setIsDragOver(false); onDrop(e); }}>
         <div className={`w-full border-2 border-dashed rounded-xl transition-all duration-150 px-4 py-8 flex items-center justify-center gap-3 ${isDragOver ? "border-indigo-400 bg-indigo-50/50" : "border-slate-200 bg-transparent"}`}>
           <button type="button" onClick={() => onAddElement(ElementType.SECTION)} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" aria-label={__("Agregar seccion")} title={__("Agregar seccion")}><Plus aria-hidden="true" className="w-4 h-4 text-slate-400 hover:text-indigo-600" /></button>
-          <span className="text-[11px] text-slate-400">{__("Arrastra widgets aqui")}</span>
+          <span className="text-[11px] vbe-text-muted">{__("Arrastra widgets aqui")}</span>
         </div>
       </div>
     );
@@ -993,18 +1060,18 @@ function EmptyCanvas({
         onDrop={(e) => { setIsDragOver(false); onDrop(e); }}
       >
         <div className="flex gap-3">
-          <button onClick={() => onAddElement(ElementType.SECTION)} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title={__("Agregar seccion")}><Plus className="w-5 h-5 text-slate-500 hover:text-indigo-600" /></button>
-          <button onClick={() => onAddSectionWithLayout("2-col")} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title={__("Diseno 2 columnas")}><LayoutGrid className="w-4 h-4 text-slate-500 hover:text-indigo-600" /></button>
-          <button onClick={onOpenTemplates} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title={__("Plantillas")}><FolderOpen className="w-5 h-5 text-slate-500 hover:text-indigo-600" /></button>
+          <button onClick={() => onAddElement(ElementType.SECTION)} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title={__("Agregar seccion")}><Plus className="w-5 h-5 vbe-text-muted hover:text-indigo-600" /></button>
+          <button onClick={() => onAddSectionWithLayout("2-col")} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title={__("Diseno 2 columnas")}><LayoutGrid className="w-4 h-4 vbe-text-muted hover:text-indigo-600" /></button>
+          <button onClick={onOpenTemplates} className="w-10 h-10 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" title={__("Plantillas")}><FolderOpen className="w-5 h-5 vbe-text-muted hover:text-indigo-600" /></button>
         </div>
-        <p className="text-xs text-slate-400 italic">{__("Arrastra un widget aqui o elige una opcion")}</p>
+        <p className="text-xs vbe-text-muted italic">{__("Arrastra un widget aqui o elige una opcion")}</p>
         <div className="grid grid-cols-3 gap-2 w-full max-w-xs">
           {(["1-col", "2-col", "3-col"] as const).map((layout) => (
             <button key={layout} onClick={() => onAddSectionWithLayout(layout)} className="flex flex-col items-center justify-center bg-white border border-slate-200 rounded-lg p-2 hover:border-indigo-300 hover:shadow-sm transition-all cursor-pointer">
               <div className="flex w-full gap-0.5 h-3 mb-1.5">
                 {layout === "1-col" ? <div className="flex-1 bg-slate-200 rounded-sm" /> : layout === "2-col" ? <><div className="flex-1 bg-slate-200 rounded-sm" /><div className="flex-1 bg-slate-200 rounded-sm" /></> : <><div className="flex-1 bg-slate-200 rounded-sm" /><div className="flex-1 bg-slate-200 rounded-sm" /><div className="flex-1 bg-slate-200 rounded-sm" /></>}
               </div>
-              <span className="text-[9px] font-medium text-slate-400">{layout === "1-col" ? "1 Col" : layout === "2-col" ? "2 Cols" : "3 Cols"}</span>
+              <span className="text-[10px] font-medium vbe-text-muted">{layout === "1-col" ? "1 Col" : layout === "2-col" ? "2 Cols" : "3 Cols"}</span>
             </button>
           ))}
         </div>

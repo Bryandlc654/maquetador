@@ -1014,9 +1014,34 @@ LIMPIAR (DELETE PAGE)
 - Sin plugin SEO imprime title, description, canonical, robots, Open Graph y
   Twitter desde `wp_head` (prioridad 0), solo en singulares y fuera de
   admin/feed/REST.
-- Yoast y Rank Math se integran por sus filtros y no se imprime nada propio.
-  AIOSEO, SEOPress, The SEO Framework, SmartCrawl y Slim SEO se detectan para
-  evitar duplicados; el mapeo de sus meta keys queda pendiente.
+- Con un plugin SEO soportado no se imprime nada propio: se usan sus filtros
+  públicos y, si el campo de Velocita está vacío, se conserva el valor del
+  plugin (sin duplicar etiquetas).
+
+| Plugin | Detección | Title | Description | Canonical | Robots | OG/Twitter |
+|--------|-----------|-------|-------------|-----------|--------|------------|
+| Yoast SEO | `WPSEO_VERSION` | `wpseo_title` | `wpseo_metadesc` | `wpseo_canonical` | `wpseo_robots` | `wpseo_opengraph_*`, `wpseo_twitter_*` |
+| Rank Math | `RANK_MATH_VERSION` | `rank_math/frontend/title` | `rank_math/frontend/description` | `rank_math/frontend/canonical` | `rank_math/frontend/robots` | `rank_math/opengraph/facebook/*`, `rank_math/opengraph/twitter/*` |
+| AIOSEO 4/5 | `AIOSEO_VERSION` | `aioseo_title` | `aioseo_description` | `aioseo_canonical_url` | `aioseo_robots_meta` | `aioseo_facebook_tags`, `aioseo_twitter_tags` |
+| SEOPress | `SEOPRESS_VERSION` | `seopress_titles_title` | `seopress_titles_desc` | `seopress_titles_canonical` | `seopress_titles_robots` | `seopress_social_og_*`, `seopress_social_twitter_card_*` |
+| The SEO Framework | `THE_SEO_FRAMEWORK_VERSION` | `the_seo_framework_pre_get_document_title` | `the_seo_framework_custom_field_description` / `the_seo_framework_generated_description` | `the_seo_framework_meta_generators` (generador canonical) | `the_seo_framework_robots_meta_array` | Indirecto vía title/description; imagen no se mapea |
+| SmartCrawl | `SMARTCRAWL_VERSION` | — | — | — | — | — |
+| Slim SEO | `SLIM_SEO_VERSION` | — | — | — | — | — |
+
+- AIOSEO: `aioseo_robots_meta`, `aioseo_facebook_tags` y `aioseo_twitter_tags`
+  son arrays; se reemplazan claves, no se añaden etiquetas.
+- SEOPress entrega la etiqueta HTML completa en sus filtros sociales y de
+  canonical/robots; se sustituye el atributo `content`/`href` para no duplicar.
+- The SEO Framework no expone un filtro público específico de canonical: en
+  5.x se reemplaza su generador en `the_seo_framework_meta_generators` (o se
+  agrega uno si no está), conservando prev/next y shortlink; si el campo está
+  vacío, TSF mantiene su canonical normal. En 4.x solo se integran title,
+  description y robots.
+- SmartCrawl y Slim SEO se detectan y se omite la salida propia, pero no se
+  integran sus campos: no se verificaron filtros públicos estables para los
+  cinco metadatos en esta fase. Quedan fuera sitemaps nativos, schema,
+  redirecciones, breadcrumbs y análisis de contenido de cada plugin; Velocita
+  no los genera ni los modifica.
 - Canonical: ruta relativa del sitio o URL http(s) del mismo host (con o sin
   `www`); se rechazan externos, `//host` y esquemas peligrosos.
 - Page Settings envía los campos en `velocita_save_page`; el servidor revalida

@@ -4,6 +4,7 @@
  * Cada bloque cubre un fallo real ya corregido para que no reaparezca.
  */
 require __DIR__ . '/bootstrap.php';
+require VB_ROOT . '/includes/features/seo.php';
 
 /* ---------- JSON guardado ---------- */
 vb_test( 'decode: JSON corrupto devuelve [] (antes: recursion infinita)', function () {
@@ -466,6 +467,53 @@ vb_test( 'cookies: URL de politica http(s) o ruta del sitio', function () {
 	foreach ( array( 'javascript:alert(1)', 'data:text/html,x', '//evil.example/x', '/\\evil', 'ftp://example.com/x', 'https://user:pass@example.com/x', '' ) as $bad ) {
 		vb_eq( '', velocita_builder_sanitize_consent_policy_url( $bad ), $bad );
 	}
+} );
+
+/* ---------- SEO: robots y metadatos de plugins ---------- */
+vb_test( 'seo robots: noindex sobre mapa de directivas (AIOSEO/TSF)', function () {
+	$out = velocita_builder_seo_robots_directives_with_noindex( array(
+		'noindex'           => '',
+		'nofollow'          => 'nofollow',
+		'max-image-preview' => 'max-image-preview:large',
+	) );
+	vb_eq( 'noindex', $out['noindex'] );
+	vb_eq( 'nofollow', $out['nofollow'], 'conserva el nofollow del plugin' );
+	vb_eq( 'max-image-preview:large', $out['max-image-preview'] );
+	vb_true( ! isset( $out['follow'] ), 'no agrega follow si ya hay nofollow' );
+} );
+vb_test( 'seo robots: noindex sin duplicar y follow por defecto', function () {
+	$out = velocita_builder_seo_robots_directives_with_noindex( array( 'noindex' => '', 'follow' => 'follow' ) );
+	vb_eq( array( 'follow' => 'follow', 'noindex' => 'noindex' ), $out );
+} );
+vb_test( 'seo og: mapa reemplaza solo valores configurados', function () {
+	$tags = array( 'og:title' => 'Plugin', 'og:description' => 'Plugin', 'og:url' => 'https://plugin.test/x' );
+	$out  = velocita_builder_seo_meta_map_replace( $tags, array( 'og:title' => 'Pagina', 'og:description' => '', 'og:url' => '' ) );
+	vb_eq( 'Pagina', $out['og:title'] );
+	vb_eq( 'Plugin', $out['og:description'], 'descripcion vacia conserva la del plugin' );
+	vb_eq( 'https://plugin.test/x', $out['og:url'], 'canonical vacio conserva el del plugin' );
+} );
+vb_test( 'seo canonical: reemplaza href sin duplicar la etiqueta', function () {
+	$tag = '<link rel="canonical" href="https://plugin.test/viejo" />';
+	$out = velocita_builder_seo_set_tag_attribute( $tag, 'href', 'https://example.com/nuevo', true );
+	vb_eq( '<link rel="canonical" href="https://example.com/nuevo" />', $out );
+	vb_eq( 1, substr_count( $out, 'href=' ) );
+} );
+vb_test( 'seo canonical vacio: etiqueta del plugin intacta', function () {
+	$tag = '<link rel="canonical" href="https://plugin.test/viejo">';
+	vb_eq( $tag, velocita_builder_seo_set_tag_attribute( $tag, 'href', '', true ) );
+} );
+vb_test( 'seo title/description vacios: no sobrescriben al plugin', function () {
+	vb_eq( array( 'og:title' => 'Plugin' ), velocita_builder_seo_meta_map_replace( array( 'og:title' => 'Plugin' ), array( 'og:title' => '' ) ) );
+	vb_eq(
+		'<meta property="og:title" content="Plugin">',
+		velocita_builder_seo_set_tag_attribute( '<meta property="og:title" content="Plugin">', 'content', '' )
+	);
+} );
+vb_test( 'seo meta: content se reemplaza y no se duplica', function () {
+	$tag = '<meta property="og:title" content="Viejo" />';
+	$out = velocita_builder_seo_set_tag_attribute( $tag, 'content', 'Nuevo' );
+	vb_eq( '<meta property="og:title" content="Nuevo" />', $out );
+	vb_eq( 1, substr_count( $out, 'content=' ) );
 } );
 
 /* ---------- Resultado ---------- */

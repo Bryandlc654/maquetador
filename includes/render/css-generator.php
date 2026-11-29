@@ -79,12 +79,12 @@ function velocita_builder_style_to_css( $style, $id = '' ) {
 	$map = array(
 		'paddingTop'    => 'padding-top',
 		'paddingBottom' => 'padding-bottom',
-		'paddingLeft'   => 'padding-left',
-		'paddingRight'  => 'padding-right',
+		'paddingLeft'   => 'padding-inline-start',
+		'paddingRight'  => 'padding-inline-end',
 		'marginTop'     => 'margin-top',
 		'marginBottom'  => 'margin-bottom',
-		'marginLeft'    => 'margin-left',
-		'marginRight'   => 'margin-right',
+		'marginLeft'    => 'margin-inline-start',
+		'marginRight'   => 'margin-inline-end',
 		'textAlign'     => 'text-align',
 		'backgroundColor' => 'background-color',
 		'textColor'     => 'color',
@@ -652,7 +652,7 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id, $dept
 			if ( $type === 'stat_card' ) {
 				$css .= '.vb-el-' . $id . '{display:flex;flex-direction:column;align-items:center;}' . "\n";
 				$css .= '.vb-el-' . $id . ' .vb-stat-label{font-size:12px;text-transform:uppercase;letter-spacing:0.05em;opacity:0.6;margin-bottom:4px;}' . "\n";
-				$css .= '.vb-el-' . $id . ' .vb-stat-suffix{color:#10b981;margin-left:4px;}' . "\n";
+				$css .= '.vb-el-' . $id . ' .vb-stat-suffix{color:#10b981;margin-inline-start:4px;}' . "\n";
 			}
 
 			if ( $type === 'button' ) {

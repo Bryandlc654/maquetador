@@ -206,7 +206,7 @@ add_action( 'wp_enqueue_scripts', 'velocita_performance_tweaks', 100 );
             </div>
 
             <div className="relative flex-1 bg-slate-950 border border-slate-850 rounded-xl p-4 overflow-hidden flex flex-col">
-              <div className="flex items-center justify-between text-xs text-slate-500 mb-2 pb-2 border-b border-slate-850">
+              <div className="flex items-center justify-between text-xs vbe-text-muted mb-2 pb-2 border-b border-slate-850">
                 <span className="font-mono flex items-center space-x-1.5 text-[11px]">
                   <FileCode className="w-3.5 h-3.5 text-emerald-400" />
                   <span>gutenberg-block-markup.html</span>
@@ -281,7 +281,7 @@ add_action( 'wp_enqueue_scripts', 'velocita_performance_tweaks', 100 );
             {/* Plugin Code preview if available */}
             {phpCode ? (
               <div className="flex-1 bg-slate-950 border border-slate-850 rounded-xl p-4 overflow-hidden flex flex-col transition-all duration-300">
-                <div className="flex items-center justify-between text-xs text-slate-500 mb-2 pb-2 border-b border-slate-850">
+                <div className="flex items-center justify-between text-xs vbe-text-muted mb-2 pb-2 border-b border-slate-850">
                   <span className="font-mono flex items-center space-x-1.5 text-[11px] text-emerald-400">
                     <FileCode className="w-3.5 h-3.5 text-emerald-400" />
                     <span>{exportedFilename}</span>

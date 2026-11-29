@@ -658,7 +658,7 @@ function velocita_init_widgets() {
 		}
 		$html = '<div class="' . esc_attr( $base_class ) . '">';
 		$html .= '<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:inherit">';
-		$html .= '<video src="' . $url . '" controls style="position:absolute;top:0;left:0;width:100%;height:100%"></video>';
+		$html .= '<video src="' . $url . '" controls style="position:absolute;top:0;inset-inline-start:0;width:100%;height:100%"></video>';
 		$html .= '</div></div>';
 		return $html;
 	} );
@@ -699,7 +699,7 @@ function velocita_init_widgets() {
 		$quote = isset( $content['text'] ) ? wp_kses_post( $content['text'] ) : 'Testimonio del cliente.';
 		$author = isset( $content['subtext'] ) ? esc_html( $content['subtext'] ) : 'Cliente';
 		$avatar = isset( $content['url'] ) ? esc_url( $content['url'] ) : '';
-		$avatar_html = $avatar ? '<img src="' . $avatar . '" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;margin-right:12px" />' : '<div style="width:40px;height:40px;border-radius:50%;background:#e2e8f0;margin-right:12px"></div>';
+		$avatar_html = $avatar ? '<img src="' . $avatar . '" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;margin-inline-end:12px" />' : '<div style="width:40px;height:40px;border-radius:50%;background:#e2e8f0;margin-inline-end:12px"></div>';
 		$html = '<div class="' . esc_attr( $base_class ) . '" style="display:flex;flex-direction:column">';
 		$html .= '<div style="font-size:32px;color:#818cf8;line-height:1;margin-bottom:8px;opacity:0.6">"</div>';
 		$html .= '<p style="font-size:16px;line-height:1.7;margin:0 0 16px 0;font-style:italic">' . $quote . '</p>';
@@ -723,7 +723,7 @@ function velocita_init_widgets() {
 		$has_color    = ! empty( $style['textColor'] );
 		$suffix_color = $has_color ? 'color:inherit' : 'color:#6366f1';
 		$label_color  = $has_color ? 'color:inherit;opacity:.8' : 'color:#64748b';
-		$html .= '<span style="font-size:' . $fs . ';font-weight:' . $fw . ';line-height:1"><span class="vb-counter-value">0</span><span class="vb-counter-suffix" style="font-size:24px;' . $suffix_color . ';margin-left:2px">' . $suffix . '</span></span>';
+		$html .= '<span style="font-size:' . $fs . ';font-weight:' . $fw . ';line-height:1"><span class="vb-counter-value">0</span><span class="vb-counter-suffix" style="font-size:24px;' . $suffix_color . ';margin-inline-start:2px">' . $suffix . '</span></span>';
 		$html .= '<span style="font-size:14px;' . $label_color . ';margin-top:8px">' . $label . '</span>';
 		$html .= '</div>';
 		return $html;
@@ -736,7 +736,7 @@ function velocita_init_widgets() {
 		$body = isset( $content['subtext'] ) ? wp_kses_post( $content['subtext'] ) : 'Contenido.';
 		$open = ! isset( $content['accordionOpen'] ) || false !== $content['accordionOpen'];
 		$html = '<div class="' . esc_attr( $base_class ) . '"><div class="vb-accordion' . ( $open ? ' is-open' : '' ) . '" data-vb-accordion style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">';
-		$html .= '<button type="button" class="vb-accordion-header" aria-expanded="' . ( $open ? 'true' : 'false' ) . '" style="width:100%;padding:12px 16px;background:#f8fafc;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border:none;font:inherit;text-align:left">';
+		$html .= '<button type="button" class="vb-accordion-header" aria-expanded="' . ( $open ? 'true' : 'false' ) . '" style="width:100%;padding:12px 16px;background:#f8fafc;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border:none;font:inherit;text-align:start">';
 		$html .= '<span style="font-size:14px;font-weight:600">' . $title . '</span><span class="vb-accordion-icon" aria-hidden="true" style="font-size:12px;transition:transform .2s">&#9660;</span></button>';
 		$html .= '<div class="vb-accordion-panel" style="padding:12px 16px;border-top:1px solid #e2e8f0;font-size:13px;color:#475569;line-height:1.6"' . ( $open ? '' : ' hidden' ) . '>' . $body . '</div>';
 		$html .= '</div></div>';
@@ -775,7 +775,7 @@ function velocita_init_widgets() {
 		$content = isset( $el['content'] ) ? $el['content'] : array();
 		$title = isset( $content['text'] ) ? esc_html( $content['text'] ) : 'Informacion';
 		$detail = isset( $content['subtext'] ) ? wp_kses_post( $content['subtext'] ) : 'Detalles.';
-		return '<div class="' . esc_attr( $base_class ) . '" style="display:flex;align-items:flex-start"><div style="width:20px;height:20px;border-radius:50%;background:#3b82f6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-right:12px;flex-shrink:0;margin-top:1px">i</div><div><div style="font-size:14px;font-weight:600;margin-bottom:4px">' . $title . '</div><div style="font-size:12px;opacity:0.7">' . $detail . '</div></div></div>';
+		return '<div class="' . esc_attr( $base_class ) . '" style="display:flex;align-items:flex-start"><div style="width:20px;height:20px;border-radius:50%;background:#3b82f6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-inline-end:12px;flex-shrink:0;margin-top:1px">i</div><div><div style="font-size:14px;font-weight:600;margin-bottom:4px">' . $title . '</div><div style="font-size:12px;opacity:0.7">' . $detail . '</div></div></div>';
 	} );
 
 	// --- PRICE_TABLE ---
@@ -1053,9 +1053,9 @@ function velocita_init_widgets() {
 			}
 			$html .= '</div>';
 			if ( $count > 1 ) {
-				$html .= '<button type="button" class="vb-carousel-arrow vb-carousel-prev" data-carousel-prev aria-label="Anterior" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.45);color:#fff;cursor:pointer;z-index:5">&#8249;</button>';
-				$html .= '<button type="button" class="vb-carousel-arrow vb-carousel-next" data-carousel-next aria-label="Siguiente" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.45);color:#fff;cursor:pointer;z-index:5">&#8250;</button>';
-				$html .= '<div class="vb-carousel-dots" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5">';
+				$html .= '<button type="button" class="vb-carousel-arrow vb-carousel-prev" data-carousel-prev aria-label="Anterior" style="position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.45);color:#fff;cursor:pointer;z-index:5">&#8249;</button>';
+				$html .= '<button type="button" class="vb-carousel-arrow vb-carousel-next" data-carousel-next aria-label="Siguiente" style="position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.45);color:#fff;cursor:pointer;z-index:5">&#8250;</button>';
+				$html .= '<div class="vb-carousel-dots" style="position:absolute;bottom:10px;inset-inline-start:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5">';
 				for ( $i = 0; $i < $count; $i++ ) {
 					$html .= '<button type="button" class="vb-carousel-dot' . ( 0 === $i ? ' is-active' : '' ) . '" data-carousel-dot="' . $i . '" aria-label="Slide ' . ( $i + 1 ) . '" style="width:8px;height:8px;border-radius:50%;border:none;padding:0;cursor:pointer;background:' . ( 0 === $i ? '#fff' : 'rgba(255,255,255,.45)' ) . '"></button>';
 				}
@@ -1086,9 +1086,9 @@ function velocita_init_widgets() {
 		}
 		$html .= '</div>';
 		if ( $count > 1 ) {
-			$html .= '<button type="button" class="vb-slider-arrow vb-slider-prev" data-slider-prev aria-label="Anterior" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.45);color:#fff;cursor:pointer;z-index:5">&#8249;</button>';
-			$html .= '<button type="button" class="vb-slider-arrow vb-slider-next" data-slider-next aria-label="Siguiente" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.45);color:#fff;cursor:pointer;z-index:5">&#8250;</button>';
-			$html .= '<div class="vb-slider-dots" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5">';
+			$html .= '<button type="button" class="vb-slider-arrow vb-slider-prev" data-slider-prev aria-label="Anterior" style="position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.45);color:#fff;cursor:pointer;z-index:5">&#8249;</button>';
+			$html .= '<button type="button" class="vb-slider-arrow vb-slider-next" data-slider-next aria-label="Siguiente" style="position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.45);color:#fff;cursor:pointer;z-index:5">&#8250;</button>';
+			$html .= '<div class="vb-slider-dots" style="position:absolute;bottom:10px;inset-inline-start:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5">';
 			for ( $i = 0; $i < $count; $i++ ) {
 				$html .= '<button type="button" class="vb-slider-dot' . ( 0 === $i ? ' is-active' : '' ) . '" data-slider-dot="' . $i . '" aria-label="Imagen ' . ( $i + 1 ) . '" style="width:8px;height:8px;border-radius:50%;border:none;padding:0;cursor:pointer;background:' . ( 0 === $i ? '#fff' : 'rgba(255,255,255,.45)' ) . '"></button>';
 			}
@@ -1120,7 +1120,7 @@ function velocita_init_widgets() {
 		$desc = isset( $content['subtext'] ) ? wp_kses_post( $content['subtext'] ) : 'Accede a tu cuenta.';
 		$html = '<div class="' . esc_attr( $base_class ) . '" style="text-align:center"><h3 style="font-size:20px;font-weight:700;margin:0 0 4px 0">' . $title . '</h3><p style="font-size:13px;color:#64748b;margin:0 0 20px 0">' . $desc . '</p>';
 		foreach ( array( 'Usuario', 'Contrasena' ) as $i => $l ) {
-			$html .= '<div style="margin-bottom:12px;text-align:left"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;color:#475569">' . $l . '</label><input type="' . ( $i === 0 ? 'text' : 'password' ) . '" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;box-sizing:border-box" /></div>';
+			$html .= '<div style="margin-bottom:12px;text-align:start"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;color:#475569">' . $l . '</label><input type="' . ( $i === 0 ? 'text' : 'password' ) . '" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;box-sizing:border-box" /></div>';
 		}
 		$html .= '<button style="width:100%;padding:10px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600">Entrar</button></div>';
 		return $html;
@@ -1131,7 +1131,7 @@ function velocita_init_widgets() {
 		$headers = array( 'Columna 1', 'Columna 2', 'Columna 3', 'Columna 4' );
 		$rows = array( array( 'Dato 1', 'Dato 2', 'Dato 3', 'Dato 4' ), array( 'Dato 5', 'Dato 6', 'Dato 7', 'Dato 8' ) );
 		$html = '<div class="' . esc_attr( $base_class ) . '" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#f8fafc">';
-		foreach ( $headers as $h ) { $html .= '<th style="padding:10px 16px;text-align:left;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0">' . esc_html( $h ) . '</th>'; }
+		foreach ( $headers as $h ) { $html .= '<th style="padding:10px 16px;text-align:start;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0">' . esc_html( $h ) . '</th>'; }
 		$html .= '</tr></thead><tbody>';
 		foreach ( $rows as $row ) {
 			$html .= '<tr style="border-bottom:1px solid #f1f5f9">';
@@ -1147,7 +1147,7 @@ function velocita_init_widgets() {
 		$content = isset( $el['content'] ) ? $el['content'] : array();
 		$quote = isset( $content['text'] ) ? wp_kses_post( $content['text'] ) : 'Cita textual.';
 		$author = isset( $content['subtext'] ) ? esc_html( $content['subtext'] ) : 'Autor';
-		return '<div class="' . esc_attr( $base_class ) . '" style="display:flex;align-items:flex-start"><div style="width:4px;border-radius:2px;background:#6366f1;margin-right:16px;align-self:stretch;flex-shrink:0"></div><div><p style="font-size:16px;line-height:1.8;margin:0 0 12px 0;font-style:italic">' . $quote . '</p><p style="font-size:13px;color:#6366f1;font-weight:600;margin:0">— ' . $author . '</p></div></div>';
+		return '<div class="' . esc_attr( $base_class ) . '" style="display:flex;align-items:flex-start"><div style="width:4px;border-radius:2px;background:#6366f1;margin-inline-end:16px;align-self:stretch;flex-shrink:0"></div><div><p style="font-size:16px;line-height:1.8;margin:0 0 12px 0;font-style:italic">' . $quote . '</p><p style="font-size:13px;color:#6366f1;font-weight:600;margin:0">- ' . $author . '</p></div></div>';
 	} );
 
 	// --- SEARCH ---

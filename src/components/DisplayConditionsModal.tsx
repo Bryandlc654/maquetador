@@ -193,7 +193,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="vbe-iconbtn ml-auto"
+            className="vbe-iconbtn ms-auto"
             aria-label={__("Cerrar")}
             title={__("Cerrar")}
           >

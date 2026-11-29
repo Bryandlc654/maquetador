@@ -1,0 +1,84 @@
+/**
+ * Velocita Builder — RTL del frontend (solo cuando is_rtl()).
+ *
+ * La capa base ya usa propiedades lógicas en márgenes, paddings, bordes y
+ * posiciones. Este archivo cubre los detalles que siguen siendo físicos
+ * (estilos inline, triángulos, radios de esquina y glifos de flechas).
+ * Nunca fuerza RTL: solo actúa bajo [dir="rtl"].
+ */
+
+[dir="rtl"] .vb-toc-level-2 {
+	padding-left: 0 !important;
+	padding-right: 16px !important;
+}
+
+/* Fallback físico para navegadores sin propiedades lógicas. */
+[dir="rtl"] .vb-submenu {
+	left: auto;
+	right: 0;
+}
+
+[dir="rtl"] .vb-loop-carousel-prev {
+	left: auto;
+	right: 0;
+}
+
+[dir="rtl"] .vb-loop-carousel-next {
+	right: auto;
+	left: 0;
+}
+
+[dir="rtl"] .vb-rich-text ul,
+[dir="rtl"] .vb-rich-text ol {
+	padding-left: 0;
+	padding-right: 1.4em;
+}
+
+[dir="rtl"] .vb-rich-text blockquote {
+	padding-left: 0;
+	padding-right: 1em;
+	border-left: 0;
+	border-right: 3px solid #cbd5e1;
+}
+
+[dir="rtl"] .vb-animated-headline--underline .vb-animated-headline-highlight::after {
+	left: auto;
+	right: 0;
+	transform-origin: right;
+}
+
+/* Flechas de carrusel/slider: el glifo apunta hacia el lado contrario. */
+[dir="rtl"] .vb-carousel-arrow,
+[dir="rtl"] .vb-slider-arrow {
+	transform: translateY(-50%) scaleX(-1) !important;
+}
+
+[dir="rtl"] .vb-loop-carousel-prev,
+[dir="rtl"] .vb-loop-carousel-next {
+	transform: translateY(-50%) scaleX(-1);
+}
+
+/* Popup lateral: el panel se ancla al lado lógico y entra desde ese borde. */
+[dir="rtl"] .velocita-popup-pos-slide_in .velocita-popup-inner {
+	border-radius: 0 16px 16px 0;
+}
+
+[dir="rtl"] .velocita-popup-pos-slide_in:not(.is-open) .velocita-popup-inner {
+	transform: translateX(-100%);
+}
+
+/* Fallback físico para navegadores sin propiedades lógicas en posiciones. */
+[dir="rtl"] .velocita-menu-cart-count {
+	right: auto;
+	left: -10px;
+}
+
+[dir="rtl"] .velocita-popup-close {
+	right: auto;
+	left: 12px;
+}
+
+[dir="rtl"] .velocita-popup-pos-fly_in {
+	right: auto;
+	left: 24px;
+}

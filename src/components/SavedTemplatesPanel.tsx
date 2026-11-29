@@ -1,4 +1,5 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useId, useMemo, useRef, useState } from "react";
+import { useModalA11y } from "./ui/useModalA11y";
 import {
   Copy,
   Download,
@@ -90,10 +91,8 @@ function TemplatePreview({ template, large = false }: { template: SavedTemplate;
   );
 }
 
-const FIELD_CLASS =
-  "w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500";
-const LABEL_CLASS =
-  "block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1";
+const FIELD_CLASS = "vbe-field";
+const LABEL_CLASS = "vbe-label";
 
 const KIND_LABELS: Record<TemplateKind, string> = {
   page: "Página completa",
@@ -130,6 +129,9 @@ export function SavedTemplatesPanel({
   const [kindFilter, setKindFilter] = useState<"all" | TemplateKind>("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [preview, setPreview] = useState<SavedTemplate | null>(null);
+  const fieldId = useId();
+  const { dialogRef } = useModalA11y({ onClose, open: !preview });
+  const { dialogRef: previewRef } = useModalA11y({ open: !!preview, onClose: () => setPreview(null) });
   const [saving, setSaving] = useState(false);
   const [saveKind, setSaveKind] = useState<TemplateKind>("section");
   const [name, setName] = useState("");
@@ -225,15 +227,22 @@ export function SavedTemplatesPanel({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[84vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vbe-templates-title"
+        tabIndex={-1}
+        className="flex max-h-[84vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl outline-none"
+      >
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-3">
           <div className="flex items-center space-x-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600">
               <FolderOpen className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">{__("Biblioteca de plantillas")}</h2>
-              <p className="text-[10px] text-slate-500">
+              <h2 id="vbe-templates-title" className="text-sm font-bold text-slate-800">{__("Biblioteca de plantillas")}</h2>
+              <p className="text-[10px] vbe-text-muted">
                 {__("Páginas, secciones y elementos. Inserta una copia o una plantilla enlazada.")}
               </p>
             </div>
@@ -256,8 +265,8 @@ export function SavedTemplatesPanel({
                 event.target.value = "";
               }}
             />
-            <button type="button" onClick={onClose} className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600">
-              <X className="h-4 w-4" />
+            <button type="button" onClick={onClose} className="vbe-iconbtn" aria-label={__("Cerrar")} title={__("Cerrar")}>
+              <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -265,34 +274,34 @@ export function SavedTemplatesPanel({
         <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_1fr]">
           <div className="flex flex-col border-r border-slate-100">
             <div className="space-y-2 border-b border-slate-100 p-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{__("Guardar como plantilla")}</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider vbe-text-muted">{__("Guardar como plantilla")}</div>
               <div className="grid grid-cols-2 gap-1.5">
                 <div>
-                  <label className={LABEL_CLASS}>{__("Tipo")}</label>
-                  <select value={saveKind} onChange={(event) => setSaveKind(event.target.value as TemplateKind)} className={FIELD_CLASS}>
+                  <label htmlFor={`${fieldId}-save-kind`} className={LABEL_CLASS}>{__("Tipo")}</label>
+                  <select id={`${fieldId}-save-kind`} value={saveKind} onChange={(event) => setSaveKind(event.target.value as TemplateKind)} className={FIELD_CLASS}>
                     <option value="section">{__("Sección")}</option>
                     <option value="element">{__("Elemento")}</option>
                     <option value="page">{__("Página completa")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>{__("Categoría")}</label>
-                  <input value={category} onChange={(event) => setCategory(event.target.value)} className={FIELD_CLASS} placeholder={__("Hero, CTA...")} />
+                  <label htmlFor={`${fieldId}-save-category`} className={LABEL_CLASS}>{__("Categoría")}</label>
+                  <input id={`${fieldId}-save-category`} value={category} onChange={(event) => setCategory(event.target.value)} className={FIELD_CLASS} placeholder={__("Hero, CTA...")} />
                 </div>
               </div>
               <div>
-                <label className={LABEL_CLASS}>{__("Nombre")}</label>
-                <input value={name} onChange={(event) => setName(event.target.value)} className={FIELD_CLASS} placeholder={__("Nombre de la plantilla")} />
+                <label htmlFor={`${fieldId}-save-name`} className={LABEL_CLASS}>{__("Nombre")}</label>
+                <input id={`${fieldId}-save-name`} value={name} onChange={(event) => setName(event.target.value)} className={FIELD_CLASS} placeholder={__("Nombre de la plantilla")} />
               </div>
               <div>
-                <label className={LABEL_CLASS}>{__("Etiquetas (coma)")}</label>
-                <input value={tags} onChange={(event) => setTags(event.target.value)} className={FIELD_CLASS} placeholder={__("hero, oscuro, landing")} />
+                <label htmlFor={`${fieldId}-save-tags`} className={LABEL_CLASS}>{__("Etiquetas (coma)")}</label>
+                <input id={`${fieldId}-save-tags`} value={tags} onChange={(event) => setTags(event.target.value)} className={FIELD_CLASS} placeholder={__("hero, oscuro, landing")} />
               </div>
               <div>
-                <label className={LABEL_CLASS}>{__("Descripción")}</label>
-                <textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={2} className={`${FIELD_CLASS} resize-none`} />
+                <label htmlFor={`${fieldId}-save-description`} className={LABEL_CLASS}>{__("Descripción")}</label>
+                <textarea id={`${fieldId}-save-description`} value={description} onChange={(event) => setDescription(event.target.value)} rows={2} className={`${FIELD_CLASS} resize-none`} />
               </div>
-              <p className="text-[9px] text-slate-400">
+              <p className="vbe-help">
                 {saveKind === "page"
                   ? `${pageElements.length} bloque(s) de la página actual.`
                   : `${selection.length} elemento(s) seleccionado(s) en el canvas.`}
@@ -301,7 +310,7 @@ export function SavedTemplatesPanel({
                 type="button"
                 onClick={() => void handleSave()}
                 disabled={!canSave || saving}
-                className="flex w-full items-center justify-center gap-1 rounded-lg bg-indigo-600 px-2 py-2 text-[10px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
+                className="vbe-btn vbe-btn-primary w-full"
               >
                 <Plus className="h-3 w-3" />
                 {saving ? "Guardando..." : "Guardar plantilla"}
@@ -325,13 +334,13 @@ export function SavedTemplatesPanel({
                   {categories.map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
               </div>
-              <p className="text-[9px] text-slate-400">{filtered.length} de {templates.length} plantilla(s)</p>
+              <p className="vbe-help">{filtered.length} de {templates.length} plantilla(s)</p>
             </div>
           </div>
 
           <div className="min-h-0 overflow-y-auto p-4">
             {filtered.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center py-16 text-center text-[11px] text-slate-400">
+              <div className="flex h-full flex-col items-center justify-center py-16 text-center text-[11px] vbe-text-muted">
                 <Layers className="mb-2 h-8 w-8 text-slate-300" />
                 {__("No hay plantillas con estos filtros.")}
               </div>
@@ -346,19 +355,19 @@ export function SavedTemplatesPanel({
                       <div className="flex items-start justify-between gap-1">
                         <div className="min-w-0">
                           <div className="truncate text-[12px] font-semibold text-slate-800">{template.name}</div>
-                          <div className="text-[9px] text-slate-400">
+                          <div className="vbe-help">
                             {KIND_LABELS[template.kind || "section"]}
                             {template.category ? ` · ${template.category}` : ""}
                           </div>
                         </div>
-                        <button type="button" onClick={() => setPreview(template)} className="rounded p-1 text-slate-400 hover:text-indigo-600" title={__("Vista previa")}>
+                        <button type="button" onClick={() => setPreview(template)} className="vbe-iconbtn vbe-iconbtn-sm" title={__("Vista previa")} aria-label={__("Vista previa")}>
                           <Eye className="h-3.5 w-3.5" />
                         </button>
                       </div>
                       {template.tags?.length ? (
                         <div className="flex flex-wrap gap-1">
                           {template.tags.map((tag) => (
-                            <span key={tag} className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[8px] text-slate-500">#{tag}</span>
+                            <span key={tag} className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[8px] vbe-text-muted">#{tag}</span>
                           ))}
                         </div>
                       ) : null}
@@ -369,7 +378,7 @@ export function SavedTemplatesPanel({
                             onInsert(resolveTemplateElements(template));
                             onClose();
                           }}
-                          className="flex items-center gap-1 rounded-lg bg-indigo-600 px-2 py-1 text-[9px] font-semibold text-white hover:bg-indigo-700"
+                          className="vbe-btn vbe-btn-xs vbe-btn-primary"
                         >
                           <Copy className="h-3 w-3" /> Insertar
                         </button>
@@ -379,16 +388,16 @@ export function SavedTemplatesPanel({
                             onInsertLinked?.(template);
                             onClose();
                           }}
-                          className="flex items-center gap-1 rounded-lg border border-indigo-200 px-2 py-1 text-[9px] font-semibold text-indigo-700 hover:bg-indigo-50"
+                          className="vbe-btn vbe-btn-xs"
                           title={__("Insertar plantilla enlazada")}
                         >
                           <Link2 className="h-3 w-3" /> Enlazar
                         </button>
-                        <button type="button" onClick={() => onEditTemplate?.(template.id)} className="rounded-lg border border-slate-200 p-1 text-slate-500 hover:border-indigo-300 hover:text-indigo-600" title={__("Editar original")}>
+                        <button type="button" onClick={() => onEditTemplate?.(template.id)} className="rounded-lg border border-slate-200 p-1 vbe-text-muted hover:border-indigo-300 hover:text-indigo-600" title={__("Editar original")}>
                           <Pencil className="h-3 w-3" />
                         </button>
                         {canExport && (
-                          <button type="button" onClick={() => handleExportTemplate(template)} className="rounded-lg border border-slate-200 p-1 text-slate-500 hover:border-indigo-300 hover:text-indigo-600" title={__("Exportar JSON")}>
+                          <button type="button" onClick={() => handleExportTemplate(template)} className="rounded-lg border border-slate-200 p-1 vbe-text-muted hover:border-indigo-300 hover:text-indigo-600" title={__("Exportar JSON")}>
                             <Download className="h-3 w-3" />
                           </button>
                         )}
@@ -419,7 +428,7 @@ export function SavedTemplatesPanel({
               </button>
             )}
             {onImportKit && (
-              <label className="cursor-pointer text-[10px] font-semibold text-slate-500 hover:text-slate-700">
+              <label className="cursor-pointer text-[10px] font-semibold vbe-text-muted hover:text-slate-700">
                 {__("Importar kit")}
                 <input
                   type="file"
@@ -442,14 +451,21 @@ export function SavedTemplatesPanel({
 
       {preview && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 p-4" onClick={(event) => { if (event.target === event.currentTarget) setPreview(null); }}>
-          <div className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+          <div
+            ref={previewRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="vbe-template-preview-title"
+            tabIndex={-1}
+            className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl outline-none"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
               <div>
-                <div className="text-[12px] font-bold text-slate-800">{preview.name}</div>
-                <div className="text-[9px] text-slate-400">{KIND_LABELS[preview.kind || "section"]} · {preview.elements.length} bloque(s)</div>
+                <div id="vbe-template-preview-title" className="text-[12px] font-bold text-slate-800">{preview.name}</div>
+                <div className="vbe-help">{KIND_LABELS[preview.kind || "section"]} · {preview.elements.length} bloque(s)</div>
               </div>
-              <button type="button" onClick={() => setPreview(null)} className="rounded p-1 text-slate-400 hover:bg-slate-100">
-                <X className="h-4 w-4" />
+              <button type="button" onClick={() => setPreview(null)} className="vbe-iconbtn" aria-label={__("Cerrar")} title={__("Cerrar")}>
+                <X aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
             <div className="overflow-y-auto p-4">
@@ -463,7 +479,7 @@ export function SavedTemplatesPanel({
                   setPreview(null);
                   onClose();
                 }}
-                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-indigo-700"
+                className="vbe-btn vbe-btn-xs vbe-btn-primary"
               >
                 {__("Insertar copia")}
               </button>
@@ -474,7 +490,7 @@ export function SavedTemplatesPanel({
                   setPreview(null);
                   onClose();
                 }}
-                className="rounded-lg border border-indigo-200 px-3 py-1.5 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-50"
+                className="vbe-btn vbe-btn-xs"
               >
                 {__("Insertar enlazada")}
               </button>

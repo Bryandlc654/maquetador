@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Page, PageStatus } from "../types";
 import { __ } from "../i18n";
+import { useModalA11y } from "./ui/useModalA11y";
 
 interface PageManagerModalProps {
   isOpen: boolean;
@@ -89,6 +90,7 @@ export function PageManagerModal({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
+  const { dialogRef } = useModalA11y({ onClose, open: isOpen });
 
   useEffect(() => {
     if (!isOpen) {
@@ -176,20 +178,27 @@ export function PageManagerModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="vbe-modal max-w-3xl">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vbe-pages-title"
+        tabIndex={-1}
+        className="vbe-modal max-w-3xl outline-none"
+      >
         <div className="vbe-modal-header">
           <div className="flex items-center gap-2.5">
             <div className="vbe-modal-icon">
               <Files aria-hidden="true" className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="vbe-modal-title">{__("Paginas")}</h2>
+              <h2 id="vbe-pages-title" className="vbe-modal-title">{__("Paginas")}</h2>
               <p className="vbe-modal-sub">
                 {pages.length} elementos editables
               </p>
             </div>
           </div>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ms-auto flex items-center gap-1">
             <button
               onClick={() => setShowCreate((v) => !v)}
               className="vbe-btn vbe-btn-sm vbe-btn-primary"
@@ -268,7 +277,7 @@ export function PageManagerModal({
               </div>
             </div>
             <div className="mt-3 flex items-center justify-between">
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[10px] vbe-text-muted">
                 {__("La pagina se crea en el editor. Pulsa Publicar/Actualizar para guardarla en WordPress.")}
               </span>
               <div className="flex items-center space-x-2">
@@ -294,12 +303,12 @@ export function PageManagerModal({
         <div className="border-b border-slate-100 px-4 py-2">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={__("Buscar por titulo o slug...")}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="vbe-border-field w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 ps-8 pe-3 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
             <div className="flex items-center space-x-1">
@@ -317,7 +326,7 @@ export function PageManagerModal({
                   className={`rounded-md px-2 py-1 text-[10px] font-semibold ${
                     filter === value
                       ? "bg-slate-900 text-white"
-                      : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                      : "bg-slate-100 vbe-text-muted hover:bg-slate-200"
                   }`}
                 >
                   {label}
@@ -326,7 +335,7 @@ export function PageManagerModal({
             </div>
           </div>
           {error && (
-            <div className="mt-2 rounded-md border border-red-200 bg-red-50 px-2 py-1 text-[10px] text-red-700">
+            <div role="alert" className="vbe-alert vbe-alert-danger mt-2">
               {error}
             </div>
           )}
@@ -334,7 +343,7 @@ export function PageManagerModal({
 
         <div className="flex-1 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-400">
+            <div className="p-8 text-center text-xs vbe-text-muted">
               {__("No hay resultados para este filtro.")}
             </div>
           ) : (
@@ -348,7 +357,7 @@ export function PageManagerModal({
                   onClick={() => onSelect(page.id)}
                   className={`vbe-page-row ${active ? "is-active" : ""}`}
                 >
-                  <div className={`mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-500"}`}>
+                  <div className={`mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${active ? "bg-indigo-600 text-white" : "bg-slate-100 vbe-text-muted"}`}>
                     {active ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -356,7 +365,7 @@ export function PageManagerModal({
                       <span className="truncate text-xs font-semibold text-slate-700">
                         {page.title || "(sin titulo)"}
                       </span>
-                      <span className={`shrink-0 rounded px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${STATUS_STYLES[page.status] || "bg-slate-100 text-slate-500"}`}>
+                      <span className={`shrink-0 rounded px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${STATUS_STYLES[page.status] || "bg-slate-100 vbe-text-muted"}`}>
                         {STATUS_LABELS[page.status] || page.status}
                       </span>
                       {active && (
@@ -365,7 +374,7 @@ export function PageManagerModal({
                         </span>
                       )}
                     </div>
-                    <div className="mt-0.5 flex items-center space-x-2 text-[10px] text-slate-400">
+                    <div className="mt-0.5 flex items-center space-x-2 text-[10px] vbe-text-muted">
                       <span className="font-mono">/{page.slug || ""}</span>
                       <span>&bull;</span>
                       <span>{TYPE_LABELS[page.type || "page"] || page.type}</span>
@@ -384,10 +393,11 @@ export function PageManagerModal({
                         handleDuplicate(page);
                       }}
                       disabled={busy}
-                      className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-40"
+                      className="vbe-iconbtn vbe-iconbtn-sm"
                       title={__("Duplicar pagina")}
+                      aria-label={__("Duplicar pagina")}
                     >
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy aria-hidden="true" className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={(e) => {
@@ -395,10 +405,11 @@ export function PageManagerModal({
                         handleTrash(page);
                       }}
                       disabled={busy || pages.length <= 1}
-                      className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-30"
+                      className="vbe-iconbtn vbe-iconbtn-sm is-danger disabled:cursor-not-allowed"
                       title={pages.length <= 1 ? "No puedes borrar la ultima pagina" : "Enviar a papelera"}
+                      aria-label={pages.length <= 1 ? "No puedes borrar la ultima pagina" : __("Enviar a papelera")}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>

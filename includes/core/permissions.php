@@ -149,14 +149,14 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 		update_option( 'velocita_role_permissions', $clean, false );
 		unset( $GLOBALS['velocita_role_permissions_cache'] );
 		velocita_builder_log_audit( 'save_role_permissions', 0, 'Roles y permisos' );
-		$notice = '<div class="notice notice-success is-dismissible"><p>Permisos por rol guardados.</p></div>';
+		$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Permisos por rol guardados.</p></div>';
 	}
 
 	$permissions = velocita_builder_get_role_permissions();
 	$labels = velocita_builder_role_permission_labels();
 	$roles = wp_roles()->roles;
 	?>
-	<div class="wrap velocita-admin">
+	<main class="wrap velocita-admin">
 		<header class="vb-page-header">
 			<span class="vb-eyebrow">Velocita Builder</span>
 			<h1>Roles y permisos de Velocita</h1>
@@ -174,6 +174,7 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 				<div class="vb-card-body">
 					<div class="vb-table-wrap">
 						<table class="widefat striped">
+							<caption class="screen-reader-text">Permisos por rol</caption>
 							<thead>
 								<tr>
 									<th scope="col">Rol</th>
@@ -210,7 +211,7 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 			</div>
 		</form>
 		<p class="description">Recomendación: deja sin acceso a código y ajustes globales a editores y autores. Puedes conceder permisos concretos por rol.</p>
-	</div>
+	</main>
 	<?php
 }
 

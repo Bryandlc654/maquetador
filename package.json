@@ -1,7 +1,7 @@
 {
   "name": "velocita-builder",
   "private": true,
-  "version": "1.1.1",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "build:wp": "vite build --config vite.wp.config.ts",
@@ -12,6 +12,8 @@
     "verify": "npm run lint && npm run test:php && npm run verify:principles",
     "package:wp": "npm run build:wp && node scripts/package-wp.mjs",
     "test": "npm run verify",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
+    "test:e2e:list": "playwright test --config tests/e2e/playwright.config.ts --list",
     "i18n:pot": "node scripts/make-pot.mjs"
   },
   "dependencies": {
@@ -25,6 +27,8 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^26.1.2",
     "typescript": "~5.8.2",
     "vite": "^6.2.3"

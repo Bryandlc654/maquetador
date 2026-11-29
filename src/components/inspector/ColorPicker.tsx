@@ -114,7 +114,7 @@ export default function ColorPicker({ value, onChange, label }: Props) {
   return (
     <div className="relative" ref={ref}>
       {label && (
-        <label id={labelId} htmlFor={buttonId} className="text-[9px] text-slate-600 font-medium block mb-0.5">
+        <label id={labelId} htmlFor={buttonId} className="text-[10px] text-slate-600 font-medium block mb-0.5">
           {label}
         </label>
       )}
@@ -143,7 +143,7 @@ export default function ColorPicker({ value, onChange, label }: Props) {
             backgroundPosition: "0 0, 4px 4px",
           }}
         />
-        <span className="text-[10px] text-slate-600 font-mono flex-1 text-left truncate">
+        <span className="text-[10px] text-slate-600 font-mono flex-1 text-start truncate">
           {value === "transparent"
             ? "Transparente"
             : activeToken
@@ -162,7 +162,7 @@ export default function ColorPicker({ value, onChange, label }: Props) {
           id={popoverId}
           role="dialog"
           aria-label={`${label || __("Color")}: ${__("selector de color")}`}
-          className="absolute z-50 left-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl p-3 w-64"
+          className="absolute z-50 start-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl p-3 w-64"
         >
           <div className="flex items-center space-x-2 mb-2">
             <input
@@ -183,7 +183,7 @@ export default function ColorPicker({ value, onChange, label }: Props) {
             />
           </div>
 
-          <div className="mb-1 text-[8px] font-bold uppercase tracking-widest text-slate-600">
+          <div className="mb-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">
             {__("Colores globales")}
           </div>
           <div className="grid grid-cols-6 gap-1">
@@ -207,7 +207,7 @@ export default function ColorPicker({ value, onChange, label }: Props) {
 
           {colorVariables.length > 0 && (
             <>
-              <div className="mt-2 mb-1 text-[8px] font-bold uppercase tracking-widest text-slate-600">
+              <div className="mt-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">
                 {__("Variables de color")}
               </div>
               <div className="grid grid-cols-6 gap-1">
@@ -231,7 +231,7 @@ export default function ColorPicker({ value, onChange, label }: Props) {
             </>
           )}
 
-          <div className="mt-2 mb-1 text-[8px] font-bold uppercase tracking-widest text-slate-600">
+          <div className="mt-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">
             {__("Presets")}
           </div>
           <div className="grid grid-cols-5 gap-1">

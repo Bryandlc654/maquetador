@@ -634,9 +634,12 @@ Ventaja actual a conservar:
 ==============================================================================
 
 
-[~] P2-03 ACCESIBILIDAD
-    Estado: Estructura, Canvas e inspector con teclado/ARIA, labels y contraste;
-    quedan checklist WCAG formal y prueba con lector de pantalla.
+[x] P2-03 ACCESIBILIDAD
+    Estado: auditoría WCAG 2.2 AA completada (29 PASS, 11 FAIL, 14 N/A) y P0/P1
+    corregidos (labels, contraste, diálogo, live regions, Finder, menú
+    contextual, targets, reflow, text spacing). Arnés Playwright + axe en
+    tests/e2e. Pendiente: lector de pantalla real, zoom 400 % y reparentado por
+    teclado.
     Alcance:
     - Auditoría de contraste, alt, landmarks, headings.
     - Corrección guiada.
@@ -658,7 +661,10 @@ Ventaja actual a conservar:
     Técnico:
     - Settings + frontend JS/CSS + almacenamiento de consentimiento.
 
-[ ] P2-05 MULTISITE / RTL
+[x] P2-05 MULTISITE / RTL
+    Estado: activación por sitio y de red, `wp_initialize_site`, rewrite
+    versionado, cachés por blog y test de aislamiento. RTL en editor, frontend
+    y admin con propiedades lógicas. Pendiente: QA en una red real y locale RTL.
     Alcance:
     - Funcionar en multisite.
     - Soporte RTL en editor y frontend.
@@ -668,7 +674,9 @@ Ventaja actual a conservar:
     Técnico:
     - CSS lógico + pruebas.
 
-[ ] P2-06 DARK MODE DEL EDITOR
+[x] P2-06 DARK MODE DEL EDITOR
+    Estado: tema oscuro con persistencia por usuario, command palette, color
+    picker, paneles, previews y modales auditados. El canvas sigue claro.
     Alcance:
     - Tema oscuro del panel.
     - Persistencia por usuario.
@@ -677,9 +685,11 @@ Ventaja actual a conservar:
     Técnico:
     - uiStore + Tailwind.
 
-[~] P2-07 INTEGRACIONES SEO
-    Estado: SEO por pagina (title, description, canonical, OG, noindex) con
-    Yoast/Rank Math; AIOSEO y otros solo evitan duplicados por ahora.
+[x] P2-07 INTEGRACIONES SEO
+    Estado: SEO por página con Yoast/Rank Math y, desde 1.2, AIOSEO,
+    SEOPress y The SEO Framework por filtros (título, descripción, canonical,
+    robots, OG/Twitter) sin duplicados. SmartCrawl/Slim SEO solo suprimen.
+    Pendiente: sitemaps nativos, schema y redirecciones.
     Alcance:
     - Metadatos por página.
     - Integración con Rank Math/Yoast/AIOSEO.

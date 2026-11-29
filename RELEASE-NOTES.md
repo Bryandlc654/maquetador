@@ -1,6 +1,24 @@
-# Velocita Builder 1.1.1
+# Velocita Builder 1.2.0
 
 Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 1.2.0 — Accesibilidad, RTL y SEO
+
+- **WCAG 2.2 AA**: auditoría completa con 29 criterios PASS, 11 FAIL y 14 N/A.
+  Corregidos los P0/P1: labels asociados, contraste de ayudas y bordes de campo,
+  semántica de diálogo, `aria-live` en guardado/errores, Finder con
+  `aria-activedescendant`, menú contextual por teclado, objetivos ≥24 px,
+  reflow a 400 % y `<h1>` de marca.
+- **Arnés E2E/a11y**: Playwright + axe-core en `tests/e2e/`, opcional por
+  `VB_E2E_BASE_URL`; sin staging los tests se omiten.
+- **Multisite**: activación por sitio y de red, `wp_initialize_site`, rewrite
+  versionado, cachés invalidadas en `switch_blog` y auditoría con prefijo por
+  sitio. Test dedicado.
+- **RTL**: editor con `dir`, propiedades lógicas y paneles volteados; frontend
+  con `assets/velocita-rtl.css` solo bajo `is_rtl()`; administración RTL.
+- **SEO**: AIOSEO, SEOPress y The SEO Framework integrados por filtros para
+  título, descripción, canonical, robots y OG/Twitter, sin metas duplicadas.
+- **Dark mode**: auditadas command palette, color picker, paneles y previews.
 
 ## Novedades 1.1.1 — Modales y chrome
 
@@ -91,21 +109,26 @@ lógica, datos ni render del sitio: el Canvas y el frontend siguen intactos.
 
 ## Límites conocidos (previstos para 1.2)
 
-- **RTL/multisite**: no completos; el editor y el frontend asumen LTR.
+- **Multisite**: el aislamiento y la activación están cubiertos por código y
+  test, pero la prueba real requiere una red con 2+ subsitios.
+- **RTL**: editor, frontend y admin usan propiedades lógicas; falta QA visual
+  con un locale RTL real (el sitio de pruebas es LTR).
 - **Dark mode**: el chrome del editor y todos los modales principales están
   cubiertos. `ExportModal` conserva su estructura de panel hasta decidir su
   retirada o añadirle un cierre.
-- **SEO avanzado**: AIOSEO/SEOPress/The SEO Framework solo evitan duplicados;
-  falta mapear sus meta keys.
-- **WCAG**: accesibilidad implementada en Estructura/Canvas/Inspector; falta
-  checklist formal y prueba con lector de pantalla.
+- **SEO avanzado**: AIOSEO, SEOPress y The SEO Framework integrados por
+  filtros; SmartCrawl/Slim SEO solo suprimen duplicados. Quedan fuera sitemaps
+  nativos, schema y redirecciones.
 - **Cookies**: no es un CMP certificado; solo activa scripts
   `type="text/plain" data-vb-consent="..."`. No bloquea scripts no marcados.
-- **E2E**: no hay suite de navegador automatizada; la regresión se ejecuta con
-  tests WP + QA manual.
+- **WCAG**: auditoría 2.2 AA completada y P0/P1 corregidos; falta prueba con
+  NVDA/VoiceOver, zoom 400 % real y foco no tapado en runtime. Reparentar entre
+  contenedores sigue requiriendo arrastre.
+- **E2E**: arnés Playwright + axe listo; falta ejecutarlo en CI con un staging
+  y credenciales (`VB_E2E_BASE_URL`).
 - **Catálogo**: P1-19 sigue ampliándose.
 - **Rendimiento**: el editor aún recibe todas las páginas en `saved_pages`;
-  conviene paginar/diferir en 1.2.
+  conviene paginar/diferir en 1.3.
 - **A/B testing (P2-08)**: no incluido.
 
 ## Rollback

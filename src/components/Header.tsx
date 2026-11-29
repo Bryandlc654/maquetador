@@ -178,7 +178,7 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
           <Gauge className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
         </div>
         <div className="vbe-divider-v" aria-hidden="true"></div>
-        <span className="vbe-brand">{__("Velocita")}</span>
+        <h1 className="vbe-brand">{__("Velocita")}</h1>
         {isTemplate && templateType && (
           <>
             <div className="vbe-divider-v" aria-hidden="true"></div>

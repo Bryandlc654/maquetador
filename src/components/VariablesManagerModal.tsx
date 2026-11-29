@@ -222,7 +222,7 @@ export function VariablesManagerModal({
           <div className="text-lg font-bold text-slate-800" style={{ fontFamily: ref }}>
             {__("Titulo de ejemplo")}
           </div>
-          <div className="text-xs text-slate-500" style={{ fontFamily: ref }}>
+          <div className="text-xs vbe-text-muted" style={{ fontFamily: ref }}>
             {__("Texto de ejemplo con la variable tipografica.")}
           </div>
         </div>
@@ -274,7 +274,7 @@ export function VariablesManagerModal({
               </p>
             </div>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             <span className="vbe-help">
               {!isWP
                 ? "Guardado local"
@@ -317,7 +317,7 @@ export function VariablesManagerModal({
 
         <div className="vbe-modal-body is-flush">
         <fieldset disabled={!canEdit} className="flex min-h-0 flex-1">
-          <div className="flex w-72 shrink-0 flex-col border-r border-slate-100">
+          <div className="flex w-72 shrink-0 flex-col border-e border-slate-100">
             <div className="space-y-1 border-b border-slate-100 p-3">
               <input
                 value={newName}
@@ -369,7 +369,7 @@ export function VariablesManagerModal({
                     <button
                       type="button"
                       onClick={() => setSelectedId(variable.id)}
-                      className="block min-w-0 flex-1 text-left"
+                      className="block min-w-0 flex-1 text-start"
                     >
                       <div className="flex items-center justify-between gap-1">
                         <span className="truncate text-[11px] font-semibold text-[color:var(--vbe-text)]">

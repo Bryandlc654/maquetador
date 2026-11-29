@@ -3,6 +3,46 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.2.0] — 2026-11-29
+
+### Accesibilidad (P2-03)
+
+- Auditoría WCAG 2.2 AA documentada en `agents/reports/qa-wcag-1.2.md`
+  (29 PASS · 11 FAIL · 14 N/A) con correcciones P0/P1.
+- Labels asociados con `htmlFor`/`aria-describedby` en Ajustes de página,
+  Ajustes del sitio y Plantillas; grupos con `role="group"` donde aplica.
+- Contraste de texto auxiliar a ≥4,5:1 (`--vbe-muted`) y borde de campo a
+  ≥3:1 (`--vbe-border-field`), sin cambios en oscuro.
+- `role="status"`/`aria-live` en guardado y errores; Finder con
+  `aria-activedescendant`; menú contextual del canvas por teclado.
+- Objetivos táctiles ≥24 px, reflow a 400 %, text spacing y `<h1>` de marca.
+- Arnés Playwright + axe-core (`tests/e2e/`) opcional por variables de entorno.
+
+### Multisite y RTL (P2-05)
+
+- Activación/desactivación por sitio, `wp_initialize_site` para sitios nuevos,
+  flush de rewrite versionado y cachés que se invalidan en `switch_blog`.
+- `is_rtl` en la configuración del editor y `dir`/`lang` en el contenedor.
+- Editor RTL con propiedades lógicas, iconos direccionales y paneles volteados.
+- Frontend RTL (`assets/velocita-rtl.css`) solo con `is_rtl()`; base y CSS
+  generado con propiedades lógicas.
+- Administración RTL y landmarks/headings/tablas accesibles.
+- `tests/wp/multisite.php` con aislamiento, prefijos y restauración de blog.
+
+### SEO (P2-07)
+
+- Integración por filtros con AIOSEO, SEOPress y The SEO Framework: título,
+  descripción, canonical, robots y OG/Twitter sin metas duplicadas.
+- Campo vacío conserva el valor del plugin; canonical vacío no sobrescribe.
+- 7 tests unitarios nuevos (48 en total) y matriz de compatibilidad en
+  `DOCUMENTACION.md`.
+
+### Cierre
+
+- Dark mode del editor auditado (P2-06): command palette, color picker,
+  paneles, previews y menús.
+- Versión 1.2.0 en cabecera, `package.json`, `readme.txt` y notas.
+
 ## [1.1.1] — 2026-11-29
 
 ### Modales del editor

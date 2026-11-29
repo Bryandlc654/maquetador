@@ -592,17 +592,17 @@ function velocita_builder_mailchimp_settings() {
 		$notice = '';
 		if ( isset( $_POST['velocita_mailchimp_api_key'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'velocita_forms_save' ) ) {
 			update_option( 'velocita_mailchimp_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_mailchimp_api_key'] ) ) );
-			$notice = '<div class="notice notice-success is-dismissible"><p>Configuración guardada.</p></div>';
+			$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Configuración guardada.</p></div>';
 		}
 		$api_key = get_option( 'velocita_mailchimp_api_key', '' );
-		echo '<div class="wrap velocita-admin">';
+		echo '<main class="wrap velocita-admin">';
 		echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Velocita Forms</h1><p class="vb-page-desc">Clave de Mailchimp usada por los formularios. Para el resto de integraciones, usa Integraciones CRM.</p></header>';
 		echo $notice;
 		echo '<form method="post"><div class="vb-card"><div class="vb-card-body"><table class="form-table" role="presentation">';
 		echo '<tr><th scope="row"><label for="vb-forms-mailchimp">Mailchimp API Key</label></th><td><input id="vb-forms-mailchimp" type="text" name="velocita_mailchimp_api_key" value="' . esc_attr( $api_key ) . '" class="regular-text" placeholder="xxxxxxxx-usXX" autocomplete="off" /></td></tr>';
 		echo '</table></div></div>';
 		wp_nonce_field( 'velocita_forms_save' );
-		echo '<div class="vb-actions"><input type="submit" class="button button-primary" value="Guardar"></div></form></div>';
+		echo '<div class="vb-actions"><input type="submit" class="button button-primary" value="Guardar"></div></form></main>';
 	} );
 }
 
@@ -837,7 +837,7 @@ function velocita_builder_render_form_widget( $el, $children_html, $base_class, 
 				$html .= '<button type="button" class="vb-form-prev" style="padding:9px 16px;background:#e2e8f0;color:#334155;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Anterior</button>';
 			}
 			if ( $step < $step_count ) {
-				$html .= '<button type="button" class="vb-form-next" style="margin-left:auto;padding:9px 16px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Siguiente</button>';
+				$html .= '<button type="button" class="vb-form-next" style="margin-inline-start:auto;padding:9px 16px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Siguiente</button>';
 			}
 			$html .= '</div>';
 		}
@@ -952,10 +952,10 @@ function velocita_builder_render_submissions_page() {
 	$table = velocita_builder_submissions_table();
 	$rows  = $wpdb->get_results( "SELECT * FROM {$table} ORDER BY id DESC LIMIT 200" );
 
-	echo '<div class="wrap velocita-admin">';
+	echo '<main class="wrap velocita-admin">';
 	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Envíos de formularios</h1><p class="vb-page-desc">Registro de los últimos 200 envíos. Los datos se guardan en la base de datos de WordPress.</p></header>';
 	if ( empty( $rows ) ) {
-		echo '<div class="vb-empty"><span class="vb-empty-icon" aria-hidden="true">&#9993;</span><h2>Aún no hay envíos registrados</h2><p>Cuando un formulario reciba su primer envío aparecerá aquí con sus campos, archivos y datos de contacto.</p></div></div>';
+		echo '<div class="vb-empty"><span class="vb-empty-icon" aria-hidden="true">&#9993;</span><h2>Aún no hay envíos registrados</h2><p>Cuando un formulario reciba su primer envío aparecerá aquí con sus campos, archivos y datos de contacto.</p></div></main>';
 		return;
 	}
 
@@ -989,7 +989,7 @@ function velocita_builder_render_submissions_page() {
 		echo '</dl><p class="vb-sub-meta">IP: ' . esc_html( $row->ip ) . ' · ' . esc_html( $row->user_agent ) . '</p></details></td>';
 		echo '</tr>';
 	}
-	echo '</tbody></table></div></div></div></div>';
+	echo '</tbody></table></div></div></div></main>';
 }
 
 function velocita_builder_crm_settings_menu() {	add_submenu_page(
@@ -1016,7 +1016,7 @@ function velocita_builder_crm_settings_page() {
 		update_option( 'velocita_brevo_api_key', sanitize_text_field( $_POST['velocita_brevo_api_key'] ) );
 		update_option( 'velocita_recaptcha_site_key', sanitize_text_field( wp_unslash( $_POST['velocita_recaptcha_site_key'] ?? '' ) ) );
 		update_option( 'velocita_recaptcha_secret_key', sanitize_text_field( wp_unslash( $_POST['velocita_recaptcha_secret_key'] ?? '' ) ) );
-		$notice = '<div class="notice notice-success is-dismissible"><p>Claves API de CRM guardadas correctamente.</p></div>';
+		$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Claves API de CRM guardadas correctamente.</p></div>';
 	}
 
 	$mc_key    = get_option( 'velocita_mailchimp_api_key', '' );
@@ -1027,7 +1027,7 @@ function velocita_builder_crm_settings_page() {
 	$rc_site   = get_option( 'velocita_recaptcha_site_key', '' );
 	$rc_secret = get_option( 'velocita_recaptcha_secret_key', '' );
 
-	echo '<div class="wrap velocita-admin">';
+	echo '<main class="wrap velocita-admin">';
 	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Integraciones CRM y email marketing</h1><p class="vb-page-desc">Conecta los formularios con tu CRM, email marketing y reCAPTCHA. Las claves se guardan como opciones de WordPress.</p></header>';
 	echo $notice;
 	echo '<form method="post" action="">';
@@ -1050,5 +1050,5 @@ function velocita_builder_crm_settings_page() {
 	echo '</table></div></div>';
 
 	echo '<div class="vb-actions"><input type="submit" name="velocita_save_crm" class="button button-primary" value="Guardar ajustes CRM"></div>';
-	echo '</form></div>';
+	echo '</form></main>';
 }

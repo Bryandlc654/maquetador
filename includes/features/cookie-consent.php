@@ -146,7 +146,7 @@ function velocita_builder_cookie_consent_css() {
 		return '';
 	}
 	return '<style id="velocita-consent-css">'
-		. '.vb-consent{position:fixed;left:0;right:0;z-index:99999;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;box-shadow:0 -8px 30px rgba(15,23,42,.18);}'
+		. '.vb-consent{position:fixed;inset-inline:0;z-index:99999;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;box-shadow:0 -8px 30px rgba(15,23,42,.18);}'
 		. '.vb-consent[hidden]{display:none !important;}'
 		. '.vb-consent--bottom{bottom:0;}'
 		. '.vb-consent--top{top:0;box-shadow:0 8px 30px rgba(15,23,42,.18);}'

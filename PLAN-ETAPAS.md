@@ -241,6 +241,34 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
 - Diferido a 1.2: `ExportModal` (sin cierre), RTL/multisite, WCAG formal,
   AIOSEO/SEOPress, E2E y paginación de `saved_pages`.
 
+## Release 1.2.0 — Accesibilidad, RTL y SEO (2026-11-29)
+
+- WCAG 2.2 AA auditado (`agents/reports/qa-wcag-1.2.md`): 29 PASS, 11 FAIL,
+  14 N/A. Corregidos P0 (labels, contraste, bordes) y P1 (live regions, Finder,
+  menú contextual, targets, reflow, text spacing, `<h1>`).
+- P2-05: multisite por sitio + activación de red + `wp_initialize_site`;
+  RTL en editor, frontend y admin con propiedades lógicas; `tests/wp/multisite.php`.
+- P2-06 cerrado: command palette, color picker, paneles y previews en oscuro.
+- P2-07: AIOSEO, SEOPress y TSF por filtros, sin duplicados; 48 tests PHP.
+- E2E/a11y: Playwright + axe opcional por `VB_E2E_BASE_URL`.
+- Pendiente de runtime: lector de pantalla, zoom 400 %, red multisite y locale
+  RTL reales.
+- Diferido a 1.3: rendimiento de `saved_pages`, `ExportModal` y reparentado
+  por teclado.
+
+## Roadmap 1.2 → 1.5 (backlog restante)
+
+| Fase | Alcance | Gate |
+|---|---|---|
+| **1.2.0 · Accesibilidad, RTL y SEO** | P2-03 (WCAG 2.2 AA + correcciones), P2-05 (multisite + RTL), cierre de P2-06, P2-07 (AIOSEO/SEOPress/TSF) y arnés E2E/a11y. | Auditoría con FAIL corregidos o aceptados; tests y build verdes; QA claro/oscuro. |
+| **1.3.0 · Rendimiento** | Paginar/diferir `saved_pages` del payload inicial, medir arranque del editor. | Payload acotado y editor funcional con muchas páginas. |
+| **1.4.0 · Catálogo P1-19** | Carrusel de imágenes/media, carrusel de testimonios, Slides y huecos del catálogo. | Paridad editor/PHP, tests de widgets y documentación. |
+| **1.5.0 · A/B testing (P2-08)** | Variantes de página/sección y métrica básica. | Decisión de producto + módulo de experimentos con nonce/capability. |
+
+Cada fase se cierra con `npm test`, build, QA real, notas y tag propio. Las
+decisiones de producto (P2-08, retención de PII) siguen requiriendo firma del PO
+antes de implementarse.
+
 ## Criterios de salida de la Etapa 1 (1A+1B+1C)
 
 1. `npm test` y CI verdes, con run archivado.
@@ -280,7 +308,7 @@ con su evidencia adjunta.
 
 ## Supuestos de trabajo
 
-- Versión canónica provisional: **1.1.1**; licencia **GPLv2 or later**
+- Versión canónica provisional: **1.2.0**; licencia **GPLv2 or later**
   (coherente en `package.json` y cabecera del plugin).
 - El WordPress de pruebas es el sitio actual, con backup previo verificado.
 - El presupuesto de bundle se mide; no se exige reducirlo en la Etapa 1.

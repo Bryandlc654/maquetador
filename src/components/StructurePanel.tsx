@@ -196,7 +196,7 @@ function TreeItem({ element, depth, rootElements, selectedIds, query, collapsedI
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onUpdateElement(element.id, { isHidden: !element.isHidden }); }}
-                className="p-0.5 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="shrink-0 rounded p-1.5 hover:bg-slate-200 text-slate-500 hover:text-slate-700 cursor-pointer"
                 aria-label={element.isHidden ? __("Mostrar elemento") : __("Ocultar elemento")}
                 title={element.isHidden ? __("Mostrar elemento") : __("Ocultar elemento")}
               >
@@ -205,7 +205,7 @@ function TreeItem({ element, depth, rootElements, selectedIds, query, collapsedI
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onUpdateElement(element.id, { isLocked: !element.isLocked }); }}
-                className="p-0.5 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="shrink-0 rounded p-1.5 hover:bg-slate-200 text-slate-500 hover:text-slate-700 cursor-pointer"
                 aria-label={element.isLocked ? __("Desbloquear elemento") : __("Bloquear elemento")}
                 title={element.isLocked ? __("Desbloquear elemento") : __("Bloquear elemento")}
               >
@@ -216,7 +216,7 @@ function TreeItem({ element, depth, rootElements, selectedIds, query, collapsedI
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); if (!element.isLocked && !readOnly) onDeleteElement(element.id); }}
-            className={`p-0.5 rounded ${isLocked || readOnly ? 'opacity-30 cursor-not-allowed' : 'hover:bg-red-100 text-slate-400 hover:text-red-500 cursor-pointer'}`}
+            className={`shrink-0 rounded p-1.5 ${isLocked || readOnly ? 'opacity-30 cursor-not-allowed' : 'hover:bg-red-100 text-slate-500 hover:text-red-500 cursor-pointer'}`}
             disabled={isLocked || readOnly}
             aria-label={__("Eliminar elemento")}
             title={__("Eliminar elemento")}

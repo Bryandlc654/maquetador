@@ -1,0 +1,5 @@
+# Artefactos locales del arnés E2E
+.auth/
+test-results/
+playwright-report/
+blob-report/

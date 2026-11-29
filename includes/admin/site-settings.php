@@ -136,7 +136,7 @@ function velocita_builder_render_site_settings_page() {
 		}
 
 		velocita_builder_log_audit( 'save_site_settings', 0, 'Ajustes del sitio' );
-		$notice = '<div class="notice notice-success is-dismissible"><p>Ajustes del sitio guardados y CSS global actualizado.</p></div>';
+		$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Ajustes del sitio guardados y CSS global actualizado.</p></div>';
 	}
 
 	$design = velocita_builder_get_design_system();
@@ -162,7 +162,7 @@ function velocita_builder_render_site_settings_page() {
 
 	wp_enqueue_media();
 	?>
-	<div class="wrap velocita-admin">
+	<main class="wrap velocita-admin">
 		<header class="vb-page-header">
 			<span class="vb-eyebrow">Velocita Builder</span>
 			<h1>Ajustes del sitio</h1>
@@ -380,7 +380,7 @@ function velocita_builder_render_site_settings_page() {
 				<?php submit_button( 'Guardar ajustes del sitio', 'primary', 'submit', false ); ?>
 			</div>
 		</form>
-	</div>
+	</main>
 	<script>
 	(function(){
 		function pick(kind){

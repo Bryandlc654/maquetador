@@ -300,11 +300,11 @@
 .velocita-admin .vb-stat {
 	padding: var(--vb-space-5) var(--vb-space-4);
 	text-align: center;
-	border-right: 1px solid var(--vb-slate-100);
+	border-inline-end: 1px solid var(--vb-slate-100);
 }
 
 .velocita-admin .vb-stat:last-child {
-	border-right: none;
+	border-inline-end: none;
 }
 
 .velocita-admin .vb-stat .vb-num {
@@ -386,7 +386,7 @@
 }
 
 .velocita-admin .vb-kbd-item kbd {
-	margin-right: var(--vb-space-2);
+	margin-inline-end: var(--vb-space-2);
 	padding: 1px 7px;
 	color: var(--vb-slate-900);
 	background: var(--vb-slate-200);
@@ -535,12 +535,13 @@
 
 .velocita-admin .form-table th {
 	width: 220px;
-	padding: var(--vb-space-3) var(--vb-space-4) var(--vb-space-3) 0;
+	padding-block: var(--vb-space-3);
+	padding-inline: 0 var(--vb-space-4);
 	color: var(--vb-slate-600);
 	font-size: 11px;
 	font-weight: 700;
 	letter-spacing: 0.03em;
-	text-align: left;
+	text-align: start;
 	text-transform: uppercase;
 	vertical-align: top;
 }
@@ -631,7 +632,8 @@
 	align-items: center;
 	max-width: 100%;
 	gap: var(--vb-space-1);
-	margin: 0 var(--vb-space-3) var(--vb-space-2) 0;
+	margin-block: 0 var(--vb-space-2);
+	margin-inline: 0 var(--vb-space-3);
 }
 
 .velocita-admin .vb-field {
@@ -654,7 +656,8 @@
 	display: inline-flex;
 	align-items: center;
 	gap: var(--vb-space-1);
-	margin: 0 var(--vb-space-4) var(--vb-space-2) 0;
+	margin-block: 0 var(--vb-space-2);
+	margin-inline: 0 var(--vb-space-4);
 }
 
 .velocita-admin .vb-check-grid {
@@ -727,7 +730,7 @@
 	font-size: 10px;
 	font-weight: 700;
 	letter-spacing: 0.05em;
-	text-align: left;
+	text-align: start;
 	text-transform: uppercase;
 	white-space: nowrap;
 }
@@ -826,7 +829,7 @@
 
 .velocita-admin .vb-bp-table th:first-child,
 .velocita-admin .vb-bp-table td:first-child {
-	padding-left: var(--vb-space-3);
+	padding-inline-start: var(--vb-space-3);
 }
 
 .velocita-admin .vb-bp-table td input.small-text {
@@ -842,7 +845,8 @@
 	padding: var(--vb-space-1) var(--vb-space-3);
 	background: #fff;
 	border: var(--vb-border);
-	border-left: 4px solid var(--vb-slate-400);
+	border-left: 0;
+	border-inline-start: 4px solid var(--vb-slate-400);
 	border-radius: var(--vb-radius-sm);
 	box-shadow: var(--vb-shadow);
 }
@@ -853,22 +857,22 @@
 }
 
 .velocita-admin .notice-success {
-	border-left-color: var(--vb-green-600);
+	border-inline-start-color: var(--vb-green-600);
 	background: var(--vb-green-50);
 }
 
 .velocita-admin .notice-error {
-	border-left-color: var(--vb-red-600);
+	border-inline-start-color: var(--vb-red-600);
 	background: var(--vb-red-50);
 }
 
 .velocita-admin .notice-warning {
-	border-left-color: var(--vb-amber-700);
+	border-inline-start-color: var(--vb-amber-700);
 	background: var(--vb-amber-50);
 }
 
 .velocita-admin .notice-info {
-	border-left-color: var(--vb-indigo-500);
+	border-inline-start-color: var(--vb-indigo-500);
 	background: var(--vb-indigo-50);
 }
 
@@ -950,7 +954,7 @@
 
 @media screen and (max-width: 960px) {
 	.velocita-admin {
-		margin-right: var(--vb-space-4);
+		margin-inline-end: var(--vb-space-4);
 	}
 
 	.velocita-admin .form-table th {
@@ -976,7 +980,7 @@
 	}
 
 	.velocita-admin .vb-stat {
-		border-right: 0;
+		border-inline-end: 0;
 		border-bottom: 1px solid var(--vb-slate-100);
 	}
 
@@ -1037,4 +1041,23 @@
 	.velocita-admin *::after {
 		transition: none !important;
 	}
+}
+
+/* -------------------------------------------------------------------------
+ * RTL (solo cuando WordPress carga el admin en un locale RTL)
+ * Las propiedades inline-start/end de arriba ya se invierten solas; aqui solo
+ * quedan los detalles direccionales que no tienen equivalente logico.
+ * ---------------------------------------------------------------------- */
+
+:root[dir="rtl"] .velocita-admin .vb-hero {
+	background: linear-gradient(225deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+}
+
+:root[dir="rtl"] .velocita-admin .vb-bp-table th,
+:root[dir="rtl"] .velocita-admin .vb-bp-table td {
+	text-align: start;
+}
+
+:root[dir="rtl"] .velocita-admin .vb-sub-values {
+	text-align: start;
 }

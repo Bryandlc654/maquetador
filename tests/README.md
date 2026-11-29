@@ -1,7 +1,7 @@
 # Tests de Velocita Builder
 
-Hay tres niveles. Los dos primeros se ejecutan en local sin WordPress; el
-tercero necesita un WordPress de pruebas.
+Hay cuatro niveles. Los dos primeros se ejecutan en local sin WordPress; el
+tercero y el cuarto necesitan un WordPress de pruebas.
 
 ## 1. Verificación completa (local)
 
@@ -68,3 +68,18 @@ eliminan al terminar.
 Todos terminan con código de salida 1 si algo falla.
 
 Los tests no se incluyen en el ZIP del plugin (`npm run package:wp`).
+
+## 4. Tests E2E y accesibilidad automatizada (`tests/e2e/`)
+
+Arnés de Playwright + axe contra un WordPress de pruebas. **No se ejecuta con
+`npm test`**: requiere navegador y un sitio real.
+
+```bash
+npx playwright install chromium   # solo en la máquina que ejecuta E2E
+npm run test:e2e:list             # lista specs sin abrir navegador
+npm run test:e2e                  # ejecuta (requiere las variables VB_E2E_*)
+```
+
+Variables: `VB_E2E_BASE_URL` y `VB_E2E_STORAGE_STATE` o `VB_E2E_USER` +
+`VB_E2E_PASS`. Sin ellas los specs se omiten limpiamente. Detalles, creación
+del storage state y alcance en [`tests/e2e/README.md`](e2e/README.md).

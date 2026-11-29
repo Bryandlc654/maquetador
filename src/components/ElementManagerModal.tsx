@@ -64,12 +64,12 @@ function Toggle({
           {label}
         </span>
         {description && (
-          <span id={descId} className="mt-0.5 block text-[9px] leading-relaxed text-slate-400">
+          <span id={descId} className="mt-0.5 block text-[9px] leading-relaxed vbe-text-muted">
             {description}
           </span>
         )}
         {extra && (
-          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[9px] font-medium text-slate-400">
+          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[9px] font-medium vbe-text-muted">
             {extra}
           </span>
         )}
@@ -128,7 +128,7 @@ function CategoryToggle({
       ? "border-emerald-200 bg-emerald-50 text-emerald-700"
       : state === "some"
         ? "border-amber-200 bg-amber-50 text-amber-700"
-        : "border-slate-300 bg-white text-slate-500";
+        : "border-slate-300 bg-white vbe-text-muted";
   return (
     <button
       type="button"
@@ -468,7 +468,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
       return (
         <div key={group.title} className="mb-4">
           <div className="mb-1 flex flex-wrap items-center justify-between gap-1.5 px-3">
-            <h4 className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
+            <h4 className="text-[9px] font-bold uppercase tracking-widest vbe-text-muted">
               {group.title}
             </h4>
             <CategoryToggle
@@ -669,7 +669,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
 
           <div className="flex flex-wrap items-center gap-2 py-3">
             <div className="relative min-w-[180px] flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 vbe-text-muted" />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -681,7 +681,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="vbe-iconbtn absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2"
+                  className="vbe-iconbtn absolute end-1 top-1/2 h-6 w-6 -translate-y-1/2"
                   aria-label={__("Limpiar búsqueda")}
                 >
                   <X aria-hidden="true" className="h-3 w-3" />
@@ -706,7 +706,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
               type="button"
               onClick={() => void fetchUsage(true)}
               disabled={usageLoading}
-              className="flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1.5 text-[10px] font-semibold text-slate-500 hover:bg-slate-50 disabled:opacity-50"
+              className="flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1.5 text-[10px] font-semibold vbe-text-muted hover:bg-slate-50 disabled:opacity-50"
             >
               {usageLoading ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -717,20 +717,20 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
             </button>
           </div>
 
-          <div className="mb-3 flex items-start gap-1.5 rounded-lg bg-slate-50 px-2.5 py-2 text-[9px] leading-relaxed text-slate-500">
+          <div className="mb-3 flex items-start gap-1.5 rounded-lg bg-slate-50 px-2.5 py-2 text-[9px] leading-relaxed vbe-text-muted">
             {tab === "site" ? (
               <>
-                <EyeOff className="mt-0.5 h-3 w-3 shrink-0 text-slate-400" />
+                <EyeOff className="mt-0.5 h-3 w-3 shrink-0 vbe-text-muted" />
                 <span>{__("Desactivar en el sitio quita el widget de la paleta y suprime su HTML publicado. Las instancias conservan su JSON.")}</span>
               </>
             ) : (
               <>
-                <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-slate-400" />
+                <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 vbe-text-muted" />
                 <span>{__("Ocultar por rol solo afecta a la paleta y al Finder de ese rol. El contenido publicado sigue renderizando.")}</span>
               </>
             )}
           </div>
-          <div className="mb-3 flex items-start gap-1.5 px-1 text-[9px] leading-relaxed text-slate-400">
+          <div className="mb-3 flex items-start gap-1.5 px-1 text-[9px] leading-relaxed vbe-text-muted">
             <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
             <span>{__("Los controles de categoría afectan solo a los widgets actuales del grupo; los widgets nuevos quedarán activos por defecto.")}</span>
           </div>
@@ -738,7 +738,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
 
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
           {!configured ? (
-            <div className="px-4 py-10 text-center text-[11px] text-slate-500">
+            <div className="px-4 py-10 text-center text-[11px] vbe-text-muted">
               {__("El catálogo no está disponible fuera de WordPress.")}
             </div>
           ) : !canEdit ? (
@@ -749,7 +749,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
             <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-8 text-center">
               <Search className="mx-auto mb-2 h-5 w-5 text-slate-300" />
               <p className="text-[11px] font-semibold text-slate-600">{__("Sin resultados")}</p>
-              <p className="mt-1 text-[10px] text-slate-400">{__("Prueba con otro nombre o limpia la búsqueda.")}</p>
+              <p className="mt-1 text-[10px] vbe-text-muted">{__("Prueba con otro nombre o limpia la búsqueda.")}</p>
               <button
                 type="button"
                 onClick={() => setQuery("")}
@@ -762,7 +762,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
             renderWidgets(tab)
           )}
           {visibleGroups.length > 0 && (
-            <p className="flex items-center gap-1.5 px-3 pt-1 text-[9px] text-slate-400">
+            <p className="flex items-center gap-1.5 px-3 pt-1 text-[9px] vbe-text-muted">
               <Lock className="h-3 w-3" />
               {__("Section, Container, Template y Carousel son estructurales y no se pueden desactivar.")}
             </p>

@@ -129,10 +129,10 @@ const STATUS_LABELS: Record<PreviewStatus, string> = {
 const STATUS_CLASSES: Record<PreviewStatus, string> = {
   added: "bg-emerald-100 text-emerald-700",
   changed: "bg-amber-100 text-amber-700",
-  equal: "bg-slate-100 text-slate-500",
+  equal: "bg-slate-100 vbe-text-muted",
   copied: "bg-indigo-100 text-indigo-700",
   removed: "bg-red-100 text-red-700",
-  kept: "bg-slate-100 text-slate-500",
+  kept: "bg-slate-100 vbe-text-muted",
 };
 
 const COUNT_LABELS: Array<{ key: string; label: string }> = [
@@ -456,7 +456,7 @@ export function DesignKitModal({
           <button
             type="button"
             onClick={onClose}
-            className="vbe-iconbtn ml-auto"
+            className="vbe-iconbtn ms-auto"
             aria-label={__("Cerrar")}
           >
             <X aria-hidden="true" className="h-4 w-4" />
@@ -504,7 +504,7 @@ export function DesignKitModal({
               )}
 
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <div className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider vbe-text-muted">
                   <FileJson className="h-4 w-4" />
                   {__("Contenido del kit")}
                 </div>
@@ -514,12 +514,12 @@ export function DesignKitModal({
                       <span className="block text-lg font-black text-slate-800">
                         {localCounts[item.key as keyof typeof localCounts] ?? 0}
                       </span>
-                      <span className="text-[9px] uppercase tracking-wider text-slate-400">{item.label}</span>
+                      <span className="text-[9px] uppercase tracking-wider vbe-text-muted">{item.label}</span>
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 flex items-start gap-1.5 text-[10px] leading-relaxed text-slate-500">
-                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <p className="mt-3 flex items-start gap-1.5 text-[10px] leading-relaxed vbe-text-muted">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 vbe-text-muted" />
                   <span>
                     {__("El manifiesto incluye esquema, versión, fecha, origen, conteos y hash. No se exportan páginas, plantillas, componentes, fuentes ni iconos.")}
                   </span>
@@ -594,11 +594,11 @@ export function DesignKitModal({
                   htmlFor="vb-design-kit-file"
                   className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg py-3 text-center"
                 >
-                  <Upload className="h-6 w-6 text-slate-400" />
+                  <Upload className="h-6 w-6 vbe-text-muted" />
                   <span className="text-[11px] font-semibold text-slate-700">
                     {file ? file.name : __("Selecciona un archivo velocita-design-kit JSON")}
                   </span>
-                  <span className="text-[9px] text-slate-400">
+                  <span className="text-[9px] vbe-text-muted">
                     {file
                       ? `${(file.size / 1024).toFixed(1)} KB`
                       : __("Tamaño máximo 5 MB. Nada se escribe hasta pulsar Aplicar.")}
@@ -627,7 +627,7 @@ export function DesignKitModal({
                         setFileError(null);
                         resetApplyState();
                       }}
-                      className="text-[9px] font-semibold text-slate-500 underline hover:text-slate-700"
+                      className="text-[9px] font-semibold vbe-text-muted underline hover:text-slate-700"
                     >
                       {__("Quitar archivo")}
                     </button>
@@ -645,7 +645,7 @@ export function DesignKitModal({
               )}
 
               {!file && !fileError && (
-                <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-[11px] text-slate-400">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-[11px] vbe-text-muted">
                   <Layers className="mx-auto mb-2 h-7 w-7 text-slate-300" />
                   {__("Aún no hay un kit cargado. Elige un archivo para ver el resumen y la vista previa.")}
                 </div>
@@ -655,7 +655,7 @@ export function DesignKitModal({
                 <>
                   {preview?.manifest && (
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                      <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider vbe-text-muted">
                         <ShieldCheck className="h-3.5 w-3.5" />
                         {__("Manifiesto")}
                       </div>
@@ -681,7 +681,7 @@ export function DesignKitModal({
                   )}
 
                   {previewState === "loading" && (
-                    <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white p-4 text-[11px] text-slate-500" role="status">
+                    <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white p-4 text-[11px] vbe-text-muted" role="status">
                       <ActivityIcon />
                       {__("Calculando vista previa sin escribir nada...")}
                     </div>
@@ -700,7 +700,7 @@ export function DesignKitModal({
                   {previewState === "success" && preview && (
                     <>
                       {preview.empty && (
-                        <div className="rounded-xl border border-slate-200 bg-white p-4 text-center text-[11px] text-slate-500" role="status">
+                        <div className="rounded-xl border border-slate-200 bg-white p-4 text-center text-[11px] vbe-text-muted" role="status">
                           {__("Nada que importar: el kit no contiene tokens, clases ni variables.")}
                         </div>
                       )}
@@ -737,7 +737,7 @@ export function DesignKitModal({
                                   </div>
                                 </div>
                                 <div className="px-3 py-2">
-                                  <p className="text-[9px] text-slate-400">
+                                  <p className="text-[9px] vbe-text-muted">
                                     {STRATEGIES.find((strategy) => strategy.id === strategies[section])?.description}
                                   </p>
                                   <div className="mt-1.5 flex flex-wrap gap-1">
@@ -751,7 +751,7 @@ export function DesignKitModal({
                                       );
                                     })}
                                     {countSummary(sectionPreview.counts) === "" && (
-                                      <span className="text-[9px] text-slate-400">{__("Sin elementos")}</span>
+                                      <span className="text-[9px] vbe-text-muted">{__("Sin elementos")}</span>
                                     )}
                                   </div>
                                   {sectionPreview.items.length > 0 && (
@@ -764,10 +764,10 @@ export function DesignKitModal({
                                           >
                                             <span className="min-w-0 truncate text-slate-600">
                                               {item.group ? (
-                                                <span className="mr-1 text-slate-400">{GROUP_LABELS[item.group] || item.group}:</span>
+                                                <span className="mr-1 vbe-text-muted">{GROUP_LABELS[item.group] || item.group}:</span>
                                               ) : null}
                                               {item.label || item.id}
-                                              <code className="ml-1 text-[8px] text-slate-400">{item.id}</code>
+                                              <code className="ml-1 text-[8px] vbe-text-muted">{item.id}</code>
                                             </span>
                                             <span className={`shrink-0 rounded-full px-1.5 py-0.5 font-semibold ${STATUS_CLASSES[item.status] || STATUS_CLASSES.equal}`}>
                                               {STATUS_LABELS[item.status] || item.status}
@@ -776,7 +776,7 @@ export function DesignKitModal({
                                         ))}
                                       </ul>
                                       {sectionPreview.truncated && (
-                                        <p className="px-1.5 pt-1 text-[8px] text-slate-400">
+                                        <p className="px-1.5 pt-1 text-[8px] vbe-text-muted">
                                           {__("Lista recortada; los conteos incluyen todos los elementos.")}
                                         </p>
                                       )}
@@ -795,7 +795,7 @@ export function DesignKitModal({
                             <AlertTriangle className="h-3.5 w-3.5" />
                             {__("Avisos")}
                           </div>
-                          <ul className="list-disc space-y-1 pl-4">
+                          <ul className="list-disc space-y-1 ps-4">
                             {preview.warnings.map((warning, index) => (
                               <li key={index}>{warning}</li>
                             ))}
@@ -804,7 +804,7 @@ export function DesignKitModal({
                       )}
 
                       {!preview.empty && !preview.hasChanges && (
-                        <div className="rounded-xl border border-slate-200 bg-white p-3 text-center text-[11px] text-slate-500" role="status">
+                        <div className="rounded-xl border border-slate-200 bg-white p-3 text-center text-[11px] vbe-text-muted" role="status">
                           {__("Todo coincide con el destino. No hay nada que aplicar.")}
                         </div>
                       )}

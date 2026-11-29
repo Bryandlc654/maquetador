@@ -1,13 +1,13 @@
-import{u as y,b as C,g as b,z as p,A as v,E as T,G as k,H as L,I as j,J as x,K as E,L as P,M as w,d as O,N as G}from"./app-DMP8964D.js";import"./vendor-ANerbFHm.js";class d{static cssPropertiesToString(t){return Object.entries(t).map(([s,a])=>{const o=s.replace(/([A-Z])/g,"-$1").toLowerCase();return typeof a=="string"&&a.startsWith("var(")?`${o}: ${a};`:`${o}: ${a};`}).join(" ")}static generateGlobalCSS(t){return`:root {
+import{u as y,b as C,h as b,A as p,E as v,G as T,H as k,I as L,J as j,K as x,L as E,M as O,N as P,e as w,O as G}from"./app-WBKtgFu_.js";import"./vendor-ANerbFHm.js";class d{static cssPropertiesToString(t){return Object.entries(t).map(([s,a])=>{const o=s.replace(/([A-Z])/g,"-$1").toLowerCase();return typeof a=="string"&&a.startsWith("var(")?`${o}: ${a};`:`${o}: ${a};`}).join(" ")}static generateGlobalCSS(t){return`:root {
   ${Object.entries(t).map(([a,o])=>`--velocita-${a}: ${o};`).join(`
   `)}
 }
 `}static generatePageCSS(t,s){const a=y.getState().design,o=C.getState().classes,h=b.getState().variables;let n=`${p(a,v(h))}
 ${T()}
 `;s&&Object.keys(s).length>0&&(n+=this.generateGlobalCSS(s));const c=k(o);c&&(n+=`${c}
-`);const r=new Set;function l(g){for(const e of g){if(e.style){const $=P(e.style,o),m=d.cssPropertiesToString($);if(m&&(n+=`.${e.id} { ${m} }
-`),e.style.localClass&&!r.has(e.id)){r.add(e.id);const i=w(e.id,e.style.localClass);i&&(n+=`${i}
-`)}for(const i of["hover","active","focus","visited","checked"]){const S=e.style[i];if(!S||Object.keys(S).length===0)continue;const f=d.cssPropertiesToString(O(S));if(!f)continue;const u=G(`.${e.id}`,i);n+=`${u.join(",")} { ${f} }
+`);const r=new Set;function l(g){for(const e of g){if(e.style){const $=O(e.style,o),m=d.cssPropertiesToString($);if(m&&(n+=`.${e.id} { ${m} }
+`),e.style.localClass&&!r.has(e.id)){r.add(e.id);const i=P(e.id,e.style.localClass);i&&(n+=`${i}
+`)}for(const i of["hover","active","focus","visited","checked"]){const S=e.style[i];if(!S||Object.keys(S).length===0)continue;const f=d.cssPropertiesToString(w(S));if(!f)continue;const u=G(`.${e.id}`,i);n+=`${u.join(",")} { ${f} }
 `}if(e.style.hoverBackgroundColor||e.style.hoverTextColor){let i="";e.style.hoverBackgroundColor&&(i+=`background-color: ${e.style.hoverBackgroundColor} !important; `),e.style.hoverTextColor&&(i+=`color: ${e.style.hoverTextColor} !important; `),n+=`.${e.id}:hover { ${i} }
 `}}e.children&&l(e.children)}}return l(t),n+=`
 ${L(a)}`,n}static elementClassList(t){var a;const s=[t.id];for(const o of j(t.style))s.push(x(o));return(a=t.style)!=null&&a.localClass&&s.push(E(t.id)),s}}class B{static toJSON(t){return JSON.stringify(t,null,2)}static toHTML(t,s){const a=d.generatePageCSS(t,s),o=this.generateElementsHTML(t);return`

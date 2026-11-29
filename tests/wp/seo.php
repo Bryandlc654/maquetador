@@ -138,6 +138,9 @@ try {
 	$pid = vb_seo_fixture( 'page', 'draft', 'VB SEO TEST', array(
 		array( 'id' => 'h1', 'type' => 'heading', 'content' => array( 'text' => 'SEO' ), 'style' => array() ),
 	) );
+	$pid_empty = vb_seo_fixture( 'page', 'draft', 'VB SEO EMPTY', array(
+		array( 'id' => 'h1', 'type' => 'heading', 'content' => array( 'text' => 'Sin SEO' ), 'style' => array() ),
+	) );
 
 	WP_CLI::log( 'Persistencia y exposicion en saved_pages' );
 	$r = vb_seo_save( $pid, array(
@@ -212,6 +215,153 @@ try {
 	} else {
 		WP_CLI::log( 'Plugin SEO detectado (' . velocita_builder_seo_integration() . '): se comprueba que no se duplique salida propia' );
 		vb_seo_t( 'plugin SEO activo: no se imprime salida propia', '' === trim( vb_seo_output( $pid ) ) );
+
+		$plugin         = velocita_builder_seo_integration();
+		$seo_canonical  = vb_seo_meta( $pid, '_velocita_seo_canonical' );
+		$plugin_title   = 'Titulo del plugin';
+		$plugin_canon   = 'https://plugin.example/canonical';
+
+		if ( 'aioseo' === $plugin ) {
+			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
+				return apply_filters( 'aioseo_title', $plugin_title );
+			} );
+			vb_seo_t( 'aioseo aplica el title propio', 'Guia de precios | Velocita' === $value, var_export( $value, true ) );
+
+			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
+				return apply_filters( 'aioseo_description', $plugin_title );
+			} );
+			vb_seo_t( 'aioseo aplica la description propia', 'Descubre planes, precios y como empezar hoy.' === $value, var_export( $value, true ) );
+
+			$value = vb_seo_with_page( $pid, function () use ( $plugin_canon ) {
+				return apply_filters( 'aioseo_canonical_url', $plugin_canon );
+			} );
+			vb_seo_t( 'aioseo aplica el canonical propio', $seo_canonical === $value, var_export( $value, true ) );
+
+			$value = vb_seo_with_page( $pid, function () {
+				return apply_filters( 'aioseo_robots_meta', array( 'noindex' => '', 'max-image-preview' => 'max-image-preview:large' ) );
+			} );
+			vb_seo_t( 'aioseo aplica noindex sin duplicar', isset( $value['noindex'] ) && 'noindex' === $value['noindex'] && ! isset( $value['follow'] ), wp_json_encode( $value ) );
+
+			$value = vb_seo_with_page( $pid, function () {
+				return apply_filters( 'aioseo_facebook_tags', array( 'og:title' => 'Plugin', 'og:description' => 'Plugin', 'og:image:width' => '1200' ) );
+			} );
+			vb_seo_t(
+				'aioseo reemplaza og:title/og:description y limpia dimensiones',
+				'Guia de precios | Velocita' === ( $value['og:title'] ?? '' )
+					&& 'Descubre planes, precios y como empezar hoy.' === ( $value['og:description'] ?? '' )
+					&& ! isset( $value['og:image:width'] ),
+				wp_json_encode( $value )
+			);
+
+			$value = vb_seo_with_page( $pid_empty, function () use ( $plugin_title ) {
+				return apply_filters( 'aioseo_title', $plugin_title );
+			} );
+			vb_seo_t( 'aioseo sin SEO conserva el title del plugin', $plugin_title === $value );
+			$value = vb_seo_with_page( $pid_empty, function () use ( $plugin_canon ) {
+				return apply_filters( 'aioseo_canonical_url', $plugin_canon );
+			} );
+			vb_seo_t( 'aioseo sin SEO conserva el canonical del plugin', $plugin_canon === $value );
+		}
+
+		if ( 'seopress' === $plugin ) {
+			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
+				return apply_filters( 'seopress_titles_title', $plugin_title );
+			} );
+			vb_seo_t( 'seopress aplica el title propio', 'Guia de precios | Velocita' === $value, var_export( $value, true ) );
+
+			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
+				return apply_filters( 'seopress_titles_desc', $plugin_title );
+			} );
+			vb_seo_t( 'seopress aplica la description propia', 'Descubre planes, precios y como empezar hoy.' === $value, var_export( $value, true ) );
+
+			$value = vb_seo_with_page( $pid, function () {
+				return apply_filters( 'seopress_titles_canonical', '<link rel="canonical" href="https://plugin.example/viejo">' );
+			} );
+			vb_seo_t( 'seopress canonical unico y propio', false !== strpos( $value, $seo_canonical ) && 1 === substr_count( $value, 'href=' ), $value );
+
+			$value = vb_seo_with_page( $pid, function () {
+				return apply_filters( 'seopress_titles_canonical_on_noindex', false );
+			} );
+			vb_seo_t( 'seopress emite canonical en noindex si hay uno propio', true === $value );
+
+			$value = vb_seo_with_page( $pid, function () {
+				return apply_filters( 'seopress_social_og_title', '<meta property="og:title" content="Plugin">' );
+			} );
+			vb_seo_t( 'seopress og:title unico y propio', false !== strpos( $value, 'content="Guia de precios | Velocita"' ) && 1 === substr_count( $value, 'content=' ), $value );
+
+			$value = vb_seo_with_page( $pid, function () {
+				return apply_filters( 'seopress_titles_robots', '<meta name="robots" content="index, follow">' );
+			} );
+			vb_seo_t( 'seopress robots noindex unico', false !== strpos( $value, 'noindex' ) && 1 === substr_count( $value, 'content=' ), $value );
+
+			$value = vb_seo_with_page( $pid_empty, function () use ( $plugin_title ) {
+				return apply_filters( 'seopress_titles_title', $plugin_title );
+			} );
+			vb_seo_t( 'seopress sin SEO conserva el title del plugin', $plugin_title === $value );
+
+			$value = vb_seo_with_page( $pid_empty, function () {
+				return apply_filters( 'seopress_titles_canonical', '<link rel="canonical" href="https://plugin.example/viejo">' );
+			} );
+			vb_seo_t( 'seopress sin canonical conserva la etiqueta del plugin', false !== strpos( $value, 'https://plugin.example/viejo' ) );
+		}
+
+		if ( 'the-seo-framework' === $plugin ) {
+			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
+				return apply_filters( 'the_seo_framework_pre_get_document_title', $plugin_title );
+			} );
+			vb_seo_t( 'tsf aplica el title propio', 'Guia de precios | Velocita' === $value, var_export( $value, true ) );
+
+			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
+				return apply_filters( 'the_seo_framework_custom_field_description', $plugin_title );
+			} );
+			vb_seo_t( 'tsf aplica la description propia', 'Descubre planes, precios y como empezar hoy.' === $value, var_export( $value, true ) );
+
+			$value = vb_seo_with_page( $pid, function () {
+				return apply_filters( 'the_seo_framework_robots_meta_array', array( 'noindex' => '', 'max-image-preview' => 'max-image-preview:large' ) );
+			} );
+			vb_seo_t( 'tsf aplica noindex sin duplicar', isset( $value['noindex'] ) && 'noindex' === $value['noindex'] && ! isset( $value['follow'] ), wp_json_encode( $value ) );
+
+			$value = vb_seo_with_page( $pid, function () {
+				return apply_filters( 'the_seo_framework_meta_generators', array(
+					array( 'The_SEO_Framework\Front\Meta\Generator\URI', 'generate_canonical_url' ),
+					array( 'The_SEO_Framework\Front\Meta\Generator\URI', 'generate_shortlink' ),
+				) );
+			} );
+			$tags = array();
+			if ( isset( $value[0] ) && is_callable( $value[0] ) ) {
+				foreach ( $value[0]() as $tag_id => $tag ) {
+					$tags[ $tag_id ] = $tag;
+				}
+			}
+			vb_seo_t(
+				'tsf canonical unico y propio',
+				$seo_canonical === ( $tags['canonical']['attributes']['href'] ?? '' ) && is_array( $value[1] ) && 'generate_shortlink' === $value[1][1],
+				wp_json_encode( $tags )
+			);
+
+			$value = vb_seo_with_page( $pid, function () {
+				return apply_filters( 'the_seo_framework_meta_generators', array() );
+			} );
+			$tags  = array();
+			if ( isset( $value[0] ) && is_callable( $value[0] ) ) {
+				foreach ( $value[0]() as $tag_id => $tag ) {
+					$tags[ $tag_id ] = $tag;
+				}
+			}
+			vb_seo_t( 'tsf agrega canonical si no lo genero', isset( $tags['canonical']['attributes']['href'] ), wp_json_encode( $tags ) );
+
+			$value = vb_seo_with_page( $pid_empty, function () use ( $plugin_title ) {
+				return apply_filters( 'the_seo_framework_pre_get_document_title', $plugin_title );
+			} );
+			vb_seo_t( 'tsf sin SEO conserva el title del plugin', $plugin_title === $value );
+
+			$value = vb_seo_with_page( $pid_empty, function () {
+				return apply_filters( 'the_seo_framework_meta_generators', array(
+					array( 'The_SEO_Framework\Front\Meta\Generator\URI', 'generate_canonical_url' ),
+				) );
+			} );
+			vb_seo_t( 'tsf sin canonical conserva su generador', is_array( $value[0] ) && 'generate_canonical_url' === $value[0][1] );
+		}
 	}
 
 	WP_CLI::log( 'Escape de XSS y canonical invalido' );

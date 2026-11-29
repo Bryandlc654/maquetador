@@ -104,7 +104,7 @@ export function ComponentsManagerModal({
           <button
             type="button"
             onClick={onClose}
-            className="vbe-iconbtn ml-auto"
+            className="vbe-iconbtn ms-auto"
             title={__("Cerrar")}
             aria-label={__("Cerrar")}
           >

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { Image as ImageIcon, Save, Trash2, X, Upload, Type, Shapes, Wrench, Cookie } from "lucide-react";
 import { saveDesignSystemNow, useThemeStore } from "../store/themeStore";
 import type { CookieConsentSettings } from "../store/themeStore";
@@ -6,10 +6,8 @@ import { usePagesStore } from "../store/pagesStore";
 import { useWpMedia } from "../hooks/useWpMedia";
 import { __ } from "../i18n";
 
-const fieldClass =
-  "w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500";
-const labelClass =
-  "block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1";
+const fieldClass = "vbe-field";
+const labelClass = "vbe-label";
 
 function colorValue(design: ReturnType<typeof useThemeStore.getState>["design"], key: string): string {
   return design.colors.find((color) => color.key === key)?.value || "#000000";
@@ -25,6 +23,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
   const replaceDesignSystem = useThemeStore((state) => state.replaceDesignSystem);
 
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error" | "local">("idle");
+  const fieldId = useId();
   const [globalCss, setGlobalCss] = useState(design.site.globalCss || "");
   const [globalJsHead, setGlobalJsHead] = useState(design.site.globalJsHead || "");
   const [globalJsBody, setGlobalJsBody] = useState(design.site.globalJsBody || "");
@@ -186,12 +185,12 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-3">
           <div>
             <h2 className="text-sm font-bold text-slate-800">{__("Ajustes del sitio")}</h2>
-            <p className="text-[10px] text-slate-500">
+            <p className="text-[10px] vbe-text-muted">
               {__("Una sola pantalla alimenta el CSS global: identidad, tipografía, colores, breakpoints y CSS.")}
             </p>
           </div>
           <div className="flex items-center space-x-2">
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] vbe-text-muted">
               {!isWP
                 ? "Guardado local"
                 : !canEdit
@@ -213,8 +212,8 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
               <Save className="h-3.5 w-3.5" />
               <span>{__("Guardar")}</span>
             </button>
-            <button type="button" onClick={onClose} className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600">
-              <X className="h-4 w-4" />
+            <button type="button" onClick={onClose} className="vbe-iconbtn" aria-label={__("Cerrar")} title={__("Cerrar")}>
+              <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -235,12 +234,12 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                   {design.site.logoUrl ? (
                     <div className="flex items-center gap-2">
                       <img src={design.site.logoUrl} alt="" className="h-10 w-24 rounded border border-slate-200 object-contain" />
-                      <button type="button" onClick={() => updateSite({ logoId: 0, logoUrl: "" })} className="rounded p-1 text-slate-400 hover:text-red-500" title={__("Quitar logo")}>
+                      <button type="button" onClick={() => updateSite({ logoId: 0, logoUrl: "" })} className="vbe-iconbtn vbe-iconbtn-sm is-danger" title={__("Quitar logo")} aria-label={__("Quitar logo")}>
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={openLogo} className="flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-slate-300 py-4 text-[10px] text-slate-500 hover:border-indigo-300">
+                    <button type="button" onClick={openLogo} className="flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-slate-300 py-4 text-[10px] vbe-text-muted hover:border-indigo-300">
                       <ImageIcon className="h-4 w-4" /> Seleccionar logo
                     </button>
                   )}
@@ -253,12 +252,12 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                   {design.site.faviconUrl ? (
                     <div className="flex items-center gap-2">
                       <img src={design.site.faviconUrl} alt="" className="h-10 w-10 rounded border border-slate-200 object-contain" />
-                      <button type="button" onClick={() => updateSite({ faviconId: 0, faviconUrl: "" })} className="rounded p-1 text-slate-400 hover:text-red-500" title={__("Quitar favicon")}>
+                      <button type="button" onClick={() => updateSite({ faviconId: 0, faviconUrl: "" })} className="vbe-iconbtn vbe-iconbtn-sm is-danger" title={__("Quitar favicon")} aria-label={__("Quitar favicon")}>
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={openFavicon} className="flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-slate-300 py-4 text-[10px] text-slate-500 hover:border-indigo-300">
+                    <button type="button" onClick={openFavicon} className="flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-slate-300 py-4 text-[10px] vbe-text-muted hover:border-indigo-300">
                       <ImageIcon className="h-4 w-4" /> Seleccionar favicon
                     </button>
                   )}
@@ -268,25 +267,25 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 </div>
               </div>
               <div>
-                <label className={labelClass}>{__("Ancho de contenido global")}</label>
-                <input value={design.site.contentWidth} onChange={(event) => updateSite({ contentWidth: event.target.value })} className={fieldClass} placeholder="1200px" />
-                <p className="mt-1 text-[9px] text-slate-400">Disponible como <code>var(--velocita-content-width)</code>.</p>
+                <label htmlFor={`${fieldId}-content-width`} className={labelClass}>{__("Ancho de contenido global")}</label>
+                <input id={`${fieldId}-content-width`} aria-describedby={`${fieldId}-content-width-help`} value={design.site.contentWidth} onChange={(event) => updateSite({ contentWidth: event.target.value })} className={fieldClass} placeholder="1200px" />
+                <p id={`${fieldId}-content-width-help`} className="vbe-help mt-1">Disponible como <code>var(--velocita-content-width)</code>.</p>
               </div>
             </section>
 
             <section className="space-y-3 rounded-xl border border-slate-200 p-3">
               <h3 className="text-[11px] font-bold text-slate-800">{__("Tipografía base")}</h3>
               <div>
-                <label className={labelClass}>{__("Fuente del cuerpo")}</label>
-                <select value={design.fonts.body} onChange={(event) => setGlobalFont("body", event.target.value)} className={fieldClass}>
+                <label htmlFor={`${fieldId}-body-font`} className={labelClass}>{__("Fuente del cuerpo")}</label>
+                <select id={`${fieldId}-body-font`} value={design.fonts.body} onChange={(event) => setGlobalFont("body", event.target.value)} className={fieldClass}>
                   {design.fontOptions.map((font) => (
                     <option key={font.key} value={font.key}>{font.label}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className={labelClass}>{__("Fuente de títulos")}</label>
-                <select value={design.fonts.heading} onChange={(event) => setGlobalFont("heading", event.target.value)} className={fieldClass}>
+                <label htmlFor={`${fieldId}-heading-font`} className={labelClass}>{__("Fuente de títulos")}</label>
+                <select id={`${fieldId}-heading-font`} value={design.fonts.heading} onChange={(event) => setGlobalFont("heading", event.target.value)} className={fieldClass}>
                   {design.fontOptions.map((font) => (
                     <option key={font.key} value={font.key}>{font.label}</option>
                   ))}
@@ -294,12 +293,12 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className={labelClass}>{__("Tamaño base")}</label>
-                  <input value={design.themeStyle.body.fontSize} onChange={(event) => updateBody({ fontSize: event.target.value })} className={fieldClass} placeholder="16px" />
+                  <label htmlFor={`${fieldId}-base-size`} className={labelClass}>{__("Tamaño base")}</label>
+                  <input id={`${fieldId}-base-size`} value={design.themeStyle.body.fontSize} onChange={(event) => updateBody({ fontSize: event.target.value })} className={fieldClass} placeholder="16px" />
                 </div>
                 <div>
-                  <label className={labelClass}>{__("Altura de línea")}</label>
-                  <input value={design.themeStyle.body.lineHeight} onChange={(event) => updateBody({ lineHeight: event.target.value })} className={fieldClass} placeholder="1.6" />
+                  <label htmlFor={`${fieldId}-line-height`} className={labelClass}>{__("Altura de línea")}</label>
+                  <input id={`${fieldId}-line-height`} value={design.themeStyle.body.lineHeight} onChange={(event) => updateBody({ lineHeight: event.target.value })} className={fieldClass} placeholder="1.6" />
                 </div>
               </div>
             </section>
@@ -309,7 +308,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 <Type className="h-4 w-4 text-indigo-500" />
                 <h3 className="text-[11px] font-bold text-slate-800">{__("Fuentes personalizadas")}</h3>
               </div>
-              <p className="text-[9px] leading-relaxed text-slate-400">
+              <p className="vbe-help">
                 {__("Sube woff2, woff, ttf u otf. Cada archivo representa un peso y estilo de la familia. La familia aparecerá automáticamente en los selectores.")}
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -331,7 +330,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                   type="file"
                   accept=".woff2,.woff,.ttf,.otf"
                   onChange={(event) => setFontFile(event.target.files?.[0] || null)}
-                  className="min-w-0 flex-1 rounded-lg border border-dashed border-slate-300 px-2 py-1.5 text-[10px] text-slate-500"
+                  className="min-w-0 flex-1 rounded-lg border border-dashed border-slate-300 px-2 py-1.5 text-[10px] vbe-text-muted"
                 />
                 <button type="button" onClick={uploadFont} disabled={assetBusy || !canEdit} className="flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-[10px] font-semibold text-white disabled:opacity-40">
                   <Upload className="h-3.5 w-3.5" /> Subir fuente
@@ -344,9 +343,9 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                     <div key={font.id} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
                       <div className="min-w-0">
                         <div className="truncate text-[11px] font-semibold text-slate-700" style={{ fontFamily: `'${font.family}', sans-serif` }}>{font.label}</div>
-                        <div className="text-[9px] text-slate-400">{font.faces.length} archivo(s) · {font.family}</div>
+                        <div className="vbe-help">{font.faces.length} archivo(s) · {font.family}</div>
                       </div>
-                      <button type="button" onClick={() => removeFont(font.id)} disabled={assetBusy} className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-500" title={__("Eliminar fuente")}>
+                      <button type="button" onClick={() => removeFont(font.id)} disabled={assetBusy} className="vbe-iconbtn vbe-iconbtn-sm is-danger" title={__("Eliminar fuente")} aria-label={__("Eliminar fuente")}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -360,7 +359,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 <Shapes className="h-4 w-4 text-emerald-500" />
                 <h3 className="text-[11px] font-bold text-slate-800">{__("Iconos personalizados")}</h3>
               </div>
-              <p className="text-[9px] leading-relaxed text-slate-400">
+              <p className="vbe-help">
                 {__("Sube SVG limpios. El saneado elimina scripts, eventos y enlaces peligrosos. Podrás elegirlos en el widget Icono + Texto.")}
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -369,7 +368,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                   type="file"
                   accept=".svg,image/svg+xml"
                   onChange={(event) => setIconFile(event.target.files?.[0] || null)}
-                  className="min-w-0 rounded-lg border border-dashed border-slate-300 px-2 py-1.5 text-[10px] text-slate-500"
+                  className="min-w-0 rounded-lg border border-dashed border-slate-300 px-2 py-1.5 text-[10px] vbe-text-muted"
                 />
               </div>
               <button type="button" onClick={uploadIcon} disabled={assetBusy || !canEdit} className="flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-[10px] font-semibold text-white disabled:opacity-40">
@@ -381,7 +380,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                   {(design.customIcons || []).map((icon) => (
                     <div key={icon.id} className="relative flex flex-col items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-2">
                       <span className="vb-icon-preview flex h-7 w-7 items-center justify-center text-slate-700" dangerouslySetInnerHTML={{ __html: icon.svg }} />
-                      <span className="w-full truncate text-center text-[9px] text-slate-500">{icon.name}</span>
+                      <span className="w-full truncate text-center text-[9px] vbe-text-muted">{icon.name}</span>
                       <button type="button" onClick={() => removeIcon(icon.id)} disabled={assetBusy} className="absolute right-1 top-1 rounded p-0.5 text-slate-300 hover:bg-red-50 hover:text-red-500" title={__("Eliminar icono")}>
                         <X className="h-3 w-3" />
                       </button>
@@ -419,7 +418,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                   </div>
                 ))}
               </div>
-              <p className="text-[9px] text-slate-400">
+              <p className="vbe-help">
                 {__("El texto y el fondo base también se aplican al Theme Style del body.")}
               </p>
             </section>
@@ -436,7 +435,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                   <input type="number" min={240} max={1999} value={design.site.mobileBreakpoint} onChange={(event) => updateSite({ mobileBreakpoint: event.target.value })} className={fieldClass} />
                 </div>
               </div>
-              <p className="text-[9px] text-slate-400">
+              <p className="vbe-help">
                 {__("Se sincronizan con los breakpoints de WordPress y el CSS generado.")}
               </p>
             </section>
@@ -445,7 +444,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
           <section className="mt-5 space-y-3 rounded-xl border border-slate-200 p-3">
             <div>
               <h3 className="text-[11px] font-bold text-slate-800">{__("Transiciones de página")}</h3>
-              <p className="text-[9px] leading-relaxed text-slate-400">
+              <p className="vbe-help">
                 {__("Anima la entrada y la salida al navegar entre páginas del sitio. Se respeta la preferencia del usuario de movimiento reducido.")}
               </p>
             </div>
@@ -562,7 +561,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 <Wrench className="h-4 w-4 text-amber-500" />
                 <h3 className="text-[11px] font-bold text-slate-800">{__("Mantenimiento / Próximamente")}</h3>
               </div>
-              <p className="mt-1 text-[9px] leading-relaxed text-slate-400">
+              <p className="vbe-help mt-1">
                 {__("Muestra una página creada con el builder a los visitantes mientras trabajas en el sitio.")}
               </p>
             </div>
@@ -658,7 +657,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 </label>
 
                 {design.site.maintenance.pageId > 0 ? (
-                  <p className="text-[9px] leading-relaxed text-slate-400">
+                  <p className="vbe-help">
                     {__("Los visitantes verán la página seleccionada. Publica esa página para que sus cambios estén disponibles.")}
                   </p>
                 ) : (
@@ -676,7 +675,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 <Cookie className="h-4 w-4 text-rose-500" />
                 <h3 className="text-[11px] font-bold text-slate-800">{__("Cookies")}</h3>
               </div>
-              <p className="mt-1 text-[9px] leading-relaxed text-slate-400">
+              <p className="vbe-help mt-1">
                 {__("Banner de consentimiento en el frontend. Guarda la elección en la cookie velocita_consent y activa solo los scripts opt-in marcados. No es un CMP certificado.")}
               </p>
             </div>
@@ -707,7 +706,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                     rows={3}
                     className={fieldClass}
                   />
-                  <p className="mt-1 text-[9px] text-slate-400">
+                  <p className="vbe-help mt-1">
                     {__("Texto plano, sin HTML.")} {cookieConsent.message.length}/300
                   </p>
                 </div>
@@ -763,7 +762,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                       placeholder="/politica-de-cookies"
                       className={fieldClass}
                     />
-                    <p className="mt-1 text-[9px] text-slate-400">
+                    <p className="vbe-help mt-1">
                       {__("URL http(s) o ruta del sitio. Si se deja vacía no se muestra el enlace.")}
                     </p>
                   </div>
@@ -808,7 +807,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <fieldset className="rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-2">
-                  <legend className="px-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                  <legend className="vbe-label px-1">
                     {__("Categorías opcionales")}
                   </legend>
                   <label className="flex cursor-pointer items-center gap-2 py-1">
@@ -839,7 +838,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                   </label>
                 </fieldset>
 
-                <p className="text-[9px] leading-relaxed text-slate-400">
+                <p className="vbe-help">
                   {__("Los scripts de terceros solo se bloquean si llevan type=\"text/plain\" y data-vb-consent=\"analytics\" o \"marketing\". El resto se ejecuta siempre. API pública: window.VelocitaConsent.")}
                 </p>
               </>
@@ -849,7 +848,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
           <section className="mt-5 space-y-3 rounded-xl border border-slate-200 p-3">
             <div>
               <h3 className="text-[11px] font-bold text-slate-800">{__("CSS global")}</h3>
-              <p className="text-[9px] text-slate-400">
+              <p className="vbe-help">
                 Se inyecta al final del CSS base en el editor y en el frontend. No incluyas etiquetas <code>&lt;style&gt;</code>.
               </p>
               <textarea
@@ -865,7 +864,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
 
             <div>
               <h3 className="text-[11px] font-bold text-slate-800">{__("JavaScript global en el head")}</h3>
-              <p className="text-[9px] text-slate-400">
+              <p className="vbe-help">
                 Se imprime dentro de una etiqueta <code>&lt;script&gt;</code> en el <code>&lt;head&gt;</code> del frontend. No incluyas las etiquetas script.
               </p>
               <textarea
@@ -881,7 +880,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
 
             <div>
               <h3 className="text-[11px] font-bold text-slate-800">JavaScript global antes de &lt;/body&gt;</h3>
-              <p className="text-[9px] text-slate-400">
+              <p className="vbe-help">
                 Ideal para scripts que necesitan el DOM. Solo los usuarios con permiso de edición de tema pueden modificarlo; el código se ejecuta en el frontend para todos los visitantes.
               </p>
               <textarea
@@ -898,7 +897,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
         </fieldset>
 
         <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-2.5">
-          <span className="text-[10px] text-slate-400">
+          <span className="text-[10px] vbe-text-muted">
             {__("Este panel sustituye la configuración dispersa de identidad, tipografía, colores, breakpoints y CSS.")}
           </span>
           <button type="button" onClick={onClose} className="rounded-lg bg-slate-900 px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">

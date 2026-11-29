@@ -40,6 +40,8 @@
   --vbe-danger: #b91c1c;
   --vbe-focus: #4f46e5;
   --vbe-overlay: rgba(15, 23, 42, 0.45);
+  /* Frontera de controles: ≥3:1 sobre surface y surface-2 (3,50 / 3,19). */
+  --vbe-border-field: #7c8aa0;
 
   /* Derivados internos: permiten que la capa de compatibilidad use solo
      tokens (y así el canvas queda aislado). No son API pública. */
@@ -92,6 +94,8 @@
   --vbe-danger: #f87171;
   --vbe-focus: #a5b4fc;
   --vbe-overlay: rgba(3, 7, 18, 0.68);
+  /* En oscuro se mantiene el borde actual del sistema. */
+  --vbe-border-field: #33425f;
 
   --vbe-hover: #182137;
   --vbe-hover-strong: #202c46;
@@ -132,8 +136,31 @@
 .vbe-border {
   border: 1px solid var(--vbe-border);
 }
+.vbe-border-field {
+  border-color: var(--vbe-border-field);
+}
 .vbe-muted {
   color: var(--vbe-muted);
+}
+.vbe-text-muted {
+  color: var(--vbe-muted);
+}
+.vbe-alert {
+  padding: 8px 10px;
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-sm);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.vbe-alert-danger {
+  border-color: color-mix(in oklab, var(--vbe-danger) 40%, var(--vbe-border));
+  background: var(--vbe-danger-soft);
+  color: var(--vbe-danger-text);
+}
+.vbe-alert-warning {
+  border-color: color-mix(in oklab, var(--vbe-warning-text) 40%, var(--vbe-border));
+  background: var(--vbe-warning-soft);
+  color: var(--vbe-warning-text);
 }
 .vbe-divider {
   height: 1px;
@@ -159,13 +186,15 @@
 
 /* 4.1 Cabecera */
 .vbe-header {
-  height: var(--vbe-header-h);
+  height: auto;
+  min-height: var(--vbe-header-h);
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--vbe-s3);
-  padding: 0 var(--vbe-s3);
+  padding: 6px var(--vbe-s3);
   background: var(--vbe-surface);
   border-bottom: 1px solid var(--vbe-border);
   position: relative;
@@ -174,7 +203,9 @@
 .vbe-header-group {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
+  row-gap: 4px;
   min-width: 0;
 }
 .vbe-header-group--end {
@@ -192,6 +223,7 @@
   color: var(--vbe-bg);
 }
 .vbe-brand {
+  margin: 0;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -240,7 +272,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 30px;
+  min-height: 30px;
   padding: 0 10px;
   border: 1px solid var(--vbe-border);
   border-radius: var(--vbe-r-sm);
@@ -249,8 +281,8 @@
   font: inherit;
   font-size: 11.5px;
   font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -261,8 +293,8 @@
   cursor: not-allowed;
 }
 .vbe-btn svg { width: 14px; height: 14px; flex: none; }
-.vbe-btn-sm { height: 28px; padding: 0 8px; font-size: 11px; gap: 5px; }
-.vbe-btn-xs { height: 24px; padding: 0 7px; font-size: 10.5px; gap: 4px; border-radius: var(--vbe-r-xs); }
+.vbe-btn-sm { min-height: 28px; padding: 3px 8px; font-size: 11px; gap: 5px; }
+.vbe-btn-xs { min-height: 24px; padding: 2px 7px; font-size: 11px; gap: 4px; border-radius: var(--vbe-r-xs); }
 .vbe-btn-xs svg { width: 12px; height: 12px; }
 .vbe-btn-primary {
   border-color: transparent;
@@ -342,8 +374,8 @@
 .vbe-segment-btn {
   display: inline-grid;
   place-items: center;
-  width: 26px;
-  height: 22px;
+  width: 28px;
+  height: 24px;
   border: 0;
   border-radius: 5px;
   background: transparent;
@@ -373,8 +405,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 8px;
+  min-height: 28px;
+  padding: 3px 8px;
   border: 0;
   border-radius: 7px;
   background: transparent;
@@ -382,7 +414,7 @@
   font: inherit;
   font-size: 11px;
   font-weight: 650;
-  white-space: nowrap;
+  line-height: 1.2;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -409,7 +441,7 @@
   border-radius: var(--vbe-r-md);
   background: var(--vbe-surface-2);
 }
-.vbe-tabs-grid .vbe-tab { height: 26px; }
+.vbe-tabs-grid .vbe-tab { min-height: 26px; }
 .vbe-choice {
   display: flex;
   flex-direction: column;
@@ -418,14 +450,14 @@
   gap: 4px;
   min-height: 36px;
   padding: 7px 9px;
-  border: 1px solid var(--vbe-border);
+  border: 1px solid var(--vbe-border-field);
   border-radius: var(--vbe-r-sm);
   background: var(--vbe-surface);
   color: var(--vbe-text);
   font: inherit;
   font-size: 11px;
   line-height: 1.3;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -472,17 +504,17 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 10px;
+  min-height: 32px;
+  padding: 4px 10px;
   border: 0;
   background: transparent;
   color: var(--vbe-muted);
   font: inherit;
   font-size: 10.5px;
   font-weight: 650;
+  line-height: 1.2;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  white-space: nowrap;
   cursor: pointer;
   transition: color 0.15s ease;
 }
@@ -543,7 +575,7 @@
   width: 100%;
   min-height: 30px;
   padding: 5px 8px;
-  border: 1px solid var(--vbe-border);
+  border: 1px solid var(--vbe-border-field);
   border-radius: var(--vbe-r-sm);
   background: var(--vbe-surface);
   color: var(--vbe-text);
@@ -554,9 +586,9 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 .vbe-shell textarea.vbe-field { min-height: 64px; resize: vertical; }
-.vbe-shell select.vbe-field { padding-right: 24px; }
+.vbe-shell select.vbe-field { padding-inline-end: 24px; }
 .vbe-shell .vbe-field::placeholder { color: var(--vbe-muted-2); opacity: 1; }
-.vbe-shell .vbe-field:hover { border-color: var(--vbe-border-strong); }
+.vbe-shell .vbe-field:hover { border-color: var(--vbe-muted); }
 .vbe-shell .vbe-field:focus {
   outline: none;
   border-color: var(--vbe-accent);
@@ -643,7 +675,7 @@
 /* 4.6 Menús del header */
 .vbe-menu {
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   top: 100%;
   margin-top: 4px;
   z-index: 50;
@@ -664,7 +696,7 @@
   border-radius: var(--vbe-r-sm);
   background: transparent;
   color: var(--vbe-text);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .vbe-menu-item:hover { background: var(--vbe-hover); }
@@ -676,7 +708,7 @@
 .vbe-menu-item.is-danger svg { color: var(--vbe-danger-text); }
 .vbe-menu-sep { height: 1px; margin: 6px 4px; background: var(--vbe-border); }
 .vbe-menu-row { padding: 4px; }
-.vbe-menu-right { left: auto; right: 0; }
+.vbe-menu-right { inset-inline-start: auto; inset-inline-end: 0; }
 
 /* 4.7 Barra lateral y paleta */
 .vbe-sidebar-tabs {
@@ -685,14 +717,14 @@
   background: var(--vbe-surface);
 }
 .vbe-sidebar {
-  width: var(--vbe-sidebar-w);
+  width: min(var(--vbe-sidebar-w), 100%);
   flex: none;
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
   background: var(--vbe-surface);
-  border-right: 1px solid var(--vbe-border);
+  border-inline-end: 1px solid var(--vbe-border);
 }
 .vbe-sidebar-scroll {
   flex: 1;
@@ -710,8 +742,8 @@
   border-bottom: 1px solid var(--vbe-border);
 }
 .vbe-shell .vbe-field-search {
-  padding-left: 30px;
-  padding-right: 28px;
+  padding-inline-start: 30px;
+  padding-inline-end: 28px;
   height: 30px;
   min-height: 30px;
 }
@@ -773,7 +805,7 @@
   border-radius: var(--vbe-r-sm);
   background: var(--vbe-surface);
   color: var(--vbe-text);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -881,7 +913,7 @@
   [class*="bg-slate-900"]
 ) {
   border-radius: var(--vbe-r-sm);
-  border-color: var(--vbe-border);
+  border-color: var(--vbe-border-field);
   background-color: var(--vbe-surface);
   color: var(--vbe-text);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -1025,8 +1057,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 8px;
+  min-height: 28px;
+  padding: 2px 8px;
   border: 1px solid var(--vbe-border);
   border-radius: var(--vbe-r-sm);
   background: var(--vbe-surface);
@@ -1034,7 +1066,7 @@
   font: inherit;
   font-size: 11px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.2;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -1060,6 +1092,12 @@
 :root[data-vbe-theme="dark"] .vbe-shell .bg-slate-50,
 :root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-slate-50:hover {
   background-color: var(--vbe-surface-2);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .bg-slate-50\/60 {
+  background-color: color-mix(in oklab, var(--vbe-surface-2) 60%, transparent);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-slate-50\/70:hover {
+  background-color: var(--vbe-hover);
 }
 :root[data-vbe-theme="dark"] .vbe-shell .bg-slate-100,
 :root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-slate-100:hover {
@@ -1105,7 +1143,16 @@
 :root[data-vbe-theme="dark"] .vbe-shell .border-slate-100,
 :root[data-vbe-theme="dark"] .vbe-shell .border-slate-200,
 :root[data-vbe-theme="dark"] .vbe-shell .border-slate-300,
+:root[data-vbe-theme="dark"] .vbe-shell .border-slate-50,
 :root[data-vbe-theme="dark"] .vbe-shell .hover\:border-slate-300:hover {
+  border-color: var(--vbe-border);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .ring-slate-200,
+:root[data-vbe-theme="dark"] .vbe-shell .ring-slate-300 {
+  --tw-ring-color: var(--vbe-border);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .divide-slate-100 > :not(:last-child),
+:root[data-vbe-theme="dark"] .vbe-shell .divide-slate-200 > :not(:last-child) {
   border-color: var(--vbe-border);
 }
 
@@ -1237,3 +1284,79 @@
     transition: none;
   }
 }
+
+/* 7. Reflow (400 % / ~320 CSS px) ------------------------------------------ */
+/* La cabecera envuelve y el workspace apila sidebar y canvas en pantallas
+   estrechas, para no recortar controles ni contenido. */
+@media (max-width: 900px) {
+  .vbe-header {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .vbe-header-group--end {
+    margin-inline-start: auto;
+  }
+}
+.vbe-workspace {
+  min-height: 0;
+}
+@media (max-width: 700px) {
+  .vbe-workspace {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .vbe-sidebar {
+    width: 100%;
+    max-height: 45vh;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--vbe-border);
+  }
+  .vbe-modal {
+    max-height: none;
+  }
+  .vbe-overlay {
+    align-items: flex-start;
+    padding: 8px;
+  }
+}
+
+/* 8. RTL del shell --------------------------------------------------------- *//* `dir="rtl"` en #app-root ya voltea flex/grid y los márgenes lógicos de
+   Tailwind v4 (space-x usa margin-inline). Aquí solo se corrigen propiedades
+   físicas que quedan en el chrome y se reflejan iconos direccionales.
+   El canvas NO se fuerza: hereda la dirección del sitio. */
+
+[data-vbe-dir="rtl"] :is(.vbe-header, .vbe-sidebar, .vbe-inspector, .vbe-modal, .vbe-menu) svg:is(
+  .lucide-chevron-right,
+  .lucide-chevron-left,
+  .lucide-arrow-right,
+  .lucide-arrow-left
+) {
+  transform: scaleX(-1);
+}
+/* Undo/redo, flechas verticales y el icono de estructura no se reflejan. */
+
+[data-vbe-dir="rtl"] .velocita-structure-tree svg:is(.lucide-chevron-right, .lucide-chevron-left) {
+  transform: scaleX(-1);
+}
+
+/* Popover flotante de Estructura (StructurePanel): posicionado por JS con
+   `left` físico; el contenido se alinea a la derecha y se corrige el buscador.
+   El anclaje x sigue calculándose en LTR (limitación conocida). */
+[data-vbe-dir="rtl"] .fixed.z-30 > .absolute.w-72 {
+  direction: rtl;
+}
+[data-vbe-dir="rtl"] .fixed.z-30 > .absolute.w-72 svg.left-2\.5 {
+  left: auto;
+  right: 0.625rem;
+}
+[data-vbe-dir="rtl"] .fixed.z-30 > .absolute.w-72 input {
+  padding-left: 1.75rem;
+  padding-right: 2rem;
+}
+[data-vbe-dir="rtl"] .fixed.z-30 > .absolute.w-72 button.right-2 {
+  right: auto;
+  left: 0.5rem;
+}
+
+/* Scrollbars: no son direccionales; solo se mantiene el ancho. */
+

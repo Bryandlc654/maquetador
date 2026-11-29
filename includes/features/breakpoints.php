@@ -39,13 +39,13 @@ function velocita_render_breakpoints_page() {
 			// Sort by width descending
 			usort( $parsed, function( $a, $b ) { return intval( $b['width'] ) - intval( $a['width'] ); } );
 			update_option( 'velocita_breakpoints', wp_json_encode( $parsed ) );
-			$notice = '<div class="notice notice-success is-dismissible"><p>Breakpoints guardados.</p></div>';
+			$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Breakpoints guardados.</p></div>';
 		}
 	}
 	$bps = velocita_get_breakpoints();
 	$json = wp_json_encode( $bps );
 	?>
-	<div class="wrap velocita-admin">
+	<main class="wrap velocita-admin">
 		<header class="vb-page-header">
 			<span class="vb-eyebrow">Velocita Builder</span>
 			<h1>Breakpoints personalizados</h1>
@@ -62,6 +62,7 @@ function velocita_render_breakpoints_page() {
 				<div class="vb-card-body">
 					<div class="vb-table-wrap">
 						<table class="form-table vb-bp-table" id="bp-table">
+							<caption class="screen-reader-text">Breakpoints personalizados</caption>
 							<thead><tr><th scope="col">Nombre (slug)</th><th scope="col">Etiqueta</th><th scope="col">Ancho (px)</th><th scope="col"><span class="screen-reader-text">Acciones</span></th></tr></thead>
 							<tbody></tbody>
 						</table>
@@ -92,7 +93,7 @@ function velocita_render_breakpoints_page() {
 			});
 			render();
 		</script>
-	</div>
+	</main>
 	<?php
 }
 

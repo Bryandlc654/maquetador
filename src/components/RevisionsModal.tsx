@@ -184,7 +184,7 @@ export const RevisionsModal: React.FC<RevisionsModalProps> = ({
                     aria-pressed={selected}
                     className={`vbe-row-item ${selected ? "is-active" : ""}`}
                   >
-                    <span className="min-w-0 space-y-1 text-left">
+                    <span className="min-w-0 space-y-1 text-start">
                       <span className="flex items-center gap-2">
                         <Clock aria-hidden="true" className="h-3.5 w-3.5 text-[color:var(--vbe-accent-text)]" />
                         <span className="text-[11.5px] font-semibold text-[color:var(--vbe-text)]">{rev.date}</span>

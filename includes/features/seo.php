@@ -10,10 +10,15 @@
  *   description, canonical, robots noindex y Open Graph/Twitter basicos.
  * - Yoast: integracion por los filtros wpseo_* (no se imprime nada propio).
  * - Rank Math: integracion por rank_math/frontend/* y rank_math/opengraph/*.
- * - AIOSEO, SEOPress, The SEO Framework, SmartCrawl y Slim SEO: se detectan y
- *   se omite la salida propia para no duplicar metadatos. Integracion minima
- *   pendiente: mapear sus filtros (aioseo_*, seopress_*, the_seo_framework_*)
- *   o escribir sus propios meta keys; no se tocan sus datos desde este modulo.
+ * - AIOSEO 4/5: aioseo_title, aioseo_description, aioseo_canonical_url,
+ *   aioseo_robots_meta, aioseo_facebook_tags y aioseo_twitter_tags.
+ * - SEOPress: seopress_titles_* y seopress_social_*; sus filtros entregan la
+ *   etiqueta completa, por lo que se reemplaza el atributo, no se duplica.
+ * - The SEO Framework: titulo y descripcion por sus filtros; canonical
+ *   reemplazando su generador en the_seo_framework_meta_generators y robots
+ *   por the_seo_framework_robots_meta_array.
+ * - SmartCrawl y Slim SEO: se detectan y se omite la salida propia; no se
+ *   encontraron filtros publicos estables para estos cinco campos.
  *
  * Nunca imprime en admin, feeds, REST ni peticiones no singulares.
  */
@@ -366,6 +371,92 @@ function velocita_builder_seo_robots_with_noindex( $robots ) {
 	return $robots;
 }
 
+/**
+ * Igual que el helper anterior pero para plugins cuyo array usa el nombre de
+ * la directiva como clave y valor (AIOSEO, The SEO Framework). No duplica
+ * noindex ni pisa un nofollow ya configurado por el plugin.
+ */
+function velocita_builder_seo_robots_directives_with_noindex( $robots ) {
+	if ( ! is_array( $robots ) ) {
+		return 'noindex, follow';
+	}
+	$clean = array();
+	foreach ( $robots as $key => $value ) {
+		$key_l   = is_string( $key ) ? strtolower( $key ) : '';
+		$value_l = is_string( $value ) ? strtolower( $value ) : '';
+		if ( in_array( $key_l, array( 'index', 'noindex' ), true ) || in_array( $value_l, array( 'index', 'noindex' ), true ) ) {
+			continue;
+		}
+		$clean[ $key ] = $value;
+	}
+	$clean['noindex'] = 'noindex';
+	if ( ! isset( $clean['follow'] ) && ! isset( $clean['nofollow'] ) ) {
+		$clean['follow'] = 'follow';
+	}
+	return $clean;
+}
+
+/**
+ * Sustituye claves de un mapa de metadatos (OG/Twitter) solo cuando el valor
+ * propio esta configurado. Un valor vacio conserva el del plugin.
+ */
+function velocita_builder_seo_meta_map_replace( $tags, $replacements ) {
+	if ( ! is_array( $tags ) || ! is_array( $replacements ) ) {
+		return $tags;
+	}
+	foreach ( $replacements as $key => $value ) {
+		if ( ! is_string( $value ) || '' === $value ) {
+			continue;
+		}
+		$tags[ $key ] = $value;
+	}
+	return $tags;
+}
+
+/**
+ * Cambia el valor de un atributo dentro de una etiqueta ya construida por el
+ * plugin SEO. Si el valor esta vacio devuelve la etiqueta intacta; si el
+ * atributo no existe lo inserta antes de cerrar la etiqueta. Evita imprimir
+ * una segunda etiqueta con el mismo metadato.
+ */
+function velocita_builder_seo_set_tag_attribute( $tag, $attribute, $value, $is_url = false ) {
+	$tag = trim( (string) $tag );
+	if ( '' === $tag || '' === (string) $value ) {
+		return $tag;
+	}
+	$escaped = $is_url ? esc_url( $value ) : esc_attr( $value );
+	$pattern = '/\b' . preg_quote( $attribute, '/' ) . '\s*=\s*(["\'])(.*?)\1/i';
+	if ( preg_match( $pattern, $tag ) ) {
+		return preg_replace_callback(
+			$pattern,
+			function () use ( $attribute, $escaped ) {
+				return $attribute . '="' . $escaped . '"';
+			},
+			$tag,
+			1
+		);
+	}
+	return preg_replace_callback(
+		'/\s*\/?>$/',
+		function () use ( $attribute, $escaped ) {
+			return ' ' . $attribute . '="' . $escaped . '">';
+		},
+		$tag,
+		1
+	);
+}
+
+/** Etiqueta meta minima para cuando el plugin no entrega ninguna. */
+function velocita_builder_seo_meta_tag( $attribute, $name, $value, $is_url = false ) {
+	$content = $is_url ? esc_url( $value ) : esc_attr( $value );
+	return '<meta ' . $attribute . '="' . esc_attr( $name ) . '" content="' . $content . '">';
+}
+
+/** Etiqueta canonical minima para The SEO Framework. */
+function velocita_builder_seo_canonical_tag( $url ) {
+	return '<link rel="canonical" href="' . esc_url( $url ) . '">';
+}
+
 /* -------------------------------------------------------------------------
    Yoast SEO
    ------------------------------------------------------------------------- */
@@ -415,6 +506,196 @@ function velocita_builder_seo_register_rankmath() {
 }
 
 /* -------------------------------------------------------------------------
+   AIOSEO (All in One SEO) 4/5
+   ------------------------------------------------------------------------- */
+
+function velocita_builder_seo_aioseo_robots( $robots ) {
+	$seo = velocita_builder_seo_meta_for_current();
+	if ( ! $seo || ! $seo['noindex'] ) {
+		return $robots;
+	}
+	return velocita_builder_seo_robots_directives_with_noindex( $robots );
+}
+
+function velocita_builder_seo_aioseo_facebook_tags( $tags ) {
+	$seo = velocita_builder_seo_meta_for_current();
+	if ( ! $seo ) {
+		return $tags;
+	}
+	$tags = velocita_builder_seo_meta_map_replace(
+		$tags,
+		array(
+			'og:title'       => $seo['title'],
+			'og:description' => $seo['description'],
+			'og:url'         => $seo['canonical'],
+			'og:image'       => $seo['image'],
+		)
+	);
+	// Las dimensiones/alt del plugin describen su imagen, no la nuestra.
+	if ( is_array( $tags ) && '' !== $seo['image'] ) {
+		foreach ( array( 'og:image:secure_url', 'og:image:width', 'og:image:height', 'og:image:type', 'og:image:alt' ) as $key ) {
+			unset( $tags[ $key ] );
+		}
+	}
+	return $tags;
+}
+
+function velocita_builder_seo_aioseo_twitter_tags( $tags ) {
+	$seo = velocita_builder_seo_meta_for_current();
+	if ( ! $seo ) {
+		return $tags;
+	}
+	return velocita_builder_seo_meta_map_replace(
+		$tags,
+		array(
+			'twitter:title'       => $seo['title'],
+			'twitter:description' => $seo['description'],
+			'twitter:image'       => $seo['image'],
+		)
+	);
+}
+
+function velocita_builder_seo_register_aioseo() {
+	add_filter( 'aioseo_title', function ( $value ) { return velocita_builder_seo_replace_current( $value, 'title' ); }, 20 );
+	add_filter( 'aioseo_description', function ( $value ) { return velocita_builder_seo_replace_current( $value, 'description' ); }, 20 );
+	add_filter( 'aioseo_canonical_url', function ( $value ) { return velocita_builder_seo_replace_current( $value, 'canonical' ); }, 20 );
+	add_filter( 'aioseo_robots_meta', 'velocita_builder_seo_aioseo_robots', 20 );
+	add_filter( 'aioseo_facebook_tags', 'velocita_builder_seo_aioseo_facebook_tags', 20 );
+	add_filter( 'aioseo_twitter_tags', 'velocita_builder_seo_aioseo_twitter_tags', 20 );
+}
+
+/* -------------------------------------------------------------------------
+   SEOPress
+   ------------------------------------------------------------------------- */
+
+/**
+ * Los filtros sociales de SEOPress entregan la etiqueta HTML completa. Se
+ * reemplaza su atributo content para no imprimir una segunda etiqueta.
+ */
+function velocita_builder_seo_seopress_tag( $tag, $field, $attribute, $name, $is_url = false ) {
+	$seo = velocita_builder_seo_meta_for_current();
+	if ( ! $seo || ! isset( $seo[ $field ] ) || '' === $seo[ $field ] ) {
+		return $tag;
+	}
+	$tag = trim( (string) $tag );
+	if ( '' === $tag ) {
+		return velocita_builder_seo_meta_tag( $attribute, $name, $seo[ $field ], $is_url );
+	}
+	return velocita_builder_seo_set_tag_attribute( $tag, 'content', $seo[ $field ], $is_url );
+}
+
+function velocita_builder_seo_seopress_canonical( $tag ) {
+	$seo = velocita_builder_seo_meta_for_current();
+	if ( ! $seo || '' === $seo['canonical'] ) {
+		return $tag;
+	}
+	$tag = trim( (string) $tag );
+	if ( '' === $tag ) {
+		return velocita_builder_seo_canonical_tag( $seo['canonical'] );
+	}
+	return velocita_builder_seo_set_tag_attribute( $tag, 'href', $seo['canonical'], true );
+}
+
+function velocita_builder_seo_seopress_robots( $tag ) {
+	$seo = velocita_builder_seo_meta_for_current();
+	if ( ! $seo || ! $seo['noindex'] ) {
+		return $tag;
+	}
+	$robots = 'noindex, follow, max-image-preview:large';
+	$tag    = trim( (string) $tag );
+	if ( '' === $tag ) {
+		return velocita_builder_seo_meta_tag( 'name', 'robots', $robots );
+	}
+	return velocita_builder_seo_set_tag_attribute( $tag, 'content', $robots );
+}
+
+function velocita_builder_seo_seopress_twitter_card( $tag ) {
+	$seo = velocita_builder_seo_meta_for_current();
+	if ( ! $seo || '' === $seo['image'] ) {
+		return $tag;
+	}
+	$card = 'summary_large_image';
+	$tag  = trim( (string) $tag );
+	if ( '' === $tag ) {
+		return velocita_builder_seo_meta_tag( 'name', 'twitter:card', $card );
+	}
+	return velocita_builder_seo_set_tag_attribute( $tag, 'content', $card );
+}
+
+function velocita_builder_seo_register_seopress() {
+	add_filter( 'seopress_titles_title', function ( $value ) { return velocita_builder_seo_replace_current( $value, 'title' ); }, 20 );
+	add_filter( 'seopress_titles_desc', function ( $value ) { return velocita_builder_seo_replace_current( $value, 'description' ); }, 20 );
+	add_filter( 'seopress_titles_canonical', 'velocita_builder_seo_seopress_canonical', 20 );
+	add_filter( 'seopress_titles_canonical_on_noindex', function ( $allow ) {
+		$seo = velocita_builder_seo_meta_for_current();
+		return ( $seo && '' !== $seo['canonical'] ) ? true : $allow;
+	}, 20 );
+	add_filter( 'seopress_titles_robots', 'velocita_builder_seo_seopress_robots', 20 );
+	add_filter( 'seopress_social_og_title', function ( $tag ) { return velocita_builder_seo_seopress_tag( $tag, 'title', 'property', 'og:title' ); }, 20 );
+	add_filter( 'seopress_social_og_desc', function ( $tag ) { return velocita_builder_seo_seopress_tag( $tag, 'description', 'property', 'og:description' ); }, 20 );
+	add_filter( 'seopress_social_og_url', function ( $tag ) { return velocita_builder_seo_seopress_tag( $tag, 'canonical', 'property', 'og:url', true ); }, 20 );
+	add_filter( 'seopress_social_og_thumb', function ( $tag ) { return velocita_builder_seo_seopress_tag( $tag, 'image', 'property', 'og:image', true ); }, 20 );
+	add_filter( 'seopress_social_twitter_card_title', function ( $tag ) { return velocita_builder_seo_seopress_tag( $tag, 'title', 'name', 'twitter:title' ); }, 20 );
+	add_filter( 'seopress_social_twitter_card_desc', function ( $tag ) { return velocita_builder_seo_seopress_tag( $tag, 'description', 'name', 'twitter:description' ); }, 20 );
+	add_filter( 'seopress_social_twitter_card_thumb', function ( $tag ) { return velocita_builder_seo_seopress_tag( $tag, 'image', 'name', 'twitter:image', true ); }, 20 );
+	add_filter( 'seopress_social_twitter_card_summary', 'velocita_builder_seo_seopress_twitter_card', 20 );
+}
+
+/* -------------------------------------------------------------------------
+   The SEO Framework
+   ------------------------------------------------------------------------- */
+
+/**
+ * TSF no expone un filtro publico solo para el canonical. Se reemplaza el
+ * generador de canonical dentro de the_seo_framework_meta_generators; TSF
+ * consume esos callbacks, conserva prev/next/shortlink y evita duplicados.
+ * Si el generador no esta en la lista, se agrega uno propio.
+ */
+function velocita_builder_seo_tsf_meta_generators( $generators, $pools = array() ) {
+	$seo = velocita_builder_seo_meta_for_current();
+	if ( ! $seo || '' === $seo['canonical'] || ! is_array( $generators ) ) {
+		return $generators;
+	}
+	$canonical = $seo['canonical'];
+	$replace   = function () use ( $canonical ) {
+		yield 'canonical' => array(
+			'tag'        => 'link',
+			'attributes' => array(
+				'rel'  => 'canonical',
+				'href' => $canonical,
+			),
+		);
+	};
+	$found = false;
+	foreach ( $generators as $key => $callback ) {
+		if ( is_array( $callback ) && isset( $callback[1] ) && 'generate_canonical_url' === $callback[1] ) {
+			$generators[ $key ] = $replace;
+			$found              = true;
+		}
+	}
+	if ( ! $found ) {
+		$generators[] = $replace;
+	}
+	return $generators;
+}
+
+function velocita_builder_seo_tsf_robots( $meta, $args = null, $options = null ) {
+	$seo = velocita_builder_seo_meta_for_current();
+	if ( ! $seo || ! $seo['noindex'] ) {
+		return $meta;
+	}
+	return velocita_builder_seo_robots_directives_with_noindex( $meta );
+}
+
+function velocita_builder_seo_register_tsf() {
+	add_filter( 'the_seo_framework_pre_get_document_title', function ( $title ) { return velocita_builder_seo_replace_current( $title, 'title' ); }, 20, 2 );
+	add_filter( 'the_seo_framework_custom_field_description', function ( $description ) { return velocita_builder_seo_replace_current( $description, 'description' ); }, 20, 2 );
+	add_filter( 'the_seo_framework_generated_description', function ( $description ) { return velocita_builder_seo_replace_current( $description, 'description' ); }, 20, 3 );
+	add_filter( 'the_seo_framework_robots_meta_array', 'velocita_builder_seo_tsf_robots', 20, 3 );
+	add_filter( 'the_seo_framework_meta_generators', 'velocita_builder_seo_tsf_meta_generators', 20, 2 );
+}
+
+/* -------------------------------------------------------------------------
    Registro
    ------------------------------------------------------------------------- */
 
@@ -432,8 +713,20 @@ function velocita_builder_seo_register_hooks() {
 		velocita_builder_seo_register_rankmath();
 		return;
 	}
-	// AIOSEO/SEOPress/The SEO Framework u otro plugin conocido: no se imprime
-	// nada para no duplicar. Ver la nota de integracion al inicio del archivo.
+	if ( 'aioseo' === $plugin ) {
+		velocita_builder_seo_register_aioseo();
+		return;
+	}
+	if ( 'seopress' === $plugin ) {
+		velocita_builder_seo_register_seopress();
+		return;
+	}
+	if ( 'the-seo-framework' === $plugin ) {
+		velocita_builder_seo_register_tsf();
+		return;
+	}
+	// SmartCrawl/Slim SEO u otro plugin conocido: no se imprime nada para no
+	// duplicar. No hay filtros publicos estables para estos campos.
 	if ( '' !== $plugin ) {
 		return;
 	}

@@ -30,6 +30,14 @@ function velocita_builder_add_admin_menu() {
 
 
 /**
+ * Direccion del contenedor del editor. El editor React recibe ademas
+ * `is_rtl` en velocita_wp_config.
+ */
+function velocita_builder_editor_direction() {
+	return is_rtl() ? 'rtl' : 'ltr';
+}
+
+/**
  * Renderiza el contenedor de la aplicacion React.
  */
 function velocita_builder_render_app() {
@@ -37,6 +45,8 @@ function velocita_builder_render_app() {
 		wp_die( esc_html__( 'No tienes permiso para acceder al Velocita Builder.', 'velocita-builder' ) );
 	}
 	$is_fullscreen = isset( $_GET['velocita_fullscreen'] ) && $_GET['velocita_fullscreen'] === '1';
+	$editor_dir    = velocita_builder_editor_direction();
+	$editor_lang   = get_bloginfo( 'language' );
 	// El contenedor ocupa todo el ancho disponible: sin margenes heredados de
 	// .wrap ni el hack de -20px que descuadraba el canvas.
 	$container_style = 'width: 100%; max-width: none; background: #f8fafc; margin: 0; padding: 0;';
@@ -45,7 +55,7 @@ function velocita_builder_render_app() {
 		: 'background: #f8fafc;';
 	?>
 	<div class="wrap" style="<?php echo esc_attr( $container_style ); ?>">
-		<div id="root" style="<?php echo esc_attr( $root_style ); ?>">
+		<div id="root" dir="<?php echo esc_attr( $editor_dir ); ?>" lang="<?php echo esc_attr( $editor_lang ); ?>" style="<?php echo esc_attr( $root_style ); ?>">
 			<div style="padding: 40px; text-align: center; font-family: sans-serif; color: #4b5563;">
 				<h2 style="font-weight: 700; color: #1e1b4b; margin-bottom: 8px;">Cargando Velocita Builder...</h2>
 				<p>Por favor espera un momento mientras se inicia el entorno de diseño.</p>
@@ -133,6 +143,7 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 		'velocita_wp_config',
 		array(
 			'is_wp'       => true,
+			'is_rtl'      => is_rtl(),
 			'ajax_url'    => admin_url( 'admin-ajax.php' ),
 			'rest_url'    => esc_url_raw( rest_url( 'velocita/v1/page/' ) ),
 			'nonce'       => wp_create_nonce( 'velocita_builder_action' ),

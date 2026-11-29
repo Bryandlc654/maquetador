@@ -3,7 +3,7 @@
  * Plugin Name: Velocita Core Builder
  * Plugin URI: https://velocitabuilder.com
  * Description: Maquetador visual de paginas de rendimiento extremo. Bloques nativos ultra-ligeros sin el peso de Elementor.
- * Version: 1.1.1
+ * Version: 1.2.0
  * Author: Velocita Core Team
  * Author URI: https://velocitabuilder.com
  * License: GPLv2 or later
@@ -28,6 +28,7 @@ require_once __DIR__ . '/includes/core/sanitize.php';
 require_once __DIR__ . '/includes/core/post-types.php';
 require_once __DIR__ . '/includes/core/audit-log.php';
 require_once __DIR__ . '/includes/core/element-index.php';
+require_once __DIR__ . '/includes/core/multisite.php';
 
 // Diseno global.
 require_once __DIR__ . '/includes/design/design-system.php';
@@ -74,6 +75,5 @@ add_action( 'init', function () {
 	load_plugin_textdomain( 'velocita-builder', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 }, 1 );
 
-register_deactivation_hook( __FILE__, function () {
-	wp_clear_scheduled_hook( 'velocita_builder_audit_purge' );
-} );
+register_activation_hook( __FILE__, 'velocita_builder_activate' );
+register_deactivation_hook( __FILE__, 'velocita_builder_deactivate' );

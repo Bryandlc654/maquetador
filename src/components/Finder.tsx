@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { finderRegistry, type FinderCategory } from "../finder/FinderRegistry";
 import { __ } from "../i18n";
+import { useModalA11y } from "./ui/useModalA11y";
 
 interface FinderProps {
   isOpen: boolean;
@@ -54,6 +55,8 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
     element?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, isOpen]);
 
+  const { dialogRef } = useModalA11y({ open: isOpen, onClose });
+
   if (!isOpen) return null;
 
   const execute = (index = activeIndex) => {
@@ -91,6 +94,7 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-[100000] flex items-start justify-center bg-slate-950/55 p-4 pt-[10vh] backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -108,8 +112,13 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={__("Buscar páginas, entradas, plantillas, widgets o ajustes...")}
-            className="min-w-0 flex-1 border-0 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
+            className="min-w-0 flex-1 border-0 bg-transparent text-sm text-slate-800 outline-none placeholder:text-[color:var(--vbe-muted)]"
             aria-label={__("Buscar en Velocita")}
+            role="combobox"
+            aria-expanded={results.length > 0}
+            aria-controls="vbe-finder-results"
+            aria-autocomplete="list"
+            aria-activedescendant={results.length > 0 ? `finder-result-${activeIndex}` : undefined}
             autoComplete="off"
             spellCheck={false}
           />
@@ -121,23 +130,26 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
                 setQuery("");
                 inputRef.current?.focus();
               }}
-              className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              className="vbe-iconbtn vbe-iconbtn-sm"
               aria-label={__("Limpiar búsqueda")}
             >
               <X className="h-4 w-4" />
             </button>
           ) : (
-            <span className="hidden items-center gap-1 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 sm:flex">
+            <span className="hidden items-center gap-1 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold vbe-text-muted sm:flex">
               <Command className="h-3 w-3" /> K
             </span>
           )}
         </div>
 
-        <div className="max-h-[56vh] overflow-y-auto p-2" role="listbox" aria-label={__("Resultados")}>
+        <span className="sr-only" role="status" aria-live="polite">
+          {results.length} {__("resultados")}
+        </span>
+        <div id="vbe-finder-results" className="max-h-[56vh] overflow-y-auto p-2" role="listbox" aria-label={__("Resultados")}>
           {results.length === 0 ? (
-            <div className="px-4 py-12 text-center text-sm text-slate-500">
+            <div className="px-4 py-12 text-center text-sm vbe-text-muted">
               No hay resultados para <strong className="text-slate-700">“{query}”</strong>.
-              <p className="mt-1 text-xs text-slate-400">{__("Prueba con una página, “sitio”, “popup” o el nombre de un widget.")}</p>
+              <p className="mt-1 text-xs vbe-text-muted">{__("Prueba con una página, “sitio”, “popup” o el nombre de un widget.")}</p>
             </div>
           ) : (
             results.map((command, index) => {
@@ -154,7 +166,7 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
                   onMouseEnter={() => setActiveIndex(index)}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => execute(index)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors ${
                     isActive ? "bg-indigo-50 ring-1 ring-indigo-200" : "hover:bg-slate-50"
                   }`}
                 >
@@ -163,13 +175,13 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-slate-800">{command.title}</span>
-                    {command.description && <span className="block truncate text-[11px] text-slate-500">{command.description}</span>}
+                    {command.description && <span className="block truncate text-[11px] vbe-text-muted">{command.description}</span>}
                   </span>
-                  <span className="hidden shrink-0 rounded bg-white px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-400 ring-1 ring-slate-200 sm:block">
+                  <span className="hidden shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide vbe-text-muted ring-1 ring-slate-200 sm:block">
                     {meta.label}
                   </span>
                   {command.shortcut && (
-                    <span className="hidden shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[9px] font-semibold text-slate-400 md:block">
+                    <span className="hidden shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold vbe-text-muted md:block">
                       {command.shortcut}
                     </span>
                   )}
@@ -180,7 +192,7 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2 text-[10px] text-slate-400">
+        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2 text-[10px] vbe-text-muted">
           <span>{results.length} resultado{results.length === 1 ? "" : "s"}</span>
           <span className="flex items-center gap-3">
             <span><kbd className="rounded border border-slate-200 bg-white px-1">↑</kbd> <kbd className="rounded border border-slate-200 bg-white px-1">↓</kbd> navegar</span>
