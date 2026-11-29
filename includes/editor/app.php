@@ -259,6 +259,11 @@ function velocita_builder_get_page_data( $p ) {
 		'customCss' => (string) get_post_meta( $p->ID, '_velocita_page_custom_css', true ),
 		'customJsHead' => (string) get_post_meta( $p->ID, '_velocita_page_custom_js_head', true ),
 		'customJsBody' => (string) get_post_meta( $p->ID, '_velocita_page_custom_js_body', true ),
+		'seoTitle' => (string) get_post_meta( $p->ID, '_velocita_seo_title', true ),
+		'seoDescription' => (string) get_post_meta( $p->ID, '_velocita_seo_description', true ),
+		'seoCanonical' => (string) get_post_meta( $p->ID, '_velocita_seo_canonical', true ),
+		'seoImageUrl' => (string) get_post_meta( $p->ID, '_velocita_seo_image', true ),
+		'seoNoindex' => '1' === get_post_meta( $p->ID, '_velocita_seo_noindex', true ),
 	);
 
 	if ( 'velocita_layout' === $p->post_type ) {
@@ -314,6 +319,11 @@ function velocita_builder_get_saved_pages_data() {
 			'customCss' => '',
 			'customJsHead' => '',
 			'customJsBody' => '',
+			'seoTitle' => '',
+			'seoDescription' => '',
+			'seoCanonical' => '',
+			'seoImageUrl' => '',
+			'seoNoindex' => false,
 		);
 	}
 

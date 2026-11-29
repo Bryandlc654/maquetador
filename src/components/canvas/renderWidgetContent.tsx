@@ -8,7 +8,19 @@ import { MenuPreview, ThemePreview } from "../widgets/ThemePreviews";
 import { resolveTemplateElements } from "../../store/templatesStore";
 import { fillComponentSlots, resolveComponentElements } from "../../store/componentsStore";
 import { ComponentRegistry } from "../../core/registry/ComponentRegistry";
+import { ICON_LIST_MAP, DEFAULT_ICON_LIST_ICON } from "../../utils/iconList";
+import { canUseCodeWidgets } from "../../utils/capabilities";
 import { __ } from "../../i18n";
+
+/** Etapa 2D: preview seguro de URLs antes de guardar/renderizar. */
+function safeWidgetUrl(value?: string): string {
+  const url = (value || "").trim();
+  if (!url) return "";
+  const compact = url.replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+  if (/^(javascript|vbscript):/.test(compact)) return "";
+  if (/^data:/.test(compact) && !/^data:image\/(png|jpe?g|gif|webp|avif);/.test(compact)) return "";
+  return url;
+}
 
 /**
  * Variables de RenderElement que necesita el render de cada widget. Si se
@@ -791,6 +803,144 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
             </div>
           </div>
         );
+      case ElementType.ICON_LIST: {
+        const defaults = [
+          { icon: "check", text: "Primer beneficio destacado" },
+          { icon: "check", text: "Segundo beneficio destacado" },
+          { icon: "check", text: "Tercer beneficio destacado" },
+        ];
+        const items = element.content.items?.length ? element.content.items : defaults;
+        return (
+          <ul
+            style={{
+              ...inlineStyle,
+              listStyle: "none",
+              display: "flex",
+              flexDirection: "column",
+              gap: s.gap || "10px",
+            } as React.CSSProperties}
+          >
+            {items.map((item, index) => {
+              const Icon = ICON_LIST_MAP[item.icon || DEFAULT_ICON_LIST_ICON] || ICON_LIST_MAP[DEFAULT_ICON_LIST_ICON];
+              return (
+                <li key={item.id || index} style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
+                  <span
+                    className="vb-icon-list-icon"
+                    aria-hidden="true"
+                    style={{ display: "inline-flex", flexShrink: 0, color: s.textColor || "#4f46e5", marginTop: "2px" }}
+                  >
+                    <Icon style={{ width: "1em", height: "1em" }} />
+                  </span>
+                  <span className="vb-icon-list-text">{item.text || ""}</span>
+                </li>
+              );
+            })}
+          </ul>
+        );
+      }
+      case ElementType.IMAGE_BOX: {
+        const imageUrl = safeWidgetUrl(element.content.url);
+        const linkUrl = safeWidgetUrl(element.content.linkUrl);
+        const title = resolveText(element.content.text) || "Título de la imagen";
+        const description = element.content.subtext || "";
+        return (
+          <div style={{ ...inlineStyle, overflow: "hidden" } as React.CSSProperties}>
+            <div style={{ aspectRatio: "16 / 10", backgroundColor: "#f1f5f9", overflow: "hidden" }}>
+              {imageUrl ? (
+                <img
+                  src={imageUrl}
+                  alt={element.content.alt || ""}
+                  loading="lazy"
+                  decoding="async"
+                  style={{ width: "100%", height: "100%", objectFit: s.objectFit || "cover", display: "block" }}
+                />
+              ) : (
+                <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8", fontSize: "12px" }}>
+                  {__("Selecciona una imagen")}
+                </div>
+              )}
+            </div>
+            <div style={{ padding: "16px" }}>
+              {linkUrl ? (
+                <a
+                  href={linkUrl}
+                  target={s.linkTarget || "_self"}
+                  onClick={(event) => event.preventDefault()}
+                  style={{ fontSize: "1.2em", fontWeight: "700", color: "inherit", textDecoration: "none", display: "block", marginBottom: "6px" }}
+                >
+                  {title}
+                </a>
+              ) : (
+                <h3 style={{ fontSize: "1.2em", fontWeight: "700", margin: "0 0 6px" }}>{title}</h3>
+              )}
+              <p style={{ fontSize: "14px", lineHeight: "1.6", color: "#64748b", margin: 0 }}>{description}</p>
+              {linkUrl && (
+                <span style={{ display: "inline-block", marginTop: "10px", fontSize: "12px", fontWeight: "700", color: "#4f46e5" }}>
+                  {__("Leer más")} →
+                </span>
+              )}
+            </div>
+          </div>
+        );
+      }
+      case ElementType.ANIMATED_HEADLINE: {
+        const Tag = (["h1", "h2", "h3", "h4", "h5", "h6", "p", "div"].includes(s.htmlTag) ? s.htmlTag : "h2") as React.ElementType;
+        const animation = element.content.headlineAnimation === "underline" ? "underline" : "fade";
+        return (
+          <Tag
+            className={`vb-animated-headline vb-animated-headline--${animation}`}
+            style={{ ...inlineStyle, cursor: "pointer" } as React.CSSProperties}
+          >
+            <span className="vb-animated-headline-text">{resolveText(element.content.text) || "Diseña más rápido con"} </span>
+            <span className="vb-animated-headline-highlight">
+              <span className="vb-animated-headline-highlight-text">{element.content.subtext || "Velocita Builder"}</span>
+            </span>
+          </Tag>
+        );
+      }
+      case ElementType.TABLE_OF_CONTENTS: {
+        const defaults = [
+          { text: "Introducción", linkUrl: "#introduccion", level: 1 as const },
+          { text: "Primera sección", linkUrl: "#primera-seccion", level: 2 as const },
+          { text: "Segunda sección", linkUrl: "#segunda-seccion", level: 2 as const },
+        ];
+        const items = element.content.items?.length ? element.content.items : defaults;
+        return (
+          <nav className="vb-toc" aria-label={__("Tabla de contenidos")} style={inlineStyle as React.CSSProperties}>
+            <ol className="vb-toc-list" style={{ listStyle: "none" }}>
+              {items.map((item, index) => (
+                <li key={item.id || index} style={{ paddingLeft: item.level === 2 ? "16px" : 0 }}>
+                  <a
+                    href={safeWidgetUrl(item.linkUrl) || "#"}
+                    onClick={(event) => event.preventDefault()}
+                    style={{ color: "inherit", textDecoration: "none", display: "inline-block", padding: "2px 0" }}
+                  >
+                    {item.text || "Sección"}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        );
+      }
+      case ElementType.SHORTCODE: {
+        const code = (element.content.shortcode || "").trim();
+        const allowed = canUseCodeWidgets();
+        return (
+          <div style={{ ...inlineStyle, padding: "12px 14px", border: "1px dashed #cbd5e1", borderRadius: "8px", backgroundColor: "#f8fafc" } as React.CSSProperties}>
+            <span style={{ display: "block", fontSize: "9px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.08em", color: "#64748b", marginBottom: "6px" }}>
+              {__("Shortcode (no se ejecuta en el editor)")}
+            </span>
+            {!allowed ? (
+              <span style={{ fontSize: "11px", color: "#b45309" }}>{__("Necesitas el permiso code para usar este widget.")}</span>
+            ) : code ? (
+              <code style={{ display: "block", fontSize: "12px", color: "#334155", wordBreak: "break-all" }}>{code}</code>
+            ) : (
+              <span style={{ fontSize: "11px", color: "#94a3b8" }}>{__("Añade un shortcode en el panel Contenido.")}</span>
+            )}
+          </div>
+        );
+      }
       case ElementType.POPUP:
         return <div style={{ ...inlineStyle, position: "relative", border: "2px dashed #818cf8", minHeight: "150px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" } as React.CSSProperties}>
           <span style={{ fontSize: "10px", color: "#818cf8", fontWeight: "600", textTransform: "uppercase", marginBottom: "4px" }}>{__("Popup — Vista previa")}</span>

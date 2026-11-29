@@ -599,7 +599,9 @@ Ventaja actual a conservar:
     - JSON/ZIP + settings.
     Puede moverse a P2.
 
-[ ] P1-19 AMPLIAR CATÁLOGO DE WIDGETS
+[~] P1-19 AMPLIAR CATÁLOGO DE WIDGETS
+    Estado: 2D anade Icon List, Image Box, Animated Headline, Table of Contents
+    y Shortcode (5 de los pendientes); quedan carruseles/slides/etc.
     Alcance (widgets de Elementor que aún no existen):
     - Icon / Icon List.
     - Image Box.
@@ -671,7 +673,9 @@ Ventaja actual a conservar:
     Técnico:
     - uiStore + Tailwind.
 
-[ ] P2-07 INTEGRACIONES SEO
+[~] P2-07 INTEGRACIONES SEO
+    Estado: SEO por pagina (title, description, canonical, OG, noindex) con
+    Yoast/Rank Math; AIOSEO y otros solo evitan duplicados por ahora.
     Alcance:
     - Metadatos por página.
     - Integración con Rank Math/Yoast/AIOSEO.

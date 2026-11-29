@@ -97,4 +97,19 @@ export function initWidgetRegistry() {
   ComponentRegistry.register({ type: ElementType.WC_PRODUCT_CATEGORIES, name: "Categorías de Producto", label: "Categorías de Producto", desc: "Listado de categorías WC", group: "WooCommerce", icon: "LayoutGrid", defaultContent: {} });
   ComponentRegistry.register({ type: ElementType.WC_CROSS_SELLS, name: "Cross-sells", label: "Cross-sells", desc: "Productos complementarios", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
   ComponentRegistry.register({ type: ElementType.WC_UPSELLS, name: "Upsells", label: "Upsells", desc: "Productos recomendados", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
+
+  // Etapa 2D: widgets nativos
+  ComponentRegistry.register({ type: ElementType.ICON_LIST, name: "Lista de iconos", label: "Lista de iconos", desc: "Lista con icono y texto", group: "Texto", icon: "List", defaultContent: { items: [
+    { icon: "check", text: "Primer beneficio destacado" },
+    { icon: "check", text: "Segundo beneficio destacado" },
+    { icon: "check", text: "Tercer beneficio destacado" },
+  ] } });
+  ComponentRegistry.register({ type: ElementType.IMAGE_BOX, name: "Image Box", label: "Image Box", desc: "Imagen, título y descripción", group: "Medios", icon: "Image", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.ANIMATED_HEADLINE, name: "Titular animado", label: "Titular animado", desc: "Texto con resaltado animado", group: "Texto", icon: "Sparkles", defaultContent: {} });
+  ComponentRegistry.register({ type: ElementType.TABLE_OF_CONTENTS, name: "Tabla de contenidos", label: "Tabla de contenidos", desc: "Anclas con jerarquía simple", group: "Utilidades", icon: "List", defaultContent: { items: [
+    { text: "Introducción", linkUrl: "#introduccion", level: 1 },
+    { text: "Primera sección", linkUrl: "#primera-seccion", level: 2 },
+    { text: "Segunda sección", linkUrl: "#segunda-seccion", level: 2 },
+  ] } });
+  ComponentRegistry.register({ type: ElementType.SHORTCODE, name: "Shortcode", label: "Shortcode", desc: "Shortcode de WordPress (requiere permiso code)", group: "Utilidades", icon: "Code", requires: "code", defaultContent: {} });
 }

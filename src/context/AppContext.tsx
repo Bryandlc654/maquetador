@@ -61,6 +61,11 @@ interface WPPageData {
   customCss?: string;
   customJsHead?: string;
   customJsBody?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  seoCanonical?: string;
+  seoImageUrl?: string;
+  seoNoindex?: boolean;
 }
 
 function buildWpPage(p: WPPageData): Page {
@@ -91,6 +96,11 @@ function buildWpPage(p: WPPageData): Page {
     customCss: p.customCss || "",
     customJsHead: p.customJsHead || "",
     customJsBody: p.customJsBody || "",
+    seoTitle: p.seoTitle || "",
+    seoDescription: p.seoDescription || "",
+    seoCanonical: p.seoCanonical || "",
+    seoImageUrl: p.seoImageUrl || "",
+    seoNoindex: !!p.seoNoindex,
   };
 }
 

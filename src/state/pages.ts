@@ -25,6 +25,12 @@ export interface Page {
   customCss?: string;
   customJsHead?: string;
   customJsBody?: string;
+  /** Etapa 3: SEO por pagina/entrada (post meta _velocita_seo_*). */
+  seoTitle?: string;
+  seoDescription?: string;
+  seoCanonical?: string;
+  seoImageUrl?: string;
+  seoNoindex?: boolean;
 }
 
 export type PagesAction =

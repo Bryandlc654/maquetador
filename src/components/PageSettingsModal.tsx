@@ -10,8 +10,9 @@ import {
   Trash2,
   Upload,
   Check,
+  Search,
 } from "lucide-react";
-import { Page } from "../types";
+import type { Page } from "../state/pages";
 import { useWpMedia } from "../hooks/useWpMedia";
 import { __ } from "../i18n";
 
@@ -71,6 +72,10 @@ export function PageSettingsModal({
     onChange({ featuredImageUrl: url, featuredImageId: id || 0 });
   });
 
+  const openSeoMedia = useWpMedia((url) => {
+    onChange({ seoImageUrl: url });
+  });
+
   const templateEntries = useMemo(() => {
     const entries = Object.entries(pageTemplates);
     const hasDefault = entries.some(([value]) => value === "default");
@@ -82,6 +87,19 @@ export function PageSettingsModal({
   }, [pageTemplates, page.pageTemplate]);
 
   const selectedLayout = page.layout || "default";
+
+  const siteTitle = typeof window !== "undefined"
+    ? (window as any).velocita_wp_config?.site_title || ""
+    : "";
+  const seoTitleValue = page.seoTitle || "";
+  const seoDescriptionValue = page.seoDescription || "";
+  const seoImageValue = page.seoImageUrl || "";
+  const previewTitle = seoTitleValue || page.title || __("Titulo de la pagina");
+  const previewDescription = seoDescriptionValue || __("Anade una descripcion para los resultados de busqueda.");
+  const previewUrl = page.seoCanonical || page.permalink || (page.slug ? `/${page.slug}` : "");
+  const displayUrl = previewUrl.replace(/^https?:\/\//, "");
+  const titleCount = seoTitleValue.length;
+  const descriptionCount = seoDescriptionValue.length;
 
   if (!isOpen) return null;
 
@@ -351,6 +369,191 @@ export function PageSettingsModal({
                 {__("Cambiar imagen")}
               </button>
             )}
+          </div>
+
+          <div className="space-y-4 rounded-xl border border-slate-200 p-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-[11px] font-bold text-slate-800">{__("SEO de la pagina")}</h3>
+                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
+                  {__("Controla como aparece esta pagina en buscadores y al compartirla. Se guarda con la pagina; necesitas permiso para editarla.")}
+                </p>
+              </div>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                <Search className="h-4 w-4" />
+              </span>
+            </div>
+
+            <div className="rounded-lg border border-slate-200 bg-white p-3" role="group" aria-label={__("Vista previa en buscador")}>
+              <div className="flex items-center gap-1 text-[10px] text-slate-500">
+                <Search className="h-3 w-3 shrink-0" />
+                <span className="truncate">{siteTitle || __("Vista previa en buscador")}</span>
+              </div>
+              <div className="mt-1 truncate font-mono text-[10px] text-emerald-700">
+                {displayUrl || __("URL de la pagina")}
+              </div>
+              <div className="mt-1 truncate text-sm font-medium text-[#1a0dab]">{previewTitle}</div>
+              <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-slate-500">{previewDescription}</p>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="vb-seo-title"
+                  className="block text-[10px] font-bold uppercase tracking-wider text-slate-500"
+                >
+                  {__("Titulo SEO")}
+                </label>
+                <span
+                  id="vb-seo-title-count"
+                  aria-live="polite"
+                  className={`text-[10px] ${titleCount > 60 ? "font-semibold text-amber-600" : "text-slate-400"}`}
+                >
+                  {titleCount}/60
+                </span>
+              </div>
+              <input
+                id="vb-seo-title"
+                value={seoTitleValue}
+                onChange={(e) => onChange({ seoTitle: e.target.value })}
+                maxLength={200}
+                placeholder={page.title || __("Titulo para buscadores")}
+                aria-describedby="vb-seo-title-help vb-seo-title-count"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+              <p id="vb-seo-title-help" className="text-[10px] text-slate-400">
+                {__("Recomendado hasta 60 caracteres. Si lo dejas vacio se usa el titulo de la pagina.")}
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="vb-seo-description"
+                  className="block text-[10px] font-bold uppercase tracking-wider text-slate-500"
+                >
+                  {__("Meta descripcion")}
+                </label>
+                <span
+                  id="vb-seo-description-count"
+                  aria-live="polite"
+                  className={`text-[10px] ${descriptionCount > 160 ? "font-semibold text-amber-600" : "text-slate-400"}`}
+                >
+                  {descriptionCount}/160
+                </span>
+              </div>
+              <textarea
+                id="vb-seo-description"
+                value={seoDescriptionValue}
+                onChange={(e) => onChange({ seoDescription: e.target.value })}
+                rows={3}
+                maxLength={500}
+                placeholder={__("Resumen que se mostrara en Google y redes sociales.")}
+                aria-describedby="vb-seo-description-help vb-seo-description-count"
+                className="w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+              <p id="vb-seo-description-help" className="text-[10px] text-slate-400">
+                {__("Recomendado hasta 160 caracteres. No incluyas HTML; el servidor lo elimina.")}
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="vb-seo-canonical"
+                className="block text-[10px] font-bold uppercase tracking-wider text-slate-500"
+              >
+                {__("URL canonica")}
+              </label>
+              <input
+                id="vb-seo-canonical"
+                value={page.seoCanonical || ""}
+                onChange={(e) => onChange({ seoCanonical: e.target.value })}
+                maxLength={2048}
+                spellCheck={false}
+                placeholder={page.permalink || "https://ejemplo.com/pagina"}
+                aria-describedby="vb-seo-canonical-help"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+              <p id="vb-seo-canonical-help" className="text-[10px] text-slate-400">
+                {__("Debe ser del dominio de este sitio o una ruta como /precios. Si lo dejas vacio se usa la URL de la pagina.")}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  {__("Imagen para compartir (Open Graph)")}
+                </span>
+                {seoImageValue && (
+                  <button
+                    type="button"
+                    onClick={openSeoMedia}
+                    className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-700"
+                  >
+                    {__("Cambiar imagen")}
+                  </button>
+                )}
+              </div>
+              {seoImageValue ? (
+                <div className="flex items-center space-x-3 rounded-xl border border-slate-200 bg-slate-50 p-2">
+                  <img
+                    src={seoImageValue}
+                    alt={__("Vista previa de la imagen para compartir")}
+                    className="h-16 w-24 rounded-lg border border-slate-200 object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[10px] text-slate-500">{seoImageValue}</div>
+                    <div className="mt-1 flex items-center space-x-1 text-[10px] text-emerald-600">
+                      <Check className="h-3 w-3" />
+                      <span>{__("Imagen asignada")}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onChange({ seoImageUrl: "" })}
+                    className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500"
+                    title={__("Quitar imagen para compartir")}
+                    aria-label={__("Quitar imagen para compartir")}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openSeoMedia}
+                  className="flex w-full items-center justify-center space-x-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-xs font-medium text-slate-500 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600"
+                >
+                  <ImageIcon className="h-4 w-4" />
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>{__("Seleccionar imagen para compartir")}</span>
+                </button>
+              )}
+              <p className="text-[10px] text-slate-400">
+                {__("Recomendado 1200 x 630 px. Se usa en Open Graph y Twitter cuando no hay un plugin SEO que lo gestione.")}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <label htmlFor="vb-seo-noindex" className="flex cursor-pointer items-start space-x-2">
+                <input
+                  id="vb-seo-noindex"
+                  type="checkbox"
+                  checked={!!page.seoNoindex}
+                  onChange={(e) => onChange({ seoNoindex: e.target.checked })}
+                  aria-describedby="vb-seo-noindex-help"
+                  className="mt-0.5 rounded accent-indigo-600"
+                />
+                <span>
+                  <span className="block text-xs font-semibold text-slate-700">
+                    {__("No indexar esta pagina")}
+                  </span>
+                  <span id="vb-seo-noindex-help" className="block text-[10px] text-slate-500">
+                    {__("Los buscadores no la mostraran en resultados. La pagina sigue accesible por su URL.")}
+                  </span>
+                </span>
+              </label>
+            </div>
           </div>
         </div>
 

@@ -6,6 +6,7 @@ import { ComponentRegistry } from "../../core/registry/ComponentRegistry";
 import { isWidgetVisibleForPalette, useWidgetVisibilityStore } from "../../store/widgetVisibilityStore";
 import { ChevronDown, ChevronRight, Clock, Layers, LayoutTemplate, Pencil, Plus, Search, X } from "lucide-react";
 import { IconMap } from "./shared";
+import { canUseCodeWidgets } from "../../utils/capabilities";
 import { __ } from "../../i18n";
 
 export function WidgetsPanel({
@@ -64,8 +65,10 @@ export function WidgetsPanel({
 
   const isVisible = (type: string | ElementType) =>
     isWidgetVisibleForPalette(String(type), disabledWidgets, hiddenRoles, currentRoles);
+  const canInsert = (widget: { requires?: "code" }) =>
+    widget.requires !== "code" || canUseCodeWidgets();
   const visibleGroups = widgetGroups
-    .map((group) => ({ ...group, items: group.items.filter((widget) => isVisible(widget.type)) }))
+    .map((group) => ({ ...group, items: group.items.filter((widget) => isVisible(widget.type) && canInsert(widget)) }))
     .filter((group) => group.items.length > 0);
   const allWidgets = visibleGroups.flatMap((group) => group.items);
   const search = query.trim().toLowerCase();

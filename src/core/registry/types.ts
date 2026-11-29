@@ -24,5 +24,7 @@ export interface WidgetDefinition {
   properties?: PropertySchema[];
   defaultContent?: Partial<PageElement["content"]>;
   defaultStyle?: Partial<PageElement["style"]>;
+  /** Capacidad adicional exigida para insertar el widget (p. ej. `code`). */
+  requires?: "code";
   render?: React.FC<WidgetRenderProps>;
 }

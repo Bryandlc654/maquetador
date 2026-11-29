@@ -230,6 +230,184 @@ vb_test( 'safe_redirect: bloquea variantes de esquema/host peligrosas', function
 	vb_eq( false, velocita_builder_is_safe_redirect_url( '\\\\evil.com' ), 'solo backslashes' );
 } );
 
+/* ---------- Etapa 2D: nuevos widgets ---------- */
+vb_test( 'icon_list: lista semantica, texto escapado e icono en allow-list', function () {
+	$render = $GLOBALS['velocita_widget_registry']['icon_list'];
+	$html   = $render(
+		array(
+			'id'      => 'il',
+			'type'    => 'icon_list',
+			'content' => array( 'items' => array(
+				array( 'icon' => 'check', 'text' => '<script>alert(1)</script>Seguro' ),
+				array( 'icon' => 'javascript:x', 'text' => 'Otro item' ),
+			) ),
+			'style'   => array(),
+		),
+		'',
+		'vb-el-il',
+		null,
+		0
+	);
+	vb_true( false !== strpos( $html, '<ul' ) && false !== strpos( $html, '</ul>' ), 'falta la lista semantica' );
+	vb_eq( 2, substr_count( $html, 'vb-icon-list-item' ), 'items renderizados' );
+	vb_true( false === strpos( $html, '<script' ), 'script no eliminado' );
+	vb_true( false !== strpos( $html, 'Seguro' ) && false !== strpos( $html, 'Otro item' ), 'texto perdido' );
+	vb_true( false === strpos( $html, 'alert(1)' ), 'contenido de script filtrado' );
+	vb_true( false === strpos( $html, 'javascript' ), 'icono fuera de la allow-list' );
+} );
+
+vb_test( 'image_box: alt, lazy y URLs peligrosas neutralizadas', function () {
+	$render = $GLOBALS['velocita_widget_registry']['image_box'];
+	$html   = $render(
+		array(
+			'id'      => 'ib',
+			'type'    => 'image_box',
+			'content' => array(
+				'url'     => 'javascript:alert(1)',
+				'alt'     => 'Foto "x" <b>',
+				'text'    => '<b>Titulo</b>',
+				'subtext' => '<script>alert(1)</script>Descripcion',
+				'linkUrl' => 'javascript:alert(2)',
+			),
+			'style'   => array(),
+		),
+		'',
+		'vb-el-ib',
+		null,
+		0
+	);
+	vb_true( false === strpos( $html, 'javascript:' ), 'URL peligrosa impresa' );
+	vb_true( false === strpos( $html, '<script' ), 'script impreso' );
+	vb_true( false !== strpos( $html, 'Titulo' ) && false === strpos( $html, '<b>' ), 'titulo con HTML libre' );
+	vb_true( false === strpos( $html, '<a ' ), 'enlace peligroso impreso' );
+
+	$safe = $render(
+		array(
+			'id'      => 'ib2',
+			'type'    => 'image_box',
+			'content' => array( 'url' => 'https://example.com/i.jpg', 'alt' => 'Foto "x" <b>', 'text' => 'Titulo', 'linkUrl' => 'https://example.com/x' ),
+			'style'   => array( 'linkTarget' => '_blank' ),
+		),
+		'',
+		'vb-el-ib2',
+		null,
+		0
+	);
+	vb_true( false !== strpos( $safe, 'src="https://example.com/i.jpg"' ), 'imagen segura' );
+	vb_true( false !== strpos( $safe, 'alt="Foto &quot;x&quot;"' ), 'alt no escapado' );
+	vb_true( false !== strpos( $safe, 'loading="lazy"' ), 'falta lazy' );
+	vb_true( false !== strpos( $safe, 'href="https://example.com/x"' ) && false !== strpos( $safe, 'rel="noopener noreferrer"' ), 'enlace seguro' );
+} );
+
+vb_test( 'animated_headline: clases de animacion y texto escapado', function () {
+	$render = $GLOBALS['velocita_widget_registry']['animated_headline'];
+	$html   = $render(
+		array(
+			'id'      => 'ah',
+			'type'    => 'animated_headline',
+			'content' => array( 'text' => '<script>x</script>Hola', 'subtext' => '<img src=x onerror=1>Resaltado', 'headlineAnimation' => 'underline' ),
+			'style'   => array( 'htmlTag' => 'h2' ),
+		),
+		'',
+		'vb-el-ah',
+		null,
+		0
+	);
+	vb_true( false !== strpos( $html, 'vb-animated-headline--underline' ), 'clase de animacion' );
+	vb_true( false !== strpos( $html, '<h2' ) && false !== strpos( $html, '</h2>' ), 'tag por defecto' );
+	vb_true( false === strpos( $html, '<script' ) && false === strpos( $html, '<img' ), 'HTML inyectado' );
+	vb_true( false !== strpos( $html, 'Resaltado' ) && false === strpos( $html, 'onerror' ), 'resaltado no saneado' );
+} );
+
+vb_test( 'table_of_contents: lista semantica, niveles y anclas seguras', function () {
+	$render = $GLOBALS['velocita_widget_registry']['table_of_contents'];
+	$html   = $render(
+		array(
+			'id'      => 'toc',
+			'type'    => 'table_of_contents',
+			'content' => array( 'items' => array(
+				array( 'text' => '<script>x</script>Intro', 'linkUrl' => 'javascript:alert(1)', 'level' => 1 ),
+				array( 'text' => 'Sub seccion', 'linkUrl' => '#sub', 'level' => 2 ),
+			) ),
+			'style'   => array(),
+		),
+		'',
+		'vb-el-toc',
+		null,
+		0
+	);
+	vb_true( false !== strpos( $html, '<nav' ) && false !== strpos( $html, '<ol' ), 'falta semantica nav/ol' );
+	vb_true( false === strpos( $html, '<script' ) && false === strpos( $html, 'javascript:' ), 'XSS en TOC' );
+	vb_true( false !== strpos( $html, 'href="#"' ), 'ancla invalida sin fallback' );
+	vb_true( false !== strpos( $html, 'href="#sub"' ), 'ancla valida perdida' );
+	vb_true( false !== strpos( $html, 'vb-toc-level-2' ) && false !== strpos( $html, 'padding-left:16px' ), 'jerarquia simple' );
+} );
+
+if ( ! function_exists( 'do_shortcode' ) ) {
+	function do_shortcode( $content ) {
+		return '<span class="vb-sc-executed">' . $content . '</span>';
+	}
+}
+vb_test( 'shortcode: se ejecuta con do_shortcode y el HTML libre se rechaza', function () {
+	$render = $GLOBALS['velocita_widget_registry']['shortcode'];
+	$html   = $render(
+		array( 'id' => 'sc', 'type' => 'shortcode', 'content' => array( 'shortcode' => '[gallery]' ), 'style' => array() ),
+		'',
+		'vb-el-sc',
+		null,
+		0
+	);
+	vb_true( false !== strpos( $html, 'vb-sc-executed' ), 'shortcode no ejecutado' );
+	vb_true( false !== strpos( $html, '[gallery]' ), 'shortcode alterado' );
+
+	$bad = $render(
+		array( 'id' => 'sc2', 'type' => 'shortcode', 'content' => array( 'shortcode' => '[gallery]<script>alert(1)</script>' ), 'style' => array() ),
+		'',
+		'vb-el-sc2',
+		null,
+		0
+	);
+	vb_true( false === strpos( $bad, '<script' ), 'script impreso' );
+	vb_true( false === strpos( $bad, 'vb-sc-executed' ), 'shortcode con HTML ejecutado' );
+	vb_true( false !== strpos( $bad, 'vb-shortcode--empty' ), 'falta estado vacio' );
+} );
+
+vb_test( 'shortcode: solo se guarda con unfiltered_html y sin HTML', function () {
+	vb_test_set_caps( array() );
+	$out = velocita_builder_sanitize_elements( array( array( 'id' => 's', 'type' => 'shortcode', 'content' => array( 'shortcode' => '[gallery]' ) ) ) );
+	vb_eq( '', $out[0]['content']['shortcode'], 'sin permiso se guarda vacio' );
+
+	vb_test_set_caps( array( 'unfiltered_html' ) );
+	$out = velocita_builder_sanitize_elements( array( array( 'id' => 's', 'type' => 'shortcode', 'content' => array( 'shortcode' => '[gallery]' ) ) ) );
+	vb_eq( '[gallery]', $out[0]['content']['shortcode'], 'shortcode valido perdido' );
+
+	$out = velocita_builder_sanitize_elements( array( array( 'id' => 's', 'type' => 'shortcode', 'content' => array( 'shortcode' => '[gallery]<script>x</script>' ) ) ) );
+	vb_eq( '', $out[0]['content']['shortcode'], 'HTML libre aceptado' );
+	vb_test_set_caps( array() );
+} );
+
+/* ---------- Shortcode: preservar sin permiso, bloquear nuevos ---------- */
+vb_test( 'shortcode: sin code conserva el existente y rechaza nuevos/cambiados', function () {
+	$previous = array(
+		array( 'id' => 'sc1', 'type' => 'shortcode', 'content' => array( 'shortcode' => '[gallery]' ), 'style' => array() ),
+	);
+	$incoming = array(
+		array( 'id' => 'sc1', 'type' => 'shortcode', 'content' => array( 'shortcode' => '[gallery]' ), 'style' => array() ),
+		array( 'id' => 'sc2', 'type' => 'shortcode', 'content' => array( 'shortcode' => '[contact-form-7]' ), 'style' => array() ),
+		array( 'id' => 'sc3', 'type' => 'shortcode', 'content' => array( 'shortcode' => '[gallery]' ), 'style' => array() ),
+	);
+	$out = velocita_builder_sanitize_elements( $incoming, array( 'previous_elements' => $previous ) );
+	vb_eq( '[gallery]', $out[0]['content']['shortcode'], 'existente preservado' );
+	vb_eq( '', $out[1]['content']['shortcode'], 'nuevo bloqueado' );
+	vb_eq( '', $out[2]['content']['shortcode'], 'id nuevo bloqueado' );
+
+	$changed = array(
+		array( 'id' => 'sc1', 'type' => 'shortcode', 'content' => array( 'shortcode' => '[gallery ids="1"]' ), 'style' => array() ),
+	);
+	$out2 = velocita_builder_sanitize_elements( $changed, array( 'previous_elements' => $previous ) );
+	vb_eq( '', $out2[0]['content']['shortcode'], 'cambio bloqueado' );
+});
+
 /* ---------- Resultado ---------- */
 $r = $GLOBALS['vb_test_results'];
 foreach ( $r['fail'] as $f ) {

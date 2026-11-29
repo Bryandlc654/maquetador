@@ -26,8 +26,8 @@ el estado del repositorio y la evidencia de despliegue de la Stage 1A.
 | **1A. Hardening servidor** ✅ | Rechazar JSON inválido, redirect seguro, popups con permiso `templates`, rate limit REST, CI y README. | Dev + QA | Etapa 0 | Desplegada + smoke 28/0. |
 | **1B. Integridad de guardado** ✅ | Autosave con `isDirty`, captura de página al programar, estado veraz, borrador local y aviso al salir. | Dev + QA | 1A | Guardar → recargar → cambiar de página sin pérdida; error visible; verificado en editor real. |
 | **1C. Verificación y cierre** ✅ | CI ejecutado, re-smoke tras 1B, docs y ZIP final. | QA + PM | 1B | CI success (run 46215934042) + smoke/widgets/stage1/landing + editor real. |
-| **2. Producto** | 2B landing ✅; 2A widgets+rol ✅ (categoría pendiente); 2C design kit ✅; 2D widgets. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
-| **3. Experiencia** | A11y, dark mode, cookies, SEO y RTL. | UX + Dev | 1C (puede solaparse con 2) | Auditoría UX + checks de accesibilidad. |
+| **2. Producto** | 2B landing ✅; 2A widgets+rol ✅ (categoría pendiente); 2C design kit ✅; 2D 5 widgets ✅. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
+| **3. Experiencia** | Dark base ✅; SEO por página ✅ (MVP); A11y/teclado, cookies y RTL pendientes. | UX + Dev | 1C (solapa con 2) | Auditoría UX + checks de accesibilidad. |
 | **4. Release** | Rendimiento, paquete, documentación, notas y rollback. | PM + QA | 2 y 3 cerradas o recortadas por escrito | QA `GO` + ZIP instalado en staging. |
 
 ## Stage 1A — cerrada (evidencia)
@@ -124,8 +124,31 @@ Implementado y verificado:
 - `tests/wp/design-kit.php`: **75 OK, 0 fallidos**; UI real verificada.
 - Evidencia: `agents/reports/qa-stage2c.md`.
 
-Pendiente de Stage 2: toggle masivo por categoría (2A.2) y ampliación de
-catálogo (2D).
+## Stage 2D — 5 widgets
+
+Implementado y verificado:
+
+- Icon List, Image Box, Animated Headline, Table of Contents y Shortcode.
+- **86 widgets** con paridad editor↔PHP; `widgets.php`: 430 renders, 0 warnings.
+- Seguridad: allow-list de iconos, URLs saneadas, shortcode sin HTML y gated por
+  `code`, animación con reduced motion.
+- Shortcode existente se **preserva** al guardar sin `code`; altas/cambios se
+  rechazan (`tests/wp/shortcode-preserve.php`: 3/0).
+- Evidencia: `agents/reports/qa-stage2d.md`.
+
+Pendiente de Stage 2: toggle masivo por categoría (2A.2) y más widgets de P1-19.
+
+## Stage 3 — SEO por página (MVP)
+
+- Campos por página: title, description, canonical, imagen OG y noindex.
+- Page Settings con preview, contadores, media picker y accesibilidad.
+- Salida en `wp_head`; deduplicación e integración con Yoast/Rank Math; otros
+  plugins SEO solo evitan duplicados.
+- `tests/wp/seo.php`: **50 OK, 0 fallidos**; edición real y recarga verificadas.
+- Evidencia: `agents/reports/qa-stage3-seo.md`.
+
+Pendiente de Stage 3: accesibilidad/teclado, cookies, RTL, SEO avanzado
+(AIOSEO/SEOPress) y dark mode completo.
 
 ## Criterios de salida de la Etapa 1 (1A+1B+1C)
 

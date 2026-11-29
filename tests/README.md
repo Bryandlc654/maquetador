@@ -44,6 +44,10 @@ wp eval-file /ruta/a/tests/wp/smoke.php   --user=<id-admin>
 wp eval-file /ruta/a/tests/wp/widgets.php --user=<id-admin>
 wp eval-file /ruta/a/tests/wp/stage1.php  --user=<id-admin>
 wp eval-file /ruta/a/tests/wp/landing.php --user=<id-admin>
+wp eval-file /ruta/a/tests/wp/element-manager.php --user=<id-admin>
+wp eval-file /ruta/a/tests/wp/design-kit.php --user=<id-admin>
+wp eval-file /ruta/a/tests/wp/seo.php --user=<id-admin>
+wp eval-file /ruta/a/tests/wp/shortcode-preserve.php --user=<id-admin>
 ```
 
 | Archivo | Qué comprueba |
@@ -52,6 +56,10 @@ wp eval-file /ruta/a/tests/wp/landing.php --user=<id-admin>
 | `widgets.php` | Renderiza todos los widgets en varios escenarios (vacío, contenido por defecto, valores vacíos; en página, entrada y producto) y falla ante cualquier error o warning de PHP del plugin. Si WooCommerce está activo, crea un producto temporal. |
 | `stage1.php` | Etapa 1: un payload inválido/ausente no vacía los elementos (save_page, autosave AJAX y REST 400), un popup sin permiso `templates` no se crea ni se guarda, y el redirect de formularios bloquea `//evil.com` pero acepta `/gracias`. Crea un autor temporal y lo borra. |
 | `landing.php` | Etapa 2B: guarda `canvas`, `full_width` y un layout inválido con `save_page` y verifica el meta, las body classes, el filtro `the_title` y `template_include` (mecánica, no el H1 del tema). Un autor sin `edit_post` no puede guardar ajustes. Crea y borra una página y un autor temporal. |
+| `element-manager.php` | Etapa 2A: guardado con/sin permiso, sanitización de tipos y roles, estructurales protegidos, supresión SSR del widget desactivado y rol oculto sin afectar frontend. |
+| `design-kit.php` | Etapa 2C: export/import de design system, preview, estrategias keep/overwrite/copy, remapeo `var(--vb-*)`, rollback, permisos y limpieza. |
+| `seo.php` | Etapa 3: persistencia de title/description/canonical/OG/noindex, salida sin duplicados, XSS, canonical inválido y permisos. |
+| `shortcode-preserve.php` | Regresión: un autor sin `code` conserva el shortcode existente y no puede introducir/cambiar uno. |
 
 `stage1.php` y `landing.php` necesitan un administrador (`--user`) porque
 comprueban permisos con `wp_set_current_user`; los usuarios temporales se

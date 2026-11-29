@@ -18,7 +18,7 @@ se cachea por página.
 
 Incluye:
 
-* 81 widgets (estructura, texto, medios, dinámicos, formularios, tema, WooCommerce).
+* 86 widgets (estructura, texto, medios, dinámicos, formularios, tema, WooCommerce).
 * Section y Container con Flexbox/Grid, fondos, divisores y responsive.
 * Theme Builder (header, footer, single, archive, 404, shop, cart, checkout).
 * Popups, formularios avanzados, loop grid y widgets de WooCommerce.

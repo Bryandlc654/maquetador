@@ -47,7 +47,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 
 | Metrica | Valor |
 |---------|-------|
-| Widgets disponibles | 81 |
+| Widgets disponibles | 86 |
 | Propiedades de estilo | 98 |
 | JavaScript en frontend | **0 KB** |
 | JavaScript en editor | ~830 KB (~219 KB gzip) en chunks |
@@ -82,7 +82,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 │  │  │  Header  │  │   Sidebar    │  │       Canvas          │ │ │
 │  │  │          │  │              │  │                       │ │ │
 │  │  │ • Undo   │  │ • Widgets    │  │ • RenderElement       │ │ │
-│  │  │ • Redo   │  │   Panel      │  │   (81 widgets)        │ │ │
+│  │  │ • Redo   │  │   Panel      │  │   (86 widgets)        │ │ │
 │  │  │ • Device │  │   (grid 2col)│  │ • inlineStyle         │ │ │
 │  │  │ • Save   │  │              │  │ • Drag & Drop          │ │ │
 │  │  │ • CSS    │  │ • Inspector  │  │   (reorder + insert)   │ │ │
@@ -645,16 +645,16 @@ Cada seccion genera:
 | Grupo | Widgets | Total |
 |-------|---------|-------|
 | **Estructura** | Section, Container, Template, Carousel, Divider, Spacer, MenuAnchor | 7 |
-| **Texto** | Heading, Paragraph, Blockquote, Button, IconBox, Accordion, Tabs, CTA | 8 |
-| **Medios** | Image, Video, ImageSlider, Audio, Gallery, SiteLogo, FlipBox | 7 |
+| **Texto** | Heading, Paragraph, Blockquote, Button, IconBox, Accordion, Tabs, CTA, Icon List, Animated Headline | 10 |
+| **Medios** | Image, Video, ImageSlider, Audio, Gallery, SiteLogo, FlipBox, Image Box | 8 |
 | **Dinamicos** | StatCard, Counter, ProgressBar, StarRating, Countdown, Testimonial, PriceTable, TeamMember, PostList, LoopGrid, HTML | 11 |
-| **Utilidades** | Alert, SocialIcons, SharingButtons, GoogleMaps | 4 |
+| **Utilidades** | Alert, SocialIcons, SharingButtons, GoogleMaps, Table of Contents, Shortcode | 6 |
 | **Formularios** | Form, Login, Newsletter, Search, TableWidget | 5 |
 | **Navegacion** | Menu, Breadcrumbs, ScrollTop, WhatsApp | 4 |
 | **Tema** | PostTitle, PostContent, PostExcerpt, PostFeaturedImage, PostInfo, PostComments, PostNavigation, AuthorBox, ArchivePosts, Portfolio | 10 |
 | **WooCommerce** | 24 widgets de tienda (producto, carrito, checkout, cuenta...) | 24 |
 | **Popups** | Popup | 1 |
-| **Total** | | **81** |
+| **Total** | | **86** |
 
 ### 6.2 Widget Registration API
 
@@ -702,7 +702,7 @@ const renderContent = () => {
       return <div style={inlineStyle}><a href={...}>{element.content.label}</a></div>;
     case ElementType.IMAGE:
       return <div style={inlineStyle}><img src={...} /></div>;
-    // ... casos para los widgets nativos (81 en total) ...
+    // ... casos para los widgets nativos (86 en total) ...
     default:
       return <div>Tipo desconocido</div>;
   }
@@ -747,6 +747,37 @@ por sección con estrategia `keep`, `overwrite` o `copy`. `copy` usa sufijos
 atómico y hace rollback ante cualquier error. Permisos: `export + design` para
 exportar, `import + design` para importar.
 
+### 6.6 Widgets Etapa 2D
+
+Cinco widgets nativos con paridad editor ↔ PHP (registro en `initWidgets.ts` y
+`velocita_register_widget` con el mismo slug):
+
+| Widget | Slug | Contenido principal |
+|---|---|---|
+| Lista de iconos | `icon_list` | Items icono + texto (3 por defecto), añadir/quitar/reordenar; color y tamaño desde Estilo |
+| Image Box | `image_box` | Imagen + alt + título + descripción + enlace opcional; media picker y `loading="lazy"` |
+| Titular animado | `animated_headline` | Texto normal + resaltado; animación `fade` o `underline` con `prefers-reduced-motion` |
+| Tabla de contenidos | `table_of_contents` | Anclas editables con nivel principal/subnivel; lista semántica `nav > ol` |
+| Shortcode | `shortcode` | Un shortcode de WordPress; solo insertable con permiso `code`, preview de texto en el editor y `do_shortcode` saneado en frontend |
+
+Los items de Icon List y TOC se editan con `ListItemsPanel` (inspector). El
+renderer PHP escapa texto/atributos, filtra URLs con
+`velocita_builder_sanitize_url_value` y rechaza HTML libre en el shortcode
+(`velocita_builder_sanitize_shortcode_text`).
+
+### 6.6 Widgets 2D
+
+- `icon_list`: lista semántica icono + texto; allow-list cerrada de SVG.
+- `image_box`: imagen con alt/lazy, enlace opcional y target.
+- `animated_headline`: texto + resaltado con `fade`/`underline` y
+  `prefers-reduced-motion`.
+- `table_of_contents`: anclas editables con nivel principal/subnivel.
+- `shortcode`: un único shortcode, sin HTML, 500 caracteres y permiso `code`.
+  El shortcode existente se conserva al guardar sin `code`; las altas y cambios
+  se rechazan.
+
+Los 5 tienen renderer nativo en Canvas y PHP; no usan React en frontend.
+
 ### 7.1 Canvas.tsx - RenderElement
 
 ```typescript
@@ -788,7 +819,7 @@ function RenderElement({
 Sidebar
 │
 ├── WidgetsPanel (cuando no hay elemento activo)
-│   └── Grid 2-columnas con 81 widgets por grupo
+│   └── Grid 2-columnas con 86 widgets por grupo
 │       └── Cada widget: icono + nombre + descripcion
 │       └── Draggable para soltar en el canvas
 │       └── Click para agregar al final
@@ -952,6 +983,23 @@ LIMPIAR (DELETE PAGE)
 
 ---
 
+### 8.4 SEO por página
+
+`includes/features/seo.php` gestiona:
+
+- Meta: `_velocita_seo_title`, `_velocita_seo_description`,
+  `_velocita_seo_canonical`, `_velocita_seo_image`, `_velocita_seo_noindex`.
+- Sin plugin SEO imprime title, description, canonical, robots, Open Graph y
+  Twitter desde `wp_head` (prioridad 0), solo en singulares y fuera de
+  admin/feed/REST.
+- Yoast y Rank Math se integran por sus filtros y no se imprime nada propio.
+  AIOSEO, SEOPress, The SEO Framework, SmartCrawl y Slim SEO se detectan para
+  evitar duplicados; el mapeo de sus meta keys queda pendiente.
+- Canonical: ruta relativa del sitio o URL http(s) del mismo host (con o sin
+  `www`); se rechazan externos, `//host` y esquemas peligrosos.
+- Page Settings envía los campos en `velocita_save_page`; el servidor revalida
+  `edit_post` y sanea cada valor.
+
 ## 9. Seguridad
 
 ### 9.1 Capas de Proteccion
@@ -1059,7 +1107,7 @@ add_filter('velocita_before_save_elements', 'velocita_builder_sanitize_elements'
 │  │ └ chunks/app-*.js (React + editor)   ││
 │  │ └ chunks/vendor-*.js (React/lucide)  ││
 │  │ └ chunks/*Modal-*.js (lazy al abrir) ││
-│  │ • 81 widgets en Canvas              ││
+│  │ • 86 widgets en Canvas              ││
 │  └─────────────────────────────────────┘│
 │  CSS: velocita-builder.css (~66 KB)      │
 └─────────────────────────────────────────┘

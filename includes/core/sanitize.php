@@ -351,6 +351,29 @@ function velocita_builder_sanitize_rich_text( $text, $allow_blocks = true ) {
 }
 
 /**
+ * Etapa 2D: un shortcode no admite HTML libre. Se rechaza cualquier `<`/`>`,
+ * se limita a un unico shortcode (suelto o cerrado) y a 500 caracteres.
+ */
+function velocita_builder_sanitize_shortcode_text( $raw ) {
+	$raw = (string) $raw;
+	if ( '' === trim( $raw ) ) {
+		return '';
+	}
+	if ( false !== strpos( $raw, '<' ) || false !== strpos( $raw, '>' ) ) {
+		return '';
+	}
+	$raw = preg_replace( '/[\x00-\x1F\x7F]+/', ' ', $raw );
+	$raw = trim( preg_replace( '/\s+/', ' ', (string) $raw ) );
+	if ( '' === $raw || strlen( $raw ) > 500 ) {
+		return '';
+	}
+	if ( ! preg_match( '/^\[[a-zA-Z0-9_\-]+(?:\s[^\[\]]*)?\](?:.*\[\/[a-zA-Z0-9_\-]+\])?$/s', $raw ) ) {
+		return '';
+	}
+	return $raw;
+}
+
+/**
  * Neutraliza esquemas peligrosos (javascript:, vbscript:, data:text/html...)
  * en campos de URL. No usa esc_url_raw() porque romperia las etiquetas
  * dinamicas ({post_url}) y los valores relativos/anclas.
@@ -426,11 +449,41 @@ function velocita_builder_sanitize_style_values( $style, $trusted, $depth = 0 ) 
 	return $style;
 }
 
-function velocita_builder_sanitize_elements( $elements ) {
+/**
+ * Indexa los shortcodes ya guardados por id de elemento. Se usa para que un
+ * usuario sin `code` pueda guardar la pagina sin borrar un shortcode existente,
+ * pero no pueda introducir ni modificar uno.
+ */
+function velocita_builder_collect_previous_shortcodes( $elements, &$map ) {
+	if ( ! is_array( $elements ) ) {
+		return;
+	}
+	foreach ( $elements as $el ) {
+		if ( ! is_array( $el ) ) {
+			continue;
+		}
+		$id = isset( $el['id'] ) ? (string) $el['id'] : '';
+		if ( '' !== $id && 'shortcode' === ( $el['type'] ?? '' ) ) {
+			$raw = isset( $el['content']['shortcode'] ) ? $el['content']['shortcode'] : '';
+			$map[ $id ] = velocita_builder_sanitize_shortcode_text( $raw );
+		}
+		if ( ! empty( $el['children'] ) && is_array( $el['children'] ) ) {
+			velocita_builder_collect_previous_shortcodes( $el['children'], $map );
+		}
+	}
+}
+
+function velocita_builder_sanitize_elements( $elements, $context = array(), $preserved = null ) {
 	if ( ! is_array( $elements ) ) return $elements;
 	// Se evalua con los permisos del AUTOR (quien guarda) y se persiste en
 	// 'vbTrusted' para que el render no dependa de quien visita la pagina.
 	$trusted = current_user_can( 'unfiltered_html' );
+	if ( null === $preserved ) {
+		$preserved = array();
+		if ( is_array( $context ) && ! empty( $context['previous_elements'] ) ) {
+			velocita_builder_collect_previous_shortcodes( $context['previous_elements'], $preserved );
+		}
+	}
 	foreach ( $elements as &$el ) {
 		if ( ! is_array( $el ) ) {
 			continue;
@@ -457,6 +510,20 @@ function velocita_builder_sanitize_elements( $elements ) {
 		}
 		if ( isset( $el['content'] ) && is_array( $el['content'] ) ) {
 			$el['content'] = velocita_builder_sanitize_content_values( $el['content'], $trusted );
+			// Etapa 2D: el shortcode exige la capacidad `code` (unfiltered_html)
+			// y nunca admite HTML libre. Sin permiso solo se conserva el valor
+			// previo del mismo id; cualquier alta o cambio se guarda vacio.
+			if ( 'shortcode' === $type && isset( $el['content']['shortcode'] ) ) {
+				$incoming = velocita_builder_sanitize_shortcode_text( $el['content']['shortcode'] );
+				$id       = isset( $el['id'] ) ? (string) $el['id'] : '';
+				$can_keep = $trusted || (
+					'' !== $incoming &&
+					'' !== $id &&
+					isset( $preserved[ $id ] ) &&
+					hash_equals( $preserved[ $id ], $incoming )
+				);
+				$el['content']['shortcode'] = $can_keep ? $incoming : '';
+			}
 		}
 		if ( isset( $el['style'] ) && is_array( $el['style'] ) ) {
 			$el['style'] = velocita_builder_sanitize_style_values( $el['style'], $trusted );
@@ -472,7 +539,7 @@ function velocita_builder_sanitize_elements( $elements ) {
 			} ) );
 		}
 		if ( ! empty( $el['children'] ) && is_array( $el['children'] ) ) {
-			$el['children'] = velocita_builder_sanitize_elements( $el['children'] );
+			$el['children'] = velocita_builder_sanitize_elements( $el['children'], $context, $preserved );
 		}
 		if ( isset( $el['interactions'] ) ) {
 			$el['interactions'] = velocita_builder_sanitize_interactions( $el['interactions'] );
@@ -482,4 +549,4 @@ function velocita_builder_sanitize_elements( $elements ) {
 }
 
 // Hook: sanitize elements before saving to DB
-add_filter( 'velocita_before_save_elements', 'velocita_builder_sanitize_elements' );
+add_filter( 'velocita_before_save_elements', 'velocita_builder_sanitize_elements', 10, 2 );

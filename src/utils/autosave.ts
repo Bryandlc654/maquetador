@@ -197,6 +197,11 @@ export function createPageSnapshot(page: Page): string {
     customCss: page.customCss,
     customJsHead: page.customJsHead,
     customJsBody: page.customJsBody,
+    seoTitle: page.seoTitle,
+    seoDescription: page.seoDescription,
+    seoCanonical: page.seoCanonical,
+    seoImageUrl: page.seoImageUrl,
+    seoNoindex: page.seoNoindex,
     popup_triggers: page.popup_triggers,
     popup_enabled: page.popup_enabled,
   });

@@ -23,6 +23,20 @@ versionado del plugin.
 - Borradores locales restaurados, aviso al salir y copia de rescate.
 - Dark mode base del editor y toggle en «Más».
 
+### Etapa 2D · 5 widgets
+
+- Icon List, Image Box, Animated Headline, Table of Contents y Shortcode.
+- 86 widgets con paridad editor↔PHP, allow-list de iconos y reduced motion.
+- Shortcode protegido por `code` y preservación del existente al guardar.
+- `tests/wp/shortcode-preserve.php` y pruebas unitarias de render.
+
+### Etapa 3 · SEO por página
+
+- Título, descripción, canonical, imagen OG y noindex por página.
+- Vista previa y contadores en Page Settings; salida sin duplicados e
+  integración con Yoast/Rank Math.
+- `tests/wp/seo.php` (50 aserciones).
+
 ### Etapa 2C · Design kit
 
 - Export/import de design system, clases y variables con manifiesto y hash.

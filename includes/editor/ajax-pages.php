@@ -78,7 +78,14 @@ function velocita_builder_ajax_save_page() {
 	if ( null === $decoded_elements ) {
 		wp_send_json_error( array( 'message' => __( 'JSON de elementos no válido.', 'velocita-builder' ) ) );
 	}
-	$decoded_elements = apply_filters( 'velocita_before_save_elements', $decoded_elements );
+	$previous_elements = $post_id > 0
+		? velocita_builder_decode_json_value( get_post_meta( $post_id, '_velocita_elements_json', true ) )
+		: array();
+	$decoded_elements = apply_filters(
+		'velocita_before_save_elements',
+		$decoded_elements,
+		array( 'previous_elements' => $previous_elements )
+	);
 	if ( ! is_array( $decoded_elements ) ) {
 		wp_send_json_error( array( 'message' => __( 'Los elementos no son válidos.', 'velocita-builder' ) ) );
 	}
@@ -202,6 +209,51 @@ function velocita_builder_ajax_save_page() {
 		}
 	}
 
+	// Etapa 3: SEO por página. Solo se toca el campo que llega, así un cliente
+	// anterior no borra valores existentes. El permiso ya se validó arriba
+	// (velocita_builder_user_can('builder') + edit_post).
+	$seo_meta_keys = velocita_builder_seo_meta_keys();
+	if ( isset( $_POST['seo_title'] ) ) {
+		$seo_title = velocita_builder_sanitize_seo_title( wp_unslash( $_POST['seo_title'] ) );
+		if ( '' !== $seo_title ) {
+			update_post_meta( $post_id, $seo_meta_keys['title'], wp_slash( $seo_title ) );
+		} else {
+			delete_post_meta( $post_id, $seo_meta_keys['title'] );
+		}
+	}
+	if ( isset( $_POST['seo_description'] ) ) {
+		$seo_description = velocita_builder_sanitize_seo_description( wp_unslash( $_POST['seo_description'] ) );
+		if ( '' !== $seo_description ) {
+			update_post_meta( $post_id, $seo_meta_keys['description'], wp_slash( $seo_description ) );
+		} else {
+			delete_post_meta( $post_id, $seo_meta_keys['description'] );
+		}
+	}
+	if ( isset( $_POST['seo_canonical'] ) ) {
+		$seo_canonical = velocita_builder_sanitize_seo_canonical( wp_unslash( $_POST['seo_canonical'] ) );
+		if ( '' !== $seo_canonical ) {
+			update_post_meta( $post_id, $seo_meta_keys['canonical'], wp_slash( $seo_canonical ) );
+		} else {
+			delete_post_meta( $post_id, $seo_meta_keys['canonical'] );
+		}
+	}
+	if ( isset( $_POST['seo_image_url'] ) ) {
+		$seo_image = velocita_builder_sanitize_seo_image( wp_unslash( $_POST['seo_image_url'] ) );
+		if ( '' !== $seo_image ) {
+			update_post_meta( $post_id, $seo_meta_keys['image'], wp_slash( $seo_image ) );
+		} else {
+			delete_post_meta( $post_id, $seo_meta_keys['image'] );
+		}
+	}
+	if ( isset( $_POST['seo_noindex'] ) ) {
+		$seo_noindex = velocita_builder_sanitize_seo_noindex( wp_unslash( $_POST['seo_noindex'] ) );
+		if ( '1' === $seo_noindex ) {
+			update_post_meta( $post_id, $seo_meta_keys['noindex'], '1' );
+		} else {
+			delete_post_meta( $post_id, $seo_meta_keys['noindex'] );
+		}
+	}
+
 	$encoded_json = wp_json_encode( $decoded_elements );
 	update_post_meta( $post_id, '_velocita_elements_json', wp_slash( $encoded_json ) );
 
@@ -252,7 +304,14 @@ function velocita_builder_ajax_autosave() {
 	if ( null === $decoded ) {
 		wp_send_json_error( array( 'message' => __( 'JSON de elementos no válido.', 'velocita-builder' ) ) );
 	}
-	$decoded = apply_filters( 'velocita_before_save_elements', $decoded );
+	$previous_elements = velocita_builder_decode_json_value(
+		get_post_meta( $post_id, '_velocita_elements_json', true )
+	);
+	$decoded = apply_filters(
+		'velocita_before_save_elements',
+		$decoded,
+		array( 'previous_elements' => $previous_elements )
+	);
 	if ( ! is_array( $decoded ) ) {
 		wp_send_json_error( array( 'message' => __( 'Los elementos no son válidos.', 'velocita-builder' ) ) );
 	}
@@ -343,7 +402,14 @@ function velocita_builder_rest_autosave( $request ) {
 	if ( null === $decoded ) {
 		return new WP_Error( 'invalid_json', 'JSON de elementos no válido.', array( 'status' => 400 ) );
 	}
-	$decoded = apply_filters( 'velocita_before_save_elements', $decoded );
+	$previous_elements = velocita_builder_decode_json_value(
+		get_post_meta( $post_id, '_velocita_elements_json', true )
+	);
+	$decoded = apply_filters(
+		'velocita_before_save_elements',
+		$decoded,
+		array( 'previous_elements' => $previous_elements )
+	);
 	if ( ! is_array( $decoded ) ) {
 		return new WP_Error( 'invalid_json', 'Los elementos no son válidos.', array( 'status' => 400 ) );
 	}

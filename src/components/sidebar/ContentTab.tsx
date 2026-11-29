@@ -8,6 +8,8 @@ import { QueryBuilderPanel } from "../inspector/QueryBuilderPanel";
 import { FormBuilderPanel } from "../inspector/FormBuilderPanel";
 import { SectionPanel } from "../inspector/SectionPanel";
 import { ContainerPanel } from "../inspector/ContainerPanel";
+import { ListItemsPanel } from "../inspector/ListItemsPanel";
+import { canUseCodeWidgets } from "../../utils/capabilities";
 import { __ } from "../../i18n";
 
 export function ContentTab({
@@ -739,6 +741,134 @@ export function ContentTab({
             <span className="text-xs font-medium text-slate-700">{__("Mostrar cantidad disponible")}</span>
             <input type="checkbox" checked={element.content.stockShowQuantity !== false} onChange={(e) => updateContent({ stockShowQuantity: e.target.checked })} className="accent-indigo-600 rounded cursor-pointer" />
           </div>
+        </div>
+      )}
+
+      {element.type === ElementType.ICON_LIST && (
+        <ListItemsPanel
+          title={__("Lista de iconos")}
+          items={element.content.items || []}
+          onChange={(items) => updateContent({ items })}
+          defaultItem={{ icon: "check", text: "Nuevo item" }}
+          showIcon
+          addLabel={__("Añadir item")}
+        />
+      )}
+
+      {element.type === ElementType.IMAGE_BOX && (
+        <>
+          <ImageUploadSection element={element} updateContent={updateContent} />
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">{__("Título")}</label>
+            <input
+              type="text"
+              value={element.content.text || ""}
+              onChange={(e) => updateContent({ text: e.target.value })}
+              placeholder={__("Título de la imagen")}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">{__("Descripción")}</label>
+            <textarea
+              value={element.content.subtext || ""}
+              onChange={(e) => updateContent({ subtext: e.target.value })}
+              rows={3}
+              placeholder={__("Describe brevemente la imagen")}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">{__("Enlace (opcional)")}</label>
+            <input
+              type="url"
+              value={element.content.linkUrl || ""}
+              onChange={(e) => updateContent({ linkUrl: e.target.value })}
+              placeholder="https://..."
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+          </div>
+          <SelectControl
+            label={__("Abrir en")}
+            value={element.style.linkTarget || "_self"}
+            onChange={(v) => updateStyle({ linkTarget: v as ElementStyle["linkTarget"] })}
+            options={[
+              { label: "Misma ventana", value: "_self" },
+              { label: "Nueva ventana", value: "_blank" },
+            ]}
+          />
+        </>
+      )}
+
+      {element.type === ElementType.ANIMATED_HEADLINE && (
+        <>
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">{__("Texto normal")}</label>
+            <input
+              type="text"
+              value={element.content.text || ""}
+              onChange={(e) => updateContent({ text: e.target.value })}
+              placeholder={__("Diseña más rápido con")}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">{__("Texto resaltado")}</label>
+            <input
+              type="text"
+              value={element.content.subtext || ""}
+              onChange={(e) => updateContent({ subtext: e.target.value })}
+              placeholder={__("Velocita Builder")}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+          </div>
+          <SelectControl
+            label={__("Animación")}
+            value={element.content.headlineAnimation || "fade"}
+            onChange={(v) => updateContent({ headlineAnimation: v as "fade" | "underline" })}
+            options={[
+              { label: "Aparición (fade)", value: "fade" },
+              { label: "Subrayado", value: "underline" },
+            ]}
+          />
+          <p className="text-[9px] leading-relaxed text-slate-400">
+            {__("Respeta prefers-reduced-motion: sin animación si el visitante la desactiva.")}
+          </p>
+        </>
+      )}
+
+      {element.type === ElementType.TABLE_OF_CONTENTS && (
+        <ListItemsPanel
+          title={__("Tabla de contenidos")}
+          items={element.content.items || []}
+          onChange={(items) => updateContent({ items })}
+          defaultItem={{ text: "Nueva sección", linkUrl: "#nueva-seccion", level: 1 }}
+          showLevel
+          addLabel={__("Añadir ancla")}
+        />
+      )}
+
+      {element.type === ElementType.SHORTCODE && (
+        <div className="space-y-1.5">
+          <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">{__("Shortcode")}</label>
+          {canUseCodeWidgets() ? (
+            <>
+              <textarea
+                value={element.content.shortcode || ""}
+                onChange={(e) => updateContent({ shortcode: e.target.value })}
+                rows={3}
+                className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-emerald-400 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
+                placeholder="[contact-form-7 id=&quot;123&quot;]"
+              />
+              <p className="text-[9px] leading-relaxed text-slate-400">
+                {__("Se ejecuta en el frontend con do_shortcode. En el editor solo se muestra como texto seguro.")}
+              </p>
+            </>
+          ) : (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] leading-relaxed text-amber-700">
+              {__("Necesitas el permiso code para insertar o editar shortcodes.")}
+            </p>
+          )}
         </div>
       )}
 

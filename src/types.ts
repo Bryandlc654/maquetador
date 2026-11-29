@@ -85,6 +85,11 @@ export enum ElementType {
   AUTHOR_BOX = "author_box",
   ARCHIVE_POSTS = "archive_posts",
   PORTFOLIO = "portfolio",
+  ICON_LIST = "icon_list",
+  IMAGE_BOX = "image_box",
+  ANIMATED_HEADLINE = "animated_headline",
+  TABLE_OF_CONTENTS = "table_of_contents",
+  SHORTCODE = "shortcode",
 }
 
 /**
@@ -442,6 +447,16 @@ export interface ElementInteraction {
   once?: boolean;
 }
 
+/** Etapa 2D: item de listas nativas (Icon List / Table of Contents). */
+export interface WidgetListItem {
+  id?: string;
+  icon?: string;
+  text?: string;
+  linkUrl?: string;
+  /** Solo TOC: 1 = principal, 2 = subnivel. */
+  level?: 1 | 2;
+}
+
 export interface PageElement {
   id: string;
   type: ElementType;
@@ -458,6 +473,12 @@ export interface PageElement {
     label?: string;
     icon?: string;
     html?: string;
+    /** Etapa 2D: items de Icon List y Table of Contents. */
+    items?: WidgetListItem[];
+    /** Etapa 2D: animación del texto resaltado (fade | underline). */
+    headlineAnimation?: "fade" | "underline";
+    /** Etapa 2D: shortcode de WordPress (solo usuarios con permiso `code`). */
+    shortcode?: string;
     componentId?: string;
     componentName?: string;
     componentOverrides?: Record<string, ComponentOverride>;

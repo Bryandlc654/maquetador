@@ -48,4 +48,17 @@ body {
 .vb-rich-toolbar .vb-rich-btn{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:#475569;cursor:pointer;}
 .vb-rich-toolbar .vb-rich-btn:hover{background:#eef2ff;color:#4338ca;}
 .vb-icon-preview svg{width:100%;height:100%;display:block;fill:currentColor;stroke:currentColor;}
+.vb-icon-list,.vb-toc-list{list-style:none;margin:0;padding:0;}
+
+/* Etapa 2D: vista previa del titular animado en el canvas */
+.vb-animated-headline{display:block;margin:0}
+.vb-animated-headline-highlight{position:relative;display:inline-block;font-weight:inherit}
+.vb-animated-headline--fade .vb-animated-headline-highlight{animation:vb-headline-fade .9s ease both}
+.vb-animated-headline--underline .vb-animated-headline-highlight::after{content:"";position:absolute;left:0;right:0;bottom:-.08em;height:.12em;background:currentColor;transform:scaleX(0);transform-origin:left;animation:vb-headline-underline .8s ease .15s both}
+@keyframes vb-headline-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes vb-headline-underline{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){
+  .vb-animated-headline-highlight{animation:none !important;transform:none !important}
+  .vb-animated-headline-highlight::after{animation:none !important;transform:none !important}
+}
 

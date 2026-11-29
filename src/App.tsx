@@ -181,6 +181,12 @@ function AppInner() {
     formData.append("page_custom_css", activePage.customCss || "");
     formData.append("page_custom_js_head", activePage.customJsHead || "");
     formData.append("page_custom_js_body", activePage.customJsBody || "");
+    // Etapa 3: SEO por pagina (mismo nonce/capability que el resto del guardado).
+    formData.append("seo_title", activePage.seoTitle || "");
+    formData.append("seo_description", activePage.seoDescription || "");
+    formData.append("seo_canonical", activePage.seoCanonical || "");
+    formData.append("seo_image_url", activePage.seoImageUrl || "");
+    formData.append("seo_noindex", activePage.seoNoindex ? "1" : "0");
     if (activePage.type === "velocita_popup") {
       formData.append("popup_triggers", JSON.stringify(activePage.popup_triggers || {}));
       formData.append("popup_enabled", activePage.popup_enabled === false ? "0" : "1");
@@ -228,6 +234,8 @@ function AppInner() {
 
   // --- Element CRUD ---
   const handleAddElement = useCallback((type: ElementType, parentId?: string, insertIndex?: number) => {
+    // Etapa 2D: Shortcode solo para usuarios con capacidad `code`.
+    if (type === ElementType.SHORTCODE && !capabilities.code) return;
     pushHistory(activeElements);
     const baseStyle = { ...(defaultStyles[type] || {}) };
     if (type === ElementType.SECTION && parentId) {
@@ -306,6 +314,47 @@ function AppInner() {
       }] : undefined,
     };
 
+    if (type === ElementType.ICON_LIST) {
+      Object.assign(newEl.content, {
+        items: [
+          { icon: "check", text: "Primer beneficio destacado" },
+          { icon: "check", text: "Segundo beneficio destacado" },
+          { icon: "check", text: "Tercer beneficio destacado" },
+        ],
+      });
+    }
+
+    if (type === ElementType.IMAGE_BOX) {
+      Object.assign(newEl.content, {
+        url: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800",
+        alt: "Imagen de ejemplo",
+        text: "Título de la imagen",
+        subtext: "Describe brevemente lo que muestra esta imagen.",
+      });
+    }
+
+    if (type === ElementType.ANIMATED_HEADLINE) {
+      Object.assign(newEl.content, {
+        text: "Diseña más rápido con",
+        subtext: "Velocita Builder",
+        headlineAnimation: "fade",
+      });
+    }
+
+    if (type === ElementType.TABLE_OF_CONTENTS) {
+      Object.assign(newEl.content, {
+        items: [
+          { text: "Introducción", linkUrl: "#introduccion", level: 1 },
+          { text: "Primera sección", linkUrl: "#primera-seccion", level: 2 },
+          { text: "Segunda sección", linkUrl: "#segunda-seccion", level: 2 },
+        ],
+      });
+    }
+
+    if (type === ElementType.SHORTCODE) {
+      Object.assign(newEl.content, { shortcode: "" });
+    }
+
     if (type === ElementType.MENU) {
       Object.assign(newEl.content, {
         menuId: "",
@@ -368,7 +417,7 @@ function AppInner() {
     setElementsForActivePage((prev) => insertAt(prev, parentId, insertIndex));
     editorDispatch({ type: "SELECT_ELEMENT", element: newEl });
     doAction("velocita/element/created", newEl);
-  }, [activeElements, pushHistory, setElementsForActivePage, editorDispatch]);
+  }, [activeElements, pushHistory, setElementsForActivePage, editorDispatch, capabilities.code]);
 
   const handleUpdateElement = useCallback((id: string, updated: Partial<PageElement>) => {
     try { localStorage.setItem("velocita-backup", JSON.stringify(useCanvasStore.getState().elements)); } catch {}
@@ -1407,6 +1456,7 @@ function AppInner() {
 
     ComponentRegistry.getAll().forEach((widget) => {
       if (!isWidgetVisibleForPalette(String(widget.type), disabledWidgets, hiddenWidgetRoles, currentWidgetRoles)) return;
+      if (widget.requires === "code" && !capabilities.code) return;
       const title = widget.name || widget.label || String(widget.type);
       commands.push({
         id: `widget:${widget.type}`,
