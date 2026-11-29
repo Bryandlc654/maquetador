@@ -156,42 +156,58 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 	$labels = velocita_builder_role_permission_labels();
 	$roles = wp_roles()->roles;
 	?>
-	<div class="wrap">
-		<h1>Roles y permisos de Velocita</h1>
-		<p>Controla qué puede hacer cada rol dentro del builder. Los administradores conservan siempre acceso total.</p>
+	<div class="wrap velocita-admin">
+		<header class="vb-page-header">
+			<span class="vb-eyebrow">Velocita Builder</span>
+			<h1>Roles y permisos de Velocita</h1>
+			<p class="vb-page-desc">Controla qué puede hacer cada rol dentro del builder. Los administradores conservan siempre acceso total.</p>
+		</header>
 		<?php echo $notice; ?>
 		<form method="post">
 			<?php wp_nonce_field( 'velocita_roles_nonce' ); ?>
 			<input type="hidden" name="velocita_role_permissions" value="1" />
-			<table class="widefat striped" style="max-width:1100px">
-				<thead>
-					<tr>
-						<th>Rol</th>
-						<?php foreach ( $labels as $label ) : ?>
-							<th><?php echo esc_html( $label ); ?></th>
-						<?php endforeach; ?>
-					</tr>
-				</thead>
-				<tbody>
-					<?php foreach ( $roles as $role_slug => $role_data ) : ?>
-						<tr>
-							<td><strong><?php echo esc_html( $role_data['name'] ); ?></strong><br><code><?php echo esc_html( $role_slug ); ?></code></td>
-							<?php foreach ( $labels as $key => $label ) : ?>
-								<td>
-									<input
-										type="checkbox"
-										name="roles[<?php echo esc_attr( $role_slug ); ?>][<?php echo esc_attr( $key ); ?>]"
-										value="1"
-										<?php checked( ! empty( $permissions[ $role_slug ][ $key ] ) ); ?>
-										<?php disabled( 'administrator' === $role_slug ); ?>
-									/>
-								</td>
-							<?php endforeach; ?>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
-			<?php submit_button( 'Guardar permisos' ); ?>
+			<div class="vb-card">
+				<div class="vb-card-header">
+					<h2>Matriz de permisos</h2>
+					<p>Marca los permisos que concede cada rol. La columna del administrador no es editable.</p>
+				</div>
+				<div class="vb-card-body">
+					<div class="vb-table-wrap">
+						<table class="widefat striped">
+							<thead>
+								<tr>
+									<th scope="col">Rol</th>
+									<?php foreach ( $labels as $label ) : ?>
+										<th scope="col"><?php echo esc_html( $label ); ?></th>
+									<?php endforeach; ?>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $roles as $role_slug => $role_data ) : ?>
+									<tr>
+										<td><strong><?php echo esc_html( $role_data['name'] ); ?></strong><br><code><?php echo esc_html( $role_slug ); ?></code></td>
+										<?php foreach ( $labels as $key => $label ) : ?>
+											<td>
+												<input
+													type="checkbox"
+													name="roles[<?php echo esc_attr( $role_slug ); ?>][<?php echo esc_attr( $key ); ?>]"
+													value="1"
+													<?php checked( ! empty( $permissions[ $role_slug ][ $key ] ) ); ?>
+													<?php disabled( 'administrator' === $role_slug ); ?>
+													aria-label="<?php echo esc_attr( $role_data['name'] . ': ' . $label ); ?>"
+												/>
+											</td>
+										<?php endforeach; ?>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+			<div class="vb-actions">
+				<?php submit_button( 'Guardar permisos', 'primary', 'submit', false ); ?>
+			</div>
 		</form>
 		<p class="description">Recomendación: deja sin acceso a código y ajustes globales a editores y autores. Puedes conceder permisos concretos por rol.</p>
 	</div>

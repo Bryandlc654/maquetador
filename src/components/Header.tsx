@@ -59,22 +59,24 @@ interface HeaderProps {
 }
 
 const TEMPLATE_COLORS: Record<string, string> = {
-  header: "bg-indigo-100 text-indigo-700",
-  footer: "bg-indigo-100 text-indigo-700",
-  single: "bg-emerald-100 text-emerald-700",
-  archive: "bg-amber-100 text-amber-700",
-  "404": "bg-red-100 text-red-700",
+  header: "vbe-badge-accent",
+  footer: "vbe-badge-accent",
+  single: "vbe-badge-success",
+  archive: "vbe-badge-warning",
+  "404": "vbe-badge-danger",
 };
 
 function HeaderMenu({
   label,
   icon: Icon,
   active,
+  align = "left",
   children,
 }: {
   label: string;
   icon: React.ElementType;
   active?: boolean;
+  align?: "left" | "right";
   children: (close: () => void) => React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -94,18 +96,16 @@ function HeaderMenu({
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className={`flex items-center space-x-1 px-2 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
-          active || open
-            ? "bg-indigo-100 text-indigo-700"
-            : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"
-        }`}
+        aria-expanded={open}
+        aria-haspopup="true"
+        className={`vbe-btn vbe-btn-sm vbe-btn-ghost ${active || open ? "is-active" : ""}`}
       >
-        <Icon className="w-3.5 h-3.5" />
+        <Icon className="w-3.5 h-3.5" aria-hidden="true" />
         <span>{label}</span>
-        <ChevronDown className={`w-3 h-3 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown aria-hidden="true" className={`w-3 h-3 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-1 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl">
+        <div className={`vbe-menu ${align === "right" ? "vbe-menu-right" : ""}`}>
           {children(() => setOpen(false))}
         </div>
       )}
@@ -130,15 +130,13 @@ function HeaderMenuItem({
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-slate-50 ${
-        danger ? "text-amber-700" : "text-slate-700"
-      }`}
+      className={`vbe-menu-item ${danger ? "is-danger" : ""}`}
     >
-      <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+      <Icon aria-hidden="true" />
       <span className="min-w-0">
-        <span className="block text-[11px] font-semibold">{label}</span>
+        <span className="vbe-menu-item-label">{label}</span>
         {description && (
-          <span className="mt-0.5 block text-[9px] leading-relaxed text-slate-400">
+          <span className="vbe-menu-item-desc">
             {description}
           </span>
         )}
@@ -166,24 +164,26 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
           ? __("Guardando los cambios pendientes…")
           : __("Guardando…")
         : "";
-  const autoSaveClass = autoSaveState === "error"
-    ? "font-medium text-red-600"
+  const autoSaveTone = autoSaveState === "error"
+    ? "is-error"
     : autoSaveState === "saved"
-      ? "text-green-600"
-      : "text-slate-400";
+      ? "is-saved"
+      : autoSaveState === "saving"
+        ? "is-saving"
+        : "";
   return (
-    <header className="bg-white border-b border-slate-100 h-12 flex items-center justify-between px-3 shrink-0 relative z-10" id="velocita-header">
-      <div className="flex items-center space-x-3">
-        <div className="bg-slate-900 h-7 w-7 rounded flex items-center justify-center text-white">
-          <Gauge className="w-3.5 h-3.5" strokeWidth={2.5} />
+    <header className="vbe-header" id="velocita-header">
+      <div className="vbe-header-group">
+        <div className="vbe-logo">
+          <Gauge className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
         </div>
-        <div className="h-3 w-px bg-slate-200"></div>
-        <span className="font-bold text-sm text-slate-800">{__("Velocita")}</span>
+        <div className="vbe-divider-v" aria-hidden="true"></div>
+        <span className="vbe-brand">{__("Velocita")}</span>
         {isTemplate && templateType && (
           <>
-            <div className="h-3 w-px bg-slate-200"></div>
-            <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${TEMPLATE_COLORS[templateType] || "bg-slate-100 text-slate-600"}`}>
-              <LayoutTemplate className="w-3 h-3" />
+            <div className="vbe-divider-v" aria-hidden="true"></div>
+            <span className={`vbe-badge ${TEMPLATE_COLORS[templateType] || ""}`}>
+              <LayoutTemplate aria-hidden="true" className="w-3 h-3" />
               <span>{templateLabel || templateType}</span>
             </span>
           </>
@@ -191,30 +191,30 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
         {onTogglePages && (
           <button
             onClick={onTogglePages}
-            className={`flex items-center space-x-1 rounded px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${showPages ? "bg-slate-900 text-white" : "text-slate-500 hover:bg-slate-50 hover:text-slate-700"}`}
+            className={`vbe-btn vbe-btn-sm vbe-btn-ghost ${showPages ? "is-active" : ""}`}
             title={__("Gestionar paginas")}
           >
-            <Files className="w-3.5 h-3.5" />
+            <Files aria-hidden="true" className="w-3.5 h-3.5" />
             <span>{__("Paginas")}</span>
           </button>
         )}
         {onTogglePageSettings && (
           <>
-            <div className="h-3 w-px bg-slate-200"></div>
+            <div className="vbe-divider-v" aria-hidden="true"></div>
             <button
               onClick={onTogglePageSettings}
-              className={`flex items-center space-x-1.5 px-2 py-1 rounded text-xs font-medium transition-colors cursor-pointer max-w-[220px] ${showPageSettings ? "bg-indigo-100 text-indigo-700" : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"}`}
+              className={`vbe-btn vbe-btn-sm vbe-btn-ghost max-w-[220px] ${showPageSettings ? "is-active" : ""}`}
               title={pageStatus === "draft" ? "Ajustes de pagina — borrador" : "Ajustes de pagina"}
             >
-              <Settings className="w-3.5 h-3.5 shrink-0" />
+              <Settings aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{pageTitle || "Pagina"}</span>
               {isNewPage && (
-                <span className="shrink-0 rounded bg-indigo-100 px-1 py-0.5 text-[8px] font-bold uppercase tracking-wider text-indigo-700">
+                <span className="vbe-badge vbe-badge-accent">
                   {__("Nueva")}
                 </span>
               )}
               {!isNewPage && pageStatus && pageStatus !== "publish" && (
-                <span className="shrink-0 rounded bg-amber-100 px-1 py-0.5 text-[8px] font-bold uppercase tracking-wider text-amber-700">
+                <span className="vbe-badge vbe-badge-warning">
                   {pageStatus === "draft" ? "Borrador" : pageStatus === "private" ? "Privada" : "Pendiente"}
                 </span>
               )}
@@ -223,13 +223,13 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
         )}
         {isPopupPage && onConfigurePopup && (
           <>
-            <div className="h-3 w-px bg-slate-200"></div>
+            <div className="vbe-divider-v" aria-hidden="true"></div>
             <button
               onClick={onConfigurePopup}
-              className="flex items-center space-x-1 rounded px-2 py-1 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 transition-colors cursor-pointer"
+              className="vbe-btn vbe-btn-sm vbe-btn-warning"
               title={__("Configurar disparadores y targeting del popup")}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
               <span>{__("Popup")}</span>
             </button>
           </>
@@ -238,34 +238,36 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
           <button
             type="button"
             onClick={onOpenFinder}
-            className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-500 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+            className="vbe-btn vbe-btn-sm vbe-btn-secondary"
             title={__("Buscador global (Ctrl/Cmd + K)")}
           >
-            <Search className="w-3.5 h-3.5" />
+            <Search aria-hidden="true" className="w-3.5 h-3.5" />
             <span className="hidden md:inline">{__("Buscar")}</span>
-            <kbd className="hidden rounded border border-slate-200 bg-white px-1 text-[9px] text-slate-400 lg:inline">Ctrl K</kbd>
+            <kbd className="vbe-kbd hidden lg:inline">Ctrl K</kbd>
           </button>
         )}
-        <div className="flex items-center space-x-1 ml-1">
-          <div className="flex items-center border border-slate-200 rounded overflow-hidden">
-            {(["desktop", "tablet", "mobile"] as const).map((d) => {
-              const Icon = d === "desktop" ? Monitor : d === "tablet" ? Tablet : Smartphone;
-              return (
-                <button key={d} onClick={() => onDeviceChange?.(d)}
-                  className={`p-1.5 transition-colors cursor-pointer ${device === d ? "bg-slate-100 text-slate-800" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"}`}
-                  title={d === "desktop" ? "Escritorio" : d === "tablet" ? "Tablet" : "Movil"}>
-                  <Icon className="w-3.5 h-3.5" />
-                </button>
-              );
-            })}
-          </div>
+        <div className="vbe-segment">
+          {(["desktop", "tablet", "mobile"] as const).map((d) => {
+            const Icon = d === "desktop" ? Monitor : d === "tablet" ? Tablet : Smartphone;
+            const label = d === "desktop" ? "Escritorio" : d === "tablet" ? "Tablet" : "Movil";
+            return (
+              <button key={d} onClick={() => onDeviceChange?.(d)}
+                aria-pressed={device === d}
+                aria-label={__(label)}
+                className={`vbe-segment-btn ${device === d ? "is-active" : ""}`}
+                title={__(label)}>
+                <Icon aria-hidden="true" className="w-3.5 h-3.5" />
+              </button>
+            );
+          })}
         </div>
         {onPreviewContextChange && (
           <select
             value={previewContext || "post"}
             onChange={(event) => onPreviewContextChange(event.target.value as any)}
-            className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-1 text-[10px] font-medium text-slate-600 cursor-pointer"
+            className="vbe-field vbe-field-compact"
             title={__("Previsualizar plantilla por tipo de contenido")}
+            aria-label={__("Previsualizar plantilla por tipo de contenido")}
           >
             <option value="post">{__("Vista: Entrada")}</option>
             <option value="page">{__("Vista: Página")}</option>
@@ -275,13 +277,13 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
             <option value="404">{__("Vista: 404")}</option>
           </select>
         )}
-        <div className="flex items-center space-x-1">
-          <button onClick={onUndo} disabled={!canUndo} className={`p-1.5 rounded transition-colors cursor-pointer ${canUndo ? "text-slate-500 hover:text-slate-700 hover:bg-slate-50" : "text-slate-200 cursor-not-allowed"}`} title={__("Deshacer (Ctrl+Z)")}><Undo2 className="w-3.5 h-3.5" /></button>
-          <button onClick={onRedo} disabled={!canRedo} className={`p-1.5 rounded transition-colors cursor-pointer ${canRedo ? "text-slate-500 hover:text-slate-700 hover:bg-slate-50" : "text-slate-200 cursor-not-allowed"}`} title={__("Rehacer (Ctrl+Y)")}><Redo2 className="w-3.5 h-3.5" /></button>
+        <div className="flex items-center gap-0.5">
+          <button onClick={onUndo} disabled={!canUndo} className="vbe-iconbtn" aria-label={__("Deshacer")} title={__("Deshacer (Ctrl+Z)")}><Undo2 aria-hidden="true" className="w-3.5 h-3.5" /></button>
+          <button onClick={onRedo} disabled={!canRedo} className="vbe-iconbtn" aria-label={__("Rehacer")} title={__("Rehacer (Ctrl+Y)")}><Redo2 aria-hidden="true" className="w-3.5 h-3.5" /></button>
         </div>
-        <div className="h-3 w-px bg-slate-200"></div>
-        <button onClick={onToggleStructure} className={`flex items-center space-x-1 px-2 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${showStructure ? "bg-indigo-100 text-indigo-700" : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"}`}>
-          <ListTree className="w-3.5 h-3.5" />
+        <div className="vbe-divider-v" aria-hidden="true"></div>
+        <button onClick={onToggleStructure} className={`vbe-btn vbe-btn-sm vbe-btn-ghost ${showStructure ? "is-active" : ""}`}>
+          <ListTree aria-hidden="true" className="w-3.5 h-3.5" />
           <span>{__("Estructura")}</span>
         </button>
 
@@ -343,7 +345,7 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
                   />
                 )}
                 {(onToggleSiteSettings || onToggleTemplates || onToggleConditions) && (
-                  <div className="my-1 h-px bg-slate-100" />
+                  <div className="vbe-menu-sep" />
                 )}
                 {onToggleSiteSettings && (
                   <HeaderMenuItem
@@ -375,14 +377,15 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
         )}
       </div>
 
-      <div className="flex items-center space-x-2">
+      <div className="vbe-header-group vbe-header-group--end">
         <span
           role="status"
           aria-live="polite"
           aria-atomic="true"
           title={autoSaveTitle || undefined}
-          className={autoSaveLabel ? `text-[10px] ${autoSaveClass}` : "sr-only"}
+          className={autoSaveLabel ? `vbe-status ${autoSaveTone}` : "sr-only"}
         >
+          {autoSaveLabel && <span className="vbe-status-dot" aria-hidden="true" />}
           {autoSaveLabel}
         </span>
         {previewUrl && (
@@ -390,15 +393,15 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
             href={previewUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+            className="vbe-btn vbe-btn-sm vbe-btn-secondary"
             title={__("Ver página publicada")}
           >
-            <ExternalLink className="h-3.5 w-3.5" />
+            <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{__("Ver")}</span>
           </a>
         )}
 
-        <HeaderMenu label={__("Más")} icon={MoreHorizontal}>
+        <HeaderMenu label={__("Más")} icon={MoreHorizontal} align="right">
           {(close) => (
             <>
               {onOpenElementManager && (
@@ -435,7 +438,7 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
                     onClick={() => { onExportJSON(); close(); }}
                   />
                 )}
-                {(onRestore || onImportJson) && <div className="my-1 h-px bg-slate-100" />}
+                {(onRestore || onImportJson) && <div className="vbe-menu-sep" />}
                 {onImportJson && (
                   <HeaderMenuItem
                     icon={Download}
@@ -455,8 +458,8 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
                 )}
                 </>
               )}
-              <div className="my-1 h-px bg-slate-100" />
-              <div className="px-2.5 py-2">
+              <div className="vbe-menu-sep" />
+              <div className="vbe-menu-row">
                 <EditorThemeToggle showLabel />
               </div>
             </>
@@ -466,11 +469,7 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
         <button
           onClick={onSavePage}
           disabled={isSaving}
-          className={`font-medium px-3 py-1 rounded text-xs transition-all cursor-pointer ${
-            isSaving 
-              ? "bg-slate-100 text-slate-400 cursor-not-allowed" 
-              : "bg-slate-900 hover:bg-slate-800 text-white"
-          }`}
+          className="vbe-btn vbe-btn-primary"
         >
           {isSaving ? "Publicando..." : isNewPage || pageStatus === "draft" ? "Publicar" : "Actualizar"}
         </button>

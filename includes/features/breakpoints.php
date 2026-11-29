@@ -31,6 +31,7 @@ function velocita_breakpoints_settings_page() {
 add_action( 'admin_menu', 'velocita_breakpoints_settings_page', 30 );
 
 function velocita_render_breakpoints_page() {
+	$notice = '';
 	if ( isset( $_POST['velocita_breakpoints'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'velocita_bp_save' ) ) {
 		$raw = wp_unslash( $_POST['velocita_breakpoints'] );
 		$parsed = json_decode( $raw, true );
@@ -38,24 +39,42 @@ function velocita_render_breakpoints_page() {
 			// Sort by width descending
 			usort( $parsed, function( $a, $b ) { return intval( $b['width'] ) - intval( $a['width'] ); } );
 			update_option( 'velocita_breakpoints', wp_json_encode( $parsed ) );
-			echo '<div class="updated"><p>Breakpoints guardados.</p></div>';
+			$notice = '<div class="notice notice-success is-dismissible"><p>Breakpoints guardados.</p></div>';
 		}
 	}
 	$bps = velocita_get_breakpoints();
 	$json = wp_json_encode( $bps );
 	?>
-	<div class="wrap" style="max-width:700px">
-		<h1>Breakpoints Personalizados</h1>
-		<p>Define los breakpoints para el diseno responsive. Se ordenan de mayor a menor ancho.</p>
+	<div class="wrap velocita-admin">
+		<header class="vb-page-header">
+			<span class="vb-eyebrow">Velocita Builder</span>
+			<h1>Breakpoints personalizados</h1>
+			<p class="vb-page-desc">Define los breakpoints para el diseño responsive. Se ordenan de mayor a menor ancho y alimentan el CSS generado.</p>
+		</header>
+		<?php echo $notice; ?>
 		<form method="post">
 			<?php wp_nonce_field( 'velocita_bp_save' ); ?>
-			<table class="form-table" id="bp-table">
-				<thead><tr><th>Nombre (slug)</th><th>Etiqueta</th><th>Ancho (px)</th><th></th></tr></thead>
-				<tbody></tbody>
-			</table>
-			<input type="hidden" name="velocita_breakpoints" id="bp-json" value="<?php echo esc_attr( $json ); ?>">
-			<p><button type="button" id="bp-add" class="button">+ Agregar breakpoint</button></p>
-			<p class="submit"><input type="submit" class="button-primary" value="Guardar"></p>
+			<div class="vb-card">
+				<div class="vb-card-header">
+					<h2>Puntos de ruptura</h2>
+					<p>El nombre es el slug que se usa en el editor; la etiqueta es el texto visible.</p>
+				</div>
+				<div class="vb-card-body">
+					<div class="vb-table-wrap">
+						<table class="form-table vb-bp-table" id="bp-table">
+							<thead><tr><th scope="col">Nombre (slug)</th><th scope="col">Etiqueta</th><th scope="col">Ancho (px)</th><th scope="col"><span class="screen-reader-text">Acciones</span></th></tr></thead>
+							<tbody></tbody>
+						</table>
+					</div>
+					<input type="hidden" name="velocita_breakpoints" id="bp-json" value="<?php echo esc_attr( $json ); ?>">
+					<div class="vb-actions">
+						<button type="button" id="bp-add" class="button">+ Agregar breakpoint</button>
+					</div>
+				</div>
+			</div>
+			<div class="vb-actions">
+				<input type="submit" class="button button-primary" value="Guardar">
+			</div>
 		</form>
 		<script>
 			var bps = <?php echo $json; ?>;
@@ -63,7 +82,7 @@ function velocita_render_breakpoints_page() {
 				var t = document.getElementById("bp-table").querySelector("tbody");
 				t.innerHTML = "";
 				bps.forEach(function(b, i) {
-					t.innerHTML += '<tr><td><input type="text" value="' + b.name + '" data-i="' + i + '" data-f="name" class="regular-text"></td><td><input type="text" value="' + (b.label||"") + '" data-i="' + i + '" data-f="label" class="regular-text"></td><td><input type="number" value="' + b.width + '" data-i="' + i + '" data-f="width" class="small-text"> px</td><td><button type="button" class="button" onclick="bps.splice(' + i + ',1);render()">X</button></td></tr>';
+					t.innerHTML += '<tr><td><input type="text" value="' + b.name + '" data-i="' + i + '" data-f="name" class="regular-text" aria-label="Nombre del breakpoint ' + (i + 1) + '"></td><td><input type="text" value="' + (b.label||"") + '" data-i="' + i + '" data-f="label" class="regular-text" aria-label="Etiqueta del breakpoint ' + (i + 1) + '"></td><td><input type="number" value="' + b.width + '" data-i="' + i + '" data-f="width" class="small-text" aria-label="Ancho en píxeles del breakpoint ' + (i + 1) + '"> px</td><td><button type="button" class="button button-small" aria-label="Eliminar breakpoint ' + (i + 1) + '" title="Eliminar breakpoint" onclick="bps.splice(' + i + ',1);render()">X</button></td></tr>';
 				});
 				document.getElementById("bp-json").value = JSON.stringify(bps);
 			}

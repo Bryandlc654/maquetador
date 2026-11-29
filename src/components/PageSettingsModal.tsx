@@ -120,52 +120,53 @@ export function PageSettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 pt-16"
+      className="vbe-overlay"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-3">
-          <div className="flex items-center space-x-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600">
-              <FileText className="h-4 w-4" />
+      <div className="vbe-modal max-w-2xl">
+        <div className="vbe-modal-header">
+          <div className="flex items-center gap-2.5">
+            <div className="vbe-modal-icon">
+              <FileText aria-hidden="true" className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">{__("Ajustes de pagina")}</h2>
-              <p className="text-[10px] text-slate-500">{__("Titulo, URL, estado y presentacion")}</p>
+              <h2 className="vbe-modal-title">{__("Ajustes de pagina")}</h2>
+              <p className="vbe-modal-sub">{__("Titulo, URL, estado y presentacion")}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
+            className="vbe-iconbtn ml-auto"
             title={__("Cerrar")}
+            aria-label={__("Cerrar")}
           >
-            <X className="h-4 w-4" />
+            <X aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="max-h-[70vh] space-y-5 overflow-y-auto p-5">
+        <div className="vbe-modal-body space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="vbe-label">
                 {__("Titulo")}
               </label>
               <input
                 value={title}
                 onChange={(e) => commitTitle(e.target.value)}
                 placeholder={__("Titulo de la pagina")}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="vbe-field"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="vbe-label">
                 {__("Estado")}
               </label>
               <select
                 value={page.status || "draft"}
                 onChange={(e) => onChange({ status: e.target.value as Page["status"] })}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="vbe-field"
               >
                 <option value="draft">{__("Borrador")}</option>
                 <option value="publish">{__("Publicada")}</option>
@@ -176,7 +177,7 @@ export function PageSettingsModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <label className="vbe-label">
               {__("Slug / URL")}
             </label>
             <div className="flex items-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 focus-within:ring-1 focus-within:ring-indigo-500">
@@ -197,7 +198,7 @@ export function PageSettingsModal({
           </div>
 
           <div className="space-y-2">
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <label className="vbe-label">
               {__("Layout")}
             </label>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -253,7 +254,7 @@ export function PageSettingsModal({
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="vbe-label">
                 {__("CSS de la página")}
               </label>
               <textarea
@@ -269,7 +270,7 @@ export function PageSettingsModal({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <label className="vbe-label">
                   JavaScript en &lt;head&gt;
                 </label>
                 <textarea
@@ -283,7 +284,7 @@ export function PageSettingsModal({
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <label className="vbe-label">
                   JavaScript antes de &lt;/body&gt;
                 </label>
                 <textarea
@@ -300,14 +301,14 @@ export function PageSettingsModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <label className="vbe-label">
               {__("Plantilla de pagina")}
             </label>
             <select
               value={page.pageTemplate || "default"}
               onChange={(e) => onChange({ pageTemplate: e.target.value })}
               disabled={selectedLayout !== "default"}
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="vbe-field"
             >
               {templateEntries.map(([value, label]) => (
                 <option key={value} value={value}>
@@ -323,7 +324,7 @@ export function PageSettingsModal({
           </div>
 
           <div className="space-y-2">
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <label className="vbe-label">
               {__("Imagen destacada")}
             </label>
             {page.featuredImageUrl ? (
@@ -400,7 +401,7 @@ export function PageSettingsModal({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="vb-seo-title"
-                  className="block text-[10px] font-bold uppercase tracking-wider text-slate-500"
+                  className="vbe-label"
                 >
                   {__("Titulo SEO")}
                 </label>
@@ -419,7 +420,7 @@ export function PageSettingsModal({
                 maxLength={200}
                 placeholder={page.title || __("Titulo para buscadores")}
                 aria-describedby="vb-seo-title-help vb-seo-title-count"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="vbe-field"
               />
               <p id="vb-seo-title-help" className="text-[10px] text-slate-400">
                 {__("Recomendado hasta 60 caracteres. Si lo dejas vacio se usa el titulo de la pagina.")}
@@ -430,7 +431,7 @@ export function PageSettingsModal({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="vb-seo-description"
-                  className="block text-[10px] font-bold uppercase tracking-wider text-slate-500"
+                  className="vbe-label"
                 >
                   {__("Meta descripcion")}
                 </label>
@@ -450,7 +451,7 @@ export function PageSettingsModal({
                 maxLength={500}
                 placeholder={__("Resumen que se mostrara en Google y redes sociales.")}
                 aria-describedby="vb-seo-description-help vb-seo-description-count"
-                className="w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="vbe-field"
               />
               <p id="vb-seo-description-help" className="text-[10px] text-slate-400">
                 {__("Recomendado hasta 160 caracteres. No incluyas HTML; el servidor lo elimina.")}
@@ -460,7 +461,7 @@ export function PageSettingsModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="vb-seo-canonical"
-                className="block text-[10px] font-bold uppercase tracking-wider text-slate-500"
+                className="vbe-label"
               >
                 {__("URL canonica")}
               </label>
@@ -472,7 +473,7 @@ export function PageSettingsModal({
                 spellCheck={false}
                 placeholder={page.permalink || "https://ejemplo.com/pagina"}
                 aria-describedby="vb-seo-canonical-help"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="vbe-field font-mono"
               />
               <p id="vb-seo-canonical-help" className="text-[10px] text-slate-400">
                 {__("Debe ser del dominio de este sitio o una ruta como /precios. Si lo dejas vacio se usa la URL de la pagina.")}
@@ -481,7 +482,7 @@ export function PageSettingsModal({
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="vbe-label">
                   {__("Imagen para compartir (Open Graph)")}
                 </span>
                 {seoImageValue && (
@@ -522,7 +523,7 @@ export function PageSettingsModal({
                 <button
                   type="button"
                   onClick={openSeoMedia}
-                  className="flex w-full items-center justify-center space-x-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-xs font-medium text-slate-500 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600"
+                  className="vbe-dropzone"
                 >
                   <ImageIcon className="h-4 w-4" />
                   <Upload className="h-3.5 w-3.5" />
@@ -534,7 +535,7 @@ export function PageSettingsModal({
               </p>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div className="vbe-card p-3">
               <label htmlFor="vb-seo-noindex" className="flex cursor-pointer items-start space-x-2">
                 <input
                   id="vb-seo-noindex"
@@ -557,13 +558,13 @@ export function PageSettingsModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-3">
-          <span className="text-[10px] text-slate-400">
+        <div className="vbe-modal-footer">
+          <span className="vbe-help">
             {__("Los cambios se persisten al pulsar Publicar / Actualizar.")}
           </span>
           <button
             onClick={onClose}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="vbe-btn vbe-btn-primary"
           >
             {__("Aplicar")}
           </button>

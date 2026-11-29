@@ -1,0 +1,1016 @@
+/**
+ * Velocita Builder — Admin UI 1.1
+ *
+ * Sistema visual de las pantallas de administración del plugin.
+ * Se encola SOLO en los hook suffix de Velocita Builder.
+ * Todo está limitado a `.velocita-admin` para no alterar el resto de wp-admin.
+ *
+ * Tokens: slate/indigo del editor, tipografía compacta, escala 4/8 px.
+ */
+
+.velocita-admin {
+	--vb-indigo-50: #eef2ff;
+	--vb-indigo-100: #e0e7ff;
+	--vb-indigo-500: #6366f1;
+	--vb-indigo-600: #4f46e5;
+	--vb-indigo-700: #4338ca;
+
+	--vb-slate-50: #f8fafc;
+	--vb-slate-100: #f1f5f9;
+	--vb-slate-200: #e2e8f0;
+	--vb-slate-300: #cbd5e1;
+	--vb-slate-400: #94a3b8;
+	--vb-slate-500: #64748b;
+	--vb-slate-600: #475569;
+	--vb-slate-700: #334155;
+	--vb-slate-800: #1e293b;
+	--vb-slate-900: #0f172a;
+
+	--vb-green-50: #ecfdf5;
+	--vb-green-600: #059669;
+	--vb-green-700: #047857;
+	--vb-red-50: #fef2f2;
+	--vb-red-600: #dc2626;
+	--vb-red-700: #b91c1c;
+	--vb-amber-50: #fffbeb;
+	--vb-amber-700: #b45309;
+
+	--vb-space-1: 4px;
+	--vb-space-2: 8px;
+	--vb-space-3: 12px;
+	--vb-space-4: 16px;
+	--vb-space-5: 24px;
+	--vb-space-6: 32px;
+
+	--vb-radius-sm: 6px;
+	--vb-radius: 10px;
+	--vb-radius-lg: 14px;
+	--vb-border: 1px solid var(--vb-slate-200);
+	--vb-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+	--vb-shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.08);
+	--vb-focus: 2px solid var(--vb-indigo-600);
+	--vb-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--vb-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+	max-width: 1180px;
+	margin: var(--vb-space-5) var(--vb-space-5) 0 0;
+	color: var(--vb-slate-800);
+	font-family: var(--vb-font);
+	font-size: 13px;
+	line-height: 1.55;
+}
+
+.velocita-admin *,
+.velocita-admin *::before,
+.velocita-admin *::after {
+	box-sizing: border-box;
+}
+
+/* -------------------------------------------------------------------------
+ * Tipografía y cabecera de página
+ * ---------------------------------------------------------------------- */
+
+.velocita-admin h1,
+.velocita-admin h2,
+.velocita-admin h3 {
+	color: var(--vb-slate-900);
+	font-family: var(--vb-font);
+	line-height: 1.25;
+}
+
+.velocita-admin h1 {
+	margin: 0 0 var(--vb-space-1);
+	padding: 0;
+	font-size: 24px;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+
+.velocita-admin h2 {
+	margin: 0 0 var(--vb-space-2);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.velocita-admin h3 {
+	margin: 0 0 var(--vb-space-1);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.velocita-admin p {
+	font-size: 13px;
+}
+
+.velocita-admin .vb-page-header {
+	margin: 0 0 var(--vb-space-5);
+	padding-bottom: var(--vb-space-4);
+	border-bottom: 1px solid var(--vb-slate-200);
+}
+
+.velocita-admin .vb-page-desc {
+	max-width: 780px;
+	margin: 0;
+	color: var(--vb-slate-500);
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.velocita-admin .vb-eyebrow {
+	display: inline-block;
+	margin-bottom: var(--vb-space-1);
+	color: var(--vb-indigo-600);
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.velocita-admin .vb-narrow {
+	max-width: 760px;
+}
+
+.velocita-admin .vb-muted {
+	color: var(--vb-slate-500);
+}
+
+.velocita-admin .vb-mono {
+	font-family: var(--vb-mono);
+	font-size: 12px;
+}
+
+/* Los enlaces de wp-admin usan #wpbody-content a; se sube la especificidad
+ * para mantener el indigo del editor sin !important. */
+#wpbody-content .velocita-admin a {
+	color: var(--vb-indigo-600);
+	text-underline-offset: 2px;
+}
+
+#wpbody-content .velocita-admin a:hover,
+#wpbody-content .velocita-admin a:focus {
+	color: var(--vb-indigo-700);
+}
+
+#wpbody-content .velocita-admin a.vb-btn {
+	text-decoration: none;
+}
+
+#wpbody-content .velocita-admin a.vb-btn-primary,
+#wpbody-content .velocita-admin a.vb-btn-primary:hover,
+#wpbody-content .velocita-admin a.vb-btn-primary:focus {
+	color: #fff;
+}
+
+/* -------------------------------------------------------------------------
+ * Cards y secciones
+ * ---------------------------------------------------------------------- */
+
+.velocita-admin .vb-card {
+	margin: 0 0 var(--vb-space-5);
+	overflow: hidden;
+	background: #fff;
+	border: var(--vb-border);
+	border-radius: var(--vb-radius-lg);
+	box-shadow: var(--vb-shadow);
+}
+
+.velocita-admin .vb-card-header {
+	padding: var(--vb-space-4) var(--vb-space-5);
+	border-bottom: var(--vb-border);
+	background: linear-gradient(180deg, #fff, var(--vb-slate-50));
+}
+
+.velocita-admin .vb-card-header h2 {
+	margin: 0 0 var(--vb-space-1);
+}
+
+.velocita-admin .vb-card-header p {
+	margin: 0;
+	color: var(--vb-slate-500);
+	font-size: 12px;
+}
+
+.velocita-admin .vb-card-body {
+	padding: var(--vb-space-5);
+}
+
+.velocita-admin .vb-card-body > :first-child,
+.velocita-admin .vb-section > :first-child {
+	margin-top: 0;
+}
+
+.velocita-admin .vb-card-body > :last-child,
+.velocita-admin .vb-section > :last-child {
+	margin-bottom: 0;
+}
+
+.velocita-admin .vb-section {
+	padding: var(--vb-space-5);
+}
+
+.velocita-admin .vb-section + .vb-section {
+	border-top: 1px solid var(--vb-slate-100);
+}
+
+.velocita-admin .vb-section-title {
+	margin: 0 0 var(--vb-space-1);
+	color: var(--vb-slate-900);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.velocita-admin .vb-section-desc {
+	margin: 0 0 var(--vb-space-4);
+	color: var(--vb-slate-500);
+	font-size: 12px;
+}
+
+/* -------------------------------------------------------------------------
+ * Rejillas
+ * ---------------------------------------------------------------------- */
+
+.velocita-admin .vb-grid {
+	display: grid;
+	gap: var(--vb-space-4);
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.velocita-admin .vb-grid-4 {
+	display: grid;
+	gap: var(--vb-space-2);
+	grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+
+.velocita-admin .vb-benefits {
+	display: grid;
+	gap: var(--vb-space-3);
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.velocita-admin .vb-kbd-grid {
+	display: grid;
+	gap: var(--vb-space-2);
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+/* -------------------------------------------------------------------------
+ * Dashboard
+ * ---------------------------------------------------------------------- */
+
+.velocita-admin .vb-hero {
+	position: relative;
+	padding: var(--vb-space-6) calc(var(--vb-space-6) + var(--vb-space-1));
+	color: #fff;
+	background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+}
+
+.velocita-admin .vb-hero h1 {
+	margin: 0 0 var(--vb-space-2);
+	color: #fff;
+	font-size: 28px;
+	font-weight: 800;
+}
+
+.velocita-admin .vb-hero p {
+	max-width: 700px;
+	margin: 0 0 var(--vb-space-5);
+	color: rgba(255, 255, 255, 0.82);
+	font-size: 14px;
+	line-height: 1.65;
+}
+
+.velocita-admin .vb-badge {
+	display: inline-block;
+	margin: var(--vb-space-1) var(--vb-space-1) var(--vb-space-1) 0;
+	padding: 3px 12px;
+	color: #6ee7b7;
+	background: rgba(16, 185, 129, 0.18);
+	border: 1px solid rgba(16, 185, 129, 0.28);
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.velocita-admin .vb-stats {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	background: #fff;
+}
+
+.velocita-admin .vb-stat {
+	padding: var(--vb-space-5) var(--vb-space-4);
+	text-align: center;
+	border-right: 1px solid var(--vb-slate-100);
+}
+
+.velocita-admin .vb-stat:last-child {
+	border-right: none;
+}
+
+.velocita-admin .vb-stat .vb-num {
+	display: block;
+	color: var(--vb-slate-900);
+	font-size: 30px;
+	font-weight: 800;
+	line-height: 1.1;
+}
+
+.velocita-admin .vb-stat .vb-lbl {
+	display: block;
+	margin-top: var(--vb-space-1);
+	color: var(--vb-slate-500);
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.velocita-admin .vb-widget-item {
+	padding: var(--vb-space-3) var(--vb-space-2);
+	color: var(--vb-slate-700);
+	background: var(--vb-slate-50);
+	border: 1px solid var(--vb-slate-200);
+	border-radius: var(--vb-radius);
+	font-size: 11px;
+	font-weight: 600;
+	text-align: center;
+	transition: border-color 120ms ease, background 120ms ease;
+}
+
+.velocita-admin .vb-widget-item:hover {
+	background: var(--vb-indigo-50);
+	border-color: #a5b4fc;
+}
+
+.velocita-admin .vb-group-label {
+	display: block;
+	margin: var(--vb-space-4) 0 var(--vb-space-2);
+	color: var(--vb-indigo-600);
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.velocita-admin .vb-group-label:first-child {
+	margin-top: 0;
+}
+
+.velocita-admin .vb-benefit {
+	padding: var(--vb-space-5);
+	background: var(--vb-slate-50);
+	border: 1px solid var(--vb-slate-200);
+	border-radius: var(--vb-radius-lg);
+}
+
+.velocita-admin .vb-benefit .vb-b-icon {
+	display: block;
+	margin-bottom: var(--vb-space-2);
+	font-size: 26px;
+	line-height: 1;
+}
+
+.velocita-admin .vb-benefit p {
+	margin: 0;
+	color: var(--vb-slate-500);
+	font-size: 12px;
+	line-height: 1.6;
+}
+
+.velocita-admin .vb-kbd-item {
+	padding: var(--vb-space-2) var(--vb-space-3);
+	color: var(--vb-slate-600);
+	background: var(--vb-slate-50);
+	border-radius: var(--vb-radius);
+	font-size: 12px;
+}
+
+.velocita-admin .vb-kbd-item kbd {
+	margin-right: var(--vb-space-2);
+	padding: 1px 7px;
+	color: var(--vb-slate-900);
+	background: var(--vb-slate-200);
+	border: 1px solid var(--vb-slate-300);
+	border-radius: var(--vb-radius-sm);
+	font-family: var(--vb-mono);
+	font-size: 10px;
+	font-weight: 700;
+}
+
+.velocita-admin .vb-cta {
+	padding: var(--vb-space-5) 0 0;
+	text-align: center;
+}
+
+.velocita-admin .vb-card > .vb-cta {
+	padding: var(--vb-space-5);
+}
+
+/* -------------------------------------------------------------------------
+ * Botones (scoped: no toca wp-admin fuera de Velocita)
+ * ---------------------------------------------------------------------- */
+
+.velocita-admin .button,
+.velocita-admin .vb-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--vb-space-1);
+	min-height: 32px;
+	padding: 0 var(--vb-space-3);
+	color: var(--vb-slate-700);
+	background: #fff;
+	border: 1px solid var(--vb-slate-300);
+	border-radius: var(--vb-radius-sm);
+	font-family: var(--vb-font);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 30px;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.velocita-admin .button:hover,
+.velocita-admin .vb-btn:hover {
+	color: var(--vb-indigo-700);
+	background: var(--vb-indigo-50);
+	border-color: #a5b4fc;
+}
+
+.velocita-admin .button-primary,
+.velocita-admin .vb-btn-primary {
+	color: #fff;
+	background: var(--vb-indigo-600);
+	border-color: var(--vb-indigo-600);
+}
+
+.velocita-admin .button-primary:hover,
+.velocita-admin .vb-btn-primary:hover {
+	color: #fff;
+	background: var(--vb-indigo-700);
+	border-color: var(--vb-indigo-700);
+}
+
+.velocita-admin .button-link,
+.velocita-admin .button-link-delete {
+	display: inline;
+	min-height: 0;
+	padding: 0;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	text-decoration: underline;
+}
+
+.velocita-admin .button-link-delete,
+.velocita-admin .button-link-delete:hover {
+	color: var(--vb-red-700);
+}
+
+.velocita-admin .button-small {
+	min-height: 26px;
+	padding: 0 var(--vb-space-2);
+	font-size: 11px;
+	line-height: 24px;
+}
+
+.velocita-admin .button:disabled,
+.velocita-admin .button[disabled] {
+	color: var(--vb-slate-400);
+	background: var(--vb-slate-50);
+	border-color: var(--vb-slate-200);
+	cursor: not-allowed;
+}
+
+.velocita-admin .vb-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--vb-space-2);
+	margin: var(--vb-space-4) 0 0;
+}
+
+.velocita-admin .vb-actions .submit {
+	margin: 0;
+	padding: 0;
+}
+
+.velocita-admin .vb-filter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--vb-space-2);
+	margin: 0 0 var(--vb-space-4);
+}
+
+.velocita-admin .vb-filter select {
+	min-width: 220px;
+}
+
+/* -------------------------------------------------------------------------
+ * Formularios (form-table de WordPress dentro del scope)
+ * ---------------------------------------------------------------------- */
+
+.velocita-admin .form-table {
+	width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+}
+
+.velocita-admin .form-table tr {
+	border-bottom: 1px solid var(--vb-slate-100);
+}
+
+.velocita-admin .form-table tr:last-child {
+	border-bottom: 0;
+}
+
+.velocita-admin .form-table th {
+	width: 220px;
+	padding: var(--vb-space-3) var(--vb-space-4) var(--vb-space-3) 0;
+	color: var(--vb-slate-600);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	text-align: left;
+	text-transform: uppercase;
+	vertical-align: top;
+}
+
+.velocita-admin .form-table td {
+	padding: var(--vb-space-3) 0;
+	vertical-align: top;
+}
+
+.velocita-admin .form-table td > p:first-child,
+.velocita-admin .form-table td > p:last-child {
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+.velocita-admin input[type="text"],
+.velocita-admin input[type="url"],
+.velocita-admin input[type="email"],
+.velocita-admin input[type="number"],
+.velocita-admin input[type="search"],
+.velocita-admin input[type="password"],
+.velocita-admin select,
+.velocita-admin textarea {
+	min-height: 32px;
+	padding: 5px var(--vb-space-2);
+	color: var(--vb-slate-800);
+	background: #fff;
+	border: 1px solid var(--vb-slate-300);
+	border-radius: var(--vb-radius-sm);
+	box-shadow: none;
+	font-family: var(--vb-font);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.velocita-admin input[type="text"]:hover,
+.velocita-admin input[type="url"]:hover,
+.velocita-admin input[type="email"]:hover,
+.velocita-admin input[type="number"]:hover,
+.velocita-admin input[type="password"]:hover,
+.velocita-admin select:hover,
+.velocita-admin textarea:hover {
+	border-color: var(--vb-slate-400);
+}
+
+.velocita-admin textarea {
+	width: 100%;
+	padding: var(--vb-space-2);
+	font-family: var(--vb-mono);
+	font-size: 12px;
+	line-height: 1.6;
+}
+
+.velocita-admin textarea.large-text {
+	width: 100%;
+}
+
+.velocita-admin .small-text {
+	width: 80px;
+}
+
+.velocita-admin .regular-text {
+	width: min(100%, 360px);
+}
+
+.velocita-admin .large-text {
+	width: min(100%, 720px);
+}
+
+.velocita-admin input[type="color"] {
+	width: 44px;
+	height: 32px;
+	padding: 2px;
+	border: 1px solid var(--vb-slate-300);
+	border-radius: var(--vb-radius-sm);
+	background: #fff;
+	vertical-align: middle;
+}
+
+.velocita-admin label {
+	color: var(--vb-slate-700);
+	font-size: 12px;
+}
+
+.velocita-admin .vb-inline-field {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--vb-space-1);
+	margin: 0 var(--vb-space-3) var(--vb-space-2) 0;
+}
+
+.velocita-admin .vb-field {
+	display: block;
+	margin-bottom: var(--vb-space-3);
+}
+
+.velocita-admin .vb-field > label,
+.velocita-admin .vb-label {
+	display: block;
+	margin-bottom: var(--vb-space-1);
+	color: var(--vb-slate-700);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+
+.velocita-admin .vb-check {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--vb-space-1);
+	margin: 0 var(--vb-space-4) var(--vb-space-2) 0;
+}
+
+.velocita-admin .vb-check-grid {
+	display: grid;
+	gap: var(--vb-space-1) var(--vb-space-4);
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	margin: var(--vb-space-2) 0;
+}
+
+.velocita-admin .vb-help,
+.velocita-admin .description {
+	max-width: 720px;
+	margin: var(--vb-space-1) 0 0;
+	color: var(--vb-slate-500);
+	font-size: 11px;
+	line-height: 1.55;
+}
+
+.velocita-admin .vb-media-preview {
+	max-height: 60px;
+	margin-top: var(--vb-space-2);
+	padding: var(--vb-space-1);
+	background: var(--vb-slate-50);
+	border: 1px dashed var(--vb-slate-300);
+	border-radius: var(--vb-radius-sm);
+}
+
+.velocita-admin .vb-media-preview.is-favicon {
+	max-height: 40px;
+}
+
+/* -------------------------------------------------------------------------
+ * Tablas
+ * ---------------------------------------------------------------------- */
+
+.velocita-admin .vb-table-wrap {
+	overflow-x: auto;
+	background: #fff;
+	border: var(--vb-border);
+	border-radius: var(--vb-radius);
+}
+
+.velocita-admin table.widefat,
+.velocita-admin table.vb-sub-table {
+	width: 100%;
+	margin: 0;
+	background: #fff;
+	border: 0;
+	border-collapse: collapse;
+	box-shadow: none;
+}
+
+.velocita-admin table.widefat th,
+.velocita-admin table.vb-sub-table th {
+	padding: var(--vb-space-2) var(--vb-space-3);
+	color: var(--vb-slate-500);
+	background: var(--vb-slate-50);
+	border-bottom: 1px solid var(--vb-slate-200);
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-align: left;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.velocita-admin table.widefat td,
+.velocita-admin table.vb-sub-table td {
+	padding: var(--vb-space-3);
+	color: var(--vb-slate-700);
+	border-top: 1px solid var(--vb-slate-100);
+	font-size: 12px;
+	vertical-align: top;
+}
+
+.velocita-admin table.widefat.striped > tbody > tr:nth-child(odd),
+.velocita-admin table.vb-sub-table > tbody > tr:nth-child(odd) {
+	background: var(--vb-slate-50);
+}
+
+.velocita-admin table.widefat tbody tr:hover,
+.velocita-admin table.vb-sub-table tbody tr:hover {
+	background: var(--vb-indigo-50);
+}
+
+.velocita-admin table.widefat code {
+	padding: 1px 5px;
+	color: var(--vb-slate-600);
+	background: var(--vb-slate-100);
+	border-radius: 4px;
+	font-family: var(--vb-mono);
+	font-size: 10px;
+}
+
+.velocita-admin details summary {
+	color: var(--vb-indigo-600);
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.velocita-admin details summary:hover {
+	color: var(--vb-indigo-700);
+}
+
+.velocita-admin .vb-sub-values {
+	display: grid;
+	margin: var(--vb-space-2) 0 0;
+	padding: var(--vb-space-2);
+	background: #fff;
+	border: var(--vb-border);
+	border-radius: var(--vb-radius-sm);
+	gap: 2px var(--vb-space-3);
+	grid-template-columns: 200px 1fr;
+	font-size: 11px;
+}
+
+.velocita-admin .vb-sub-values dt {
+	color: var(--vb-slate-500);
+	font-weight: 600;
+}
+
+.velocita-admin .vb-sub-values dd {
+	margin: 0;
+	color: var(--vb-slate-800);
+	overflow-wrap: anywhere;
+}
+
+.velocita-admin .vb-sub-files a {
+	color: var(--vb-indigo-600);
+	overflow-wrap: anywhere;
+}
+
+.velocita-admin .vb-sub-meta {
+	margin: var(--vb-space-2) 0 0;
+	color: var(--vb-slate-400);
+	font-size: 10px;
+	font-family: var(--vb-mono);
+}
+
+.velocita-admin .tablenav {
+	display: flex;
+	justify-content: flex-end;
+	margin: var(--vb-space-3) 0 0;
+	height: auto;
+}
+
+.velocita-admin .vb-bp-table th,
+.velocita-admin .vb-bp-table td {
+	padding: var(--vb-space-2);
+	width: auto;
+}
+
+.velocita-admin .vb-bp-table thead th {
+	background: var(--vb-slate-50);
+	border-bottom: 1px solid var(--vb-slate-200);
+}
+
+.velocita-admin .vb-bp-table th:first-child,
+.velocita-admin .vb-bp-table td:first-child {
+	padding-left: var(--vb-space-3);
+}
+
+.velocita-admin .vb-bp-table td input.small-text {
+	width: 110px;
+}
+
+/* -------------------------------------------------------------------------
+ * Avisos y estados vacíos
+ * ---------------------------------------------------------------------- */
+
+.velocita-admin .notice {
+	margin: var(--vb-space-4) 0;
+	padding: var(--vb-space-1) var(--vb-space-3);
+	background: #fff;
+	border: var(--vb-border);
+	border-left: 4px solid var(--vb-slate-400);
+	border-radius: var(--vb-radius-sm);
+	box-shadow: var(--vb-shadow);
+}
+
+.velocita-admin .notice p {
+	margin: var(--vb-space-2) 0;
+	font-size: 12px;
+}
+
+.velocita-admin .notice-success {
+	border-left-color: var(--vb-green-600);
+	background: var(--vb-green-50);
+}
+
+.velocita-admin .notice-error {
+	border-left-color: var(--vb-red-600);
+	background: var(--vb-red-50);
+}
+
+.velocita-admin .notice-warning {
+	border-left-color: var(--vb-amber-700);
+	background: var(--vb-amber-50);
+}
+
+.velocita-admin .notice-info {
+	border-left-color: var(--vb-indigo-500);
+	background: var(--vb-indigo-50);
+}
+
+.velocita-admin .vb-empty {
+	padding: var(--vb-space-6) var(--vb-space-5);
+	color: var(--vb-slate-500);
+	background: var(--vb-slate-50);
+	border: 1px dashed var(--vb-slate-300);
+	border-radius: var(--vb-radius-lg);
+	text-align: center;
+}
+
+.velocita-admin .vb-empty h2 {
+	margin: 0 0 var(--vb-space-1);
+	color: var(--vb-slate-800);
+	font-size: 15px;
+}
+
+.velocita-admin .vb-empty p {
+	max-width: 480px;
+	margin: 0 auto;
+	color: var(--vb-slate-500);
+	font-size: 12px;
+}
+
+.velocita-admin .vb-empty-icon {
+	display: block;
+	margin-bottom: var(--vb-space-2);
+	font-size: 24px;
+	line-height: 1;
+}
+
+.velocita-admin .vb-pill {
+	display: inline-block;
+	padding: 1px 8px;
+	color: var(--vb-slate-600);
+	background: var(--vb-slate-100);
+	border-radius: 999px;
+	font-size: 10px;
+	font-weight: 600;
+}
+
+.velocita-admin .vb-pill--accent {
+	color: var(--vb-indigo-700);
+	background: var(--vb-indigo-100);
+}
+
+/* -------------------------------------------------------------------------
+ * Foco visible y accesibilidad
+ * ---------------------------------------------------------------------- */
+
+.velocita-admin a:focus-visible,
+.velocita-admin button:focus-visible,
+.velocita-admin input:focus-visible,
+.velocita-admin select:focus-visible,
+.velocita-admin textarea:focus-visible,
+.velocita-admin summary:focus-visible,
+.velocita-admin [tabindex]:focus-visible {
+	outline: var(--vb-focus);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.velocita-admin .screen-reader-text:focus {
+	z-index: 100000;
+	padding: var(--vb-space-2) var(--vb-space-3);
+	color: var(--vb-slate-900);
+	background: #fff;
+	border-radius: var(--vb-radius-sm);
+	clip: auto;
+	clip-path: none;
+	height: auto;
+	width: auto;
+}
+
+/* -------------------------------------------------------------------------
+ * Responsive
+ * ---------------------------------------------------------------------- */
+
+@media screen and (max-width: 960px) {
+	.velocita-admin {
+		margin-right: var(--vb-space-4);
+	}
+
+	.velocita-admin .form-table th {
+		width: 180px;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.velocita-admin {
+		margin: var(--vb-space-4) var(--vb-space-3) 0;
+	}
+
+	.velocita-admin .vb-hero {
+		padding: var(--vb-space-5) var(--vb-space-4);
+	}
+
+	.velocita-admin .vb-hero h1 {
+		font-size: 23px;
+	}
+
+	.velocita-admin .vb-stats {
+		grid-template-columns: 1fr;
+	}
+
+	.velocita-admin .vb-stat {
+		border-right: 0;
+		border-bottom: 1px solid var(--vb-slate-100);
+	}
+
+	.velocita-admin .vb-stat:last-child {
+		border-bottom: 0;
+	}
+
+	.velocita-admin .vb-card-header,
+	.velocita-admin .vb-card-body,
+	.velocita-admin .vb-section {
+		padding: var(--vb-space-4);
+	}
+
+	.velocita-admin .form-table,
+	.velocita-admin .form-table tbody,
+	.velocita-admin .form-table tr,
+	.velocita-admin .form-table th,
+	.velocita-admin .form-table td {
+		display: block;
+		width: 100%;
+	}
+
+	.velocita-admin .form-table tr {
+		padding: var(--vb-space-2) 0;
+	}
+
+	.velocita-admin .form-table th {
+		padding-bottom: var(--vb-space-1);
+	}
+
+	.velocita-admin .regular-text,
+	.velocita-admin .large-text {
+		width: 100%;
+	}
+
+	.velocita-admin .vb-sub-values {
+		grid-template-columns: 1fr;
+	}
+
+	.velocita-admin .vb-actions {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.velocita-admin .vb-actions .button,
+	.velocita-admin .vb-actions .vb-btn {
+		width: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.velocita-admin *,
+	.velocita-admin *::before,
+	.velocita-admin *::after {
+		transition: none !important;
+	}
+}

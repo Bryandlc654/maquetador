@@ -64,31 +64,31 @@ export function InspectorPanel({
     : ["content", "style", "interactions"];
 
   return (
-    <div className="velocita-inspector flex-1 flex flex-col overflow-hidden">
-      <div className="border-b border-slate-200 bg-slate-50">
-        <div className="flex items-center justify-between px-3 py-2">
-          <div className="flex items-center space-x-2">
-            <div className="w-6 h-6 rounded-md bg-indigo-100 flex items-center justify-center">
-              <span className="text-[9px] font-bold text-indigo-600">
+    <div className="velocita-inspector vbe-inspector">
+      <div className="vbe-inspector-head">
+        <div className="vbe-inspector-meta">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="vbe-avatar" aria-hidden="true">
+              <span>
                 {element.type.charAt(0).toUpperCase()}
               </span>
             </div>
-            <div>
-              <span className="text-[11px] font-bold text-slate-700 block">
+            <div className="min-w-0">
+              <span className="vbe-inspector-title truncate">
                 {element.type.replace(/_/g, " ").replace(/\b\w/g, (c) =>
                   c.toUpperCase()
                 )}
               </span>
-              <span className="text-[8px] text-slate-600 font-mono">
+              <span className="vbe-mono">
                 {element.id.substring(0, 12)}
               </span>
             </div>
           </div>
-          <div className="flex items-center space-x-0.5">
+          <div className="flex items-center gap-0.5">
             <button
               type="button"
               onClick={() => { if (!element.isLocked) onMoveElement(element.id, "up"); }}
-              className="p-1 rounded hover:bg-slate-200 text-slate-500 cursor-pointer"
+              className="vbe-iconbtn"
               aria-label={__("Mover arriba")}
               title={__("Mover arriba")}
             >
@@ -97,7 +97,7 @@ export function InspectorPanel({
             <button
               type="button"
               onClick={() => { if (!element.isLocked) onMoveElement(element.id, "down"); }}
-              className="p-1 rounded hover:bg-slate-200 text-slate-500 cursor-pointer"
+              className="vbe-iconbtn"
               aria-label={__("Mover abajo")}
               title={__("Mover abajo")}
             >
@@ -116,7 +116,7 @@ export function InspectorPanel({
                   children: [...(element.children || []), clone],
                 });
               }}
-              className="p-1 rounded hover:bg-slate-200 text-slate-500 cursor-pointer"
+              className="vbe-iconbtn"
               aria-label={__("Duplicar")}
               title={__("Duplicar")}
             >
@@ -125,7 +125,7 @@ export function InspectorPanel({
             <button
               type="button"
               onClick={() => { if (!element.isLocked) onDeleteElement(element.id); }}
-              className="p-1 rounded hover:bg-red-100 text-red-500 cursor-pointer"
+              className="vbe-iconbtn is-danger"
               aria-label={__("Eliminar")}
               title={__("Eliminar")}
             >
@@ -134,7 +134,7 @@ export function InspectorPanel({
           </div>
         </div>
         <div
-          className="flex px-3"
+          className="vbe-tabs-underline px-1"
           role="tablist"
           aria-label={__("Pestañas del inspector")}
           onKeyDown={(event) => {
@@ -172,11 +172,7 @@ export function InspectorPanel({
                 aria-controls="velocita-inspector-panel"
                 tabIndex={inspectorTab === tab ? 0 : -1}
                 onClick={() => setInspectorTab(tab)}
-                className={`flex-1 py-2 text-[9px] font-bold uppercase tracking-wider transition-colors border-b-2 cursor-pointer ${
-                  inspectorTab === tab
-                    ? "text-indigo-600 border-indigo-600"
-                    : "text-slate-600 border-transparent hover:text-slate-800"
-                }`}
+                className={`vbe-tab-underline ${inspectorTab === tab ? "is-active" : ""}`}
               >
                 {label}
               </button>
@@ -189,7 +185,7 @@ export function InspectorPanel({
         id="velocita-inspector-panel"
         role="tabpanel"
         aria-labelledby={`velocita-inspector-tab-${inspectorTab}`}
-        className="flex-1 overflow-y-auto p-3 space-y-3"
+        className="vbe-inspector-body space-y-3"
       >
         {inspectorTab === "content" && (
           <ContentTab element={displayElement} updateContent={updateContent} updateStyle={updateStyle} onConfigurePopup={onConfigurePopup} />

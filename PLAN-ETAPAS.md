@@ -209,6 +209,24 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
 - Diferido a 1.1: RTL/multisite, auditoría completa de dark mode, WCAG formal,
   mapeo AIOSEO/SEOPress, E2E de navegador, más widgets P1-19 y A/B testing.
 
+## Release 1.1.0 — Interfaz (2026-11-29)
+
+- Alcance: solo presentación (clases, CSS y estructura visual). Sin cambios de
+  lógica, datos, widgets ni render del sitio.
+- Editor: sistema `vbe-*`, header de 52 px agrupado, sidebar de 320 px con
+  tabs segmentadas, paleta en tiles, inspector normalizado y shell único de
+  modales (Page Settings, Page Manager, Element Manager, Design Kit).
+- Administración: `assets/admin-ui.css` cargado solo en las pantallas del
+  plugin; Inicio, Ajustes, Envíos/CRM, Roles, Breakpoints y Auditoría.
+- Dark mode corregido: campos y buscador del editor, popover de estructura y
+  chrome flotante; el aislamiento claro queda solo en `.velocita-canvas-scope`.
+- Dashboard: contador de widgets dinámico (86) e interpolaciones PHP
+  corregidas.
+- QA: `tsc --noEmit`, `npm test` (41 PHP + 46/46 principios), build y QA visual
+  real en claro/oscuro a 912 px sin overflow ni errores de consola.
+- Diferido a 1.2: modales heredados al shell `vbe-*`, RTL/multisite, WCAG
+  formal, mapeo AIOSEO/SEOPress, E2E y paginación de `saved_pages`.
+
 ## Criterios de salida de la Etapa 1 (1A+1B+1C)
 
 1. `npm test` y CI verdes, con run archivado.
@@ -248,7 +266,7 @@ con su evidencia adjunta.
 
 ## Supuestos de trabajo
 
-- Versión canónica provisional: **1.0.0**; licencia **GPLv2 or later**
+- Versión canónica provisional: **1.1.0**; licencia **GPLv2 or later**
   (coherente en `package.json` y cabecera del plugin).
 - El WordPress de pruebas es el sitio actual, con backup previo verificado.
 - El presupuesto de bundle se mide; no se exige reducirlo en la Etapa 1.

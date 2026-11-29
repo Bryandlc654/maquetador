@@ -607,7 +607,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
 
   return (
     <div
-      className="fixed inset-0 z-[100000] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
+      className="vbe-overlay vbe-overlay-above items-center pt-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) handleClose();
       }}
@@ -620,17 +620,17 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
         aria-labelledby="element-manager-title"
         aria-describedby="element-manager-description"
         tabIndex={-1}
-        className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="vbe-modal max-w-2xl"
       >
-        <header className="flex items-start gap-3 border-b border-slate-100 px-4 py-3">
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
-            <Boxes className="h-4 w-4" />
+        <header className="vbe-modal-header">
+          <span className="vbe-modal-icon">
+            <Boxes aria-hidden="true" className="h-4 w-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="element-manager-title" className="text-sm font-bold text-slate-800">
+            <h2 id="element-manager-title" className="vbe-modal-title">
               {__("Gestor de elementos")}
             </h2>
-            <p id="element-manager-description" className="mt-0.5 text-[10px] leading-relaxed text-slate-500">
+            <p id="element-manager-description" className="vbe-modal-sub">
               {__("Controla qué widgets ofrece la paleta. Desactivar en el sitio también suprime su HTML publicado.")}
             </p>
           </div>
@@ -638,25 +638,21 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
             ref={closeRef}
             type="button"
             onClick={handleClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="vbe-iconbtn"
             aria-label={__("Cerrar Gestor de elementos")}
           >
-            <X className="h-4 w-4" />
+            <X aria-hidden="true" className="h-4 w-4" />
           </button>
         </header>
 
-        <div className="border-b border-slate-100 px-4 pt-3">
-          <div role="tablist" aria-label={__("Alcance del catálogo")} className="flex gap-1">
+        <div className="px-4 pt-3">
+          <div role="tablist" aria-label={__("Alcance del catálogo")} className="vbe-tabs-underline">
             <button
               type="button"
               role="tab"
               aria-selected={tab === "site"}
               onClick={() => changeTab("site")}
-              className={`rounded-t-lg border-b-2 px-3 py-2 text-[11px] font-semibold ${
-                tab === "site"
-                  ? "border-indigo-600 text-indigo-700"
-                  : "border-transparent text-slate-500 hover:text-slate-700"
-              }`}
+              className={`vbe-tab-underline ${tab === "site" ? "is-active" : ""}`}
             >
               {__("Todo el sitio")}
             </button>
@@ -665,11 +661,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
               role="tab"
               aria-selected={tab === "role"}
               onClick={() => changeTab("role")}
-              className={`rounded-t-lg border-b-2 px-3 py-2 text-[11px] font-semibold ${
-                tab === "role"
-                  ? "border-indigo-600 text-indigo-700"
-                  : "border-transparent text-slate-500 hover:text-slate-700"
-              }`}
+              className={`vbe-tab-underline ${tab === "role" ? "is-active" : ""}`}
             >
               {__("Por rol")}
             </button>
@@ -683,16 +675,16 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={__("Buscar widget…")}
                 aria-label={__("Buscar widget en el catálogo")}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="vbe-field vbe-field-search"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
+                  className="vbe-iconbtn absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2"
                   aria-label={__("Limpiar búsqueda")}
                 >
-                  <X className="h-3 w-3" />
+                  <X aria-hidden="true" className="h-3 w-3" />
                 </button>
               )}
             </div>
@@ -701,7 +693,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
                 value={activeRole}
                 onChange={(event) => setRoleSlug(event.target.value)}
                 aria-label={__("Rol para ocultar widgets")}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-medium text-slate-700"
+                className="vbe-field vbe-field-compact"
               >
                 {roles.map((role) => (
                   <option key={role.slug} value={role.slug}>
@@ -777,20 +769,20 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
           )}
         </div>
 
-        <footer className="border-t border-slate-100 bg-slate-50 px-4 py-3">
+        <footer className="vbe-modal-footer is-stacked">
           {saveError && (
             <p role="alert" className="mb-2 flex items-start gap-1.5 text-[10px] font-semibold text-red-600">
-              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+              <AlertTriangle aria-hidden="true" className="mt-0.5 h-3 w-3 shrink-0" />
               {saveError}
             </p>
           )}
           {usageError && !saveError && (
-            <p className="mb-2 text-[9px] text-amber-700">
+            <p className="mb-2 text-[10px] text-amber-700">
               {__("El contador de uso no está disponible.")} {usageError}
             </p>
           )}
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-1 text-[9px] text-slate-400" aria-live="polite">
+          <div className="flex w-full items-center justify-between gap-3">
+            <span className="vbe-help flex items-center gap-1" aria-live="polite">
               {usageSummary}
             </span>
             <div className="flex items-center gap-2">
@@ -798,7 +790,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
                 type="button"
                 onClick={handleClose}
                 disabled={saving}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                className="vbe-btn vbe-btn-sm"
               >
                 {__("Cancelar")}
               </button>
@@ -806,9 +798,9 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
                 type="button"
                 onClick={() => void handleSave()}
                 disabled={!canEdit || saving}
-                className="flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                className="vbe-btn vbe-btn-sm vbe-btn-primary"
               >
-                {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
+                {saving ? <Loader2 aria-hidden="true" className="h-3 w-3 animate-spin" /> : <Check aria-hidden="true" className="h-3 w-3" />}
                 {saving ? __("Guardando…") : __("Guardar catálogo")}
               </button>
             </div>

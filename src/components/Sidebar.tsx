@@ -141,7 +141,7 @@ function Sidebar({
   }, [activeElement?.id, selectedIds.length]);
 
   return (
-    <div className="velocita-sidebar w-80 bg-white border-r border-slate-200 flex flex-col h-full overflow-hidden">
+    <div className="velocita-sidebar vbe-sidebar">
       <SidebarHeader
         mode={sidebarMode}
         setMode={setSidebarMode}
@@ -171,56 +171,56 @@ function Sidebar({
       {sidebarMode === "inspector" && (() => {
         if (selectedIds && selectedIds.length > 1) {
           return (
-            <div className="flex flex-col items-center justify-center p-6 text-center text-slate-500 h-full">
-              <Layers className="w-12 h-12 mb-3 text-indigo-300" />
-              <h3 className="text-sm font-semibold text-slate-700 mb-1">{__("Múltiples elementos")}</h3>
-              <p className="text-xs mb-5">{selectedIds.length} elementos seleccionados</p>
-              <div className="grid w-full max-w-[220px] grid-cols-2 gap-2">
+            <div className="flex h-full flex-col items-center justify-center gap-1 p-6 text-center">
+              <Layers aria-hidden="true" className="mb-2 h-10 w-10 text-[color:var(--vbe-muted-2)]" />
+              <h3 className="vbe-empty-title">{__("Múltiples elementos")}</h3>
+              <p className="vbe-empty-text">{selectedIds.length} elementos seleccionados</p>
+              <div className="mt-4 grid w-full max-w-[220px] grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => onMoveSelection?.("up")}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+                  className="vbe-btn vbe-btn-sm"
                 >
-                  <ArrowUp className="w-3.5 h-3.5" /> Subir
+                  <ArrowUp aria-hidden="true" className="w-3.5 h-3.5" /> Subir
                 </button>
                 <button
                   type="button"
                   onClick={() => onMoveSelection?.("down")}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+                  className="vbe-btn vbe-btn-sm"
                 >
-                  <ArrowDown className="w-3.5 h-3.5" /> Bajar
+                  <ArrowDown aria-hidden="true" className="w-3.5 h-3.5" /> Bajar
                 </button>
                 <button
                   type="button"
                   onClick={onDuplicateSelection}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-2 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100"
+                  className="vbe-btn vbe-btn-sm"
                 >
-                  <Copy className="w-3.5 h-3.5" /> Duplicar
+                  <Copy aria-hidden="true" className="w-3.5 h-3.5" /> Duplicar
                 </button>
                 <button
                   type="button"
                   onClick={onCopySelection}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+                  className="vbe-btn vbe-btn-sm"
                 >
-                  <Copy className="w-3.5 h-3.5" /> Copiar
+                  <Copy aria-hidden="true" className="w-3.5 h-3.5" /> Copiar
                 </button>
                 <button
                   type="button"
                   onClick={onPasteElements}
                   disabled={!canPasteElements}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-2 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="vbe-btn vbe-btn-sm"
                 >
-                  <ClipboardPaste className="w-3.5 h-3.5" /> Pegar
+                  <ClipboardPaste aria-hidden="true" className="w-3.5 h-3.5" /> Pegar
                 </button>
                 <button
                   type="button"
                   onClick={onDeleteSelection}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2 py-2 text-[11px] font-semibold text-red-700 hover:bg-red-100"
+                  className="vbe-btn vbe-btn-sm vbe-btn-danger"
                 >
-                  <Trash2 className="w-3.5 h-3.5" /> Eliminar
+                  <Trash2 aria-hidden="true" className="w-3.5 h-3.5" /> Eliminar
                 </button>
               </div>
-              <p className="text-[10px] mt-5 opacity-70">
+              <p className="vbe-help mt-4">
                 {__("Ctrl/Cmd+C copiar · Ctrl/Cmd+V pegar · Alt+↑/↓ mover · Supr eliminar")}
               </p>
             </div>

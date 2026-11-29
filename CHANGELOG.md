@@ -3,6 +3,39 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.1.0] — 2026-11-29
+
+### Interfaz · editor
+
+- Sistema visual `vbe-*` con tokens de superficie, borde, texto, acento,
+  éxito, peligro y foco; escala 4/8/12/16/24; radios y sombras coherentes.
+- Header agrupado (identidad/página, herramientas, acción) con divisores, un
+  solo primario, targets de 28 px y `aria-expanded` en los menús.
+- Sidebar de 320 px: tabs segmentadas, buscador unificado, tiles uniformes,
+  títulos de sección y estados vacíos compartidos.
+- Inspector: cabecera con icono/tipo/id, acciones compactas, pestañas legibles
+  y campos normalizados por CSS sin cambiar los paneles.
+- Shell único de modales (overlay, cabecera, cuerpo con scroll y pie) para
+  Page Settings, Page Manager, Element Manager y Design Kit.
+- Dark mode: campos del editor, buscador, popover de estructura y chrome
+  flotante del lienzo; el aislamiento claro se limita a
+  `.velocita-canvas-scope`.
+- Se mantienen Canvas, widgets, lógica, datos y render del sitio.
+
+### Interfaz · administración WordPress
+
+- `assets/admin-ui.css` (22 KB) cargado solo en las pantallas de Velocita.
+- Cabeceras, cards, tablas, formularios, botones, notices, empty states, foco
+  visible y responsive para Inicio, Ajustes del sitio, Envíos/CRM, Roles,
+  Breakpoints y Auditoría.
+- Labels `for/id`, `scope="col"` y `aria-label` en controles generados.
+
+### Correcciones
+
+- Contador de widgets del dashboard calculado desde el registro real (86).
+- Interpolaciones PHP del dashboard que se imprimían como texto literal.
+- Reglas de campos del editor con especificidad suficiente frente a wp-admin.
+
 ## [1.0.0] — 2026-11-29
 
 ### Etapa 1A · Hardening de servidor y CI

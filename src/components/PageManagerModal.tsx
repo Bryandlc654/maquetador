@@ -171,64 +171,65 @@ export function PageManagerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 pt-16"
+      className="vbe-overlay"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[78vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-3">
-          <div className="flex items-center space-x-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600">
-              <Files className="h-4 w-4" />
+      <div className="vbe-modal max-w-3xl">
+        <div className="vbe-modal-header">
+          <div className="flex items-center gap-2.5">
+            <div className="vbe-modal-icon">
+              <Files aria-hidden="true" className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">{__("Paginas")}</h2>
-              <p className="text-[10px] text-slate-500">
+              <h2 className="vbe-modal-title">{__("Paginas")}</h2>
+              <p className="vbe-modal-sub">
                 {pages.length} elementos editables
               </p>
             </div>
           </div>
-          <div className="flex items-center space-x-1">
+          <div className="ml-auto flex items-center gap-1">
             <button
               onClick={() => setShowCreate((v) => !v)}
-              className="flex items-center space-x-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-indigo-700"
+              className="vbe-btn vbe-btn-sm vbe-btn-primary"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus aria-hidden="true" className="h-3.5 w-3.5" />
               <span>{__("Nueva pagina")}</span>
             </button>
             <button
               onClick={onClose}
-              className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
+              className="vbe-iconbtn"
               title={__("Cerrar")}
+              aria-label={__("Cerrar")}
             >
-              <X className="h-4 w-4" />
+              <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         {showCreate && (
-          <form onSubmit={handleCreate} className="border-b border-slate-100 bg-indigo-50/40 p-4">
+          <form onSubmit={handleCreate} className="vbe-form-strip">
             <div className="mb-2 flex items-center gap-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">{__("Crear")}</span>
+              <span className="vbe-label mb-0">{__("Crear")}</span>
               <button
                 type="button"
                 onClick={() => setCreateType("page")}
-                className={`rounded-md px-2.5 py-1 text-[10px] font-semibold ${createType === "page" ? "bg-slate-900 text-white" : "bg-white text-slate-500 border border-slate-200"}`}
+                className={`vbe-btn vbe-btn-xs ${createType === "page" ? "is-active" : ""}`}
               >
                 {__("Página")}
               </button>
               <button
                 type="button"
                 onClick={() => setCreateType("velocita_popup")}
-                className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[10px] font-semibold ${createType === "velocita_popup" ? "bg-amber-500 text-white" : "bg-white text-slate-500 border border-slate-200"}`}
+                className={`vbe-btn vbe-btn-xs ${createType === "velocita_popup" ? "vbe-btn-warning" : ""}`}
               >
-                <Sparkles className="h-3 w-3" /> Popup
+                <Sparkles aria-hidden="true" className="h-3 w-3" /> Popup
               </button>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1.2fr_1.2fr_140px]">
               <div className="space-y-1">
-                <label className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                <label className="vbe-label">
                   {__("Titulo")}
                 </label>
                 <input
@@ -238,28 +239,28 @@ export function PageManagerModal({
                     if (!slug) setSlug(slugify(e.target.value));
                   }}
                   placeholder={__("Nueva pagina")}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="vbe-field"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                <label className="vbe-label">
                   {__("Slug")}
                 </label>
                 <input
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
                   placeholder="nueva-pagina"
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="vbe-field font-mono"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                <label className="vbe-label">
                   {__("Estado")}
                 </label>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as PageStatus)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="vbe-field"
                 >
                   <option value="draft">{__("Borrador")}</option>
                   <option value="publish">{__("Publicada")}</option>
@@ -345,11 +346,7 @@ export function PageManagerModal({
                 <div
                   key={page.id}
                   onClick={() => onSelect(page.id)}
-                  className={`mb-1 flex cursor-pointer items-center rounded-xl border px-3 py-2 transition-colors ${
-                    active
-                      ? "border-indigo-300 bg-indigo-50"
-                      : "border-transparent hover:border-slate-200 hover:bg-slate-50"
-                  }`}
+                  className={`vbe-page-row ${active ? "is-active" : ""}`}
                 >
                   <div className={`mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-500"}`}>
                     {active ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
@@ -410,9 +407,9 @@ export function PageManagerModal({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2 text-[10px] text-slate-400">
-          <span>{filtered.length} de {pages.length} elementos</span>
-          <button onClick={onClose} className="rounded px-3 py-1 font-semibold text-slate-600 hover:bg-slate-200">
+        <div className="vbe-modal-footer">
+          <span className="vbe-help">{filtered.length} de {pages.length} elementos</span>
+          <button onClick={onClose} className="vbe-btn vbe-btn-sm">
             {__("Cerrar")}
           </button>
         </div>

@@ -28,24 +28,25 @@ export function AIPanel({
   ];
 
   return (
-    <div className="flex-1 overflow-y-auto p-3 space-y-4">
+    <div className="vbe-sidebar-scroll p-3 space-y-4">
       <div>
-        <h3 className="text-xs font-bold text-slate-800 mb-2">
+        <h3 className="vbe-section-title mb-2">
+          <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
           {__("Generador de Bloques IA")}
         </h3>
-        <p className="text-[10px] text-slate-500 mb-3">
+        <p className="vbe-help mb-3">
           {__("Describe el bloque que necesitas y la IA lo creará automáticamente optimizado para WordPress.")}
         </p>
 
         <div className="space-y-2">
           <div className="space-y-1.5">
-            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+            <label className="vbe-label">
               {__("Tipo de Bloque")}
             </label>
             <select
               value={blockType}
               onChange={(e) => setBlockType(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="vbe-field"
             >
               {blockTypes.map((bt) => (
                 <option key={bt.value} value={bt.value}>
@@ -56,14 +57,14 @@ export function AIPanel({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+            <label className="vbe-label">
               {__("Descripción")}
             </label>
             <textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               rows={5}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
+              className="vbe-field resize-none"
               placeholder={__("Un hero section con fondo degradado oscuro, título grande, subtítulo y botón de acción verde...")}
             />
           </div>
@@ -71,7 +72,7 @@ export function AIPanel({
           <button
             onClick={() => onGenerate(prompt, blockType)}
             disabled={isGenerating || !prompt.trim()}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center space-x-2 cursor-pointer"
+            className="vbe-btn vbe-btn-primary w-full"
           >
             {isGenerating ? (
               <>
@@ -80,7 +81,7 @@ export function AIPanel({
               </>
             ) : (
               <>
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
                 <span>{__("Generar Bloque")}</span>
               </>
             )}
@@ -93,8 +94,8 @@ export function AIPanel({
         </div>
       </div>
 
-      <div className="bg-slate-50 rounded-xl border border-slate-200 p-3">
-        <h4 className="text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-2">
+      <div className="vbe-card vbe-card-body">
+        <h4 className="vbe-section-title mb-2">
           {__("Estándares de Calidad")}
         </h4>
         <div className="space-y-1.5">
@@ -105,8 +106,8 @@ export function AIPanel({
             "CSS inline mínimo",
           ].map((item) => (
             <div key={item} className="flex items-center space-x-2">
-              <Zap className="w-3 h-3 text-emerald-500" />
-              <span className="text-[10px] text-slate-600">{item}</span>
+              <Zap aria-hidden="true" className="w-3 h-3 text-emerald-500" />
+              <span className="text-[10px] text-[color:var(--vbe-muted)]">{item}</span>
             </div>
           ))}
         </div>

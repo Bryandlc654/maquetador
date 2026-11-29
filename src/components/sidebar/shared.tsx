@@ -128,7 +128,7 @@ export function MotionNumberField({
   const fieldId = useId();
   return (
     <div>
-      <label htmlFor={fieldId} className="mb-1 block text-[9px] font-bold uppercase tracking-wider text-slate-600">
+      <label htmlFor={fieldId} className="vbe-label">
         {label}
       </label>
       <div className="flex items-center gap-1">
@@ -142,10 +142,10 @@ export function MotionNumberField({
           value={value ?? ""}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
-          className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-mono text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          className="vbe-field font-mono"
         />
         {suffix && (
-          <span aria-hidden="true" className="shrink-0 text-[8px] font-semibold uppercase text-slate-600">
+          <span aria-hidden="true" className="shrink-0 text-[9px] font-semibold uppercase text-[color:var(--vbe-muted)]">
             {suffix}
           </span>
         )}
@@ -169,26 +169,26 @@ export function CollapsibleSection({
 }) {
   const panelId = useId();
   return (
-    <div className="border border-slate-200 rounded-xl overflow-hidden">
+    <div className="vbe-card overflow-hidden">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
         aria-controls={expanded ? panelId : undefined}
-        className="w-full flex items-center justify-between px-3 py-2.5 bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer"
+        className="vbe-collapse-head"
       >
-        <div className="flex items-center space-x-2">
-          <span aria-hidden="true" className="text-slate-500">{icon}</span>
-          <span className="text-[11px] font-bold text-slate-700">{title}</span>
-        </div>
+        <span className="flex items-center gap-2">
+          <span aria-hidden="true" className="text-[color:var(--vbe-accent-text)]">{icon}</span>
+          <span className="vbe-collapse-title">{title}</span>
+        </span>
         {expanded ? (
-          <ChevronDown aria-hidden="true" className="w-3.5 h-3.5 text-slate-500" />
+          <ChevronDown aria-hidden="true" className="w-3.5 h-3.5" />
         ) : (
-          <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 text-slate-500" />
+          <ChevronRight aria-hidden="true" className="w-3.5 h-3.5" />
         )}
       </button>
       {expanded && (
-        <div id={panelId} className="p-3 space-y-3 border-t border-slate-100">
+        <div id={panelId} className="vbe-collapse-body">
           {children}
         </div>
       )}
@@ -203,14 +203,14 @@ export function ImageUploadSection({ element, updateContent }: any) {
   return (
     <>
       <div className="space-y-1.5">
-        <label htmlFor={imageId} className="text-[10px] text-slate-600 font-bold uppercase tracking-wider block">{__("Imagen")}</label>
+        <label htmlFor={imageId} className="vbe-label">{__("Imagen")}</label>
         <div className="flex space-x-1">
-          <input id={imageId} type="text" value={element.content.url || ""} onChange={(e) => updateContent({ url: e.target.value })} className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder={__("URL o subir archivo...")} />
-          <button type="button" onClick={openMedia} className="px-3 bg-indigo-500 text-white text-xs font-medium rounded-lg hover:bg-indigo-600 cursor-pointer whitespace-nowrap">{__("Subir")}</button>
+          <input id={imageId} type="text" value={element.content.url || ""} onChange={(e) => updateContent({ url: e.target.value })} className="vbe-field flex-1 font-mono" placeholder={__("URL o subir archivo...")} />
+          <button type="button" onClick={openMedia} className="vbe-btn vbe-btn-primary shrink-0">{__("Subir")}</button>
         </div>
         {element.content.url && <div className="mt-2 rounded-lg overflow-hidden border border-slate-200"><img src={element.content.url} alt="" className="w-full h-32 object-cover" /></div>}
       </div>
-      <div className="space-y-1.5"><label htmlFor={altId} className="text-[10px] text-slate-600 font-bold uppercase tracking-wider block">{__("Alt")}</label><input id={altId} type="text" value={element.content.alt || ""} onChange={(e) => updateContent({ alt: e.target.value })} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder={__("Descripcion")} /></div>
+      <div className="space-y-1.5"><label htmlFor={altId} className="vbe-label">{__("Alt")}</label><input id={altId} type="text" value={element.content.alt || ""} onChange={(e) => updateContent({ alt: e.target.value })} className="vbe-field" placeholder={__("Descripcion")} /></div>
     </>
   );
 }

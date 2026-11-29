@@ -85,7 +85,7 @@ export function StyleTab({
   return (
     <div className="space-y-1">
       <div
-        className="mb-3 grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1"
+        className="vbe-tabs-grid mb-3"
         role="tablist"
         aria-label={__("Estado del elemento")}
         onKeyDown={(event) => {
@@ -115,11 +115,7 @@ export function StyleTab({
             aria-controls="velocita-style-state-panel"
             tabIndex={pseudoState === state.id ? 0 : -1}
             onClick={() => setPseudoState(state.id)}
-            className={`rounded px-1.5 py-1 text-[9px] font-bold uppercase ${
-              pseudoState === state.id
-                ? "bg-white text-indigo-600 shadow"
-                : "text-slate-600 hover:text-slate-800"
-            }`}
+            className={`vbe-tab ${pseudoState === state.id ? "is-active" : ""}`}
           >
             {state.label}
           </button>
@@ -132,11 +128,11 @@ export function StyleTab({
         className="space-y-1"
       >
       {INSPECTOR_STATE_HINTS[pseudoState] && (
-        <p className="mb-3 rounded-lg border border-indigo-100 bg-indigo-50 px-2 py-1.5 text-[9px] leading-relaxed text-indigo-700">
+        <p className="vbe-hint mb-3">
           {INSPECTOR_STATE_HINTS[pseudoState]}
         </p>
       )}
-      <div className="mb-3 rounded-lg border border-slate-200 bg-white p-2">
+      <div className="vbe-card mb-3 p-2">
         <VariableApplier
           onChange={handleUpdateStyle}
           onManage={onManageVariables}
@@ -234,7 +230,7 @@ export function StyleTab({
         onToggle={() => toggleSection("spacing")}
       >
         <div className="space-y-3">
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div className="vbe-card p-3">
             <span className="text-[9px] text-slate-600 font-bold uppercase tracking-wider block mb-2">
               {__("Padding (Interior)")}
             </span>
@@ -265,7 +261,7 @@ export function StyleTab({
             </div>
           </div>
 
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div className="vbe-card p-3">
             <span className="text-[9px] text-slate-600 font-bold uppercase tracking-wider block mb-2">
               {__("Margin (Exterior)")}
             </span>

@@ -1,16 +1,18 @@
 /* ==========================================================================
-   Velocita Builder · Tema del editor (Etapa 3)
+   Velocita Builder · Tema y sistema visual del editor (1.1)
    --------------------------------------------------------------------------
-   Contrato de este archivo:
+   Contrato:
    - Solo afecta al shell del editor. NO toca la paleta del sitio
      (--velocita-* / --vb-*), ni invierte utilidades de Tailwind.
    - Modo claro por defecto. El oscuro se activa con
      :root[data-vbe-theme="dark"] (lo gestiona useEditorTheme).
-   - El canvas conserva SIEMPRE la paleta clara: #velocita-canvas-container y
-     .velocita-canvas-scope reciben sus propios valores, de modo que cualquier
-     regla basada en tokens se resuelve en claro dentro del lienzo.
-   - Las reglas de compatibilidad (sección 4) solo se aplican en oscuro y solo
-     bajo .vbe-shell, que es opt-in (lo añade el Dev en #app-root).
+   - El canvas conserva SIEMPRE la paleta clara: .velocita-canvas-scope (el
+     marco de la pagina) recibe sus propios valores, de modo que cualquier
+     regla basada en tokens se resuelve en claro dentro del lienzo. El resto de
+     #velocita-canvas-container es chrome del editor (arbol flotante, guias,
+     barra de seleccion) y sigue el tema activo.
+   - Las reglas de compatibilidad (sección 5) solo se aplican en oscuro y solo
+     bajo .vbe-shell, que es opt-in (lo añade #app-root).
    - Cargar DESPUÉS de src/index.css.
    ========================================================================== */
 
@@ -21,7 +23,6 @@
    oscuro accent/surface 3.6:1 (relleno) · focus/surface 8.9:1             */
 
 :root,
-#velocita-canvas-container,
 .velocita-canvas-scope {
   color-scheme: light;
   accent-color: var(--vbe-accent);
@@ -38,10 +39,10 @@
   --vbe-success: #15803d;
   --vbe-danger: #b91c1c;
   --vbe-focus: #4f46e5;
+  --vbe-overlay: rgba(15, 23, 42, 0.45);
 
-  /* Derivados internos: existen para que la capa de compatibilidad pueda
-     usar solo tokens (y así el canvas quede aislado). No son parte del
-     contrato público; no usarlos en componentes nuevos. */
+  /* Derivados internos: permiten que la capa de compatibilidad use solo
+     tokens (y así el canvas queda aislado). No son API pública. */
   --vbe-hover: #f1f5f9;
   --vbe-hover-strong: #e2e8f0;
   --vbe-border-strong: #cbd5e1;
@@ -56,6 +57,24 @@
   --vbe-danger-text: #b91c1c;
   --vbe-warning-soft: #fffbeb;
   --vbe-warning-text: #b45309;
+
+  /* Escala visual: 4/8, radios, sombras y métricas del shell */
+  --vbe-s1: 4px;
+  --vbe-s2: 8px;
+  --vbe-s3: 12px;
+  --vbe-s4: 16px;
+  --vbe-s5: 24px;
+  --vbe-r-xs: 6px;
+  --vbe-r-sm: 8px;
+  --vbe-r-md: 10px;
+  --vbe-r-lg: 14px;
+  --vbe-r-xl: 18px;
+  --vbe-r-pill: 999px;
+  --vbe-shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --vbe-shadow-2: 0 4px 12px -2px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+  --vbe-shadow-pop: 0 18px 40px -14px rgba(15, 23, 42, 0.3), 0 6px 14px -6px rgba(15, 23, 42, 0.14);
+  --vbe-header-h: 52px;
+  --vbe-sidebar-w: 320px;
 }
 
 :root[data-vbe-theme="dark"] {
@@ -72,6 +91,7 @@
   --vbe-success: #4ade80;
   --vbe-danger: #f87171;
   --vbe-focus: #a5b4fc;
+  --vbe-overlay: rgba(3, 7, 18, 0.68);
 
   --vbe-hover: #182137;
   --vbe-hover-strong: #202c46;
@@ -87,6 +107,10 @@
   --vbe-danger-text: #fca5a5;
   --vbe-warning-soft: #2a210f;
   --vbe-warning-text: #fcd34d;
+
+  --vbe-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --vbe-shadow-2: 0 6px 16px -4px rgba(0, 0, 0, 0.5);
+  --vbe-shadow-pop: 0 24px 60px -18px rgba(0, 0, 0, 0.8), 0 8px 18px -8px rgba(0, 0, 0, 0.5);
 }
 
 /* 2. Base del shell (opt-in) ----------------------------------------------- */
@@ -96,7 +120,7 @@
   accent-color: var(--vbe-accent);
 }
 
-/* 3. Utilidades mínimas ---------------------------------------------------- */
+/* 3. Utilidades base ------------------------------------------------------- */
 .vbe-surface {
   background-color: var(--vbe-surface);
   color: var(--vbe-text);
@@ -119,56 +143,786 @@
   outline: 2px solid var(--vbe-focus);
   outline-offset: 2px;
 }
-.vbe-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--vbe-border);
-  border-radius: 8px;
-  background-color: var(--vbe-surface);
-  color: var(--vbe-text);
-  font: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-}
-.vbe-btn:hover {
-  background-color: var(--vbe-hover);
-}
-.vbe-btn:disabled,
-.vbe-btn[aria-disabled="true"] {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-.vbe-btn-primary {
-  border-color: transparent;
-  background-color: var(--vbe-accent);
-  color: var(--vbe-on-accent);
-}
-.vbe-btn-primary:hover {
-  background-color: var(--vbe-accent-hover);
-}
-.vbe-btn-ghost {
-  border-color: transparent;
-  background-color: transparent;
+.vbe-mono {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 9.5px;
   color: var(--vbe-muted);
 }
-.vbe-btn-ghost:hover {
-  background-color: var(--vbe-hover);
-  color: var(--vbe-text);
-}
 
-/* Foco visible por defecto en el chrome. Los controles del canvas también lo
-   reciben (mejora de teclado); el color sigue siendo el claro del lienzo. */
+/* Foco visible por defecto en el chrome (el canvas mantiene su color claro). */
 .vbe-shell :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--vbe-focus);
   outline-offset: 2px;
 }
 
-/* Botón de tema (EditorThemeToggle) */
+/* 4. Sistema visual: cabecera, botones, campos, pestañas y modales --------- */
+
+/* 4.1 Cabecera */
+.vbe-header {
+  height: var(--vbe-header-h);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vbe-s3);
+  padding: 0 var(--vbe-s3);
+  background: var(--vbe-surface);
+  border-bottom: 1px solid var(--vbe-border);
+  position: relative;
+  z-index: 10;
+}
+.vbe-header-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.vbe-header-group--end {
+  gap: var(--vbe-s2);
+  justify-content: flex-end;
+}
+.vbe-logo {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-text);
+  color: var(--vbe-bg);
+}
+.vbe-brand {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--vbe-text);
+}
+.vbe-divider-v {
+  width: 1px;
+  height: 20px;
+  flex: none;
+  background: var(--vbe-border);
+}
+.vbe-kbd {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9px;
+  line-height: 1;
+  padding: 3px 4px;
+  border: 1px solid var(--vbe-border);
+  border-radius: 4px;
+  background: var(--vbe-surface-2);
+  color: var(--vbe-muted);
+}
+.vbe-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--vbe-muted);
+}
+.vbe-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vbe-muted-2);
+  flex: none;
+}
+.vbe-status.is-saved { color: var(--vbe-success-text); }
+.vbe-status.is-saved .vbe-status-dot { background: var(--vbe-success); }
+.vbe-status.is-error { color: var(--vbe-danger-text); }
+.vbe-status.is-error .vbe-status-dot { background: var(--vbe-danger); }
+.vbe-status.is-saving .vbe-status-dot { background: var(--vbe-accent); }
+
+/* 4.2 Botones */
+.vbe-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-surface);
+  color: var(--vbe-text);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.vbe-btn:hover { background: var(--vbe-hover); }
+.vbe-btn:disabled,
+.vbe-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.vbe-btn svg { width: 14px; height: 14px; flex: none; }
+.vbe-btn-sm { height: 28px; padding: 0 8px; font-size: 11px; gap: 5px; }
+.vbe-btn-xs { height: 24px; padding: 0 7px; font-size: 10.5px; gap: 4px; border-radius: var(--vbe-r-xs); }
+.vbe-btn-xs svg { width: 12px; height: 12px; }
+.vbe-btn-primary {
+  border-color: transparent;
+  background: var(--vbe-accent);
+  color: var(--vbe-on-accent);
+  box-shadow: var(--vbe-shadow-1);
+}
+.vbe-btn-primary:hover { background: var(--vbe-accent-hover); }
+.vbe-btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--vbe-muted);
+}
+.vbe-btn-ghost:hover { background: var(--vbe-hover); color: var(--vbe-text); }
+.vbe-btn-danger {
+  border-color: color-mix(in oklab, var(--vbe-danger) 30%, var(--vbe-border));
+  background: var(--vbe-danger-soft);
+  color: var(--vbe-danger-text);
+}
+.vbe-btn-warning {
+  border-color: color-mix(in oklab, var(--vbe-warning-text) 30%, var(--vbe-border));
+  background: var(--vbe-warning-soft);
+  color: var(--vbe-warning-text);
+}
+.vbe-btn.is-active,
+.vbe-btn[aria-pressed="true"],
+.vbe-btn[aria-expanded="true"] {
+  background: var(--vbe-accent-soft);
+  border-color: color-mix(in oklab, var(--vbe-accent) 40%, var(--vbe-border));
+  color: var(--vbe-accent-text);
+}
+.vbe-iconbtn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--vbe-r-xs);
+  background: transparent;
+  color: var(--vbe-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.vbe-iconbtn:hover { background: var(--vbe-hover); color: var(--vbe-text); }
+.vbe-iconbtn svg { width: 14px; height: 14px; }
+.vbe-iconbtn.is-danger:hover { background: var(--vbe-danger-soft); color: var(--vbe-danger-text); }
+.vbe-iconbtn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.vbe-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-surface-2);
+}
+.vbe-segment-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--vbe-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.vbe-segment-btn:hover { color: var(--vbe-text); }
+.vbe-segment-btn.is-active {
+  background: var(--vbe-surface);
+  color: var(--vbe-text);
+  box-shadow: var(--vbe-shadow-1);
+}
+.vbe-segment-btn svg { width: 14px; height: 14px; }
+
+/* 4.3 Pestañas */
+.vbe-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--vbe-r-md);
+  background: var(--vbe-surface-2);
+}
+.vbe-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--vbe-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.vbe-tab:hover { color: var(--vbe-text); }
+.vbe-tab.is-active {
+  background: var(--vbe-surface);
+  color: var(--vbe-accent-text);
+  box-shadow: var(--vbe-shadow-1);
+}
+.vbe-tab.is-disabled { opacity: 0.5; cursor: not-allowed; }
+.vbe-tab:focus-visible { outline-offset: -2px; }
+.vbe-tab svg { width: 13px; height: 13px; }
+
+.vbe-tabs-underline {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--vbe-border);
+}
+.vbe-tabs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--vbe-r-md);
+  background: var(--vbe-surface-2);
+}
+.vbe-tabs-grid .vbe-tab { height: 26px; }
+.vbe-hint {
+  padding: 6px 8px;
+  border: 1px solid color-mix(in oklab, var(--vbe-accent) 28%, var(--vbe-border));
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-accent-soft);
+  color: var(--vbe-accent-text);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.vbe-tab-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--vbe-muted);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.vbe-tab-underline:hover { color: var(--vbe-text); }
+.vbe-tab-underline.is-active { color: var(--vbe-accent-text); }
+.vbe-tab-underline.is-active::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--vbe-accent);
+}
+.vbe-tab-underline:focus-visible { outline-offset: -2px; }
+
+/* 4.4 Tarjetas, títulos y campos */
+.vbe-card {
+  background: var(--vbe-surface);
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-md);
+  box-shadow: var(--vbe-shadow-1);
+}
+.vbe-card-body { padding: var(--vbe-s3); }
+.vbe-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vbe-muted);
+}
+.vbe-section-title svg { width: 13px; height: 13px; color: var(--vbe-accent-text); }
+
+.vbe-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--vbe-muted);
+}
+.vbe-help {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--vbe-muted);
+}
+/* El prefijo `.vbe-shell` es necesario: wp-admin aplica
+   `input[type="..."], select, textarea` con especificidad 0,1,1 y, al cargarse
+   antes, ganaría a una clase simple. Así el editor manda sobre sus campos. */
+.vbe-shell .vbe-field {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-surface);
+  color: var(--vbe-text);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.35;
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.vbe-shell textarea.vbe-field { min-height: 64px; resize: vertical; }
+.vbe-shell select.vbe-field { padding-right: 24px; }
+.vbe-shell .vbe-field::placeholder { color: var(--vbe-muted-2); opacity: 1; }
+.vbe-shell .vbe-field:hover { border-color: var(--vbe-border-strong); }
+.vbe-shell .vbe-field:focus {
+  outline: none;
+  border-color: var(--vbe-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--vbe-accent) 22%, transparent);
+}
+.vbe-shell .vbe-field:disabled,
+.vbe-shell .vbe-field[readonly] { background: var(--vbe-surface-2); color: var(--vbe-muted); }
+.vbe-shell .vbe-field-compact {
+  width: auto;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 24px 0 8px;
+  font-size: 10.5px;
+}
+
+/* 4.5 Badges y estados vacíos */
+.vbe-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-pill);
+  background: var(--vbe-surface-2);
+  color: var(--vbe-muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.vbe-badge svg { width: 11px; height: 11px; }
+.vbe-badge-accent {
+  border-color: color-mix(in oklab, var(--vbe-accent) 30%, var(--vbe-border));
+  background: var(--vbe-accent-soft);
+  color: var(--vbe-accent-text);
+}
+.vbe-badge-success {
+  border-color: color-mix(in oklab, var(--vbe-success) 30%, var(--vbe-border));
+  background: var(--vbe-success-soft);
+  color: var(--vbe-success-text);
+}
+.vbe-badge-warning {
+  border-color: color-mix(in oklab, var(--vbe-warning-text) 30%, var(--vbe-border));
+  background: var(--vbe-warning-soft);
+  color: var(--vbe-warning-text);
+}
+.vbe-badge-danger {
+  border-color: color-mix(in oklab, var(--vbe-danger) 30%, var(--vbe-border));
+  background: var(--vbe-danger-soft);
+  color: var(--vbe-danger-text);
+}
+
+.vbe-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: var(--vbe-s5) var(--vbe-s4);
+  border: 1px dashed color-mix(in oklab, var(--vbe-border) 60%, var(--vbe-muted) 40%);
+  border-radius: var(--vbe-r-lg);
+  background: color-mix(in oklab, var(--vbe-surface-2) 55%, transparent);
+  text-align: center;
+}
+.vbe-empty-icon { color: var(--vbe-muted-2); margin-bottom: 2px; }
+.vbe-empty-title { font-size: 11.5px; font-weight: 650; color: var(--vbe-text); }
+.vbe-empty-text { max-width: 34ch; font-size: 10.5px; line-height: 1.5; color: var(--vbe-muted); }
+.vbe-link {
+  color: var(--vbe-accent-text);
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.vbe-link:hover { text-decoration: underline; }
+.vbe-link:focus-visible { outline: 2px solid var(--vbe-focus); outline-offset: 2px; border-radius: 4px; }
+
+/* 4.6 Menús del header */
+.vbe-menu {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 4px;
+  z-index: 50;
+  width: 280px;
+  padding: 6px;
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-lg);
+  background: var(--vbe-surface);
+  box-shadow: var(--vbe-shadow-pop);
+}
+.vbe-menu-item {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: var(--vbe-s2);
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--vbe-r-sm);
+  background: transparent;
+  color: var(--vbe-text);
+  text-align: left;
+  cursor: pointer;
+}
+.vbe-menu-item:hover { background: var(--vbe-hover); }
+.vbe-menu-item svg { width: 14px; height: 14px; margin-top: 2px; flex: none; color: var(--vbe-muted); }
+.vbe-menu-item-label { display: block; font-size: 11.5px; font-weight: 600; line-height: 1.3; }
+.vbe-menu-item-desc { display: block; margin-top: 1px; font-size: 10px; line-height: 1.45; color: var(--vbe-muted); }
+.vbe-menu-item.is-danger,
+.vbe-menu-item.is-danger .vbe-menu-item-label { color: var(--vbe-danger-text); }
+.vbe-menu-item.is-danger svg { color: var(--vbe-danger-text); }
+.vbe-menu-sep { height: 1px; margin: 6px 4px; background: var(--vbe-border); }
+.vbe-menu-row { padding: 4px; }
+.vbe-menu-right { left: auto; right: 0; }
+
+/* 4.7 Barra lateral y paleta */
+.vbe-sidebar-tabs {
+  padding: var(--vbe-s2) var(--vbe-s3);
+  border-bottom: 1px solid var(--vbe-border);
+  background: var(--vbe-surface);
+}
+.vbe-sidebar {
+  width: var(--vbe-sidebar-w);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--vbe-surface);
+  border-right: 1px solid var(--vbe-border);
+}
+.vbe-sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vbe-border-strong) transparent;
+}
+.vbe-sidebar-search {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 10px var(--vbe-s3);
+  background: var(--vbe-surface);
+  border-bottom: 1px solid var(--vbe-border);
+}
+.vbe-shell .vbe-field-search {
+  padding-left: 30px;
+  padding-right: 28px;
+  height: 30px;
+  min-height: 30px;
+}
+.vbe-selected-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vbe-s2);
+  padding: 5px 8px;
+  border: 1px solid color-mix(in oklab, var(--vbe-accent) 28%, var(--vbe-border));
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-accent-soft);
+}
+.vbe-selected-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--vbe-accent-text);
+}
+.vbe-group-head { padding: 0 4px; margin-bottom: var(--vbe-s2); }
+.vbe-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 10px 6px;
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-md);
+  background: var(--vbe-surface);
+  color: var(--vbe-text);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  cursor: grab;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.vbe-tile:hover {
+  border-color: color-mix(in oklab, var(--vbe-accent) 45%, var(--vbe-border));
+  background: var(--vbe-accent-soft);
+  color: var(--vbe-accent-text);
+}
+.vbe-tile:active { cursor: grabbing; }
+.vbe-tile svg { width: 20px; height: 20px; color: var(--vbe-muted); }
+.vbe-tile:hover svg { color: var(--vbe-accent-text); }
+.vbe-row-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vbe-s2);
+  padding: 8px 10px;
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-surface);
+  color: var(--vbe-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.vbe-row-item:hover {
+  border-color: color-mix(in oklab, var(--vbe-accent) 35%, var(--vbe-border));
+  background: var(--vbe-hover);
+}
+.vbe-disclosure {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vbe-s2);
+  padding: 8px 10px;
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-surface-2);
+  color: var(--vbe-text);
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.vbe-disclosure:hover { border-color: color-mix(in oklab, var(--vbe-accent) 35%, var(--vbe-border)); }
+.vbe-collapse-head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vbe-s2);
+  padding: 9px 10px;
+  border: 0;
+  background: var(--vbe-surface-2);
+  color: var(--vbe-text);
+  cursor: pointer;
+}
+.vbe-collapse-head:hover { background: var(--vbe-hover); }
+.vbe-collapse-head svg { width: 14px; height: 14px; color: var(--vbe-muted); flex: none; }
+.vbe-collapse-title { font-size: 11px; font-weight: 650; letter-spacing: 0.01em; }
+.vbe-collapse-body {
+  padding: 12px;
+  border-top: 1px solid var(--vbe-border);
+  background: var(--vbe-surface);
+}
+
+/* 4.8 Inspector */
+.vbe-inspector {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+.vbe-inspector-head {
+  background: var(--vbe-surface);
+}
+.vbe-inspector-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vbe-s2);
+  padding: 10px var(--vbe-s3);
+}
+.vbe-avatar {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-accent-soft);
+  color: var(--vbe-accent-text);
+  font-size: 10px;
+  font-weight: 800;
+}
+.vbe-inspector-title { display: block; font-size: 11.5px; font-weight: 650; color: var(--vbe-text); }
+.vbe-inspector-body { flex: 1; overflow-y: auto; padding: var(--vbe-s3); }
+
+/* Normalización de controles del inspector (CSS-only, sin tocar los paneles:
+   los editores de código con fondo oscuro quedan excluidos). */
+.velocita-inspector :is(input, select, textarea):not(
+  [type="checkbox"],
+  [type="radio"],
+  [type="range"],
+  [type="color"],
+  [class*="bg-slate-900"]
+) {
+  border-radius: var(--vbe-r-sm);
+  border-color: var(--vbe-border);
+  background-color: var(--vbe-surface);
+  color: var(--vbe-text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.velocita-inspector :is(input, select, textarea):not(
+  [type="checkbox"],
+  [type="radio"],
+  [type="range"],
+  [type="color"],
+  [class*="bg-slate-900"]
+):focus {
+  outline: none;
+  border-color: var(--vbe-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--vbe-accent) 22%, transparent);
+}
+.velocita-inspector label:not(:has(input, select, textarea)) {
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--vbe-muted);
+}
+
+/* 4.9 Modales */
+.vbe-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: var(--vbe-s4);
+  padding-top: 64px;
+  background: var(--vbe-overlay);
+  backdrop-filter: blur(2px);
+}
+.vbe-overlay-above { z-index: 100000; }
+.vbe-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100vh - 96px);
+  overflow: hidden;
+  background: var(--vbe-surface);
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-xl);
+  box-shadow: var(--vbe-shadow-pop);
+}
+.vbe-modal-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--vbe-s3);
+  padding: 14px 18px;
+  background: var(--vbe-surface);
+  border-bottom: 1px solid var(--vbe-border);
+}
+.vbe-modal-icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-accent-soft);
+  color: var(--vbe-accent-text);
+}
+.vbe-modal-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--vbe-text);
+}
+.vbe-modal-sub { margin-top: 2px; font-size: 10.5px; line-height: 1.45; color: var(--vbe-muted); }
+.vbe-modal-body { flex: 1; overflow-y: auto; padding: 18px; }
+.vbe-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vbe-s3);
+  padding: 12px 18px;
+  background: var(--vbe-surface-2);
+  border-top: 1px solid var(--vbe-border);
+}
+.vbe-modal-footer.is-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--vbe-s2);
+}
+.vbe-form-strip {
+  padding: var(--vbe-s4);
+  border-bottom: 1px solid var(--vbe-border);
+  background: var(--vbe-surface-2);
+}
+.vbe-page-row {
+  display: flex;
+  align-items: center;
+  gap: var(--vbe-s2);
+  margin-bottom: 4px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--vbe-r-md);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.vbe-page-row:hover { border-color: var(--vbe-border); background: var(--vbe-hover); }
+.vbe-page-row.is-active {
+  border-color: color-mix(in oklab, var(--vbe-accent) 35%, var(--vbe-border));
+  background: var(--vbe-accent-soft);
+}
+.vbe-dropzone {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vbe-s2);
+  padding: 14px;
+  border: 1px dashed color-mix(in oklab, var(--vbe-border) 60%, var(--vbe-muted) 40%);
+  border-radius: var(--vbe-r-md);
+  background: color-mix(in oklab, var(--vbe-surface-2) 55%, transparent);
+  color: var(--vbe-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.vbe-dropzone:hover {
+  border-color: color-mix(in oklab, var(--vbe-accent) 45%, var(--vbe-border));
+  background: var(--vbe-accent-soft);
+  color: var(--vbe-accent-text);
+}
+
+/* 4.10 Botón de tema (EditorThemeToggle) */
 .vbe-theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -176,8 +930,8 @@
   height: 28px;
   padding: 0 8px;
   border: 1px solid var(--vbe-border);
-  border-radius: 8px;
-  background-color: var(--vbe-surface);
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-surface);
   color: var(--vbe-text);
   font: inherit;
   font-size: 11px;
@@ -186,24 +940,16 @@
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.vbe-theme-toggle:hover {
-  background-color: var(--vbe-hover);
-}
+.vbe-theme-toggle:hover { background: var(--vbe-hover); }
 .vbe-theme-toggle[aria-pressed="true"] {
-  background-color: var(--vbe-accent-soft);
+  background: var(--vbe-accent-soft);
   border-color: color-mix(in oklab, var(--vbe-accent) 45%, var(--vbe-border));
   color: var(--vbe-accent-text);
 }
-.vbe-theme-toggle__icon {
-  width: 14px;
-  height: 14px;
-  flex: none;
-}
-.vbe-theme-toggle__label {
-  white-space: nowrap;
-}
+.vbe-theme-toggle__icon { width: 14px; height: 14px; flex: none; }
+.vbe-theme-toggle__label { white-space: nowrap; }
 
-/* 4. Compatibilidad con utilidades Tailwind ya presentes ------------------- */
+/* 5. Compatibilidad con utilidades Tailwind ya presentes ------------------- */
 /* Solo en oscuro y solo dentro de .vbe-shell. Todo se resuelve con tokens,
    por lo que dentro del canvas (que redefine tokens en claro) no hay
    inversión. Al migrar componentes a clases .vbe-* estas reglas se pueden
@@ -329,10 +1075,13 @@
   background: var(--vbe-focus);
 }
 
-/* 5. Movimiento reducido --------------------------------------------------- */
+/* 6. Movimiento reducido --------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .vbe-theme-toggle,
-  .vbe-btn {
+  .vbe-btn,
+  .vbe-iconbtn,
+  .vbe-tab,
+  .vbe-tile {
     transition: none;
   }
 }

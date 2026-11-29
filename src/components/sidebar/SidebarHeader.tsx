@@ -13,9 +13,9 @@ export function SidebarHeader({
 }) {
   const tabModes: SidebarMode[] = hasActive ? ["widgets", "inspector", "ai"] : ["widgets", "ai"];
   return (
-    <div className="border-b border-slate-200 bg-slate-50">
+    <div className="vbe-sidebar-tabs">
       <div
-        className="flex"
+        className="vbe-tabs"
         role="tablist"
         aria-label={__("Modo de la barra lateral")}
         onKeyDown={(event) => {
@@ -43,13 +43,9 @@ export function SidebarHeader({
           aria-controls="velocita-sidebar-panel"
           tabIndex={mode === "widgets" ? 0 : -1}
           onClick={() => setMode("widgets")}
-          className={`flex-1 py-2.5 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-            mode === "widgets"
-              ? "text-indigo-600 border-b-2 border-indigo-600 bg-white"
-              : "text-slate-600 hover:text-slate-800"
-          }`}
+          className={`vbe-tab ${mode === "widgets" ? "is-active" : ""}`}
         >
-          <LayoutGrid aria-hidden="true" className="w-3.5 h-3.5 inline mr-1" />
+          <LayoutGrid aria-hidden="true" className="w-3.5 h-3.5" />
           {__("Bloques")}
         </button>
         <button
@@ -62,13 +58,9 @@ export function SidebarHeader({
           tabIndex={mode === "inspector" ? 0 : -1}
           onClick={() => hasActive && setMode("inspector")}
           title={!hasActive ? __("Selecciona un elemento para editar") : undefined}
-          className={`flex-1 py-2.5 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-            !hasActive ? "text-slate-400 cursor-not-allowed" : mode === "inspector"
-              ? "text-indigo-600 border-b-2 border-indigo-600 bg-white"
-              : "text-slate-600 hover:text-slate-800"
-          }`}
+          className={`vbe-tab ${mode === "inspector" && hasActive ? "is-active" : ""} ${!hasActive ? "is-disabled" : ""}`}
         >
-          <SlidersHorizontal aria-hidden="true" className="w-3.5 h-3.5 inline mr-1" />
+          <SlidersHorizontal aria-hidden="true" className="w-3.5 h-3.5" />
           {__("Inspector")}
         </button>
         <button
@@ -79,13 +71,9 @@ export function SidebarHeader({
           aria-controls="velocita-sidebar-panel"
           tabIndex={mode === "ai" ? 0 : -1}
           onClick={() => setMode("ai")}
-          className={`flex-1 py-2.5 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-            mode === "ai"
-              ? "text-indigo-600 border-b-2 border-indigo-600 bg-white"
-              : "text-slate-600 hover:text-slate-800"
-          }`}
+          className={`vbe-tab ${mode === "ai" ? "is-active" : ""}`}
         >
-          <Wand2 aria-hidden="true" className="w-3.5 h-3.5 inline mr-1" />
+          <Wand2 aria-hidden="true" className="w-3.5 h-3.5" />
           {__("IA")}
         </button>
       </div>

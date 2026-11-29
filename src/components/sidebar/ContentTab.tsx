@@ -64,11 +64,11 @@ export function ContentTab({
                 onChange={(e) => updateContent({ [field.key]: e.target.value } as Partial<PageElement["content"]>)}
                 placeholder={field.placeholder}
                 aria-describedby={showHtmlHelp ? helpId : undefined}
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="vbe-field"
               />
             )}
             {showHtmlHelp && (
-              <p id={helpId} className="text-[9px] leading-relaxed text-slate-600">
+              <p id={helpId} className="vbe-help">
                 Acepta HTML: &lt;strong&gt;, &lt;em&gt;, &lt;a&gt;, &lt;ul&gt;, &lt;ol&gt;. Doble clic en el canvas para editar con la barra de formato.
               </p>
             )}
@@ -102,7 +102,7 @@ export function ContentTab({
               type="text"
               value={element.content.label || ""}
               onChange={(e) => updateContent({ label: e.target.value })}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="vbe-field"
               placeholder={__("Saber Más")}
             />
           </div>
@@ -211,7 +211,7 @@ export function ContentTab({
             value={element.content.text || ""}
             onChange={(e) => updateContent({ text: e.target.value })}
             aria-label={__("Fecha objetivo")}
-            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="vbe-field"
             placeholder="2027-01-01 00:00"
           />
         </div>
@@ -239,7 +239,7 @@ export function ContentTab({
           </span>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label htmlFor={`vb-content-${element.id}-archive-post-type`} className="text-[9px] text-slate-600 font-bold uppercase block mb-1">{__("Post type")}</label>
+              <label htmlFor={`vb-content-${element.id}-archive-post-type`} className="vbe-label">{__("Post type")}</label>
               <input
                 id={`vb-content-${element.id}-archive-post-type`}
                 value={element.content.archivePostType || (element.type === ElementType.PORTFOLIO ? "portfolio" : "post")}
@@ -249,7 +249,7 @@ export function ContentTab({
               />
             </div>
             <div>
-              <label htmlFor={`vb-content-${element.id}-archive-limit`} className="text-[9px] text-slate-600 font-bold uppercase block mb-1">{__("Límite")}</label>
+              <label htmlFor={`vb-content-${element.id}-archive-limit`} className="vbe-label">{__("Límite")}</label>
               <input
                 id={`vb-content-${element.id}-archive-limit`}
                 type="number"
@@ -264,7 +264,7 @@ export function ContentTab({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label htmlFor={`vb-content-${element.id}-archive-columns`} className="text-[9px] text-slate-600 font-bold uppercase block mb-1">{__("Columnas")}</label>
+              <label htmlFor={`vb-content-${element.id}-archive-columns`} className="vbe-label">{__("Columnas")}</label>
               <select id={`vb-content-${element.id}-archive-columns`} value={element.content.archiveColumns || "3"} onChange={(e) => updateContent({ archiveColumns: e.target.value as any })} className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px]">
                 <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
               </select>
@@ -398,7 +398,7 @@ export function ContentTab({
                 type="text"
                 value={element.content.menuToggleLabel || "Menu"}
                 onChange={(e) => updateContent({ menuToggleLabel: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="vbe-field"
               />
             </div>
           </div>
@@ -416,7 +416,7 @@ export function ContentTab({
               value={element.content.text || ""}
               onChange={(e) => updateContent({ text: e.target.value })}
               aria-label={__("Etiqueta")}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="vbe-field"
               placeholder={__("Métrica")}
             />
           </div>
@@ -445,7 +445,7 @@ export function ContentTab({
                   updateContent({ statSuffix: e.target.value })
                 }
                 aria-label={__("Sufijo")}
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="vbe-field"
                 placeholder="%"
               />
             </div>
@@ -689,7 +689,7 @@ export function ContentTab({
               updateContent({ productId: Number.isFinite(id) && id > 0 ? id : undefined });
             }}
             placeholder={__("Vacío = producto actual")}
-            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="vbe-field"
           />
           <p id={`vb-content-${element.id}-product-id-help`} className="text-[10px] text-slate-600">{__("Déjalo vacío en plantillas de producto para usar el producto que se está viendo.")}</p>
         </div>
@@ -803,7 +803,7 @@ export function ContentTab({
               onChange={(e) => updateContent({ text: e.target.value })}
               aria-label={__("Título")}
               placeholder={__("Título de la imagen")}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="vbe-field"
             />
           </div>
           <div className="space-y-1.5">
@@ -850,7 +850,7 @@ export function ContentTab({
               onChange={(e) => updateContent({ text: e.target.value })}
               aria-label={__("Texto normal")}
               placeholder={__("Diseña más rápido con")}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="vbe-field"
             />
           </div>
           <div className="space-y-1.5">
@@ -861,7 +861,7 @@ export function ContentTab({
               onChange={(e) => updateContent({ subtext: e.target.value })}
               aria-label={__("Texto resaltado")}
               placeholder={__("Velocita Builder")}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="vbe-field"
             />
           </div>
           <SelectControl
@@ -873,7 +873,7 @@ export function ContentTab({
               { label: "Subrayado", value: "underline" },
             ]}
           />
-          <p className="text-[9px] leading-relaxed text-slate-600">
+          <p className="vbe-help">
             {__("Respeta prefers-reduced-motion: sin animación si el visitante la desactiva.")}
           </p>
         </>
@@ -903,7 +903,7 @@ export function ContentTab({
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-emerald-400 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
                 placeholder="[contact-form-7 id=&quot;123&quot;]"
               />
-              <p className="text-[9px] leading-relaxed text-slate-600">
+              <p className="vbe-help">
                 {__("Se ejecuta en el frontend con do_shortcode. En el editor solo se muestra como texto seguro.")}
               </p>
             </>

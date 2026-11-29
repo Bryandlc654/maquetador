@@ -191,6 +191,49 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 add_action( 'admin_enqueue_scripts', 'velocita_builder_enqueue_admin_assets' );
 
 
+/**
+ * Pantallas propias que usan el sistema visual del admin (1.1).
+ *
+ * Los submenus de `velocita-builder` generan hook suffix con el formato
+ * `velocita-builder_page_{slug}`. El editor React queda fuera: usa su propio
+ * bundle y no debe recibir esta hoja.
+ */
+function velocita_builder_admin_ui_screen_hooks() {
+	return array(
+		'velocita-builder_page_velocita-home',
+		'velocita-builder_page_velocita-site-settings',
+		'velocita-builder_page_velocita-form-submissions',
+		'velocita-builder_page_velocita-crm-settings',
+		'velocita-builder_page_velocita-roles',
+		'velocita-builder_page_velocita-breakpoints',
+		'velocita-builder_page_velocita-audit',
+	);
+}
+
+/**
+ * Encola solo la capa visual de las pantallas propias (no afecta a wp-admin).
+ */
+function velocita_builder_enqueue_admin_ui_assets( $hook ) {
+	if ( ! in_array( $hook, velocita_builder_admin_ui_screen_hooks(), true ) ) {
+		return;
+	}
+
+	$css_path = VELOCITA_BUILDER_DIR . 'assets/admin-ui.css';
+	if ( ! file_exists( $css_path ) ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'velocita-admin-ui',
+		VELOCITA_BUILDER_URL . 'assets/admin-ui.css',
+		array(),
+		filemtime( $css_path )
+	);
+}
+
+add_action( 'admin_enqueue_scripts', 'velocita_builder_enqueue_admin_ui_assets', 20 );
+
+
 
 /**
  * Lista de plantillas de pagina disponibles del tema + predeterminada.

@@ -426,7 +426,7 @@ export function DesignKitModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 pt-10"
+      className="vbe-overlay"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -437,18 +437,18 @@ export function DesignKitModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl outline-none"
+        className="vbe-modal max-w-4xl outline-none"
       >
-        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-3">
-          <div className="flex items-center space-x-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600">
-              <Package className="h-4 w-4" />
+        <div className="vbe-modal-header">
+          <div className="flex items-center gap-2.5">
+            <div className="vbe-modal-icon">
+              <Package aria-hidden="true" className="h-4 w-4" />
             </div>
             <div>
-              <h2 id="vb-design-kit-title" className="text-sm font-bold text-slate-800">
+              <h2 id="vb-design-kit-title" className="vbe-modal-title">
                 {__("Design kit")}
               </h2>
-              <p className="text-[10px] text-slate-500">
+              <p className="vbe-modal-sub">
                 {__("Tokens, tipografía, theme style, clases y variables. Sin páginas ni plantillas.")}
               </p>
             </div>
@@ -456,14 +456,14 @@ export function DesignKitModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
+            className="vbe-iconbtn ml-auto"
             aria-label={__("Cerrar")}
           >
-            <X className="h-4 w-4" />
+            <X aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex items-center gap-1 border-b border-slate-100 px-5 pt-2" role="tablist" aria-label={__("Design kit")}>
+        <div className="flex items-center gap-1 px-5 pt-2" role="tablist" aria-label={__("Design kit")}>
           {([
             { id: "export", label: __("Exportar"), icon: Download },
             { id: "import", label: __("Importar"), icon: Upload },
@@ -479,20 +479,16 @@ export function DesignKitModal({
                 aria-controls={`vb-design-kit-panel-${item.id}`}
                 id={`vb-design-kit-tab-${item.id}`}
                 onClick={() => setTab(item.id)}
-                className={`flex items-center gap-1.5 rounded-t-lg border-b-2 px-3 py-2 text-[11px] font-semibold ${
-                  active
-                    ? "border-indigo-500 text-indigo-700"
-                    : "border-transparent text-slate-500 hover:text-slate-700"
-                }`}
+                className={`vbe-tab-underline ${active ? "is-active" : ""}`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon aria-hidden="true" className="h-3.5 w-3.5" />
                 {item.label}
               </button>
             );
           })}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">
+        <div className="vbe-modal-body">
           {tab === "export" ? (
             <div
               role="tabpanel"
@@ -842,15 +838,15 @@ export function DesignKitModal({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-3">
-          <span className="hidden text-[9px] text-slate-400 sm:block">
+        <div className="vbe-modal-footer">
+          <span className="vbe-help hidden sm:block">
             {__("Los cambios se aplican solo al pulsar Aplicar. Cancelar no escribe nada.")}
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
+              className="vbe-btn vbe-btn-sm"
             >
               {applyState === "success" ? __("Cerrar") : __("Cancelar")}
             </button>
@@ -859,9 +855,9 @@ export function DesignKitModal({
                 type="button"
                 onClick={() => void handleApply()}
                 disabled={!canApply}
-                className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="vbe-btn vbe-btn-primary"
               >
-                {applyState === "loading" ? <ActivityIcon /> : <Check className="h-3.5 w-3.5" />}
+                {applyState === "loading" ? <ActivityIcon /> : <Check aria-hidden="true" className="h-3.5 w-3.5" />}
                 {applyState === "loading"
                   ? __("Aplicando...")
                   : applyState === "success"

@@ -6,11 +6,9 @@ import React, { useId } from "react";
  * el resto del inspector.
  */
 
-export const fieldClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500";
+export const fieldClass = "vbe-field";
 
-export const labelClass =
-  "mb-1 block text-[9px] font-bold uppercase tracking-wider text-slate-600";
+export const labelClass = "vbe-label";
 
 export function parseSize(
   value: string | undefined,
@@ -59,7 +57,7 @@ export function SizeField({
           value={parsed.unit}
           onChange={(event) => onChange(`${parsed.number}${event.target.value}`)}
           aria-label={`${label}: unidad`}
-          className="rounded-lg border border-slate-200 bg-white px-1.5 py-1.5 text-[10px] text-slate-600 focus:outline-none"
+          className="vbe-field vbe-field-compact"
         >
           {units.map((unit) => (
             <option key={unit} value={unit}>{unit}</option>
@@ -80,9 +78,9 @@ export function PanelBlock({
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3">
-      <h3 className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
-        <Icon className="h-3.5 w-3.5 text-indigo-500" />
+    <section className="vbe-card space-y-2.5 p-3">
+      <h3 className="vbe-section-title">
+        <Icon aria-hidden="true" className="h-3.5 w-3.5" />
         {title}
       </h3>
       {children}
