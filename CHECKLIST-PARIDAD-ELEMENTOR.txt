@@ -634,7 +634,9 @@ Ventaja actual a conservar:
 ==============================================================================
 
 
-[ ] P2-03 ACCESIBILIDAD
+[~] P2-03 ACCESIBILIDAD
+    Estado: arbol de Estructura con teclado/ARIA y foco visible; quedan Canvas,
+    inspector, contraste y checklist WCAG.
     Alcance:
     - Auditoría de contraste, alt, landmarks, headings.
     - Corrección guiada.

@@ -30,6 +30,12 @@ versionado del plugin.
 - Shortcode protegido por `code` y preservación del existente al guardar.
 - `tests/wp/shortcode-preserve.php` y pruebas unitarias de render.
 
+### Etapa 3 · Accesibilidad del árbol
+
+- `role=tree/treeitem`, roving tabindex y ARIA (`level`, `expanded`, `selected`).
+- Navegación con flechas, Home/End, Enter/Espacio y Supr/Backspace.
+- Foco visible, `aria-label` en acciones y respeto a locked/readOnly.
+
 ### Etapa 3 · SEO por página
 
 - Título, descripción, canonical, imagen OG y noindex por página.

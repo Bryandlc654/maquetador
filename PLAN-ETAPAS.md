@@ -27,7 +27,7 @@ el estado del repositorio y la evidencia de despliegue de la Stage 1A.
 | **1B. Integridad de guardado** ✅ | Autosave con `isDirty`, captura de página al programar, estado veraz, borrador local y aviso al salir. | Dev + QA | 1A | Guardar → recargar → cambiar de página sin pérdida; error visible; verificado en editor real. |
 | **1C. Verificación y cierre** ✅ | CI ejecutado, re-smoke tras 1B, docs y ZIP final. | QA + PM | 1B | CI success (run 46215934042) + smoke/widgets/stage1/landing + editor real. |
 | **2. Producto** | 2B landing ✅; 2A widgets/rol/categorías ✅; 2C design kit ✅; 2D 5 widgets ✅. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
-| **3. Experiencia** | Dark base ✅; SEO por página ✅ (MVP); A11y/teclado, cookies y RTL pendientes. | UX + Dev | 1C (solapa con 2) | Auditoría UX + checks de accesibilidad. |
+| **3. Experiencia** | Dark base ✅; SEO ✅; teclado/ARIA en Estructura ✅; Canvas/paneles, cookies y RTL pendientes. | UX + Dev | 1C (solapa con 2) | Auditoría UX + checks de accesibilidad. |
 | **4. Release** | Rendimiento, paquete, documentación, notas y rollback. | PM + QA | 2 y 3 cerradas o recortadas por escrito | QA `GO` + ZIP instalado en staging. |
 
 ## Stage 1A — cerrada (evidencia)
@@ -156,8 +156,16 @@ Pendiente de Stage 2: más widgets de P1-19.
 - `tests/wp/seo.php`: **50 OK, 0 fallidos**; edición real y recarga verificadas.
 - Evidencia: `agents/reports/qa-stage3-seo.md`.
 
-Pendiente de Stage 3: accesibilidad/teclado, cookies, RTL, SEO avanzado
-(AIOSEO/SEOPress) y dark mode completo.
+Accesibilidad del árbol (2026-11-29):
+
+- `role=tree/treeitem`, roving tabindex, niveles y `aria-expanded/selected`.
+- Flechas, Home/End, Enter/Espacio y Supr/Backspace con locked/readOnly.
+- Foco visible de 2 px y acciones visibles con `focus-within`.
+- QA real: navegación, selección y borrado; evidencia en
+  `agents/reports/qa-stage3-a11y-structure.md`.
+
+Pendiente de Stage 3: Canvas/paneles con teclado/ARIA, contraste WCAG, cookies,
+RTL, SEO avanzado (AIOSEO/SEOPress) y dark mode completo.
 
 ## Criterios de salida de la Etapa 1 (1A+1B+1C)
 

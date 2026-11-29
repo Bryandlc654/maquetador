@@ -880,6 +880,16 @@ Se ignoran cuando el foco esta en `INPUT`, `TEXTAREA` o `contenteditable`.
 
 ---
 
+### 7.3 Accesibilidad del árbol
+
+`StructurePanel` implementa `role="tree"` / `treeitem` con roving tabindex,
+`aria-level`, `aria-expanded` y `aria-selected`. Atajos: flechas para moverse y
+expandir/colapsar, Home/End, Enter/Espacio para seleccionar y Supr/Backspace
+para eliminar (respetando locked/readOnly). Las acciones solo-icono tienen
+`aria-label` y el foco visible usa `--vbe-focus` (compatible con dark mode).
+
+Pendiente: aplicar el mismo patrón al Canvas y a los controles del inspector.
+
 ## 8. Backend PHP
 
 ### 8.1 Endpoints AJAX

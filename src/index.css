@@ -62,3 +62,13 @@ body {
   .vb-animated-headline-highlight::after{animation:none !important;transform:none !important}
 }
 
+/* Etapa 3: foco visible inequivoco en el arbol de Estructura. */
+.velocita-structure-tree [role="treeitem"]:focus-visible {
+  outline: none;
+}
+.velocita-structure-tree [role="treeitem"]:focus-visible > .velocita-tree-row {
+  outline: 2px solid var(--vbe-focus, #4f46e5);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
