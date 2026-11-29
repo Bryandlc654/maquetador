@@ -533,12 +533,7 @@ function velocita_builder_submit_form() {
 
 	// 4. Redirect URL seguro
 	$redirect_raw = ! empty( $config['redirectUrl'] ) ? esc_url_raw( $config['redirectUrl'] ) : '';
-	$redirect = '';
-	if ( $redirect_raw ) {
-		if ( strpos( $redirect_raw, '/' ) === 0 || velocita_builder_validate_external_url( $redirect_raw ) ) {
-			$redirect = $redirect_raw;
-		}
-	}
+	$redirect     = velocita_builder_is_safe_redirect_url( $redirect_raw ) ? $redirect_raw : '';
 
 	$success_message = ! empty( $config['formSuccessMessage'] ) ? sanitize_text_field( $config['formSuccessMessage'] ) : 'Formulario enviado correctamente.';
 	$popup = array( 'enabled' => false, 'title' => '', 'message' => '' );
@@ -786,7 +781,8 @@ function velocita_builder_render_form_widget( $el, $children_html, $base_class, 
 	$step_count   = max( 1, min( 6, max( $max_step, count( $step_configs ), ! empty( $content['steps'] ) ? intval( $content['steps'] ) : 1 ) ) );
 	$submit_label = ! empty( $content['formSubmitLabel'] ) ? $content['formSubmitLabel'] : ( ! empty( $content['label'] ) ? $content['label'] : 'Enviar' );
 	$success      = ! empty( $content['formSuccessMessage'] ) ? $content['formSuccessMessage'] : 'Formulario enviado correctamente.';
-	$redirect     = ! empty( $content['redirectUrl'] ) ? esc_url_raw( $content['redirectUrl'] ) : '';
+	$redirect_raw = ! empty( $content['redirectUrl'] ) ? esc_url_raw( $content['redirectUrl'] ) : '';
+	$redirect     = velocita_builder_is_safe_redirect_url( $redirect_raw ) ? $redirect_raw : '';
 	$honeypot     = ! isset( $content['formHoneypot'] ) || false !== $content['formHoneypot'];
 	$site_key     = get_option( 'velocita_recaptcha_site_key', '' );
 	$recaptcha    = ( ! isset( $content['formRecaptcha'] ) || false !== $content['formRecaptcha'] ) && $site_key !== '';

@@ -163,6 +163,30 @@ vb_test( 'html_block: no confiable pasa por kses aunque lo vea un admin', functi
 	vb_true( false === strpos( $html, '<script' ) && false !== strpos( $html, '<p>ok</p>' ), $html );
 } );
 
+/* ---------- Guardado: payload de elementos ---------- */
+vb_test( 'decode_elements_payload: acepta listas y rechaza corruptos/objetos', function () {
+	vb_eq( array(), velocita_builder_decode_elements_payload( '[]' ) );
+	vb_eq( array( array( 'id' => 'a' ) ), velocita_builder_decode_elements_payload( '[{"id":"a"}]' ) );
+	vb_eq( array( array( 'id' => 'a' ) ), velocita_builder_decode_elements_payload( array( array( 'id' => 'a' ) ) ) );
+	vb_eq( null, velocita_builder_decode_elements_payload( '{"a":' ) );
+	vb_eq( null, velocita_builder_decode_elements_payload( 'null' ) );
+	vb_eq( null, velocita_builder_decode_elements_payload( '' ) );
+	vb_eq( null, velocita_builder_decode_elements_payload( '{"id":"a"}' ) );
+} );
+
+/* ---------- Redirect seguro de formularios ---------- */
+vb_test( 'safe_redirect: rutas relativas y http(s), bloquea redirects abiertos', function () {
+	vb_eq( true, velocita_builder_is_safe_redirect_url( '/gracias' ) );
+	vb_eq( true, velocita_builder_is_safe_redirect_url( 'https://example.com/gracias' ) );
+	vb_eq( true, velocita_builder_is_safe_redirect_url( 'http://example.com' ) );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( '//evil.com' ) );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( '/\\evil.com' ) );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( 'javascript:alert(1)' ) );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( 'data:text/html,<script>1</script>' ) );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( 'https://example.com\\@evil.com' ) );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( '' ) );
+} );
+
 /* ---------- Resultado ---------- */
 $r = $GLOBALS['vb_test_results'];
 foreach ( $r['fail'] as $f ) {

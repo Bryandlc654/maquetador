@@ -34,7 +34,6 @@ function velocita_builder_ajax_save_page() {
 	$title            = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : 'Nueva Pagina Velocita';
 	velocita_builder_log_audit( 'save_page', $post_id, $title );
 	$slug             = isset( $_POST['slug'] ) ? sanitize_title( wp_unslash( $_POST['slug'] ) ) : '';
-	$elements_json    = isset( $_POST['elements'] ) ? wp_unslash( $_POST['elements'] ) : '[]';
 	$gutenberg_markup = isset( $_POST['gutenberg_markup'] ) ? wp_unslash( $_POST['gutenberg_markup'] ) : '';
 	$post_status      = isset( $_POST['status'] ) && in_array( $_POST['status'], array( 'publish', 'draft', 'private', 'pending' ), true )
 		? sanitize_text_field( wp_unslash( $_POST['status'] ) )
@@ -45,6 +44,11 @@ function velocita_builder_ajax_save_page() {
 		$requested_post_type = 'page';
 	}
 	$target_post_type = $post_id > 0 ? get_post_type( $post_id ) : $requested_post_type;
+
+	// Los popups son plantillas globales: exigen el permiso de templates.
+	if ( 'velocita_popup' === $target_post_type && ! velocita_builder_user_can( 'templates' ) ) {
+		wp_send_json_error( array( 'message' => __( 'No tienes permiso para gestionar popups.', 'velocita-builder' ) ) );
+	}
 
 	// No permitir que un usuario sin permiso de publicación fuerce publish/private.
 	if ( in_array( $post_status, array( 'publish', 'private' ), true ) ) {
@@ -67,13 +71,16 @@ function velocita_builder_ajax_save_page() {
 	}
 	$featured_image_id = isset( $_POST['featured_image_id'] ) ? intval( $_POST['featured_image_id'] ) : 0;
 
-	$decoded_elements = json_decode( $elements_json, true );
-	if ( json_last_error() !== JSON_ERROR_NONE ) {
-		$decoded_elements = array();
+	if ( ! isset( $_POST['elements'] ) ) {
+		wp_send_json_error( array( 'message' => __( 'Faltan los elementos de la página.', 'velocita-builder' ) ) );
+	}
+	$decoded_elements = velocita_builder_decode_elements_payload( wp_unslash( $_POST['elements'] ) );
+	if ( null === $decoded_elements ) {
+		wp_send_json_error( array( 'message' => __( 'JSON de elementos no válido.', 'velocita-builder' ) ) );
 	}
 	$decoded_elements = apply_filters( 'velocita_before_save_elements', $decoded_elements );
 	if ( ! is_array( $decoded_elements ) ) {
-		$decoded_elements = array();
+		wp_send_json_error( array( 'message' => __( 'Los elementos no son válidos.', 'velocita-builder' ) ) );
 	}
 
 	$allowed_html = array(
@@ -232,16 +239,18 @@ function velocita_builder_ajax_autosave() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 	velocita_builder_check_authenticated_rate_limit( 'autosave', 60, 60 );
 
-	$post_id       = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
-	$elements_json = isset( $_POST['elements'] ) ? wp_unslash( $_POST['elements'] ) : '[]';
+	$post_id = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
 
 	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) || ! velocita_builder_user_can( 'builder', $post_id ) ) {
 		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para auto-guardar esta página.', 'velocita-builder' ) ) );
 	}
 
-	$decoded = json_decode( $elements_json, true );
-	if ( json_last_error() !== JSON_ERROR_NONE ) {
-		wp_send_json_error( array( 'message' => __( 'JSON de elementos no valido.', 'velocita-builder' ) ) );
+	if ( ! isset( $_POST['elements'] ) ) {
+		wp_send_json_error( array( 'message' => __( 'Faltan los elementos de la página.', 'velocita-builder' ) ) );
+	}
+	$decoded = velocita_builder_decode_elements_payload( wp_unslash( $_POST['elements'] ) );
+	if ( null === $decoded ) {
+		wp_send_json_error( array( 'message' => __( 'JSON de elementos no válido.', 'velocita-builder' ) ) );
 	}
 	$decoded = apply_filters( 'velocita_before_save_elements', $decoded );
 	if ( ! is_array( $decoded ) ) {
@@ -321,13 +330,18 @@ function velocita_builder_rest_autosave( $request ) {
 	if ( ! $post ) {
 		return new WP_Error( 'not_found', 'Pagina no encontrada.', array( 'status' => 404 ) );
 	}
+	if ( velocita_builder_rate_limit_exceeded( 'rest_autosave', 60, 60 ) ) {
+		return new WP_Error( 'rate_limited', 'Límite de auto-guardados excedido. Espera un minuto.', array( 'status' => 429 ) );
+	}
 
 	$body = $request->get_json_params();
-	$elements_json = isset( $body['elements'] ) ? $body['elements'] : '[]';
-	$decoded = is_string( $elements_json ) ? json_decode( $elements_json, true ) : $elements_json;
+	if ( ! is_array( $body ) || ! array_key_exists( 'elements', $body ) ) {
+		return new WP_Error( 'invalid_json', 'Faltan los elementos de la página.', array( 'status' => 400 ) );
+	}
+	$decoded = velocita_builder_decode_elements_payload( $body['elements'] );
 
-	if ( ! is_array( $decoded ) ) {
-		return new WP_Error( 'invalid_json', 'JSON de elementos no valido.', array( 'status' => 400 ) );
+	if ( null === $decoded ) {
+		return new WP_Error( 'invalid_json', 'JSON de elementos no válido.', array( 'status' => 400 ) );
 	}
 	$decoded = apply_filters( 'velocita_before_save_elements', $decoded );
 	if ( ! is_array( $decoded ) ) {

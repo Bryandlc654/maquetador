@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests, types and principles
+        run: npm test
+
+      - name: Build and package plugin
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zip
+          npm run package:wp
+
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: velocita-builder
+          path: dist-plugin/velocita-builder.zip
+          if-no-files-found: error

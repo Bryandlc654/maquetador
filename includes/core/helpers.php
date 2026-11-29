@@ -47,6 +47,36 @@ function velocita_builder_decode_json_value( $raw ) {
 	return array();
 }
 
+/**
+ * Decodifica el payload de elementos que llega por AJAX/REST.
+ *
+ * Devuelve null cuando el JSON es invalido, esta vacio o no es una lista.
+ * A diferencia de velocita_builder_decode_json_value(), no convierte errores
+ * en []: un guardado corrupto debe rechazarse, no vaciar la pagina.
+ *
+ * @param mixed $raw JSON string o array ya decodificado.
+ * @return array|null
+ */
+function velocita_builder_decode_elements_payload( $raw ) {
+	if ( is_string( $raw ) ) {
+		if ( '' === trim( $raw ) ) {
+			return null;
+		}
+		$raw = json_decode( $raw, true );
+		if ( JSON_ERROR_NONE !== json_last_error() ) {
+			return null;
+		}
+	}
+	if ( ! is_array( $raw ) ) {
+		return null;
+	}
+	// Los elementos son una lista; un objeto JSON no es un arbol valido.
+	if ( array() !== $raw && array_keys( $raw ) !== range( 0, count( $raw ) - 1 ) ) {
+		return null;
+	}
+	return $raw;
+}
+
 // Count elements recursively
 function velocita_builder_count_elements( $elements ) {
 	$count = 0;

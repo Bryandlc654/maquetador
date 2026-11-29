@@ -30,21 +30,56 @@ function velocita_builder_validate_external_url( $url ) {
 	return $validated;
 }
 
+/**
+ * Valida una URL de redireccion para formularios.
+ *
+ * Permite rutas relativas a la raiz ("/gracias") y URLs absolutas http(s),
+ * pero bloquea redirects abiertos como "//evil.com", "/\\evil.com" y esquemas
+ * peligrosos (javascript:, data:, etc.).
+ */
+function velocita_builder_is_safe_redirect_url( $url ) {
+	$url = trim( (string) $url );
+	if ( '' === $url || false !== strpos( $url, '\\' ) ) {
+		return false;
+	}
+	if ( '/' === $url[0] ) {
+		return ! ( isset( $url[1] ) && '/' === $url[1] );
+	}
+	$parts = wp_parse_url( $url );
+	if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+		return false;
+	}
+	return in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true );
+}
+
 // velocita_builder_log_audit() vive en includes/audit-log.php (tabla propia).
 
-// Helper: Rate limiting para peticiones AJAX de administración
-function velocita_builder_check_authenticated_rate_limit( $action = 'builder_action', $max_requests = 40, $period_seconds = 60 ) {
+/**
+ * Comprueba y consume una peticion del rate limit del usuario actual.
+ * Devuelve true si se supero el limite (y NO incrementa el contador).
+ */
+function velocita_builder_rate_limit_exceeded( $action = 'builder_action', $max_requests = 40, $period_seconds = 60 ) {
 	$user_id = get_current_user_id();
-	if ( $user_id <= 0 ) return;
+	if ( $user_id <= 0 ) {
+		return false;
+	}
 
 	$key     = 'velocita_rl_' . $action . '_' . $user_id;
 	$current = (int) get_transient( $key );
 
 	if ( $current >= $max_requests ) {
-		wp_send_json_error( array( 'message' => __( 'Límite de solicitudes de edición excedido. Por favor espera un minuto.', 'velocita-builder' ) ), 429 );
+		return true;
 	}
 
 	set_transient( $key, $current + 1, $period_seconds );
+	return false;
+}
+
+// Helper: Rate limiting para peticiones AJAX de administración
+function velocita_builder_check_authenticated_rate_limit( $action = 'builder_action', $max_requests = 40, $period_seconds = 60 ) {
+	if ( velocita_builder_rate_limit_exceeded( $action, $max_requests, $period_seconds ) ) {
+		wp_send_json_error( array( 'message' => __( 'Límite de solicitudes de edición excedido. Por favor espera un minuto.', 'velocita-builder' ) ), 429 );
+	}
 }
 
 /**
