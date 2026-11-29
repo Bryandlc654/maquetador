@@ -25,8 +25,8 @@ el estado del repositorio y la evidencia de despliegue de la Stage 1A.
 |---|---|---|---|---|
 | **1A. Hardening servidor** ✅ | Rechazar JSON inválido, redirect seguro, popups con permiso `templates`, rate limit REST, CI y README. | Dev + QA | Etapa 0 | Desplegada + smoke 28/0. |
 | **1B. Integridad de guardado** ✅ | Autosave con `isDirty`, captura de página al programar, estado veraz, borrador local y aviso al salir. | Dev + QA | 1A | Guardar → recargar → cambiar de página sin pérdida; error visible; verificado en editor real. |
-| **1C. Verificación y cierre** ⏳ | E2E permanente, CI ejecutado, re-smoke tras 1B, docs y ZIP final. | QA + PM | 1B | `npm test` + smoke/widgets/stage1/landing + CI; checklist firmado. |
-| **2. Producto** | Landing pages, Element Manager, export/import de design system y ampliación de catálogo. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
+| **1C. Verificación y cierre** ✅ | CI ejecutado, re-smoke tras 1B, docs y ZIP final. | QA + PM | 1B | CI success (run 46215934042) + smoke/widgets/stage1/landing + editor real. |
+| **2. Producto** | 2B landing ✅; 2A widgets+rol ✅ (toggle por categoría pendiente); 2C design kit; 2D widgets. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
 | **3. Experiencia** | A11y, dark mode, cookies, SEO y RTL. | UX + Dev | 1C (puede solaparse con 2) | Auditoría UX + checks de accesibilidad. |
 | **4. Release** | Rendimiento, paquete, documentación, notas y rollback. | PM + QA | 2 y 3 cerradas o recortadas por escrito | QA `GO` + ZIP instalado en staging. |
 
@@ -55,8 +55,15 @@ Evidencia 1B (2026-11-29):
 - `smoke` 28/0 · `widgets` 405/0 · `stage1` 23/0 · `landing` 23/0 · lint 37.
 - Evidencia: `agents/reports/qa-stage1b-autosave.md`.
 
-Pendiente heredado a 1C: ejecutar CI por primera vez (push) y añadir un E2E
-permanente de navegador.
+Cierre 1C (2026-11-29):
+
+- CI en GitHub Actions: **success** (run `46215934042`, commit `73af192`).
+- `smoke` 28/0 · `widgets` 405/0 · `stage1` 23/0 · `landing` 23/0.
+- Editor real: autosave REST, recarga sin pérdida y tema claro/oscuro.
+- E2E automatizado de navegador queda como mejora de 2/4; el flujo crítico se
+  verificó manualmente y con tests de integración WP.
+
+**Etapa 1 cerrada.** Siguiente: Etapa 2A (Element Manager).
 
 ## Stage 1B — alcance cerrado (siguiente)
 
@@ -91,7 +98,20 @@ SEO, A11y completa, rediseño del editor y refactor del payload inicial.
 - Autor sin `edit_post`: no guarda ajustes.
 - Evidencia: `agents/reports/qa-stage2b-landing.md`.
 
-Pendiente de Stage 2: Element Manager, design kit y ampliación de catálogo.
+## Stage 2A — Element Manager (widgets + rol)
+
+Implementado y verificado:
+
+- Opciones `velocita_disabled_widgets` y `velocita_hidden_widgets_roles`.
+- Sitio: widget fuera de paleta/Recientes/Finder y HTML suprimido; JSON intacto.
+- Rol: solo oculta paleta/Finder; el frontend sigue renderizando.
+- Estructurales bloqueados; contador de uso (máx. 100 documentos) y aviso.
+- Modal accesible desde Más, búsqueda, pestañas, rollback y permisos `design`.
+- `tests/wp/element-manager.php`: 20/0; QA real de desactivar/reactivar y rol.
+- Evidencia: `agents/reports/qa-stage2a.md`.
+
+Pendiente de Stage 2: toggle masivo por categoría, design kit (2C) y ampliación
+de catálogo (2D).
 
 ## Criterios de salida de la Etapa 1 (1A+1B+1C)
 

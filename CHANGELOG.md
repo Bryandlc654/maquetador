@@ -16,9 +16,20 @@ versionado del plugin.
 - GitHub Actions: tests, build y ZIP como artefacto.
 - README real, `PLAN-ETAPAS.md` y charters del equipo en `agents/`.
 
-### Etapa 1B · Integridad de guardado (en curso)
+### Etapa 1B · Integridad de guardado
 
-- Autosave con cambios reales, estado veraz y recuperación local de borradores.
+- Autosave por página con `isDirty`, snapshots, flush al cambiar y estado
+  `idle/saving/saved/error`.
+- Borradores locales restaurados, aviso al salir y copia de rescate.
+- Dark mode base del editor y toggle en «Más».
+
+### Etapa 2A · Element Manager
+
+- Activar/desactivar widgets por sitio con supresión del HTML publicado.
+- Ocultación por rol solo en paleta/Finder; contenido publicado intacto.
+- Widgets estructurales protegidos, contador de uso y aviso antes de desactivar.
+- Modal accesible desde «Más», con búsqueda, pestañas, rollback y permisos.
+- `tests/wp/element-manager.php` (20 aserciones).
 
 ## [1.0.0] — 2026-11-28
 

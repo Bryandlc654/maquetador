@@ -52,6 +52,7 @@ require_once __DIR__ . '/includes/features/forms.php';
 require_once __DIR__ . '/includes/features/woocommerce.php';
 require_once __DIR__ . '/includes/features/maintenance.php';
 require_once __DIR__ . '/includes/features/breakpoints.php';
+require_once __DIR__ . '/includes/features/element-manager.php';
 
 // Editor (admin + AJAX).
 require_once __DIR__ . '/includes/editor/app.php';

@@ -36,6 +36,7 @@ interface SidebarProps {
   onCopySelection?: () => void;
   onPasteElements?: () => void;
   canPasteElements?: boolean;
+  onOpenElementManager?: () => void;
 }
 
 
@@ -65,6 +66,7 @@ function Sidebar({
   onCopySelection,
   onPasteElements,
   canPasteElements,
+  onOpenElementManager,
 }: SidebarProps) {
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(
     activeElement ? "inspector" : "widgets"
@@ -156,6 +158,7 @@ function Sidebar({
           onImportTemplate={onImportTemplate}
           onInsertComponent={onInsertComponent}
           onInsertGlobal={onInsertGlobal}
+          onOpenElementManager={onOpenElementManager}
         />
       )}
 

@@ -141,6 +141,7 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 			'saved_pages' => $saved_pages,
 			'page_templates' => velocita_builder_get_page_templates(),
 			'design_system' => velocita_builder_get_design_system(),
+			'widget_visibility' => velocita_builder_get_widget_visibility_config(),
 			'design_system_can_edit' => velocita_builder_user_can( 'design' ),
 			'pages_can_edit_code' => velocita_builder_user_can( 'code' ),
 			'code_can_edit' => velocita_builder_user_can( 'code' ),

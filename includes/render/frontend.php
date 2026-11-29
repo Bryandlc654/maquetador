@@ -39,6 +39,13 @@ function velocita_builder_render_element( $el, $post_id = 0, $depth = 0 ) {
 	}
 
 	$type = isset( $el['type'] ) ? $el['type'] : '';
+
+	// Element Manager: un widget desactivado en el sitio no imprime HTML. El
+	// JSON de la pagina se conserva y los estructurales nunca llegan aqui.
+	if ( '' !== $type && velocita_builder_is_widget_disabled( $type ) ) {
+		return '';
+	}
+
 	$id   = isset( $el['id'] ) ? esc_attr( $el['id'] ) : '';
 	$content = isset( $el['content'] ) && is_array( $el['content'] ) ? $el['content'] : array();
 	foreach ( array( 'text', 'subtext', 'label', 'alt' ) as $inline_tag_field ) {

@@ -53,6 +53,7 @@ interface HeaderProps {
   isPopupPage?: boolean;
   onConfigurePopup?: () => void;
   onOpenFinder?: () => void;
+  onOpenElementManager?: () => void;
 }
 
 const TEMPLATE_COLORS: Record<string, string> = {
@@ -144,7 +145,7 @@ function HeaderMenuItem({
   );
 }
 
-export default function Header({ onSavePage, isSaving, isTemplate, templateType, templateLabel, onToggleStructure, showStructure, canUndo, canRedo, onUndo, onRedo, device, onDeviceChange, onToggleDesign, showDesign, onToggleClasses, showClasses, onToggleVariables, showVariables, onToggleComponents, showComponents, onToggleSiteSettings, showSiteSettings, previewContext, onPreviewContextChange, onToggleTemplates, showTemplates, onToggleConditions, showConditions, autoSaveState, autoSaveAt, isDirty, onRegenerateCSS, onRestore, onImportJson, onExportHTML, onExportJSON, onTogglePageSettings, showPageSettings, onTogglePages, showPages, pageTitle, pageStatus, previewUrl, isNewPage, isPopupPage, onConfigurePopup, onOpenFinder }: HeaderProps) {
+export default function Header({ onSavePage, isSaving, isTemplate, templateType, templateLabel, onToggleStructure, showStructure, canUndo, canRedo, onUndo, onRedo, device, onDeviceChange, onToggleDesign, showDesign, onToggleClasses, showClasses, onToggleVariables, showVariables, onToggleComponents, showComponents, onToggleSiteSettings, showSiteSettings, previewContext, onPreviewContextChange, onToggleTemplates, showTemplates, onToggleConditions, showConditions, autoSaveState, autoSaveAt, isDirty, onRegenerateCSS, onRestore, onImportJson, onExportHTML, onExportJSON, onTogglePageSettings, showPageSettings, onTogglePages, showPages, pageTitle, pageStatus, previewUrl, isNewPage, isPopupPage, onConfigurePopup, onOpenFinder, onOpenElementManager }: HeaderProps) {
   const autoSaveLabel = autoSaveState === "saving"
     ? __("Guardando…")
     : autoSaveState === "saved"
@@ -389,6 +390,14 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
         <HeaderMenu label={__("Más")} icon={MoreHorizontal}>
           {(close) => (
             <>
+              {onOpenElementManager && (
+                <HeaderMenuItem
+                  icon={Boxes}
+                  label={__("Gestor de elementos")}
+                  description={__("Activar u ocultar widgets por sitio y rol")}
+                  onClick={() => { onOpenElementManager(); close(); }}
+                />
+              )}
               {(onRegenerateCSS || onRestore || onImportJson || onExportHTML || onExportJSON) && (
                 <>
                 {onRegenerateCSS && (

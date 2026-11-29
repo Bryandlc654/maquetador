@@ -24,6 +24,7 @@ import { globalClassesCSS, useClassesStore } from "./store/classesStore";
 import { useVariablesStore, variablesDeclarations } from "./store/variablesStore";
 import { finderRegistry, type FinderCommand } from "./finder/FinderRegistry";
 import { ComponentRegistry } from "./core/registry/ComponentRegistry";
+import { isWidgetVisibleForPalette, useWidgetVisibilityStore } from "./store/widgetVisibilityStore";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import { sanitizePageCss } from "./utils/customAttributes";
@@ -46,6 +47,7 @@ const PopupTriggersModal = lazy(() => import("./components/PopupTriggersModal").
 const RevisionsModal = lazy(() => import("./components/RevisionsModal").then((m) => ({ default: m.RevisionsModal })));
 const PageSettingsModal = lazy(() => import("./components/PageSettingsModal").then((m) => ({ default: m.PageSettingsModal })));
 const PageManagerModal = lazy(() => import("./components/PageManagerModal").then((m) => ({ default: m.PageManagerModal })));
+const ElementManagerModal = lazy(() => import("./components/ElementManagerModal").then((m) => ({ default: m.ElementManagerModal })));
 
 initWidgetRegistry();
 
@@ -70,6 +72,7 @@ function AppInner() {
   const [showPageSettings, setShowPageSettings] = useState(false);
   const [showPages, setShowPages] = useState(false);
   const [showFinder, setShowFinder] = useState(false);
+  const [showElementManager, setShowElementManager] = useState(false);
   const [clipboardCount, setClipboardCount] = useState(() => ClipboardEngine.getMemoryCount());
   const savedTemplates = useTemplatesStore((state) => state.templates);
   const autoSaveState = useUIStore((state) => state.autoSaveState);
@@ -112,6 +115,12 @@ function AppInner() {
       import: config.import_can_use !== false,
     };
   }, []);
+
+  // Element Manager: catalogo por sitio/rol (solo paleta y Finder).
+  const widgetVisibilityConfigured = useWidgetVisibilityStore((state) => state.configured);
+  const disabledWidgets = useWidgetVisibilityStore((state) => state.disabled);
+  const hiddenWidgetRoles = useWidgetVisibilityStore((state) => state.hiddenRoles);
+  const currentWidgetRoles = useWidgetVisibilityStore((state) => state.currentRoles);
 
   // --- Save / Publish ---
   const handleSavePage = useCallback(async () => {
@@ -1395,6 +1404,7 @@ function AppInner() {
     });
 
     ComponentRegistry.getAll().forEach((widget) => {
+      if (!isWidgetVisibleForPalette(String(widget.type), disabledWidgets, hiddenWidgetRoles, currentWidgetRoles)) return;
       const title = widget.name || widget.label || String(widget.type);
       commands.push({
         id: `widget:${widget.type}`,
@@ -1457,6 +1467,13 @@ function AppInner() {
         run: () => setShowComponents(true),
       },
       {
+        id: "setting:element-manager",
+        title: "Gestor de elementos",
+        description: "Activar u ocultar widgets por sitio y rol",
+        keywords: ["widgets", "elementos", "catalogo", "catálogo", "paleta", "activar", "desactivar", "roles"],
+        run: () => setShowElementManager(true),
+      },
+      {
         id: "setting:templates",
         title: "Biblioteca de plantillas",
         description: "Plantillas guardadas, secciones y kits",
@@ -1494,9 +1511,10 @@ function AppInner() {
     ];
 
     settings.forEach((setting) => {
-      const designSettings = ["setting:site", "setting:design", "setting:classes", "setting:variables"];
+      const designSettings = ["setting:site", "setting:design", "setting:classes", "setting:variables", "setting:element-manager"];
       const templateSettings = ["setting:components", "setting:templates", "setting:conditions"];
       if (designSettings.includes(setting.id) && !capabilities.design) return;
+      if (setting.id === "setting:element-manager" && !widgetVisibilityConfigured) return;
       if (templateSettings.includes(setting.id) && !capabilities.templates) return;
       if (setting.id === "setting:revisions" && !capabilities.import) return;
       commands.push({ ...setting, category: "setting" });
@@ -1591,6 +1609,10 @@ function AppInner() {
     handleRestoreBackup,
     editorDispatch,
     capabilities,
+    disabledWidgets,
+    hiddenWidgetRoles,
+    currentWidgetRoles,
+    widgetVisibilityConfigured,
   ]);
 
   useEffect(() => {
@@ -1647,6 +1669,11 @@ function AppInner() {
             isPopupPage={activePage?.type === 'velocita_popup'}
             onConfigurePopup={() => setShowPopupTriggers(true)}
             onOpenFinder={() => setShowFinder(true)}
+            onOpenElementManager={
+              capabilities.design && widgetVisibilityConfigured
+                ? () => setShowElementManager(true)
+                : undefined
+            }
             onToggleStructure={() => setShowStructure((p) => !p)}
             showStructure={showStructure}
             onToggleDesign={capabilities.design ? () => setShowGlobalDesign((p) => !p) : undefined}
@@ -1789,6 +1816,11 @@ function AppInner() {
           onCopySelection={handleCopySelection}
           onPasteElements={handlePasteElements}
           canPasteElements={clipboardCount > 0}
+          onOpenElementManager={
+            capabilities.design && widgetVisibilityConfigured
+              ? () => setShowElementManager(true)
+              : undefined
+          }
         />
         <div className="flex-1 overflow-auto bg-slate-100 flex justify-center relative p-4 lg:p-8" id="velocita-canvas-container">
           {(() => {
@@ -1941,6 +1973,14 @@ function AppInner() {
       )}
       </Suspense>
       <Finder isOpen={showFinder} onClose={() => setShowFinder(false)} />
+      <Suspense fallback={null}>
+      {capabilities.design && widgetVisibilityConfigured && (
+        <ElementManagerModal
+          isOpen={showElementManager}
+          onClose={() => setShowElementManager(false)}
+        />
+      )}
+      </Suspense>
       <Suspense fallback={null}>
       {showPageSettings && activePage && (
         <PageSettingsModal

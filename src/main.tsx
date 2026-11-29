@@ -18,6 +18,7 @@ import { hydrateComponentsFromConfig } from './store/componentsStore';
 import { hydrateGlobalsFromConfig } from './store/globalsStore';
 import { hydrateTemplatesFromConfig } from './store/templatesStore';
 import { hydrateLoopItemsFromConfig } from './store/loopItemsStore';
+import { hydrateWidgetVisibilityFromConfig } from './store/widgetVisibilityStore';
 
 hydrateThemeFromConfig();
 hydrateClassesFromConfig();
@@ -26,6 +27,7 @@ hydrateComponentsFromConfig();
 hydrateGlobalsFromConfig();
 hydrateTemplatesFromConfig();
 hydrateLoopItemsFromConfig();
+hydrateWidgetVisibilityFromConfig();
 
 // Aplica el tema del editor antes del primer paint (sin FOUC).
 initEditorTheme();

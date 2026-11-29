@@ -713,7 +713,24 @@ const renderContent = () => {
 
 ## 7. Componentes del Editor
 
-### 7.1 Canvas.tsx — RenderElement
+### 6.4 Element Manager
+
+Opciones:
+
+- `velocita_disabled_widgets`: tipos desactivados en todo el sitio. Su HTML no se
+  imprime en el frontend (`velocita_builder_is_widget_disabled`).
+- `velocita_hidden_widgets_roles`: mapa rol → tipos ocultos **solo** en la
+  paleta/Finder. El contenido publicado sigue renderizando.
+- `section`, `container`, `template` y `carousel` son estructurales y no se
+  pueden desactivar.
+
+El editor expone la configuración en `velocita_wp_config.widget_visibility` y
+el uso se calcula bajo demanda (`velocita_widget_usage`, máximo 100 documentos).
+El modal vive en `src/components/ElementManagerModal.tsx` y el store en
+`src/store/widgetVisibilityStore.ts`. El guardado exige nonce y permiso
+`design`; el backend está en `includes/features/element-manager.php`.
+
+### 7.1 Canvas.tsx - RenderElement
 
 ```typescript
 function RenderElement({

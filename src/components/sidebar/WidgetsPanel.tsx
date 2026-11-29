@@ -3,6 +3,7 @@ import { ElementType, PageElement } from "../../types";
 import { useComponentsStore } from "../../store/componentsStore";
 import { useGlobalsStore } from "../../store/globalsStore";
 import { ComponentRegistry } from "../../core/registry/ComponentRegistry";
+import { isWidgetVisibleForPalette, useWidgetVisibilityStore } from "../../store/widgetVisibilityStore";
 import { ChevronDown, ChevronRight, Clock, Layers, LayoutTemplate, Pencil, Plus, Search, X } from "lucide-react";
 import { IconMap } from "./shared";
 import { __ } from "../../i18n";
@@ -16,6 +17,7 @@ export function WidgetsPanel({
   onImportTemplate,
   onInsertComponent,
   onInsertGlobal,
+  onOpenElementManager,
 }: {
   onAddElement: (type: ElementType | string) => void;
   selectedElement?: PageElement | null;
@@ -25,9 +27,13 @@ export function WidgetsPanel({
   onImportTemplate: (name: string) => void;
   onInsertComponent?: (componentId: string) => void;
   onInsertGlobal?: (globalId: string) => void;
+  onOpenElementManager?: () => void;
 }) {
   const components = useComponentsStore((state) => state.components);
   const globals = useGlobalsStore((state) => state.globals);
+  const disabledWidgets = useWidgetVisibilityStore((state) => state.disabled);
+  const hiddenRoles = useWidgetVisibilityStore((state) => state.hiddenRoles);
+  const currentRoles = useWidgetVisibilityStore((state) => state.currentRoles);
   const [query, setQuery] = useState("");
   const [recentTypes, setRecentTypes] = useState<string[]>(() => {
     if (typeof window === "undefined") return [];
@@ -56,7 +62,12 @@ export function WidgetsPanel({
     return indexA - indexB;
   });
 
-  const allWidgets = widgetGroups.flatMap((group) => group.items);
+  const isVisible = (type: string | ElementType) =>
+    isWidgetVisibleForPalette(String(type), disabledWidgets, hiddenRoles, currentRoles);
+  const visibleGroups = widgetGroups
+    .map((group) => ({ ...group, items: group.items.filter((widget) => isVisible(widget.type)) }))
+    .filter((group) => group.items.length > 0);
+  const allWidgets = visibleGroups.flatMap((group) => group.items);
   const search = query.trim().toLowerCase();
   const searchResults = useMemo(() => {
     if (!search) return [];
@@ -255,7 +266,23 @@ export function WidgetsPanel({
         ) : (
           <>
             {renderWidgetGroup("Recientes", recentWidgets, true)}
-            {widgetGroups.map((group) => renderWidgetGroup(group.title, group.items))}
+            {visibleGroups.map((group) => renderWidgetGroup(group.title, group.items))}
+            {visibleGroups.length === 0 && (
+              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-6 text-center">
+                <Layers className="mx-auto mb-2 h-5 w-5 text-slate-300" />
+                <p className="text-[10px] font-semibold text-slate-600">{__("No hay widgets disponibles")}</p>
+                <p className="mt-1 text-[9px] text-slate-400">{__("Este catálogo está oculto para tu rol o desactivado en el sitio.")}</p>
+                {onOpenElementManager && (
+                  <button
+                    type="button"
+                    onClick={onOpenElementManager}
+                    className="mt-2 text-[9px] font-semibold text-indigo-600 hover:text-indigo-800"
+                  >
+                    {__("Abrir Gestor de elementos")}
+                  </button>
+                )}
+              </div>
+            )}
           </>
         )}
 

@@ -45,8 +45,9 @@ No. El frontend se renderiza en PHP; React solo se usa en el editor.
 
 = ¿Puedo desactivar widgets? =
 
-El catálogo se puede ampliar; la gestión por sitio/rol está en el roadmap
-(Etapa 2). Mientras tanto, los widgets no usados no se renderizan.
+Sí. En **Más → Gestor de elementos** puedes activar/desactivar widgets por
+sitio y ocultarlos por rol. Un widget desactivado en el sitio deja de imprimir
+su HTML, pero el contenido guardado se conserva y se puede reactivar.
 
 = ¿Dónde se guarda el CSS? =
 

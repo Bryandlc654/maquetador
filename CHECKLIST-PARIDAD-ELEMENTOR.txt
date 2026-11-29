@@ -561,7 +561,9 @@ Ventaja actual a conservar:
     Técnico:
     - template_redirect + settings + template.
 
-[ ] P1-16 LANDING PAGES
+[x] P1-16 LANDING PAGES
+    Estado: verificado (canvas, full-width, hide title, permisos, Theme Builder)
+    con tests/wp/landing.php (23/0) en WordPress de pruebas.
     Alcance:
     - Layout sin header/footer.
     - Modo canvas/full-width por página.
@@ -571,7 +573,10 @@ Ventaja actual a conservar:
     Técnico:
     - Page Settings + template_include.
 
-[ ] P1-17 ELEMENT MANAGER
+[~] P1-17 ELEMENT MANAGER
+    Estado: 2A implementa activar/desactivar widgets por sitio y ocultación por
+    rol, supresión SSR, aviso de estructura y contador de uso. Falta el toggle
+    masivo por categoría.
     Alcance:
     - Activar/desactivar widgets.
     - Activar/desactivar categorías.

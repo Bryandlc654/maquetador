@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, memo, useEffect } from "react";
-import { Trash2, ArrowUp, ArrowDown, Copy, GripVertical, Box, Clipboard, ClipboardCheck, Save, Plus, XIcon, FolderOpen, Sparkles, LayoutGrid, Bold, Italic, Underline, List, ListOrdered, Link as LinkIcon, AlignLeft, AlignCenter, AlignRight, AlignJustify, Unlink } from "lucide-react";
+import { Trash2, ArrowUp, ArrowDown, Copy, GripVertical, Box, Clipboard, ClipboardCheck, Save, Plus, XIcon, FolderOpen, Sparkles, LayoutGrid, Bold, Italic, Underline, List, ListOrdered, Link as LinkIcon, AlignLeft, AlignCenter, AlignRight, AlignJustify, Unlink, EyeOff } from "lucide-react";
 import { ElementType, PageElement, ElementStyle } from "../types";
 import { buildInlineStyle, buildEffectiveInlineStyle, buildClassComputedInlineStyle } from "../utils/styleBuilder";
 import { sanitizeHTML, sanitizeRichText } from "../utils/sanitize";
@@ -20,6 +20,7 @@ import { useUIStore } from "../store/uiStore";
 import { customAttributesToProps } from "../utils/customAttributes";
 import { useSavedTemplates } from "../hooks/useSavedTemplates";
 import { ComponentRegistry } from "../core/registry/ComponentRegistry";
+import { isWidgetDisabled, useWidgetVisibilityStore } from "../store/widgetVisibilityStore";
 import { FormPreview } from "./widgets/FormPreview";
 import { MenuPreview, ThemePreview } from "./widgets/ThemePreviews";
 import { renderWidgetContent } from "./canvas/renderWidgetContent";
@@ -311,6 +312,7 @@ function RenderElement({
   const templates = useTemplatesStore((state) => state.templates);
   const loopItems = useLoopItemsStore((state) => state.items);
   const customIcons = useThemeStore((state) => state.design.customIcons);
+  const disabledWidgets = useWidgetVisibilityStore((state) => state.disabled);
   const statePreview = useUIStore((state) => state.statePreview);
   const elementAttributes = customAttributesToProps(element.customAttributes);
   const isReadOnly = !!readOnly;
@@ -754,7 +756,24 @@ function RenderElement({
           ✓
         </span>
       )}
-      {renderContent()}
+      {isWidgetDisabled(String(element.type), disabledWidgets) ? (
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-xl border border-dashed border-amber-300 bg-amber-50/80 px-4 py-3 text-left"
+        >
+          <EyeOff className="h-4 w-4 shrink-0 text-amber-600" />
+          <span className="min-w-0">
+            <strong className="block text-[11px] font-bold text-amber-800">
+              {__("Widget desactivado")}
+            </strong>
+            <span className="mt-0.5 block text-[10px] leading-relaxed text-amber-700">
+              {__("Su configuración se conserva. Reactívalo desde Más → Gestor de elementos.")}
+            </span>
+          </span>
+        </div>
+      ) : (
+        renderContent()
+      )}
 
       {isActive && (
         <div className="absolute -top-7 right-0 flex items-center bg-white border border-slate-200 rounded-lg shadow-md px-1 py-0.5 space-x-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-20" style={{ pointerEvents: "auto" }}>
