@@ -187,6 +187,49 @@ vb_test( 'safe_redirect: rutas relativas y http(s), bloquea redirects abiertos',
 	vb_eq( false, velocita_builder_is_safe_redirect_url( '' ) );
 } );
 
+/* ---------- Guardado: payload de elementos (casos limite) ---------- */
+vb_test( 'decode_elements_payload: anidados y unicode intactos', function () {
+	$json = '[{"id":"s","type":"section","content":{"text":"ñandú 😀 \"comillas\""},"children":[{"id":"c","type":"heading","content":{"text":"hijo"}}]}]';
+	$out  = velocita_builder_decode_elements_payload( $json );
+	vb_true( is_array( $out ) && 1 === count( $out ) );
+	vb_eq( 'ñandú 😀 "comillas"', $out[0]['content']['text'] );
+	vb_eq( 'c', $out[0]['children'][0]['id'] );
+	vb_eq( 'hijo', $out[0]['children'][0]['content']['text'] );
+} );
+vb_test( 'decode_elements_payload: listas con tipos mixtos se aceptan', function () {
+	vb_eq( array( 'a', 1, true, null ), velocita_builder_decode_elements_payload( '["a",1,true,null]' ) );
+	vb_eq( array( 1, 2, 3 ), velocita_builder_decode_elements_payload( '[1,2,3]' ) );
+	vb_eq( array(), velocita_builder_decode_elements_payload( '  []  ' ), 'espacios alrededor' );
+} );
+vb_test( 'decode_elements_payload: escalares JSON y JSON roto no son listas', function () {
+	foreach ( array( 'true', 'false', '123', '3.14', '"texto"', '"[]"', '[{"id":"a"},]', '[{"id":"a"}] extra' ) as $bad ) {
+		vb_eq( null, velocita_builder_decode_elements_payload( $bad ), $bad );
+	}
+} );
+vb_test( 'decode_elements_payload: arrays con claves no secuenciales se rechazan', function () {
+	vb_eq( null, velocita_builder_decode_elements_payload( array( 'id' => 'a' ) ) );
+	vb_eq( null, velocita_builder_decode_elements_payload( array( 1 => 'a' ) ) );
+	vb_eq( array( array( 'id' => 'a' ) ), velocita_builder_decode_elements_payload( array( array( 'id' => 'a' ) ) ) );
+} );
+
+/* ---------- Redirect seguro de formularios (casos limite) ---------- */
+vb_test( 'safe_redirect: normaliza espacios, mayusculas, query y unicode', function () {
+	vb_eq( true, velocita_builder_is_safe_redirect_url( ' https://example.com/gracias ' ), 'espacios' );
+	vb_eq( true, velocita_builder_is_safe_redirect_url( 'HTTPS://EXAMPLE.COM/X' ), 'mayusculas' );
+	vb_eq( true, velocita_builder_is_safe_redirect_url( '/gracias?ok=1#fin' ), 'query y ancla' );
+	vb_eq( true, velocita_builder_is_safe_redirect_url( '/gracias/ñandú' ), 'unicode' );
+	vb_eq( true, velocita_builder_is_safe_redirect_url( 'https://example.com/a(b)' ), 'parentesis' );
+} );
+vb_test( 'safe_redirect: bloquea variantes de esquema/host peligrosas', function () {
+	vb_eq( false, velocita_builder_is_safe_redirect_url( '///evil.com' ), 'triple slash' );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( 'ftp://example.com/x' ), 'ftp' );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( 'mailto:a@b.c' ), 'mailto' );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( '#ancla' ), 'solo ancla' );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( '?x=1' ), 'solo query' );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( 'https:/evil.com' ), 'sin host' );
+	vb_eq( false, velocita_builder_is_safe_redirect_url( '\\\\evil.com' ), 'solo backslashes' );
+} );
+
 /* ---------- Resultado ---------- */
 $r = $GLOBALS['vb_test_results'];
 foreach ( $r['fail'] as $f ) {

@@ -25,8 +25,9 @@ al PATH o ejecuta `C:\xampp\php\php tests/php/unit.php`.
 `bootstrap.php` carga los **módulos reales** de `includes/` con stubs mínimos de
 WordPress (sin base de datos), y `unit.php` prueba funciones puras:
 sanitización según el autor (`vbTrusted`), URLs peligrosas, iframes y sandbox,
-URLs de Google Maps, IP real tras proxies, índice de elementos y render de
-widgets con riesgo de XSS.
+URLs de Google Maps, IP real tras proxies, índice de elementos, render de
+widgets con riesgo de XSS, el payload de guardado (listas, unicode, anidados y
+tipos inválidos) y el redirect seguro de formularios.
 
 Cada test cubre un fallo real que ya se corrigió, para que no reaparezca. Si
 añades una corrección, añade aquí su test.
@@ -41,13 +42,21 @@ falla). No envían correos.
 # En el servidor, desde la raíz de WordPress, con el plugin actualizado:
 wp eval-file /ruta/a/tests/wp/smoke.php   --user=<id-admin>
 wp eval-file /ruta/a/tests/wp/widgets.php --user=<id-admin>
+wp eval-file /ruta/a/tests/wp/stage1.php  --user=<id-admin>
+wp eval-file /ruta/a/tests/wp/landing.php --user=<id-admin>
 ```
 
 | Archivo | Qué comprueba |
 |---|---|
 | `smoke.php` | Guardar, revisiones (crear, restaurar, purga), duplicar, confianza por autor, permisos, "Cargar más" y formularios como visitante (borradores, índice, reCAPTCHA que falla cerrado), iframes y Maps. |
 | `widgets.php` | Renderiza todos los widgets en varios escenarios (vacío, contenido por defecto, valores vacíos; en página, entrada y producto) y falla ante cualquier error o warning de PHP del plugin. Si WooCommerce está activo, crea un producto temporal. |
+| `stage1.php` | Etapa 1: un payload inválido/ausente no vacía los elementos (save_page, autosave AJAX y REST 400), un popup sin permiso `templates` no se crea ni se guarda, y el redirect de formularios bloquea `//evil.com` pero acepta `/gracias`. Crea un autor temporal y lo borra. |
+| `landing.php` | Etapa 2B: guarda `canvas`, `full_width` y un layout inválido con `save_page` y verifica el meta, las body classes, el filtro `the_title` y `template_include` (mecánica, no el H1 del tema). Un autor sin `edit_post` no puede guardar ajustes. Crea y borra una página y un autor temporal. |
 
-Ambos terminan con código de salida 1 si algo falla.
+`stage1.php` y `landing.php` necesitan un administrador (`--user`) porque
+comprueban permisos con `wp_set_current_user`; los usuarios temporales se
+eliminan al terminar.
+
+Todos terminan con código de salida 1 si algo falla.
 
 Los tests no se incluyen en el ZIP del plugin (`npm run package:wp`).

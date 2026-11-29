@@ -1,11 +1,23 @@
 import React, { createContext, useContext, useMemo, useCallback, useRef, useEffect, type ReactNode } from "react";
 import { PageElement, ElementType, WPAdminWidget, CURRENT_SCHEMA_VERSION } from "../types";
-import { type PagesState, type PagesAction } from "../state/pages";
+import { type Page, type PagesState, type PagesAction } from "../state/pages";
 import { type EditorState, type EditorAction, updateElementRecursive, deleteElementRecursive } from "../state/editor";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { generateId, defaultStyles, startingDemoElements, initialDashboardWidgets } from "../data";
 import { getDefaultStyle } from "../utils/styleBuilder";
 import { migrateElements } from "../utils/migrations";
+import {
+  createPageSnapshot,
+  isLocalPageId,
+  isNonPersistablePageId,
+  isPublishedLocalPage,
+  readStoredElements,
+  readStoredPagesState,
+  removeStoredElements,
+  restoreStoredLocalPages,
+  writePagesState,
+  writeStoredElements,
+} from "../utils/autosave";
 
 import { useSelectionStore } from "../store/selectionStore";
 import { useCanvasStore } from "../store/canvasStore";
@@ -15,6 +27,7 @@ import { usePagesStore } from "../store/pagesStore";
 import { SnapshotCommand } from "../core/commands/SnapshotCommand";
 
 const MAX_HISTORY = 50;
+const AUTOSAVE_DELAY_MS = 2000;
 
 function findElementById(list: PageElement[], id: string): PageElement | undefined {
   for (const el of list) {
@@ -50,123 +63,138 @@ interface WPPageData {
   customJsBody?: string;
 }
 
+function buildWpPage(p: WPPageData): Page {
+  // Never inject demo content into a real WordPress page: invalid or missing
+  // JSON starts empty. An unpublished local page may still have its local copy.
+  let elements = Array.isArray(p.elements) ? p.elements : [];
+  if (isLocalPageId(p.id) && elements.length === 0 && !isPublishedLocalPage(p.id)) {
+    const backup = readStoredElements(p.id);
+    if (backup && backup.length > 0) elements = backup;
+  }
+  return {
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    status: (p.status || "publish") as "publish" | "draft" | "private" | "pending",
+    type: p.type || "page",
+    elements: migrateElements(elements),
+    permalink: p.permalink || "",
+    template_type: p.template_type,
+    template_conditions: p.template_conditions,
+    layout: p.layout || "default",
+    hideTitle: !!p.hideTitle,
+    pageTemplate: p.pageTemplate || "default",
+    featuredImageId: p.featuredImageId || 0,
+    featuredImageUrl: p.featuredImageUrl || "",
+    popup_triggers: p.popup_triggers,
+    popup_enabled: p.popup_enabled,
+    customCss: p.customCss || "",
+    customJsHead: p.customJsHead || "",
+    customJsBody: p.customJsBody || "",
+  };
+}
+
+function getDemoPages(): Page[] {
+  return [
+    {
+      id: "page-home",
+      title: "Página de Inicio",
+      slug: "inicio",
+      status: "publish",
+      type: "page",
+      elements: migrateElements(startingDemoElements),
+      permalink: "https://ejemplo.com/inicio",
+      layout: "default",
+      hideTitle: false,
+      pageTemplate: "default",
+      featuredImageId: 0,
+      featuredImageUrl: "",
+    },
+    {
+      id: "page-about",
+      title: "Sobre Nosotros",
+      slug: "sobre-nosotros",
+      status: "draft",
+      type: "page",
+      elements: migrateElements([
+        {
+          id: "el-about-1",
+          type: ElementType.SECTION,
+          content: {},
+          style: getDefaultStyle({
+            backgroundColor: "#f8fafc",
+            paddingTop: "64px",
+            paddingBottom: "64px",
+          }),
+          children: [
+            {
+              id: "el-about-2",
+              type: ElementType.HEADING,
+              content: { text: "Quiénes Somos" },
+              style: getDefaultStyle({
+                fontSize: "36px",
+                fontWeight: "800",
+                textAlign: "center",
+              }),
+            },
+            {
+              id: "el-about-3",
+              type: ElementType.PARAGRAPH,
+              content: {
+                text: "Somos un equipo apasionado por la velocidad de carga extrema en WordPress.",
+              },
+              style: getDefaultStyle({
+                fontSize: "18px",
+                textAlign: "center",
+                textColor: "#64748b",
+              }),
+            },
+          ],
+        },
+      ]),
+      permalink: "https://ejemplo.com/sobre-nosotros",
+      layout: "default",
+      hideTitle: false,
+      pageTemplate: "default",
+      featuredImageId: 0,
+      featuredImageUrl: "",
+    },
+  ];
+}
+
 function getInitialPages(): PagesState {
   const isWP = typeof window !== "undefined" && (window as any).velocita_wp_config !== undefined;
   if (isWP) {
     const wpConfig = (window as any).velocita_wp_config;
-    const pages: PagesState["pages"] = wpConfig.saved_pages.map((p: WPPageData) => {
-      // Never inject demo content into a real WordPress page: invalid or
-      // missing JSON must simply start empty.
-      let elements = Array.isArray(p.elements) ? p.elements : [];
-      const isNewPage = p.id.startsWith("page-") || p.id === "default-home";
-      if (isNewPage && elements.length === 0) {
-        try {
-          const backup = localStorage.getItem(`velocita-elements-${p.id}`);
-          if (backup) {
-            const parsed = JSON.parse(backup);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              elements = parsed;
-            }
-          }
-        } catch { /* ignore parse errors */ }
-      }
-      return {
-        id: p.id,
-        title: p.title,
-        slug: p.slug,
-        status: (p.status || "publish") as "publish" | "draft" | "private" | "pending",
-        type: p.type || "page",
-        elements: migrateElements(elements),
-        permalink: p.permalink || "",
-        template_type: p.template_type,
-        template_conditions: p.template_conditions,
-        layout: p.layout || "default",
-        hideTitle: !!p.hideTitle,
-        pageTemplate: p.pageTemplate || "default",
-        featuredImageId: p.featuredImageId || 0,
-        featuredImageUrl: p.featuredImageUrl || "",
-        popup_triggers: p.popup_triggers,
-        popup_enabled: p.popup_enabled,
-        customCss: p.customCss || "",
-        customJsHead: p.customJsHead || "",
-        customJsBody: p.customJsBody || "",
-      };
-    });
+    const rawPages: WPPageData[] = Array.isArray(wpConfig.saved_pages) ? wpConfig.saved_pages : [];
+    // Restaura las paginas locales no publicadas (pages-state + elements-<id>)
+    // sin duplicar las que ya existen en WordPress.
+    const pages = restoreStoredLocalPages(rawPages.map(buildWpPage)).map((page) => ({
+      ...page,
+      elements: migrateElements(page.elements),
+    }));
     const params = new URLSearchParams(window.location.search);
     const urlPostId = params.get("velocita_post_id");
+    const storedActiveId = readStoredPagesState()?.activePageId || "";
+    // La URL manda; si no hay post_id, reabre la ultima pagina editada (incluye
+    // borradores locales restaurados) antes de caer en la primera pagina.
     const activeId = urlPostId && pages.some((p) => String(p.id) === String(urlPostId))
       ? String(urlPostId)
-      : pages[0]?.id || "page-home";
+      : storedActiveId && pages.some((p) => p.id === storedActiveId)
+        ? storedActiveId
+        : pages[0]?.id || "page-home";
     return { pages, activePageId: activeId };
   }
-  return {
-    pages: [
-      {
-        id: "page-home",
-        title: "Página de Inicio",
-        slug: "inicio",
-        status: "publish",
-        type: "page",
-        elements: migrateElements(startingDemoElements),
-        permalink: "https://ejemplo.com/inicio",
-        layout: "default",
-        hideTitle: false,
-        pageTemplate: "default",
-        featuredImageId: 0,
-        featuredImageUrl: "",
-      },
-      {
-        id: "page-about",
-        title: "Sobre Nosotros",
-        slug: "sobre-nosotros",
-        status: "draft",
-        type: "page",
-        elements: migrateElements([
-          {
-            id: "el-about-1",
-            type: ElementType.SECTION,
-            content: {},
-            style: getDefaultStyle({
-              backgroundColor: "#f8fafc",
-              paddingTop: "64px",
-              paddingBottom: "64px",
-            }),
-            children: [
-              {
-                id: "el-about-2",
-                type: ElementType.HEADING,
-                content: { text: "Quiénes Somos" },
-                style: getDefaultStyle({
-                  fontSize: "36px",
-                  fontWeight: "800",
-                  textAlign: "center",
-                }),
-              },
-              {
-                id: "el-about-3",
-                type: ElementType.PARAGRAPH,
-                content: {
-                  text: "Somos un equipo apasionado por la velocidad de carga extrema en WordPress.",
-                },
-                style: getDefaultStyle({
-                  fontSize: "18px",
-                  textAlign: "center",
-                  textColor: "#64748b",
-                }),
-              },
-            ],
-          },
-        ]),
-        permalink: "https://ejemplo.com/sobre-nosotros",
-        layout: "default",
-        hideTitle: false,
-        pageTemplate: "default",
-        featuredImageId: 0,
-        featuredImageUrl: "",
-      },
-    ],
-    activePageId: "page-home",
-  };
+
+  const pages = restoreStoredLocalPages(getDemoPages()).map((page) => ({
+    ...page,
+    elements: migrateElements(page.elements),
+  }));
+  const storedActivePageId = readStoredPagesState()?.activePageId;
+  const activePageId = storedActivePageId && pages.some((p) => p.id === storedActivePageId)
+    ? storedActivePageId
+    : pages[0]?.id || "page-home";
+  return { pages, activePageId };
 }
 
 interface WPMeta {
@@ -193,7 +221,11 @@ interface AppContextValue {
   redo: () => void;
   canUndo: boolean;
   canRedo: boolean;
-  markAsSaved: () => void;
+  /** Marca el contenido indicado como persistido. El snapshot evita limpiar
+   *  `isDirty` si el usuario siguio editando durante el guardado manual. */
+  markAsSaved: (savedElementsSnapshot?: string) => void;
+  /** Cancela el timer de autosave de una pagina (p. ej. antes de publicar). */
+  cancelAutosave: (pageId?: string) => void;
   persistPages: () => void;
 }
 
@@ -230,6 +262,191 @@ export function AppProvider({ children }: { children: ReactNode }) {
       custom_meta: "Optimización: 99.8%",
     }
   );
+
+  // --- Autosave -----------------------------------------------------------
+  // Un timer, un snapshot confirmado y un fallo por pagina. Antes habia un
+  // unico ref global: guardaba el estado de la ultima pagina visitada y podia
+  // escribir el contenido anterior bajo el id nuevo al cambiar de pagina.
+  const autosaveTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const savedSnapshotsRef = useRef<Map<string, string>>(new Map());
+  const failedSnapshotsRef = useRef<Map<string, string>>(new Map());
+  const inFlightPagesRef = useRef<Set<string>>(new Set());
+  const pendingAfterSaveRef = useRef<Set<string>>(new Set());
+  const snapshotsSeededRef = useRef(false);
+
+  if (!snapshotsSeededRef.current) {
+    snapshotsSeededRef.current = true;
+    // Lo que llega del servidor/localStorage ya esta guardado: abrir el editor
+    // no debe programar ninguna escritura.
+    for (const page of initialPages.pages) {
+      savedSnapshotsRef.current.set(page.id, createPageSnapshot(page));
+    }
+  }
+
+  const writeCurrentPagesState = useCallback(() => {
+    const state = usePagesStore.getState();
+    return writePagesState({
+      pages: state.pages.filter((page) => !isNonPersistablePageId(page.id)),
+      activePageId: state.activePageId,
+    });
+  }, []);
+
+  const clearAutosaveTimer = useCallback((pageId: string) => {
+    const timer = autosaveTimersRef.current.get(pageId);
+    if (timer) {
+      clearTimeout(timer);
+      autosaveTimersRef.current.delete(pageId);
+    }
+  }, []);
+
+  const runAutosaveRef = useRef<(pageId: string) => Promise<void>>(async () => {});
+
+  const runAutosave = useCallback(async (pageId: string) => {
+    if (!pageId) return;
+    // Componentes y plantillas editables son borradores temporales.
+    if (pageId.startsWith("component-") || pageId.startsWith("template-")) return;
+
+    const page = usePagesStore.getState().pages.find((p) => p.id === pageId);
+    if (!page) return;
+
+    const applySaveSuccess = (savedSnapshot: string) => {
+      const state = usePagesStore.getState();
+      const latest = state.pages.find((p) => p.id === pageId);
+      const latestMatches = latest ? createPageSnapshot(latest) === savedSnapshot : true;
+      const uiState = useUIStore.getState();
+      if (state.activePageId === pageId) {
+        if (latestMatches) {
+          uiState.setDirty(false);
+          uiState.setAutoSaveState("saved", Date.now());
+        } else {
+          // Se siguio editando durante la peticion: hay trabajo pendiente.
+          uiState.setAutoSaveState("saving");
+        }
+      } else if (latestMatches && !uiState.isDirty) {
+        uiState.setAutoSaveState("saved", Date.now());
+      }
+    };
+
+    const snapshot = createPageSnapshot(page);
+    if (savedSnapshotsRef.current.get(pageId) === snapshot) {
+      // El contenido volvio al ultimo snapshot confirmado (p. ej. undo antes
+      // de que venza el timer): no hay nada que guardar ni que anunciar.
+      const state = usePagesStore.getState();
+      const uiState = useUIStore.getState();
+      const active = state.activePageId === pageId;
+      if (uiState.autoSaveState === "saving" && (active || !uiState.isDirty)) {
+        uiState.setAutoSaveState("idle");
+      }
+      return;
+    }
+
+    // Pagina nueva/no publicada: se persiste en localStorage, nunca por REST.
+    if (isLocalPageId(pageId)) {
+      try {
+        const elementsStored = writeStoredElements(pageId, page.elements);
+        const pagesStored = writeCurrentPagesState();
+        if (!elementsStored || !pagesStored) {
+          throw new Error("localStorage no pudo persistir la pagina");
+        }
+        savedSnapshotsRef.current.set(pageId, snapshot);
+        failedSnapshotsRef.current.delete(pageId);
+        applySaveSuccess(snapshot);
+      } catch (error) {
+        failedSnapshotsRef.current.set(pageId, snapshot);
+        useUIStore.getState().setAutoSaveState("error", Date.now());
+        console.warn("[Velocita] No se pudo guardar la copia local:", error);
+      }
+      return;
+    }
+
+    const wpConfig = typeof window !== "undefined"
+      ? (window as any).velocita_wp_config
+      : undefined;
+    if (!wpConfig || (!wpConfig.ajax_url && !wpConfig.rest_url)) {
+      failedSnapshotsRef.current.set(pageId, snapshot);
+      useUIStore.getState().setAutoSaveState("error", Date.now());
+      return;
+    }
+
+    // Un guardado manual en curso tiene prioridad: no se lanza un autosave que
+    // pueda escribir una version anterior encima.
+    if (useUIStore.getState().isSaving) return;
+
+    // Una peticion por pagina a la vez: si el usuario sigue editando, se
+    // reintenta al terminar en lugar de competir por el mismo post.
+    if (inFlightPagesRef.current.has(pageId)) {
+      pendingAfterSaveRef.current.add(pageId);
+      return;
+    }
+
+    inFlightPagesRef.current.add(pageId);
+    useUIStore.getState().setAutoSaveState("saving");
+
+    try {
+      const elements = JSON.stringify(page.elements);
+      let data: any = null;
+
+      if (wpConfig.rest_url) {
+        const response = await fetch(wpConfig.rest_url + encodeURIComponent(pageId), {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-WP-Nonce": wpConfig.rest_nonce },
+          body: JSON.stringify({ elements }),
+        });
+        if (!response.ok) throw new Error(`El servidor respondio ${response.status}`);
+        data = await response.json();
+      } else {
+        const formData = new FormData();
+        formData.append("action", "velocita_autosave");
+        formData.append("nonce", wpConfig.nonce);
+        formData.append("post_id", pageId);
+        formData.append("elements", elements);
+        const response = await fetch(wpConfig.ajax_url, { method: "POST", body: formData });
+        if (!response.ok) throw new Error(`El servidor respondio ${response.status}`);
+        data = await response.json();
+      }
+
+      // Solo un 2xx con `success: true` confirma el guardado real. Un JSON
+      // invalido, un 403 o un 500 dejan el estado en error y dirty intacto.
+      if (!data || data.success !== true) {
+        throw new Error(data?.data?.message || data?.message || "El servidor no confirmo el guardado");
+      }
+
+      // Ya hay confirmacion del servidor: la copia local de rescate sobra.
+      removeStoredElements(pageId);
+      savedSnapshotsRef.current.set(pageId, snapshot);
+      failedSnapshotsRef.current.delete(pageId);
+      applySaveSuccess(snapshot);
+    } catch (error) {
+      failedSnapshotsRef.current.set(pageId, snapshot);
+      useUIStore.getState().setAutoSaveState("error", Date.now());
+      // Copia local de rescate: el trabajo sigue en el editor y sobrevive a
+      // una recarga aunque el servidor haya rechazado el autosave.
+      try {
+        writeStoredElements(pageId, page.elements);
+        writeCurrentPagesState();
+      } catch {
+        /* localStorage no disponible */
+      }
+      console.warn("[Velocita] Autoguardado fallido:", error);
+    } finally {
+      inFlightPagesRef.current.delete(pageId);
+      if (pendingAfterSaveRef.current.delete(pageId)) {
+        void runAutosaveRef.current(pageId);
+      }
+    }
+  }, [writeCurrentPagesState]);
+
+  runAutosaveRef.current = runAutosave;
+
+  const scheduleAutosave = useCallback((pageId: string) => {
+    const existing = autosaveTimersRef.current.get(pageId);
+    if (existing) clearTimeout(existing);
+    const timer = setTimeout(() => {
+      autosaveTimersRef.current.delete(pageId);
+      void runAutosaveRef.current(pageId);
+    }, AUTOSAVE_DELAY_MS);
+    autosaveTimersRef.current.set(pageId, timer);
+  }, []);
 
   // Initialize pages once
   useEffect(() => {
@@ -278,15 +495,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const store = usePagesStore.getState();
     switch (action.type) {
       case "SET_PAGES": store.setPages(action.pages); break;
-      case "ADD_PAGE":
+      case "ADD_PAGE": {
         store.addPage(action.page);
         canvas.setElements(action.page.elements);
+        // Una pagina local nueva se registra de inmediato para que sobreviva a
+        // una recarga aunque el usuario no llegue a editarla.
+        if (isLocalPageId(action.page.id)) {
+          const elementsStored = writeStoredElements(action.page.id, action.page.elements);
+          const pagesStored = writeCurrentPagesState();
+          if (elementsStored && pagesStored) {
+            savedSnapshotsRef.current.set(action.page.id, createPageSnapshot(action.page));
+            failedSnapshotsRef.current.delete(action.page.id);
+          }
+        }
         break;
+      }
       case "DELETE_PAGE": {
+        clearAutosaveTimer(action.pageId);
+        savedSnapshotsRef.current.delete(action.pageId);
+        failedSnapshotsRef.current.delete(action.pageId);
+        pendingAfterSaveRef.current.delete(action.pageId);
+        // Si se elimina una pagina local no debe resucitar al recargar.
+        removeStoredElements(action.pageId);
         store.deletePage(action.pageId);
-        const activeId = usePagesStore.getState().activePageId;
-        const activePage = usePagesStore.getState().pages.find(p => p.id === activeId);
+        const next = usePagesStore.getState();
+        const activePage = next.pages.find(p => p.id === next.activePageId);
         if (activePage) canvas.setElements(activePage.elements);
+        writeCurrentPagesState();
         break;
       }
       case "UPDATE_PAGE": store.updatePage(action.pageId, action.updates); break;
@@ -301,7 +536,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (usePagesStore.getState().activePageId === action.pageId) canvas.setElements(action.elements);
         break;
     }
-  }, [canvas]);
+  }, [canvas, clearAutosaveTimer, writeCurrentPagesState]);
 
   const editorDispatch = useCallback((action: EditorAction) => {
     switch (action.type) {
@@ -364,17 +599,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const canUndo = history.past.length > 0;
   const canRedo = history.future.length > 0;
 
-  const pagesStateRef = useRef(pagesState);
-  pagesStateRef.current = pagesState;
-
-  const syncWriteToStorage = useCallback((state: PagesState) => {
-    try {
-      const serialized = JSON.stringify(state);
-      window.localStorage.setItem("velocita-pages-state", serialized);
-    } catch (e) {
-      console.warn("[Velocita] Error sync localStorage:", e);
+  // Programa el autosave solo con cambios reales. Abrir el editor o cambiar
+  // de pagina sin editar deja `isDirty` en false y no programa nada.
+  useEffect(() => {
+    const pageId = pagesStore.activePageId;
+    if (!pageId || !ui.isDirty || ui.isSaving) return;
+    if (pageId.startsWith("component-") || pageId.startsWith("template-")) return;
+    const page = usePagesStore.getState().pages.find((p) => p.id === pageId);
+    if (!page) return;
+    if (savedSnapshotsRef.current.get(pageId) === createPageSnapshot(page)) {
+      // Sin cambios autosaveables (p. ej. solo titulo/slug de una pagina de
+      // WordPress): no se anuncia "Guardado" porque aun requiere publicar.
+      if (useUIStore.getState().autoSaveState === "saved") {
+        useUIStore.getState().setAutoSaveState("idle");
+      }
+      return;
     }
-  }, []);
+    useUIStore.getState().setAutoSaveState("saving");
+    scheduleAutosave(pageId);
+  }, [canvas.elements, pagesStore.pages, pagesStore.activePageId, ui.isDirty, ui.isSaving, scheduleAutosave]);
+
+  // Al cambiar de pagina se hace flush de la pagina que estaba capturada en el
+  // timer: nunca se guarda el contenido anterior bajo el id nuevo.
+  const previousActivePageIdRef = useRef(pagesStore.activePageId);
+  useEffect(() => {
+    const next = pagesStore.activePageId;
+    const previous = previousActivePageIdRef.current;
+    previousActivePageIdRef.current = next;
+    if (!previous || !next || previous === next) return;
+    if (!autosaveTimersRef.current.has(previous)) return;
+    clearAutosaveTimer(previous);
+    void runAutosaveRef.current(previous);
+  }, [pagesStore.activePageId, clearAutosaveTimer]);
 
   React.useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -391,104 +647,68 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [undo, redo]);
 
-  const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastSavedSnapshotRef = useRef<string>("");
-
-  const triggerAutosave = useCallback(() => {
-    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
-    autosaveTimerRef.current = setTimeout(() => {
-      autosaveTimerRef.current = null;
-      const current = pagesStateRef.current;
-      const page = current.pages.find((p) => p.id === current.activePageId);
-      if (!page || page.id.startsWith("component-") || page.id.startsWith("template-")) return;
-
-      const snapshot = JSON.stringify(page.elements);
-      if (snapshot === lastSavedSnapshotRef.current) return;
-
-      const isNewPage = page.id.startsWith("page-") || page.id === "default-home";
-
-      if (!isNewPage) {
-        const wpConfig = (window as any).velocita_wp_config;
-        if (!wpConfig || (!wpConfig.ajax_url && !wpConfig.rest_url)) return;
-
-        const elements = JSON.stringify(page.elements);
-
-        const markSaved = () => { lastSavedSnapshotRef.current = snapshot; };
-
-        if (wpConfig.rest_url) {
-          fetch(wpConfig.rest_url + page.id, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-WP-Nonce": wpConfig.rest_nonce },
-            body: JSON.stringify({ elements }),
-          })
-            .then((r) => r.json())
-            .then((data) => {
-              if (data.success || data.success === undefined) {
-                markSaved();
-              }
-            })
-            .catch(() => {});
-        } else {
-          const formData = new FormData();
-          formData.append("action", "velocita_autosave");
-          formData.append("nonce", wpConfig.nonce);
-          formData.append("post_id", page.id);
-          formData.append("elements", elements);
-          fetch(wpConfig.ajax_url, { method: "POST", body: formData })
-            .then((r) => r.json())
-            .then((data) => {
-              if (data.success) markSaved();
-            })
-            .catch(() => {});
-        }
-      }
-    }, 2000);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
-    };
-  }, []);
-
-  React.useEffect(() => {
-    triggerAutosave();
-  }, [pagesState, triggerAutosave]);
-
+  // Si hay trabajo sin confirmar (dirty, timer pendiente, peticion en vuelo o
+  // ultimo guardado fallido) se escribe una copia local y se pide confirmacion
+  // nativa antes de cerrar o recargar.
   React.useEffect(() => {
     function handleBeforeUnload(e: BeforeUnloadEvent) {
-      const hasPendingAutosave = autosaveTimerRef.current !== null;
-      if (hasPendingAutosave) {
-        const current = pagesStateRef.current;
-        syncWriteToStorage(current);
-        const page = current.pages.find((p) => p.id === current.activePageId);
-        if (page) {
-          try {
-            localStorage.setItem(`velocita-elements-${page.id}`, JSON.stringify(page.elements));
-          } catch (_) {}
+      const uiState = useUIStore.getState();
+      const hasPending = autosaveTimersRef.current.size > 0 || inFlightPagesRef.current.size > 0;
+      const hasError = failedSnapshotsRef.current.size > 0;
+      if (!uiState.isDirty && !hasPending && !hasError) return;
+      try {
+        writeCurrentPagesState();
+        const state = usePagesStore.getState();
+        const active = state.pages.find((p) => p.id === state.activePageId);
+        if (active && !isNonPersistablePageId(active.id)) {
+          writeStoredElements(active.id, active.elements);
         }
+      } catch (error) {
+        console.warn("[Velocita] No se pudo guardar la copia de salida:", error);
       }
+      e.preventDefault();
+      e.returnValue = "";
+      return "";
     }
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [syncWriteToStorage]);
+  }, [writeCurrentPagesState]);
 
-  const markAsSaved = useCallback(() => {
-    const current = pagesStateRef.current;
-    const page = current.pages.find((p) => p.id === current.activePageId);
-    if (page) {
-      lastSavedSnapshotRef.current = JSON.stringify(page.elements);
-    }
-    if (autosaveTimerRef.current) {
-      clearTimeout(autosaveTimerRef.current);
-      autosaveTimerRef.current = null;
-    }
+  // Los timers no deben disparar despues de desmontar el editor.
+  React.useEffect(() => {
+    const timers = autosaveTimersRef.current;
+    return () => {
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+    };
   }, []);
 
+  const cancelAutosave = useCallback((pageId?: string) => {
+    clearAutosaveTimer(pageId ?? usePagesStore.getState().activePageId);
+  }, [clearAutosaveTimer]);
+
+  const markAsSaved = useCallback((savedElementsSnapshot?: string) => {
+    const state = usePagesStore.getState();
+    const page = state.pages.find((p) => p.id === state.activePageId);
+    if (!page) return;
+    const currentSnapshot = createPageSnapshot(page);
+    // Al publicar una pagina local su id pasa a ser el post id: para las
+    // paginas de WordPress el endpoint solo persiste elementos.
+    const baseline = savedElementsSnapshot && !isLocalPageId(page.id)
+      ? savedElementsSnapshot
+      : currentSnapshot;
+    savedSnapshotsRef.current.set(page.id, baseline);
+    failedSnapshotsRef.current.delete(page.id);
+    clearAutosaveTimer(page.id);
+    const stillDirty = baseline !== currentSnapshot;
+    const uiState = useUIStore.getState();
+    uiState.setDirty(stillDirty);
+    uiState.setAutoSaveState(stillDirty ? "idle" : "saved", stillDirty ? null : Date.now());
+  }, [clearAutosaveTimer]);
+
   const persistPages = useCallback(() => {
-    const current = pagesStateRef.current;
-    syncWriteToStorage(current);
-  }, [syncWriteToStorage]);
+    writeCurrentPagesState();
+  }, [writeCurrentPagesState]);
 
   const value: AppContextValue = useMemo(
     () => ({
@@ -508,13 +728,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       canUndo: editorState.historyPast.length > 0,
       canRedo: editorState.historyFuture.length > 0,
       markAsSaved,
+      cancelAutosave,
       persistPages,
     }),
     [
       pagesState, editorState, activeElements, setElementsForActivePage,
       dashboardWidgets, wpMetaSimulation,
       pagesDispatch, editorDispatch, setDashboardWidgets, setWpMetaSimulation,
-      pushHistory, undo, redo, markAsSaved, persistPages,
+      pushHistory, undo, redo, markAsSaved, cancelAutosave, persistPages,
     ]
   );
 

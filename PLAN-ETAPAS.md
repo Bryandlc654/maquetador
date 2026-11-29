@@ -1,77 +1,145 @@
 # Plan por etapas — Velocita Builder
 
-Actualizado: 28/11/2026. Basado en la Etapa 0 de los cinco roles
-(`agents/`) y en el estado real del repositorio.
+Actualizado: 28/11/2026. Basado en la Etapa 0 de los cinco roles (`agents/`),
+el estado del repositorio y la evidencia de despliegue de la Stage 1A.
 
-## Diagnóstico
+## Diagnóstico (estado real)
 
-- `npm test`: 46/46 principios, 25 tests PHP y `tsc` en verde.
-- 33 módulos PHP, 97 archivos TS/TSX, 12 stores Zustand, build por chunks.
-- 81 widgets con paridad editor↔frontend; 32 handlers AJAX revisados.
-- Repositorio limpio, sin CI ni tests E2E. Documentación y README desfasados.
-- **NO-GO de release**: el autoguardado puede perder trabajo o mostrar
-  “Guardado” sin confirmación del servidor.
+- `npm test`: 46/46 principios, **25 tests PHP** y `tsc` en verde.
+- 32 módulos PHP, 97 archivos TS/TSX, 12 stores Zustand, build por chunks.
+- **81 widgets** con paridad editor↔frontend; 405 asserts, 0 fallos.
+- Smoke WP: **28 asserts, 0 fallos**; home, nosotros y shop en **200**.
+- CI configurado (tests + build + ZIP), **aún sin ejecución registrada**
+  (`main` va 1 commit por delante de `origin/main`).
+- ZIP local: `dist-plugin/velocita-builder.zip` (433 KB), generado hoy.
+- Repositorio: cambios de Stage 1B integrados y verificados en editor real.
+- **Riesgo abierto**: el autoguardado del cliente todavía puede perder trabajo o
+  mostrar “Guardado” sin confirmación del servidor → **NO-GO de release**.
+- Documentación: `DOCUMENTACION.md` actualizada (81 widgets, build por chunks,
+  tests, estructura modular); añadidos `CHANGELOG.md` y `readme.txt`. Queda
+  reconciliar el checklist (61 → 81) en el cierre.
 
-## Roadmap
+## Roadmap y dependencias
 
-| Etapa | Objetivo | Dueño | Gate |
-|---|---|---|---|
-| **1. Calidad crítica** | Evitar pérdida de trabajo, cerrar seguridad y crear CI. | QA + Dev | `npm test` + smoke WP + CI verdes. |
-| **2. Producto** | Element Manager, landing pages verificadas, import/export de kit y widgets de alto uso. | PO + Dev | Criterios de aceptación del PO. |
-| **3. Experiencia** | Teclado/ARIA, dark mode, cookies, SEO y RTL. | UX + Dev | Auditoría UX y checks de accesibilidad. |
-| **4. Release** | Rendimiento, documentación, ZIP y notas. | PM + QA | QA `GO` + ZIP instalado en staging. |
+| Etapa | Objetivo | Dueño | Depende de | Gate de salida |
+|---|---|---|---|---|
+| **1A. Hardening servidor** ✅ | Rechazar JSON inválido, redirect seguro, popups con permiso `templates`, rate limit REST, CI y README. | Dev + QA | Etapa 0 | Desplegada + smoke 28/0. |
+| **1B. Integridad de guardado** ✅ | Autosave con `isDirty`, captura de página al programar, estado veraz, borrador local y aviso al salir. | Dev + QA | 1A | Guardar → recargar → cambiar de página sin pérdida; error visible; verificado en editor real. |
+| **1C. Verificación y cierre** ⏳ | E2E permanente, CI ejecutado, re-smoke tras 1B, docs y ZIP final. | QA + PM | 1B | `npm test` + smoke/widgets/stage1/landing + CI; checklist firmado. |
+| **2. Producto** | Landing pages, Element Manager, export/import de design system y ampliación de catálogo. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
+| **3. Experiencia** | A11y, dark mode, cookies, SEO y RTL. | UX + Dev | 1C (puede solaparse con 2) | Auditoría UX + checks de accesibilidad. |
+| **4. Release** | Rendimiento, paquete, documentación, notas y rollback. | PM + QA | 2 y 3 cerradas o recortadas por escrito | QA `GO` + ZIP instalado en staging. |
 
-## Etapa 1 — alcance
+## Stage 1A — cerrada (evidencia)
 
-### Bloque A · Datos y guardado (en curso)
+Alcance desplegado y verificado:
+
+1. `save_page`, autosave y REST rechazan JSON inválido/ausente sin vaciar el meta.
+2. Redirect de formularios bloquea `//host`, `/\host` y esquemas peligrosos.
+3. Popups exigen la capability/permiso `templates`.
+4. Rate limit compartido también en REST autosave.
+5. 5 tests PHP nuevos (25 en total) cubriendo los fallos del release anterior.
+6. Workflow CI con tests, build y ZIP como artefacto.
+7. README real (requisitos, estructura, despliegue y licencia).
+
+Evidencia: 25 tests PHP OK · smoke WP 28/0 · widgets 81/405/0 · home,
+nosotros y shop en 200 · ZIP generado.
+
+Evidencia 1B (2026-11-29):
+
+- Sin escrituras al abrir; autosave solo con `isDirty` y snapshot distinto.
+- Guardado por página capturada; cambio A→B guarda A, nunca B.
+- Estado real `idle/saving/saved/error`; un 500 deja error + copia local.
+- Borradores locales restaurados tras recarga; página activa recuperada.
+- Editor real: REST 2xx → “Guardado”, recarga conserva el widget, 0 peticiones al abrir.
+- `smoke` 28/0 · `widgets` 405/0 · `stage1` 23/0 · `landing` 23/0 · lint 37.
+- Evidencia: `agents/reports/qa-stage1b-autosave.md`.
+
+Pendiente heredado a 1C: ejecutar CI por primera vez (push) y añadir un E2E
+permanente de navegador.
+
+## Stage 1B — alcance cerrado (siguiente)
 
 1. Autosave solo con cambios reales (`isDirty`) y sin escrituras al abrir.
-2. Guardado por página capturada en el momento de programar (evita guardar la
-   página equivocada al cambiar de página).
-3. Estado de guardado veraz: `idle / saving / saved / error`, sin “Guardado”
-   antes de la respuesta del servidor.
-4. Persistencia local para páginas nuevas no publicadas y aviso al salir.
-5. Rechazar JSON inválido/ausente sin vaciar el meta (hecho).
-6. Rate limit también en REST autosave (hecho).
+2. Guardado por página capturado al programar (evita guardar la página equivocada).
+3. Estado veraz: `idle / saving / saved / error`; nunca “Guardado” antes de la
+   respuesta del servidor.
+4. Persistencia local de páginas nuevas no publicadas y aviso al salir.
+5. Un fallo de red deja error visible y permite reintentar.
+6. Test E2E mínimo: guardar → recargar → recuperar (puede vivir en 1C si el
+   entorno lo impide).
 
-### Bloque B · Seguridad (hecho parcial)
+**Fuera de alcance 1B**: Element Manager, catálogo nuevo, dark mode, cookies,
+SEO, A11y completa, rediseño del editor y refactor del payload inicial.
 
-- Redirect de formularios sin `//evil.com`, `/\evil.com` ni esquemas peligrosos.
-- Popups exigen permiso `templates`.
-- Tests unitarios de payload y redirect.
+## Stage 1C — verificación y cierre
 
-### Bloque C · Ingeniería
+- Re-ejecutar `tests/wp/smoke.php` y `widgets.php` sobre el build de 1B y
+  archivar la salida (28/0 y 81/405/0 como mínimo).
+- Instalar el ZIP en staging y verificar home, landing, shop y editor.
+- Sincronizar `DOCUMENTACION.md` (81 widgets), checklist y conteos.
+- Ejecutar CI en `main` y adjuntar el run verde al cierre.
+- QA firma `GO / NO-GO` con bugs bloqueantes separados de los no bloqueantes.
 
-- CI en GitHub Actions: tests + build + ZIP (hecho).
-- 5 tests nuevos para los fallos del último release.
-- Ejecutar `tests/wp/smoke.php` y `widgets.php` en staging y archivar salida.
-- Documentación: README real (hecho), versión/licencia y conteo de widgets.
+## Stage 2B — landing pages verificadas (mecánica)
 
-### Fuera de alcance
+`tests/wp/landing.php` ejecutado en el WordPress de pruebas: **23 OK, 0 fallidos**.
 
-Element Manager, ampliación de catálogo, dark mode, cookies, SEO, A11y
-completa, rediseño del editor y refactor del payload inicial.
+- Canvas: meta persistida, body class, `the_title` vacío, `template-velocita.php`.
+- Full width: `velocita-page-full`, título visible, template completo.
+- Layout inválido: normalizado a `default`; Theme Builder puede envolver el default.
+- Autor sin `edit_post`: no guarda ajustes.
+- Evidencia: `agents/reports/qa-stage2b-landing.md`.
+
+Pendiente de Stage 2: Element Manager, design kit y ampliación de catálogo.
+
+## Criterios de salida de la Etapa 1 (1A+1B+1C)
+
+1. `npm test` y CI verdes, con run archivado.
+2. Smoke WP y widgets en 0 fallos, sin warnings del plugin.
+3. Editar, esperar, recargar y cambiar de página no pierde datos.
+4. Fallo de red con error visible y reintento funcional.
+5. JSON inválido no modifica la página (ya cubierto en 1A).
+6. ZIP portable instalado en staging; home, landing, shop y editor OK.
+7. Checklist de regresión firmado con evidencia.
+
+## Calendario por hitos (secuencia, sin fechas)
+
+No se asignan fechas hasta confirmar capacidad. Cada hito abre el siguiente solo
+con su evidencia adjunta.
+
+| Hito | Entrada | Salida (evidencia) |
+|---|---|---|
+| **H1 · Cierre 1A** | Deploy de 1A realizado | Tests + smoke + widgets + páginas 200 + ZIP (✅) |
+| **H2 · 1B implementada** | H1 + alcance 1B aceptado | PR con `isDirty`, estado veraz, borrador local y aviso al salir |
+| **H3 · Verificación 1B** | H2 mergeada | E2E/reproducción manual grabada: guardar → recargar → recuperar; fallo de red |
+| **H4 · Cierre Etapa 1** | H3 + CI ejecutado + staging | QA `GO`, smoke re-ejecutado, docs sincronizadas |
+| **H5 · Stage 2 entregada** | H4 | Ítems P1 aceptados por PO uno a uno |
+| **H6 · Stage 3 entregada** | H4 (solape permitido con H5) | Auditoría UX y checks A11y |
+| **H7 · Release candidate** | H5 y H6, o recorte firmado | ZIP RC + notas + rollback probado |
+| **H8 · Release** | H7 + QA `GO` | Tag, ZIP publicado, notas y backup verificados |
+
+## Decisiones pendientes (bloquean etapas)
+
+| # | Decisión | Opciones | Dueño | Bloquea |
+|---|---|---|---|---|
+| D1 | Versión de salida | `1.0.0` vs `0.9.x` con RC | PM + PO | H7, notas y tag |
+| D2 | Licencia y distribución | GPLv2+ (actual) vs otra; publicar en WP.org o venta directa | PO | `readme.txt`, cabecera y release |
+| D3 | Alcance de Stage 2 | Solo P1-16/P1-17 vs incluir P1-18/P1-19 | PO | H5 |
+| D4 | IA | Mantener pestaña deshabilitada con motivo visible vs endpoint | PO + Dev | Stage 2/3 y promesas de marketing |
+| D5 | Staging | Sitio actual con backup vs staging dedicado | PM + Dev | H4, H7 |
+| D6 | Datos de formularios | Retención, exportación y borrado (PII) | PO + Dev | Release y aviso de privacidad |
 
 ## Supuestos de trabajo
 
-- Versión canónica: **1.0.0** hasta cortar release; licencia **GPLv2**.
-- El WordPress de pruebas es el sitio actual, con backup previo.
-- El presupuesto de bundle se mide; no se exige reducirlo en esta etapa.
-- La pestaña de IA se mantiene deshabilitada con motivo visible (no se
-  implementa endpoint en esta etapa).
+- Versión canónica provisional: **1.0.0**; licencia **GPLv2 or later**
+  (coherente en `package.json` y cabecera del plugin).
+- El WordPress de pruebas es el sitio actual, con backup previo verificado.
+- El presupuesto de bundle se mide; no se exige reducirlo en la Etapa 1.
+- La pestaña de IA sigue deshabilitada con motivo visible.
+- Un solo mantenedor: toda decisión necesita registro escrito (ver risk log).
 
-## Criterios de salida de Etapa 1
+## Referencias de gobierno
 
-1. `npm test` y CI verdes.
-2. Smoke WP (`smoke.php`, `widgets.php`) en 0, sin warnings del plugin.
-3. Editar, esperar, recargar y cambiar de página no pierde datos.
-4. Un fallo de red deja estado de error visible y permite reintentar.
-5. JSON inválido no modifica la página.
-6. ZIP portable instalado en staging; home, landing, shop y editor en 200/OK.
-7. Checklist de regresión firmada con evidencia.
-
-## Siguiente incremento
-
-Implementar el Bloque A en `src/context/AppContext.tsx` y `src/App.tsx`,
-con prueba manual guiada y, si es viable, un test E2E mínimo de
-guardar → recargar → recuperar.
+- `agents/reports/pm-release.md` — checklist de release, GO/NO-GO y notas.
+- `agents/reports/pm-risk-log.md` — top 10 riesgos y seguimiento.

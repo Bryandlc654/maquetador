@@ -27,6 +27,7 @@ import { ComponentRegistry } from "./core/registry/ComponentRegistry";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import { sanitizePageCss } from "./utils/customAttributes";
+import { registerPublishedPage, removeStoredElements, stableStringify } from "./utils/autosave";
 import Canvas from "./components/Canvas";
 import StructurePanel from "./components/StructurePanel";
 import { Finder } from "./components/Finder";
@@ -71,7 +72,8 @@ function AppInner() {
   const [showFinder, setShowFinder] = useState(false);
   const [clipboardCount, setClipboardCount] = useState(() => ClipboardEngine.getMemoryCount());
   const savedTemplates = useTemplatesStore((state) => state.templates);
-  const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const autoSaveState = useUIStore((state) => state.autoSaveState);
+  const autoSaveAt = useUIStore((state) => state.autoSaveAt);
   const copiedStyleRef = useRef<Partial<PageElement["style"]> | null>(null);
   const {
     pagesState,
@@ -82,6 +84,7 @@ function AppInner() {
     setElementsForActivePage,
     pushHistory,
     markAsSaved,
+    cancelAutosave,
     undo,
     redo,
     canUndo,
@@ -135,13 +138,21 @@ function AppInner() {
 
     editorDispatch({ type: "SET_SAVING", saving: true });
     editorDispatch({ type: "SET_SAVE_STATUS", status: null });
+    useUIStore.getState().setAutoSaveState("saving");
+
+    const localPageId = activePage.id;
+    const isNewPage = localPageId.startsWith("page-") || localPageId === "default-home";
+    // Snapshot de lo que se envia: si el usuario edita durante la peticion no
+    // se limpia `isDirty` por error.
+    const elementsSnapshot = stableStringify(activePage.elements);
+    // Evita que un autosave pendiente escriba a la vez que el guardado manual.
+    cancelAutosave(localPageId);
 
     const pageGutenbergMarkup = generateWPBlockMarkup(activePage.elements);
     const formData = new FormData();
     formData.append("action", "velocita_save_page");
     formData.append("nonce", wpConfig.nonce);
-    const isNewPage = activePage.id.startsWith("page-") || activePage.id === "default-home";
-    formData.append("post_id", isNewPage ? "" : activePage.id);
+    formData.append("post_id", isNewPage ? "" : localPageId);
     formData.append("post_type", activePage.type || "page");
     formData.append("title", activePage.title);
     formData.append("slug", activePage.slug);
@@ -166,40 +177,43 @@ function AppInner() {
 
     try {
       const res = await fetch(wpConfig.ajax_url, { method: "POST", body: formData });
+      if (!res.ok) throw new Error(`El servidor respondio ${res.status}`);
       const data = await res.json();
-      if (data.success) {
-        if (isNewPage) {
-          localStorage.removeItem(`velocita-elements-${pagesState.activePageId}`);
-        }
-        pagesDispatch({
-          type: "UPDATE_PAGE",
-          pageId: pagesState.activePageId,
-          updates: {
-            id: data.data.post_id,
-            permalink: data.data.permalink,
-            title: data.data.title || activePage.title,
-            slug: data.data.slug || activePage.slug,
-            status: ["publish", "draft", "private", "pending"].includes(data.data.status)
-              ? data.data.status
-              : activePage.status,
-            type: data.data.type || activePage.type,
-          },
-        });
-        pagesDispatch({ type: "SET_ACTIVE_PAGE", pageId: data.data.post_id });
-        syncEditorPageUrl(data.data.post_id);
-        editorDispatch({ type: "SET_SAVE_STATUS", status: "Pagina publicada con exito!" });
-        markAsSaved();
-        setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 5000);
-      } else {
-        throw new Error(data.data?.message || "Error al guardar la pagina");
+      if (!data?.success || !data.data?.post_id) {
+        throw new Error(data?.data?.message || "Error al guardar la pagina");
       }
+      // La copia local solo se elimina cuando WordPress confirmo el guardado.
+      if (isNewPage) registerPublishedPage(localPageId, data.data.post_id);
+      removeStoredElements(localPageId);
+      pagesDispatch({
+        type: "UPDATE_PAGE",
+        pageId: localPageId,
+        updates: {
+          id: data.data.post_id,
+          permalink: data.data.permalink,
+          title: data.data.title || activePage.title,
+          slug: data.data.slug || activePage.slug,
+          status: ["publish", "draft", "private", "pending"].includes(data.data.status)
+            ? data.data.status
+            : activePage.status,
+          type: data.data.type || activePage.type,
+        },
+      });
+      pagesDispatch({ type: "SET_ACTIVE_PAGE", pageId: data.data.post_id });
+      syncEditorPageUrl(data.data.post_id);
+      // El id cambio de local a post id: reescribe pages-state sin la copia.
+      persistPages();
+      editorDispatch({ type: "SET_SAVE_STATUS", status: "Pagina publicada con exito!" });
+      markAsSaved(elementsSnapshot);
+      setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 5000);
     } catch (err: any) {
       console.error(err);
+      useUIStore.getState().setAutoSaveState("error", Date.now());
       alert("Error al publicar en WordPress: " + err.message);
     } finally {
       editorDispatch({ type: "SET_SAVING", saving: false });
     }
-  }, [pagesState, pagesState.pages, pagesState.activePageId, pagesDispatch, editorDispatch, markAsSaved]);
+  }, [pagesState, pagesState.pages, pagesState.activePageId, pagesDispatch, editorDispatch, markAsSaved, cancelAutosave, persistPages]);
 
   // --- Element CRUD ---
   const handleAddElement = useCallback((type: ElementType, parentId?: string, insertIndex?: number) => {
@@ -343,7 +357,6 @@ function AppInner() {
     setElementsForActivePage((prev) => insertAt(prev, parentId, insertIndex));
     editorDispatch({ type: "SELECT_ELEMENT", element: newEl });
     doAction("velocita/element/created", newEl);
-    setAutoSaveStatus("saving"); setTimeout(() => setAutoSaveStatus("saved"), 1500);
   }, [activeElements, pushHistory, setElementsForActivePage, editorDispatch]);
 
   const handleUpdateElement = useCallback((id: string, updated: Partial<PageElement>) => {
@@ -647,7 +660,6 @@ function AppInner() {
       setElementsForActivePage(cleaned);
       // Force ensure first element is selected so user sees the structure
       if (cleaned.length > 0) editorDispatch({ type: "SELECT_ELEMENT", element: cleaned[0] });
-      setTimeout(() => setAutoSaveStatus("saved"), 500);
     } catch { alert("Formato invalido. Pega JSON o HTML."); }
   }, [activeElements, pushHistory, setElementsForActivePage, capabilities.import]);
 
@@ -1210,12 +1222,15 @@ function AppInner() {
       if (importedPages.length) {
         usePagesStore.getState().setPages([...usePagesStore.getState().pages, ...importedPages]);
         pagesDispatch({ type: "SET_ACTIVE_PAGE", pageId: importedPages[0].id });
+        // Las paginas importadas son locales: deben sobrevivir a una recarga
+        // aunque el usuario no las edite inmediatamente.
+        persistPages();
       }
       window.alert(`Kit importado: ${importedPages.length} página(s).`);
     } catch {
       window.alert("No se pudo importar el kit. Revisa el archivo JSON.");
     }
-  }, [pagesDispatch, capabilities.import]);
+  }, [pagesDispatch, capabilities.import, persistPages]);
 
   const pageTemplates = useMemo<Record<string, string>>(
     () => (typeof window !== "undefined" && (window as any).velocita_wp_config?.page_templates) || {},
@@ -1589,7 +1604,7 @@ function AppInner() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-slate-50 font-sans text-slate-900 overflow-hidden relative" id="app-root">
+    <div className="vbe-shell h-screen flex flex-col bg-slate-50 font-sans text-slate-900 overflow-hidden relative" id="app-root">
       {editorState.saveStatus && (
         <div className="absolute top-14 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2 rounded-lg z-50 shadow-lg">
           {editorState.saveStatus}
@@ -1654,7 +1669,9 @@ function AppInner() {
             showTemplates={capabilities.templates ? showTemplates : false}
             onToggleConditions={capabilities.templates ? () => setShowConditions((p) => !p) : undefined}
             showConditions={capabilities.templates ? showConditions : false}
-            autoSaveStatus={autoSaveStatus}
+            autoSaveState={autoSaveState}
+            autoSaveAt={autoSaveAt}
+            isDirty={editorState.isDirty}
             onRegenerateCSS={capabilities.design ? handleRegenerateCSS : undefined}
             onRestore={capabilities.import ? () => setShowRevisions(true) : undefined}
             onImportJson={capabilities.import ? handleImportJson : undefined}

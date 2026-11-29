@@ -2,6 +2,8 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import './editor-theme.css';
+import { initEditorTheme } from './hooks/useEditorTheme';
 
 // El registro de componentes queda reservado a plugins de terceros. Los
 // widgets nativos se renderizan en Canvas (un unico sistema).
@@ -24,6 +26,9 @@ hydrateComponentsFromConfig();
 hydrateGlobalsFromConfig();
 hydrateTemplatesFromConfig();
 hydrateLoopItemsFromConfig();
+
+// Aplica el tema del editor antes del primer paint (sin FOUC).
+initEditorTheme();
 
 const container = document.getElementById('root') || document.getElementById('velocita-builder-root');
 if (!container) {

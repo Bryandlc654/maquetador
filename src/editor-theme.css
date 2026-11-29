@@ -1,0 +1,338 @@
+/* ==========================================================================
+   Velocita Builder · Tema del editor (Etapa 3)
+   --------------------------------------------------------------------------
+   Contrato de este archivo:
+   - Solo afecta al shell del editor. NO toca la paleta del sitio
+     (--velocita-* / --vb-*), ni invierte utilidades de Tailwind.
+   - Modo claro por defecto. El oscuro se activa con
+     :root[data-vbe-theme="dark"] (lo gestiona useEditorTheme).
+   - El canvas conserva SIEMPRE la paleta clara: #velocita-canvas-container y
+     .velocita-canvas-scope reciben sus propios valores, de modo que cualquier
+     regla basada en tokens se resuelve en claro dentro del lienzo.
+   - Las reglas de compatibilidad (sección 4) solo se aplican en oscuro y solo
+     bajo .vbe-shell, que es opt-in (lo añade el Dev en #app-root).
+   - Cargar DESPUÉS de src/index.css.
+   ========================================================================== */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+/* Contraste verificado (WCAG 2.x, cálculo relativo):
+   claro  text/surface 17.8:1 · muted/surface-2 4.9:1 · on-accent/accent 6.3:1
+   oscuro text/surface 15.1:1 · muted/surface-2 6.7:1 · on-accent/accent 5.0:1
+   oscuro accent/surface 3.6:1 (relleno) · focus/surface 8.9:1             */
+
+:root,
+#velocita-canvas-container,
+.velocita-canvas-scope {
+  color-scheme: light;
+  accent-color: var(--vbe-accent);
+
+  /* API pública (única que deben consumir los componentes) */
+  --vbe-bg: #f8fafc;
+  --vbe-surface: #ffffff;
+  --vbe-surface-2: #f1f5f9;
+  --vbe-border: #e2e8f0;
+  --vbe-text: #0f172a;
+  --vbe-muted: #5b6b82;
+  --vbe-accent: #4f46e5;
+  --vbe-on-accent: #ffffff;
+  --vbe-success: #15803d;
+  --vbe-danger: #b91c1c;
+  --vbe-focus: #4f46e5;
+
+  /* Derivados internos: existen para que la capa de compatibilidad pueda
+     usar solo tokens (y así el canvas quede aislado). No son parte del
+     contrato público; no usarlos en componentes nuevos. */
+  --vbe-hover: #f1f5f9;
+  --vbe-hover-strong: #e2e8f0;
+  --vbe-border-strong: #cbd5e1;
+  --vbe-muted-2: #64748b;
+  --vbe-accent-soft: #eef2ff;
+  --vbe-accent-soft-2: #e0e7ff;
+  --vbe-accent-text: #4338ca;
+  --vbe-accent-hover: #4338ca;
+  --vbe-success-soft: #ecfdf5;
+  --vbe-success-text: #047857;
+  --vbe-danger-soft: #fef2f2;
+  --vbe-danger-text: #b91c1c;
+  --vbe-warning-soft: #fffbeb;
+  --vbe-warning-text: #b45309;
+}
+
+:root[data-vbe-theme="dark"] {
+  color-scheme: dark;
+
+  --vbe-bg: #0b0f19;
+  --vbe-surface: #111827;
+  --vbe-surface-2: #182137;
+  --vbe-border: #33425f;
+  --vbe-text: #e8edf7;
+  --vbe-muted: #9aa9c2;
+  --vbe-accent: #5a5cf0;
+  --vbe-on-accent: #ffffff;
+  --vbe-success: #4ade80;
+  --vbe-danger: #f87171;
+  --vbe-focus: #a5b4fc;
+
+  --vbe-hover: #182137;
+  --vbe-hover-strong: #202c46;
+  --vbe-border-strong: #4a5c86;
+  --vbe-muted-2: #7d8ba6;
+  --vbe-accent-soft: #1b2240;
+  --vbe-accent-soft-2: #232c52;
+  --vbe-accent-text: #a5b4fc;
+  --vbe-accent-hover: #6b6df2;
+  --vbe-success-soft: #10251b;
+  --vbe-success-text: #6ee7b7;
+  --vbe-danger-soft: #2a161a;
+  --vbe-danger-text: #fca5a5;
+  --vbe-warning-soft: #2a210f;
+  --vbe-warning-text: #fcd34d;
+}
+
+/* 2. Base del shell (opt-in) ----------------------------------------------- */
+.vbe-shell {
+  background-color: var(--vbe-bg);
+  color: var(--vbe-text);
+  accent-color: var(--vbe-accent);
+}
+
+/* 3. Utilidades mínimas ---------------------------------------------------- */
+.vbe-surface {
+  background-color: var(--vbe-surface);
+  color: var(--vbe-text);
+}
+.vbe-surface-2 {
+  background-color: var(--vbe-surface-2);
+  color: var(--vbe-text);
+}
+.vbe-border {
+  border: 1px solid var(--vbe-border);
+}
+.vbe-muted {
+  color: var(--vbe-muted);
+}
+.vbe-divider {
+  height: 1px;
+  background-color: var(--vbe-border);
+}
+.vbe-focus-ring:focus-visible {
+  outline: 2px solid var(--vbe-focus);
+  outline-offset: 2px;
+}
+.vbe-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--vbe-border);
+  border-radius: 8px;
+  background-color: var(--vbe-surface);
+  color: var(--vbe-text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.vbe-btn:hover {
+  background-color: var(--vbe-hover);
+}
+.vbe-btn:disabled,
+.vbe-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.vbe-btn-primary {
+  border-color: transparent;
+  background-color: var(--vbe-accent);
+  color: var(--vbe-on-accent);
+}
+.vbe-btn-primary:hover {
+  background-color: var(--vbe-accent-hover);
+}
+.vbe-btn-ghost {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--vbe-muted);
+}
+.vbe-btn-ghost:hover {
+  background-color: var(--vbe-hover);
+  color: var(--vbe-text);
+}
+
+/* Foco visible por defecto en el chrome. Los controles del canvas también lo
+   reciben (mejora de teclado); el color sigue siendo el claro del lienzo. */
+.vbe-shell :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--vbe-focus);
+  outline-offset: 2px;
+}
+
+/* Botón de tema (EditorThemeToggle) */
+.vbe-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--vbe-border);
+  border-radius: 8px;
+  background-color: var(--vbe-surface);
+  color: var(--vbe-text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.vbe-theme-toggle:hover {
+  background-color: var(--vbe-hover);
+}
+.vbe-theme-toggle[aria-pressed="true"] {
+  background-color: var(--vbe-accent-soft);
+  border-color: color-mix(in oklab, var(--vbe-accent) 45%, var(--vbe-border));
+  color: var(--vbe-accent-text);
+}
+.vbe-theme-toggle__icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.vbe-theme-toggle__label {
+  white-space: nowrap;
+}
+
+/* 4. Compatibilidad con utilidades Tailwind ya presentes ------------------- */
+/* Solo en oscuro y solo dentro de .vbe-shell. Todo se resuelve con tokens,
+   por lo que dentro del canvas (que redefine tokens en claro) no hay
+   inversión. Al migrar componentes a clases .vbe-* estas reglas se pueden
+   retirar por bloques. */
+
+/* Superficies neutras */
+:root[data-vbe-theme="dark"] .vbe-shell .bg-white {
+  background-color: var(--vbe-surface);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .bg-slate-50,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-slate-50:hover {
+  background-color: var(--vbe-surface-2);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .bg-slate-100,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-slate-100:hover {
+  background-color: var(--vbe-hover-strong);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .bg-slate-200,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-slate-200:hover {
+  background-color: var(--vbe-border);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-white:hover {
+  background-color: var(--vbe-surface);
+}
+
+/* Acción primaria (botones bg-slate-900 / bg-indigo-600) */
+:root[data-vbe-theme="dark"] .vbe-shell .bg-slate-900,
+:root[data-vbe-theme="dark"] .vbe-shell .bg-indigo-600 {
+  background-color: var(--vbe-accent);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-slate-800:hover,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-indigo-700:hover {
+  background-color: var(--vbe-accent-hover);
+}
+
+/* Texto neutro */
+:root[data-vbe-theme="dark"] .vbe-shell .text-slate-900,
+:root[data-vbe-theme="dark"] .vbe-shell .text-slate-800,
+:root[data-vbe-theme="dark"] .vbe-shell .text-slate-700 {
+  color: var(--vbe-text);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .text-slate-600,
+:root[data-vbe-theme="dark"] .vbe-shell .text-slate-500,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:text-slate-700:hover,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:text-slate-600:hover {
+  color: var(--vbe-muted);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .text-slate-400,
+:root[data-vbe-theme="dark"] .vbe-shell .text-slate-300,
+:root[data-vbe-theme="dark"] .vbe-shell .text-slate-200 {
+  color: var(--vbe-muted-2);
+}
+
+/* Bordes y separadores */
+:root[data-vbe-theme="dark"] .vbe-shell .border-slate-100,
+:root[data-vbe-theme="dark"] .vbe-shell .border-slate-200,
+:root[data-vbe-theme="dark"] .vbe-shell .border-slate-300,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:border-slate-300:hover {
+  border-color: var(--vbe-border);
+}
+
+/* Acento (enlaces, chips, iconos activos) */
+:root[data-vbe-theme="dark"] .vbe-shell .bg-indigo-50,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-indigo-50:hover {
+  background-color: var(--vbe-accent-soft);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .bg-indigo-100,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-indigo-100:hover {
+  background-color: var(--vbe-accent-soft-2);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .text-indigo-700,
+:root[data-vbe-theme="dark"] .vbe-shell .text-indigo-600,
+:root[data-vbe-theme="dark"] .vbe-shell .text-indigo-500,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:text-indigo-700:hover,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:text-indigo-600:hover {
+  color: var(--vbe-accent-text);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .border-indigo-100,
+:root[data-vbe-theme="dark"] .vbe-shell .border-indigo-200,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:border-indigo-300:hover {
+  border-color: color-mix(in oklab, var(--vbe-accent) 40%, var(--vbe-border));
+}
+
+/* Estados semánticos suaves */
+:root[data-vbe-theme="dark"] .vbe-shell .bg-emerald-50,
+:root[data-vbe-theme="dark"] .vbe-shell .bg-emerald-100 {
+  background-color: var(--vbe-success-soft);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .text-emerald-700,
+:root[data-vbe-theme="dark"] .vbe-shell .text-emerald-600 {
+  color: var(--vbe-success-text);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .bg-red-50,
+:root[data-vbe-theme="dark"] .vbe-shell .bg-red-100,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-red-50:hover {
+  background-color: var(--vbe-danger-soft);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .text-red-600,
+:root[data-vbe-theme="dark"] .vbe-shell .text-red-700 {
+  color: var(--vbe-danger-text);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .bg-amber-50,
+:root[data-vbe-theme="dark"] .vbe-shell .bg-amber-100 {
+  background-color: var(--vbe-warning-soft);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .text-amber-700,
+:root[data-vbe-theme="dark"] .vbe-shell .text-amber-800 {
+  color: var(--vbe-warning-text);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .border-amber-200,
+:root[data-vbe-theme="dark"] .vbe-shell .border-amber-300 {
+  border-color: color-mix(in oklab, var(--vbe-warning-text) 35%, var(--vbe-border));
+}
+
+/* Scrollbars del chrome */
+:root[data-vbe-theme="dark"] .vbe-shell .custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--vbe-surface-2);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--vbe-border-strong);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--vbe-focus);
+}
+
+/* 5. Movimiento reducido --------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .vbe-theme-toggle,
+  .vbe-btn {
+    transition: none;
+  }
+}

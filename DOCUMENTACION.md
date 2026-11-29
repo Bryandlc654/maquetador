@@ -1,9 +1,9 @@
 # Velocita Builder — Documentacion Tecnica Oficial
 
-> **Version:** 1.2.0  
+> **Version:** 1.0.0  
 > **Arquitectura:** React (Vite) + PHP Server-Side Rendering  
-> **Requisitos:** WordPress 6.0+ | PHP 7.4+ | Node 18+ (solo para desarrollo)  
-> **Licencia:** Propietaria
+> **Requisitos:** WordPress 6.0+ | PHP 8.0+ | Node 20+ (solo para desarrollo)  
+> **Licencia:** GPLv2 o posterior
 
 ---
 
@@ -47,14 +47,16 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 
 | Metrica | Valor |
 |---------|-------|
-| Widgets disponibles | 47 |
+| Widgets disponibles | 81 |
 | Propiedades de estilo | 98 |
 | JavaScript en frontend | **0 KB** |
-| JavaScript en editor | ~416 KB (~112 KB gzip) |
-| CSS global inline | ~2.5 KB |
+| JavaScript en editor | ~830 KB (~219 KB gzip) en chunks |
+| CSS del editor | ~66 KB (~11 KB gzip) |
 | CSS por pagina | Cacheado en `/uploads/velocita/css/` |
 | Tiempo de renderizado PHP | O(n) donde n = numero de elementos |
 | Historial de cambios | 50 niveles (undo/redo) |
+| Tests | 25 PHP unit + smoke WP (28) + widgets (405 renders) |
+| CI | GitHub Actions: tests + build + ZIP |
 
 ### Principios de Diseno
 
@@ -74,13 +76,13 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 │                     WORDPRESS ADMIN (wp-admin)                    │
 │                                                                   │
 │  ┌─────────────────────────────────────────────────────────────┐ │
-│  │  React SPA (velocita-builder.js — 416 KB / 112 KB gzip)     │ │
+│  │  React SPA en chunks (entrada 780 B + app/vendor/modales)   │ │
 │  │                                                              │ │
 │  │  ┌──────────┐  ┌──────────────┐  ┌───────────────────────┐ │ │
 │  │  │  Header  │  │   Sidebar    │  │       Canvas          │ │ │
 │  │  │          │  │              │  │                       │ │ │
 │  │  │ • Undo   │  │ • Widgets    │  │ • RenderElement       │ │ │
-│  │  │ • Redo   │  │   Panel      │  │   (44 widgets)        │ │ │
+│  │  │ • Redo   │  │   Panel      │  │   (81 widgets)        │ │ │
 │  │  │ • Device │  │   (grid 2col)│  │ • inlineStyle         │ │ │
 │  │  │ • Save   │  │              │  │ • Drag & Drop          │ │ │
 │  │  │ • CSS    │  │ • Inspector  │  │   (reorder + insert)   │ │ │
@@ -90,16 +92,16 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 │  │  │          │  │   - Avanzado │  │ • Selection rings     │ │ │
 │  │  └──────────┘  └──────────────┘  └───────────────────────┘ │ │
 │  │                                                              │ │
-│  │  Estado: AppContext (React Context + useReducer)             │ │
-│  │  • pagesState   — paginas, elementos, estado activo        │ │
-│  │  • editorState  — device, activeElement, history, saving   │ │
-│  │  • undo/redo    — 50 niveles de historial                  │ │
+│  │  Estado: Zustand (12 stores) + AppContext como fachada      │ │
+│  │  • pagesStore   — paginas y pagina activa                  │ │
+│  │  • canvasStore  — arbol de elementos                       │ │
+│  │  • ui/selection/history — device, seleccion, undo/redo     │ │
 │  └─────────────────────────────────────────────────────────────┘ │
 │                              │                                    │
 │              AJAX POST (admin-ajax.php + nonce)                   │
 │                              ▼                                    │
 │  ┌─────────────────────────────────────────────────────────────┐ │
-│  │  PHP: velocita-builder.php (backend)                        │ │
+│  │  PHP: includes/ (32 modulos, bootstrap minimo)              │ │
 │  │                                                              │ │
 │  │  Endpoints AJAX:                                             │ │
 │  │  • velocita_save_page       — guardar pagina                │ │
@@ -165,11 +167,11 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 | Capa | Tecnologia | Justificacion |
 |------|-----------|--------------|
 | Editor | React 19 + TypeScript 5.8 | Componentes reutilizables, tipado estricto |
-| Bundler | Vite 6.4 (IIFE output) | Compilacion rapida, tree-shaking, HMR en dev |
+| Bundler | Vite 6.4 (ES modules + chunks) | Carga diferida de modales y vendor cacheable |
 | Estilos editor | Tailwind CSS 4 | Utilidades atomicas, PurgeCSS en produccion |
 | Iconos | Lucide React 0.546 | 1000+ iconos, tree-shakeable |
-| Estado | React Context + useReducer | Sin dependencias externas, suficiente para SPA |
-| Backend | PHP 7.4+ nativo de WordPress | Sin dependencias de composer, maxima compatibilidad |
+| Estado | Zustand + AppContext (fachada) | Selectores por store; sin reducers duplicados |
+| Backend | PHP 8.0+ nativo de WordPress | Sin dependencias de composer, maxima compatibilidad |
 | CSS frontend | Generado dinamicamente por PHP | Sin preprocesadores, CSS puro cacheado |
 | Templates | PHP templates nativos de WP | `template_include` filter, sin overriding de tema |
 
@@ -182,39 +184,25 @@ velocita-builder/
 │
 ├── velocita-builder.php              # Bootstrap: header WP + constantes + requires (~40 lineas)
 │
-├── includes/                         # Modulos PHP del plugin
-│   ├── admin/
-│   │   ├── menu.php                  # Menu, roles, enqueue y CPT base
-│   │   ├── dashboard.php             # Pantalla de inicio del plugin
-│   │   ├── site-settings.php         # Ajustes globales del sitio
-│   │   └── breakpoints.php           # Breakpoints configurables
-│   ├── render/
-│   │   ├── css-generator.php         # style_to_css() + generate_css_from_elements()
-│   │   ├── widgets.php               # velocita_register_widget() para cada tipo
-│   │   └── frontend.php              # the_content filter + assets publicos
-│   ├── ajax.php                      # Save/autosave, REST, delete/list/duplicate y row actions
-│   ├── templates.php                 # Theme Builder y condiciones
-│   ├── templates-cpt.php             # CPT de plantillas y global widgets
-│   ├── forms.php                     # Form submissions, webhooks, email y multi-step
-│   ├── forms-admin.php               # Submissions y CRM en admin
-│   ├── popups.php                    # Popup builder
-│   ├── woocommerce.php               # Widgets WooCommerce condicionales
-│   ├── design-system.php             # Design system y enqueue del editor
-│   ├── global-classes.php            # Clases globales
-│   ├── variables.php                 # Variables --vb-*
-│   ├── components.php                # Componentes y widgets globales
-│   ├── menus.php                     # Menu / navigation
-│   ├── maintenance.php               # Maintenance / coming soon
-│   ├── settings-save.php             # Guardado de diseno, clases y variables
-│   ├── kses.php                      # KSES propio y limpieza CSS
-│   └── ...
+├── includes/                         # Backend PHP por responsabilidad
+│   ├── admin/                        # menu.php, dashboard.php, site-settings.php
+│   ├── core/                         # helpers, security, permissions, post-types, sanitize, audit-log, element-index
+│   ├── design/                       # design-system, global-classes, variables
+│   ├── editor/                       # app, ajax-pages, ajax-design, ajax-templates, revisions
+│   ├── features/                     # breakpoints, components, forms, maintenance, menus, popups, theme-builder, woocommerce
+│   └── render/                       # css-generator, custom-code, dynamic, element-extras, frontend, loop, widgets
 │
 ├── template-velocita.php             # Template override full-page
 ├── template-velocita-full.php        # Template header/footer wrapper
 ├── template-velocita-page-full.php   # Template de pagina completa
 ├── template-velocita-maintenance.php # Template standalone de mantenimiento
 ├── assets/                           # JS vanilla de frontend (motion, interactions, transitions)
-├── dist-wp/                          # Output de Vite build (JS editor + CSS)
+├── languages/                        # Catalogo .pot para traduccion
+├── tests/                            # PHP unit + integracion WordPress
+├── agents/                           # Charters de los 5 roles y reportes
+├── .github/workflows/ci.yml          # CI: tests + build + ZIP
+├── PLAN-ETAPAS.md                    # Roadmap y gates
+├── dist-wp/                          # Output de Vite build (entrada + chunks + CSS)
 ├── dist-plugin/                      # ZIP generado por `npm run package:wp` (ignorado por git)
 ├── scripts/
 │   ├── verify-principles.mjs         # Guardrails estaticos
@@ -224,12 +212,15 @@ velocita-builder/
     │
     ├── App.tsx                        # Punto de entrada, handlers CRUD, keyboard shortcuts
     ├── main.tsx                       # Montaje, hidratacion de stores y plugins
+    ├── i18n.ts                        # __()/sprintf() para el editor
+    ├── editor-theme.css               # Tokens y dark mode del shell
     ├── types.ts                       # Enums + Interfaces
     ├── data.ts                        # defaultStyles y generateWPBlockMarkup
     │
     ├── components/
     │   ├── Canvas.tsx                 # Renderer unico de widgets nativos
     │   ├── Sidebar.tsx                # Paleta + inspector
+    │   ├── canvas/ sidebar/           # Modulos extraidos del editor
     │   ├── widgets/
     │   │   ├── FormPreview.tsx        # Preview interactivo del formulario
     │   │   └── ThemePreviews.tsx      # Menu y widgets dinamicos de tema
@@ -251,7 +242,7 @@ velocita-builder/
     │
     ├── hooks/                         # useLocalStorage, useWpMedia
     ├── core/                          # Registry de plugins, comandos, clipboard, propiedades
-    └── utils/                         # styleBuilder, initWidgets, sanitize, customAttributes
+    └── utils/                         # styleBuilder, initWidgets, sanitize, customAttributes, autosave, migrations
 ```
 
 **Estado:** los stores de Zustand son la fuente unica. `AppContext` mantiene la API
@@ -299,11 +290,15 @@ PUBLICACION (GUARDADO MANUAL)
     → CSS guardado en /uploads/velocita/css/post-{id}.css
 
 AUTOGUARDADO
-  Cada cambio dispara triggerAutosave() (debounce 2s)
-    → POST a admin-ajax.php (action=velocita_autosave)
-    → PHP: valida nonce + capability
-    → PHP: update_post_meta() + regenera CSS
-    → UI: badge "Guardado" en Header durante 1.5s
+  Solo con cambios reales (isDirty) y snapshot distinto al ultimo guardado
+    → debounce 2s POR PAGINA (la pagina se captura al programar)
+    → REST /page/{id} si existe; AJAX velocita_autosave como fallback
+    → PHP: valida nonce + capability + JSON; update_post_meta() + CSS
+    → Solo confirma con HTTP 2xx y success:true
+    → 403/500/JSON invalido => estado "Error al guardar", dirty intacto y copia local
+    → Paginas nuevas: localStorage (pages-state + elements-<id>) y restauracion al abrir
+    → Cambio de pagina: flush de la pagina anterior antes de cargar la nueva
+    → UI: Guardando / Guardado / Error al guardar (aria-live)
 
 VISITA (FRONTEND)
   Visitante abre la URL
@@ -649,24 +644,27 @@ Cada seccion genera:
 
 | Grupo | Widgets | Total |
 |-------|---------|-------|
-| **Estructura** | Section, Carousel, Divider, Spacer, MenuAnchor | 5 |
-| **Texto** | Heading, Paragraph, IconBox, Accordion, Tabs, CTA | 6 |
-| **Medios** | Button, Image, ImageSlider, Video, Audio, Gallery, SiteLogo, FlipBox | 8 |
-| **Dinamicos** | StatCard, Counter, ProgressBar, StarRating, Countdown, Testimonial, PriceTable, TeamMember, PostList, HTML | 10 |
+| **Estructura** | Section, Container, Template, Carousel, Divider, Spacer, MenuAnchor | 7 |
+| **Texto** | Heading, Paragraph, Blockquote, Button, IconBox, Accordion, Tabs, CTA | 8 |
+| **Medios** | Image, Video, ImageSlider, Audio, Gallery, SiteLogo, FlipBox | 7 |
+| **Dinamicos** | StatCard, Counter, ProgressBar, StarRating, Countdown, Testimonial, PriceTable, TeamMember, PostList, LoopGrid, HTML | 11 |
 | **Utilidades** | Alert, SocialIcons, SharingButtons, GoogleMaps | 4 |
 | **Formularios** | Form, Login, Newsletter, Search, TableWidget | 5 |
-| **Navegacion** | Breadcrumbs, ScrollTop, WhatsApp, Blockquote | 4 |
-| **WooCommerce** | ProductGrid, AddToCart | 2 |
+| **Navegacion** | Menu, Breadcrumbs, ScrollTop, WhatsApp | 4 |
+| **Tema** | PostTitle, PostContent, PostExcerpt, PostFeaturedImage, PostInfo, PostComments, PostNavigation, AuthorBox, ArchivePosts, Portfolio | 10 |
+| **WooCommerce** | 24 widgets de tienda (producto, carrito, checkout, cuenta...) | 24 |
 | **Popups** | Popup | 1 |
+| **Total** | | **81** |
 
 ### 6.2 Widget Registration API
 
 ```typescript
-// Registro JS (src/utils/widgetRegistry.ts)
-import { registerWidget } from "velocita-builder/utils/widgetRegistry";
+// Registro JS de metadatos (src/core/registry/ComponentRegistry.ts)
+import { ComponentRegistry } from "velocita-builder/core/registry/ComponentRegistry";
 
-registerWidget({
+ComponentRegistry.register({
   type: ElementType.ACCORDION,
+  name: "Acordeon",
   label: "Acordeon",
   desc: "Contenido plegable FAQ",
   group: "Texto",
@@ -674,6 +672,9 @@ registerWidget({
   defaultContent: { text: "Pregunta", subtext: "Respuesta" },
 });
 ```
+
+Los widgets nativos se renderizan en `Canvas.tsx`. Un plugin externo puede
+registrar además un `render` y Canvas lo usará en el caso por defecto.
 
 ```php
 // Registro PHP (velocita-builder.php)
@@ -701,7 +702,7 @@ const renderContent = () => {
       return <div style={inlineStyle}><a href={...}>{element.content.label}</a></div>;
     case ElementType.IMAGE:
       return <div style={inlineStyle}><img src={...} /></div>;
-    // ... 41 casos mas ...
+    // ... casos para los widgets nativos (81 en total) ...
     default:
       return <div>Tipo desconocido</div>;
   }
@@ -753,7 +754,7 @@ function RenderElement({
 Sidebar
 │
 ├── WidgetsPanel (cuando no hay elemento activo)
-│   └── Grid 2-columnas con 44 widgets por grupo
+│   └── Grid 2-columnas con 81 widgets por grupo
 │       └── Cada widget: icono + nombre + descripcion
 │       └── Draggable para soltar en el canvas
 │       └── Click para agregar al final
@@ -1003,7 +1004,7 @@ add_filter('velocita_before_save_elements', 'velocita_builder_sanitize_elements'
 
 | Metrica | Valor |
 |---------|-------|
-| JS bundle (editor) | 416 KB sin comprimir, 112 KB gzip |
+| JS del editor | ~830 KB sin comprimir, ~219 KB gzip (entrada + chunks) |
 | JS en frontend | **0 KB** |
 | CSS global inline | ~2.5 KB |
 | CSS por pagina | Archivo estatico cacheado en `/uploads/velocita/css/` |
@@ -1020,13 +1021,13 @@ add_filter('velocita_before_save_elements', 'velocita_builder_sanitize_elements'
 ┌─────────────────────────────────────────┐
 │  ADMIN (wp-admin)                        │
 │  ┌─────────────────────────────────────┐│
-│  │ velocita-builder.js (416 KB)        ││
-│  │ • React + ReactDOM                  ││
-│  │ • lucide-react (1000+ icons)        ││
-│  │ • App + Canvas + Sidebar + Header   ││
-│  │ • 44 widget renderers               ││
+│  │ velocita-builder.js (780 B)          ││
+│  │ └ chunks/app-*.js (React + editor)   ││
+│  │ └ chunks/vendor-*.js (React/lucide)  ││
+│  │ └ chunks/*Modal-*.js (lazy al abrir) ││
+│  │ • 81 widgets en Canvas              ││
 │  └─────────────────────────────────────┘│
-│  CSS: Tailwind (inline)                  │
+│  CSS: velocita-builder.css (~66 KB)      │
 └─────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────┐
@@ -1039,7 +1040,8 @@ add_filter('velocita_before_save_elements', 'velocita_builder_sanitize_elements'
 └─────────────────────────────────────────┘
 ```
 
-Para proyectos mas grandes, los widgets pueden migrarse a imports dinamicos:
+Los modales ya se cargan con imports dinamicos. Para nuevos widgets, mantener el
+renderer en Canvas y evitar registrar un segundo sistema de widgets:
 
 ```typescript
 // Carga perezosa de widgets pesados
@@ -1152,19 +1154,21 @@ Registrados condicionalmente: `class_exists('WooCommerce')`.
 
 ```typescript
 // 1. Registrar en el editor (JS)
-import { registerWidget } from "velocita-builder/utils/widgetRegistry";
+import { ComponentRegistry } from "velocita-builder/core/registry/ComponentRegistry";
 import { ElementType } from "velocita-builder/types";
 
-// Definir un nuevo tipo si es necesario
 const MI_WIDGET = "mi_widget" as ElementType;
 
-registerWidget({
+ComponentRegistry.register({
   type: MI_WIDGET,
+  name: "Mi Widget",
   label: "Mi Widget",
   desc: "Widget personalizado",
   group: "Personalizado",
   icon: "Star",
   defaultContent: { text: "Contenido por defecto" },
+  // Opcional: render de preview para el editor.
+  render: ({ element }) => <div>{element.content.text}</div>,
 });
 ```
 

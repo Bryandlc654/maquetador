@@ -26,6 +26,7 @@ const entries = [
   "template-velocita-full.php",
   "template-velocita-page-full.php",
   "template-velocita-maintenance.php",
+  "readme.txt",
 ];
 
 const required = ["velocita-builder.php", "includes", "dist-wp/velocita-builder.js", "dist-wp/velocita-builder.css"];

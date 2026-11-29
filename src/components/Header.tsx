@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Gauge, LayoutTemplate, ListTree, Undo2, Redo2, Monitor, Tablet, Smartphone, Palette, Boxes, Braces, Layers, FolderOpen, RefreshCw, History, FileJson, Settings, Files, Sparkles, Search, ChevronDown, Globe, MoreHorizontal, ExternalLink, Download, Code2 } from "lucide-react";
+import { EditorThemeToggle } from "./EditorThemeToggle";
 import { __ } from "../i18n";
+import type { AutoSaveState } from "../store/uiStore";
 
 interface HeaderProps {
   onSavePage: () => Promise<void>;
@@ -32,7 +34,9 @@ interface HeaderProps {
   showTemplates?: boolean;
   onToggleConditions?: () => void;
   showConditions?: boolean;
-  autoSaveStatus?: "idle" | "saving" | "saved";
+  autoSaveState?: AutoSaveState;
+  autoSaveAt?: number | null;
+  isDirty?: boolean;
   onRegenerateCSS?: () => void;
   onRestore?: () => void;
   onImportJson?: () => void;
@@ -140,7 +144,30 @@ function HeaderMenuItem({
   );
 }
 
-export default function Header({ onSavePage, isSaving, isTemplate, templateType, templateLabel, onToggleStructure, showStructure, canUndo, canRedo, onUndo, onRedo, device, onDeviceChange, onToggleDesign, showDesign, onToggleClasses, showClasses, onToggleVariables, showVariables, onToggleComponents, showComponents, onToggleSiteSettings, showSiteSettings, previewContext, onPreviewContextChange, onToggleTemplates, showTemplates, onToggleConditions, showConditions, autoSaveStatus, onRegenerateCSS, onRestore, onImportJson, onExportHTML, onExportJSON, onTogglePageSettings, showPageSettings, onTogglePages, showPages, pageTitle, pageStatus, previewUrl, isNewPage, isPopupPage, onConfigurePopup, onOpenFinder }: HeaderProps) {
+export default function Header({ onSavePage, isSaving, isTemplate, templateType, templateLabel, onToggleStructure, showStructure, canUndo, canRedo, onUndo, onRedo, device, onDeviceChange, onToggleDesign, showDesign, onToggleClasses, showClasses, onToggleVariables, showVariables, onToggleComponents, showComponents, onToggleSiteSettings, showSiteSettings, previewContext, onPreviewContextChange, onToggleTemplates, showTemplates, onToggleConditions, showConditions, autoSaveState, autoSaveAt, isDirty, onRegenerateCSS, onRestore, onImportJson, onExportHTML, onExportJSON, onTogglePageSettings, showPageSettings, onTogglePages, showPages, pageTitle, pageStatus, previewUrl, isNewPage, isPopupPage, onConfigurePopup, onOpenFinder }: HeaderProps) {
+  const autoSaveLabel = autoSaveState === "saving"
+    ? __("Guardando…")
+    : autoSaveState === "saved"
+      ? __("Guardado")
+      : autoSaveState === "error"
+        ? __("Error al guardar")
+        : "";
+  const autoSaveTitle = autoSaveState === "error"
+    ? __("No se pudo guardar en el servidor. Los cambios siguen en el editor y en la copia local.")
+    : autoSaveState === "saved"
+      ? autoSaveAt
+        ? `${__("Todos los cambios están guardados.")} ${new Date(autoSaveAt).toLocaleTimeString()}`
+        : __("Todos los cambios están guardados.")
+      : autoSaveState === "saving"
+        ? isDirty
+          ? __("Guardando los cambios pendientes…")
+          : __("Guardando…")
+        : "";
+  const autoSaveClass = autoSaveState === "error"
+    ? "font-medium text-red-600"
+    : autoSaveState === "saved"
+      ? "text-green-600"
+      : "text-slate-400";
   return (
     <header className="bg-white border-b border-slate-100 h-12 flex items-center justify-between px-3 shrink-0 relative z-10" id="velocita-header">
       <div className="flex items-center space-x-3">
@@ -337,8 +364,15 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
       </div>
 
       <div className="flex items-center space-x-2">
-        {autoSaveStatus === "saving" && <span className="text-[10px] text-slate-400">{__("Guardando...")}</span>}
-        {autoSaveStatus === "saved" && <span className="text-[10px] text-green-500">{__("Guardado")}</span>}
+        <span
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          title={autoSaveTitle || undefined}
+          className={autoSaveLabel ? `text-[10px] ${autoSaveClass}` : "sr-only"}
+        >
+          {autoSaveLabel}
+        </span>
         {previewUrl && (
           <a
             href={previewUrl}
@@ -352,10 +386,11 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
           </a>
         )}
 
-        {(onRegenerateCSS || onRestore || onImportJson || onExportHTML || onExportJSON) && (
-          <HeaderMenu label={__("Más")} icon={MoreHorizontal}>
-            {(close) => (
-              <>
+        <HeaderMenu label={__("Más")} icon={MoreHorizontal}>
+          {(close) => (
+            <>
+              {(onRegenerateCSS || onRestore || onImportJson || onExportHTML || onExportJSON) && (
+                <>
                 {onRegenerateCSS && (
                   <HeaderMenuItem
                     icon={RefreshCw}
@@ -398,10 +433,15 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
                     onClick={() => { onRestore(); close(); }}
                   />
                 )}
-              </>
-            )}
-          </HeaderMenu>
-        )}
+                </>
+              )}
+              <div className="my-1 h-px bg-slate-100" />
+              <div className="px-2.5 py-2">
+                <EditorThemeToggle showLabel />
+              </div>
+            </>
+          )}
+        </HeaderMenu>
 
         <button
           onClick={onSavePage}
