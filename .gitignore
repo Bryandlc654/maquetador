@@ -50,3 +50,7 @@ credentials*.json
 secrets*.json
 service-account*.json
 *.secret
+
+# Playwright (artefactos locales)
+test-results/
+playwright-report/
