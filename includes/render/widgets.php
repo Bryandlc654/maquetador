@@ -696,8 +696,13 @@ function velocita_init_widgets() {
 		$fs = isset( $style['fontSize'] ) ? esc_attr( $style['fontSize'] ) : '48px';
 		$fw = isset( $style['fontWeight'] ) ? esc_attr( $style['fontWeight'] ) : '900';
 		$html = '<div class="' . esc_attr( $base_class ) . ' vb-counter" data-vb-counter data-target="' . esc_attr( $value ) . '" data-duration="1400" style="display:flex;flex-direction:column;align-items:center">';
-		$html .= '<span style="font-size:' . $fs . ';font-weight:' . $fw . ';line-height:1"><span class="vb-counter-value">0</span><span class="vb-counter-suffix" style="font-size:24px;color:#6366f1;margin-left:2px">' . $suffix . '</span></span>';
-		$html .= '<span style="font-size:14px;color:#64748b;margin-top:8px">' . $label . '</span>';
+		// Con color de texto elegido, sufijo y etiqueta lo heredan (antes eran
+		// colores fijos que desaparecian sobre fondos de color).
+		$has_color    = ! empty( $style['textColor'] );
+		$suffix_color = $has_color ? 'color:inherit' : 'color:#6366f1';
+		$label_color  = $has_color ? 'color:inherit;opacity:.8' : 'color:#64748b';
+		$html .= '<span style="font-size:' . $fs . ';font-weight:' . $fw . ';line-height:1"><span class="vb-counter-value">0</span><span class="vb-counter-suffix" style="font-size:24px;' . $suffix_color . ';margin-left:2px">' . $suffix . '</span></span>';
+		$html .= '<span style="font-size:14px;' . $label_color . ';margin-top:8px">' . $label . '</span>';
 		$html .= '</div>';
 		return $html;
 	} );

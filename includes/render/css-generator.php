@@ -189,6 +189,21 @@ function velocita_builder_style_to_css( $style, $id = '' ) {
 /**
  * Recorre el arbol de elementos y genera CSS plano con selectores .vb-el-{id}.
  */
+/**
+ * Propiedades visuales del boton que se aplican solo al enlace (<a>).
+ */
+function velocita_builder_button_visual_keys() {
+	return array( 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'backgroundColor', 'backgroundImage', 'borderWidth', 'borderColor', 'borderStyle', 'borderRadius', 'borderRadiusTopLeft', 'borderRadiusTopRight', 'borderRadiusBottomRight', 'borderRadiusBottomLeft', 'boxShadow' );
+}
+
+/**
+ * Propiedades de distribucion de secciones/containers que se aplican solo al
+ * wrapper interior (-inner), nunca al elemento exterior.
+ */
+function velocita_builder_inner_layout_style_keys() {
+	return array( 'flexDirection', 'justifyContent', 'alignItems', 'alignContent', 'justifyItems', 'flexWrap', 'gap', 'rowGap', 'columnGap' );
+}
+
 function velocita_builder_generate_css_from_elements( $elements, $post_id, $depth = 0 ) {
 	if ( ! is_array( $elements ) || $depth > 12 ) {
 		return '';
@@ -226,6 +241,13 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id, $dept
 			$outer_style = $style_for_css;
 			if ( $type === 'section' || $type === 'container' ) {
 				unset( $outer_style['maxWidth'] );
+				// La distribucion (direccion, alineacion, gap, wrap) es para los
+				// hijos y vive en el wrapper interior. Aplicada tambien al
+				// exterior, align-items:center encogia el contenido de la seccion
+				// a su ancho intrinseco (p. ej. una barra de navegacion en fila).
+				foreach ( velocita_builder_inner_layout_style_keys() as $layout_key ) {
+					unset( $outer_style[ $layout_key ] );
+				}
 			}
 			if ( $type === 'container' ) {
 				// En el frontend el tamano del container vive en el wrapper
@@ -235,6 +257,12 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id, $dept
 			if ( $type === 'divider' ) {
 				// El borde del separador es la linea del <hr>, no un marco del wrapper.
 				unset( $outer_style['borderWidth'], $outer_style['borderColor'], $outer_style['borderStyle'] );
+			}
+			if ( $type === 'button' ) {
+				// Lo visual del boton (padding, fondo, borde, radio, sombra) va en
+				// el <a>; aplicado tambien al wrapper se dibujaba una caja dentro
+				// de otra. El wrapper solo conserva la colocacion.
+				$outer_style = array_diff_key( $outer_style, array_flip( velocita_builder_button_visual_keys() ) );
 			}
 			if ( $type === 'section' && ! empty( $outer_style['backgroundOverlay'] ) ) {
 				// El overlay se pinta como capa propia para cubrir también el video.
@@ -311,9 +339,14 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id, $dept
 				}
 			}
 
-			// Hover state
+			// Hover state (en el boton, sobre el <a>, que es lo que se ve)
+			$hover_sel  = 'button' === $type ? '.vb-el-' . $id . ' a:hover' : '.vb-el-' . $id . ':hover';
+			$hover_base = 'button' === $type ? '.vb-el-' . $id . ' a' : '.vb-el-' . $id;
 			if ( ! empty( $style['hoverBackgroundColor'] ) && $style['hoverBackgroundColor'] !== 'transparent' ) {
-				$css .= '.vb-el-' . $id . ':hover{background-color:' . esc_attr( $style['hoverBackgroundColor'] ) . ';}' . "\n";
+				$css .= $hover_sel . '{background-color:' . esc_attr( $style['hoverBackgroundColor'] ) . ';}' . "\n";
+			}
+			if ( 'button' === $type && ! empty( $style['hoverTextColor'] ) ) {
+				$css .= $hover_sel . '{color:' . esc_attr( $style['hoverTextColor'] ) . ';}' . "\n";
 			}
 
 			// Hover transform + shadow + opacity
@@ -322,8 +355,8 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id, $dept
 			if ( ! empty( $style['hoverBoxShadow'] ) && $style['hoverBoxShadow'] !== 'none' ) $hover_rules .= 'box-shadow:' . esc_attr( $style['hoverBoxShadow'] ) . ';';
 			if ( ! empty( $style['hoverOpacity'] ) ) $hover_rules .= 'opacity:' . esc_attr( $style['hoverOpacity'] ) . ';';
 			if ( $hover_rules !== '' ) {
-				$css .= '.vb-el-' . $id . '{transition:all 0.3s ease;}' . "\n";
-				$css .= '.vb-el-' . $id . ':hover{' . $hover_rules . '}' . "\n";
+				$css .= $hover_base . '{transition:all 0.3s ease;}' . "\n";
+				$css .= $hover_sel . '{' . $hover_rules . '}' . "\n";
 			}
 
 			// P1-09: estados pseudo-clase editados desde el inspector.
@@ -433,10 +466,20 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id, $dept
 						$rules_overrides = $overrides;
 						if ( $type === 'section' || $type === 'container' ) {
 							unset( $rules_overrides['maxWidth'] );
+							foreach ( velocita_builder_inner_layout_style_keys() as $layout_key ) {
+								unset( $rules_overrides[ $layout_key ] );
+							}
 						}
 						if ( $type === 'container' ) {
 							// El tamano del container se controla desde el inner.
 							unset( $rules_overrides['minHeight'], $rules_overrides['height'], $rules_overrides['maxHeight'] );
+						}
+						if ( $type === 'button' ) {
+							// Lo visual responsive del boton tambien va en el <a>.
+							$btn_visual = array_intersect_key( $rules_overrides, array_flip( velocita_builder_button_visual_keys() ) );
+							$btn_rules  = $btn_visual ? velocita_builder_style_to_css( $btn_visual ) : '';
+							if ( '' !== $btn_rules ) { $css .= '@media(max-width:' . intval( $bps[ $bk ] ) . 'px){.vb-el-' . $id . ' a{' . $btn_rules . '}}' . "\n"; }
+							$rules_overrides = array_diff_key( $rules_overrides, $btn_visual );
 						}
 						if ( $type === 'divider' ) {
 							// Bordes responsive del separador -> linea del <hr>.
@@ -533,7 +576,16 @@ function velocita_builder_generate_css_from_elements( $elements, $post_id, $dept
 				// Flex row: children get equal width
 				$is_row = ! $is_grid && ( ( $style['flexDirection'] ?? 'column' ) === 'row' || ( $style['flexDirection'] ?? 'column' ) === 'row-reverse' );
 				if ( $is_row ) {
-					$css .= '.vb-el-' . $id . '-inner > *{flex:1 1 0%;min-width:0;}' . "\n";
+					// Sin distribucion explicita: columnas iguales. Si el usuario
+					// elige una (centrar, al final, espacio entre...), los hijos
+					// toman su ancho natural para que esa distribucion tenga efecto.
+					$auto_width = ! empty( $style['justifyContent'] );
+					$css .= '.vb-el-' . $id . '-inner > *{' . ( $auto_width ? 'flex:0 1 auto' : 'flex:1 1 0%' ) . ';min-width:0;}' . "\n";
+					if ( $auto_width ) {
+						// Los containers llevan width:100%; con ancho natural ocupaban
+						// toda la fila y aplastaban a sus hermanos.
+						$css .= '.vb-el-' . $id . '-inner > .vb-type-container,.vb-el-' . $id . '-inner > .vb-type-section{width:auto;}' . "\n";
+					}
 				}
 
 				// Responsive overrides que afectan al wrapper interior.

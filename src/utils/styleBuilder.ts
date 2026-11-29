@@ -434,3 +434,14 @@ export function mergeLocalOverrides(
   return Array.from(current);
 }
 
+
+/**
+ * Lo visual del boton (padding, fondo, borde, radio, sombra) se aplica solo al
+ * enlace interior. Este helper lo quita del estilo del wrapper para que no se
+ * dibuje una caja dentro de otra (mismo criterio que el CSS del frontend).
+ */
+export function withoutButtonVisual(style: React.CSSProperties): React.CSSProperties {
+  return Object.fromEntries(
+    Object.entries(style).filter(([key]) => !/^(padding|background|border|boxShadow)/.test(key)),
+  ) as React.CSSProperties;
+}

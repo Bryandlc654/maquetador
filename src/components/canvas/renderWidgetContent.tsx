@@ -1,3 +1,4 @@
+import { withoutButtonVisual } from "../../utils/styleBuilder";
 import { ElementType, PageElement } from "../../types";
 import React from "react";
 import { Box, GripVertical, Plus, XIcon } from "lucide-react";
@@ -185,7 +186,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
           >
             {element.children && element.children.length > 0 ? (
               element.children.map((child) => (
-                <div key={child.id} style={isRow ? { flex: "1 1 0%", minWidth: 0, minHeight: 0 } as React.CSSProperties : undefined}>
+                <div key={child.id} style={isRow ? { flex: s.justifyContent ? "0 1 auto" : "1 1 0%", minWidth: 0, minHeight: 0 } as React.CSSProperties : undefined}>
                   <RenderElement element={child} depth={depth + 1} activeElement={activeElement} selectedIds={selectedIds}
                     onSelectElement={onSelectElement} onUpdateElement={onUpdateElement} onDeleteElement={onDeleteElement}
                     onDuplicateElement={onDuplicateElement}
@@ -307,7 +308,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
         return <ParagraphTag className="vb-rich-text" style={{ ...inlineStyle, cursor: "pointer", columnCount: s.columnCount } as React.CSSProperties} dangerouslySetInnerHTML={{ __html: cleanText || "Lorem ipsum dolor sit amet." }} />;
       }
       case ElementType.BUTTON:
-        return <div style={{ ...inlineStyle, textAlign: s.textAlign || "center" } as React.CSSProperties}><a href={element.content.linkUrl || "#"} target={s.linkTarget || "_self"} style={{ ...innerInlineStyle, display: "inline-block", cursor: "pointer", textDecoration: (innerInlineStyle as any).textDecoration || "none" }} onClick={(e) => e.preventDefault()}>{element.content.label || "Boton"}</a></div>;
+        return <div style={{ ...withoutButtonVisual(inlineStyle), textAlign: s.textAlign || "center" } as React.CSSProperties}><a href={element.content.linkUrl || "#"} target={s.linkTarget || "_self"} style={{ ...innerInlineStyle, display: "inline-block", cursor: "pointer", textDecoration: (innerInlineStyle as any).textDecoration || "none" }} onClick={(e) => e.preventDefault()}>{element.content.label || "Boton"}</a></div>;
       case ElementType.IMAGE:
         return <div style={{ ...inlineStyle, textAlign: s.textAlign || "center" } as React.CSSProperties}><img src={element.content.url || "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800"} alt={element.content.alt || "Velocita optimized image"} loading="lazy" referrerPolicy="no-referrer" style={{ objectFit: s.objectFit || "cover", width: s.width || "100%", height: s.height || "auto", maxHeight: "400px", borderRadius: (innerInlineStyle as any).borderRadius || s.borderRadius || "12px" }} /></div>;
       case ElementType.STAT_CARD:
@@ -335,7 +336,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.TESTIMONIAL:
         return <div style={{ ...inlineStyle, display: "flex", flexDirection: "column" } as React.CSSProperties}><div style={{ fontSize: "32px", color: "#818cf8", lineHeight: "1", marginBottom: "8px", opacity: 0.6 }}>"</div><p style={{ fontSize: s.fontSize || "16px", lineHeight: "1.7", color: s.textColor || "#475569", margin: 0, marginBottom: "16px", fontStyle: "italic" }}>{element.content.text || "Excelente servicio, altamente recomendado."}</p><div style={{ display: "flex", alignItems: "center", marginTop: "auto" }}>{element.content.url ? <img src={element.content.url} alt="" style={{ width: "40px", height: "40px", borderRadius: "50%", objectFit: "cover", marginRight: "12px" }} /> : <div style={{ width: "40px", height: "40px", borderRadius: "50%", backgroundColor: "#e2e8f0", marginRight: "12px" }} />}<div><div style={{ fontSize: "14px", fontWeight: "600", color: s.textColor || "#1e293b" }}>{element.content.subtext || "Cliente"}</div></div></div></div>;
       case ElementType.COUNTER:
-        return <div style={{ ...inlineStyle, display: "flex", flexDirection: "column", alignItems: "center" } as React.CSSProperties}><span style={{ fontSize: s.fontSize || "48px", fontWeight: s.fontWeight || "900", color: s.textColor || "#0f172a", lineHeight: "1" }}>{counterValue.toLocaleString()}<span style={{ fontSize: "24px", color: "#6366f1", marginLeft: "2px" }}>{element.content.statSuffix || ""}</span></span><span style={{ fontSize: "14px", color: "#64748b", marginTop: "8px" }}>{element.content.text || "Clientes"}</span></div>;
+        return <div style={{ ...inlineStyle, display: "flex", flexDirection: "column", alignItems: "center" } as React.CSSProperties}><span style={{ fontSize: s.fontSize || "48px", fontWeight: s.fontWeight || "900", color: s.textColor || "#0f172a", lineHeight: "1" }}>{counterValue.toLocaleString()}<span style={{ fontSize: "24px", color: s.textColor ? "inherit" : "#6366f1", marginLeft: "2px" }}>{element.content.statSuffix || ""}</span></span><span style={{ fontSize: "14px", color: s.textColor || "#64748b", opacity: s.textColor ? 0.8 : 1, marginTop: "8px" }}>{element.content.text || "Clientes"}</span></div>;
       case ElementType.ACCORDION:
         return (
           <div style={inlineStyle as React.CSSProperties}>
@@ -1033,7 +1034,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
               onDrop={handleDropLocal}
             >
               {!isEmpty ? element.children!.map((child) => (
-                <div key={child.id} style={isRow && !isNarrow ? { flex: "1 1 0%", minWidth: 0, minHeight: 0 } as React.CSSProperties : undefined}>
+                <div key={child.id} style={isRow && !isNarrow ? { flex: s.justifyContent ? "0 1 auto" : "1 1 0%", minWidth: 0, minHeight: 0 } as React.CSSProperties : undefined}>
                   <RenderElement element={child} depth={depth + 1} activeElement={activeElement} selectedIds={selectedIds}
                     onSelectElement={onSelectElement} onUpdateElement={onUpdateElement} onDeleteElement={onDeleteElement}
                     onDuplicateElement={onDuplicateElement}

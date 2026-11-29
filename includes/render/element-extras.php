@@ -57,6 +57,12 @@ function velocita_builder_apply_element_extras( $html, $el ) {
 	if ( ! is_array( $el ) ) {
 		return $html;
 	}
+	// "CSS ID" del inspector (Avanzado): el editor lo aplicaba pero el
+	// frontend no, asi que las anclas (#precios) no funcionaban publicadas.
+	$css_id = isset( $el['style']['cssId'] ) ? preg_replace( '/[^a-zA-Z0-9_-]/', '', (string) $el['style']['cssId'] ) : '';
+	if ( '' !== $css_id && ! preg_match( '/^\s*<[a-z0-9]+\b[^>]*\sid=/i', $html ) ) {
+		$html = velocita_builder_inject_html_attributes( $html, ' id="' . esc_attr( $css_id ) . '"' );
+	}
 	$html = velocita_builder_inject_html_attributes( $html, velocita_builder_motion_attributes_html( $el ) );
 	$html = velocita_builder_apply_interactions( $html, $el['interactions'] ?? array() );
 	return velocita_builder_apply_custom_attributes( $html, $el['customAttributes'] ?? array() );
