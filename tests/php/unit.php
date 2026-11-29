@@ -516,6 +516,45 @@ vb_test( 'seo meta: content se reemplaza y no se duplica', function () {
 	vb_eq( 1, substr_count( $out, 'content=' ) );
 } );
 
+/* ---------- 1.3: summary ligero de paginas ---------- */
+vb_test( 'summary: whitelist sin elements, SEO ni codigo', function () {
+	$page = array(
+		'id'               => '12',
+		'title'            => 'Titulo',
+		'slug'             => 'titulo',
+		'status'           => 'publish',
+		'type'             => 'page',
+		'permalink'        => 'https://example.com/titulo',
+		'modified'         => '2026-11-29T00:00:00+00:00',
+		'elementCount'     => 7,
+		'template_type'    => 'header',
+		'popup_enabled'    => true,
+		'elements'         => array( array( 'id' => 'el-1' ) ),
+		'seoTitle'         => 'SEO',
+		'seoDescription'   => 'Descripcion',
+		'customCss'        => 'body{color:red}',
+		'customJsHead'     => 'alert(1)',
+		'layout'           => 'canvas',
+	);
+	$summary = velocita_builder_filter_page_summary( $page );
+	foreach ( array( 'elements', 'seoTitle', 'seoDescription', 'customCss', 'customJsHead', 'layout' ) as $forbidden ) {
+		vb_true( ! array_key_exists( $forbidden, $summary ), "$forbidden no debe viajar en el summary" );
+	}
+	vb_eq( 7, $summary['elementCount'] );
+	vb_eq( '12', $summary['id'] );
+	$json = (string) json_encode( $summary );
+	foreach ( array( 'elements', 'seoTitle', 'seoDescription', 'customCss', 'customJsHead' ) as $forbidden ) {
+		vb_true( false === strpos( $json, '"' . $forbidden . '"' ), "$forbidden aparece serializado" );
+	}
+} );
+vb_test( 'summary: contrato de claves estable', function () {
+	$keys = velocita_builder_page_summary_keys();
+	foreach ( array( 'id', 'title', 'slug', 'status', 'type', 'permalink', 'modified', 'elementCount' ) as $required ) {
+		vb_true( in_array( $required, $keys, true ), "falta $required" );
+	}
+	vb_true( ! in_array( 'elements', $keys, true ), 'elements no debe estar permitido' );
+} );
+
 /* ---------- Resultado ---------- */
 $r = $GLOBALS['vb_test_results'];
 foreach ( $r['fail'] as $f ) {

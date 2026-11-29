@@ -31,6 +31,11 @@ export interface Page {
   seoCanonical?: string;
   seoImageUrl?: string;
   seoNoindex?: boolean;
+  /** P2-05/1.3: summary ligero; el detalle se carga al activar la pagina. */
+  elementCount?: number;
+  modified?: string;
+  /** false = solo summary (elements aun no cargados); undefined/true = cargada. */
+  loaded?: boolean;
 }
 
 export type PagesAction =

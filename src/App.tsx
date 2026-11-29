@@ -97,6 +97,8 @@ function AppInner() {
     canUndo,
     canRedo,
     persistPages,
+    pageLoad,
+    retryPageLoad,
   } = useAppContext();
   
   const { activeElement, selectedIds, setActiveElement, setSelectedIds } = useSelectionStore();
@@ -138,6 +140,12 @@ function AppInner() {
     }
     const activePage = pagesState.pages.find((p) => p.id === pagesState.activePageId);
     if (!activePage) return;
+    // El summary no tiene elements: no publicar una pagina vacia mientras carga.
+    if (activePage.loaded === false) {
+      editorDispatch({ type: "SET_SAVE_STATUS", status: "La página no está cargada. Reintenta antes de publicar." });
+      setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 3000);
+      return;
+    }
 
     const wpConfig = (window as any).velocita_wp_config;
     // Standalone/demo mode: there is no WordPress endpoint to publish to.
@@ -907,6 +915,8 @@ function AppInner() {
   }, [editorDispatch]);
 
   const activePage = pagesState.pages.find((p) => p.id === pagesState.activePageId);
+  const pageLoadError = pageLoad?.status === "error" && pageLoad.pageId === pagesState.activePageId;
+  const pageIsLoading = !!activePage && activePage.loaded === false && !pageLoadError;
   const componentEditingRef = useRef<{ id: string; title: string; returnPageId: string } | null>(null);
   componentEditingRef.current = componentEditing;
   const componentSaveRef = useRef<() => Promise<void>>(async () => {});
@@ -1240,6 +1250,7 @@ function AppInner() {
           layout: page.layout || "default",
           hideTitle: !!page.hideTitle,
           pageTemplate: page.pageTemplate || "default",
+          loaded: true,
         }));
         if (importedPages.length) {
           const existing = usePagesStore.getState().pages.filter((page) => !page.id.startsWith("component-") && !page.id.startsWith("template-"));
@@ -1280,6 +1291,7 @@ function AppInner() {
         layout: page.layout || "default",
         hideTitle: !!page.hideTitle,
         pageTemplate: page.pageTemplate || "default",
+        loaded: true,
       }));
       if (importedPages.length) {
         usePagesStore.getState().setPages([...usePagesStore.getState().pages, ...importedPages]);
@@ -1300,7 +1312,7 @@ function AppInner() {
   );
 
   const handlePageSettingsChange = useCallback((updates: Partial<Page>) => {
-    if (!activePage) return;
+    if (!activePage || activePage.loaded === false) return;
     pagesDispatch({ type: "UPDATE_PAGE", pageId: activePage.id, updates });
     editorDispatch({ type: "SET_DIRTY", dirty: true });
   }, [activePage, pagesDispatch, editorDispatch]);
@@ -1331,6 +1343,7 @@ function AppInner() {
       pageTemplate: "default",
       featuredImageId: 0,
       featuredImageUrl: "",
+      loaded: true,
       ...(data.type === "velocita_popup" ? { popup_enabled: false } : {}),
     };
     pagesDispatch({ type: "ADD_PAGE", page: newPage });
@@ -1356,6 +1369,7 @@ function AppInner() {
         status: "draft",
         elements: (source.elements || []).map(cloneWithNewIds),
         permalink: "",
+        loaded: true,
       };
       pagesDispatch({ type: "ADD_PAGE", page: copy });
       setActiveElement(null);
@@ -1381,7 +1395,11 @@ function AppInner() {
     }
 
     const copy = data.data.page as Page;
-    pagesDispatch({ type: "ADD_PAGE", page: copy });
+    const hasElements = Array.isArray(copy.elements);
+    pagesDispatch({
+      type: "ADD_PAGE",
+      page: { ...copy, elements: hasElements ? copy.elements : [], loaded: hasElements },
+    });
     setActiveElement(null);
     useHistoryStore.getState().clearHistory();
     editorDispatch({ type: "SET_DIRTY", dirty: true });
@@ -1945,6 +1963,31 @@ function AppInner() {
             />
           )}
         </div>
+        {(pageIsLoading || pageLoadError) && (
+          <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-50/95 p-6">
+            {pageIsLoading ? (
+              <div role="status" aria-live="polite" className="flex flex-col items-center gap-3 text-center">
+                <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-indigo-600" aria-hidden="true" />
+                <p className="text-xs font-semibold text-slate-600">{__("Cargando página…")}</p>
+                <p className="text-[11px] text-slate-400">{__("Preparando los elementos del editor.")}</p>
+              </div>
+            ) : (
+              <div role="alert" className="flex max-w-md flex-col items-center gap-3 text-center">
+                <p className="text-sm font-semibold text-slate-800">{__("No se pudo cargar la página")}</p>
+                <p className="text-xs leading-relaxed text-slate-500">
+                  {pageLoad?.message || __("Revisa la conexión e inténtalo de nuevo.")}
+                </p>
+                <button
+                  type="button"
+                  onClick={retryPageLoad}
+                  className="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+                >
+                  {__("Reintentar")}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
       <Suspense fallback={null}>
       {capabilities.design && showGlobalDesign && <GlobalDesignPanel onClose={() => setShowGlobalDesign(false)} />}

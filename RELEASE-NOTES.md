@@ -1,6 +1,19 @@
-# Velocita Builder 1.2.0
+# Velocita Builder 1.3.0
 
 Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 1.3.0 — Rendimiento
+
+- **Payload inicial acotado**: `saved_pages` ahora es un resumen (id, título,
+  slug, estado, tipo, permalink, modificación y `elementCount`), sin elementos,
+  SEO ni código custom.
+- **Carga bajo demanda** del detalle por REST, con fallback AJAX y overlay de
+  carga/error con reintento.
+- **Guardado seguro**: edición y autosave bloqueados hasta hidratar la página;
+  crear, duplicar, importar y revisiones conservan su flujo.
+- **Contador de elementos** cacheado en post meta, sin decodificar el JSON en
+  cada request.
+- **Medición**: 2.105 B → 193 B por página en el fixture (≈91 % menos).
 
 ## Novedades 1.2.0 — Accesibilidad, RTL y SEO
 
@@ -127,8 +140,9 @@ lógica, datos ni render del sitio: el Canvas y el frontend siguen intactos.
 - **E2E**: arnés Playwright + axe listo; falta ejecutarlo en CI con un staging
   y credenciales (`VB_E2E_BASE_URL`).
 - **Catálogo**: P1-19 sigue ampliándose.
-- **Rendimiento**: el editor aún recibe todas las páginas en `saved_pages`;
-  conviene paginar/diferir en 1.3.
+- **Rendimiento**: el payload inicial ya no incluye elementos; el resumen aún
+  lista todos los posts editables (sin contenido pesado). Con miles de páginas
+  conviene paginar el propio listado en una fase posterior.
 - **A/B testing (P2-08)**: no incluido.
 
 ## Rollback

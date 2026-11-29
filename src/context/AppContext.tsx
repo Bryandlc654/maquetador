@@ -49,6 +49,9 @@ interface WPPageData {
   type?: string;
   elements?: PageElement[];
   permalink?: string;
+  modified?: string;
+  elementCount?: number;
+  loaded?: boolean;
   template_type?: string;
   template_conditions?: Array<{ type: string; rule: string; label: string }>;
   layout?: "default" | "canvas" | "full_width";
@@ -71,7 +74,8 @@ interface WPPageData {
 function buildWpPage(p: WPPageData): Page {
   // Never inject demo content into a real WordPress page: invalid or missing
   // JSON starts empty. An unpublished local page may still have its local copy.
-  let elements = Array.isArray(p.elements) ? p.elements : [];
+  const hasInlineElements = Array.isArray(p.elements);
+  let elements = hasInlineElements ? p.elements! : [];
   if (isLocalPageId(p.id) && elements.length === 0 && !isPublishedLocalPage(p.id)) {
     const backup = readStoredElements(p.id);
     if (backup && backup.length > 0) elements = backup;
@@ -84,8 +88,12 @@ function buildWpPage(p: WPPageData): Page {
     type: p.type || "page",
     elements: migrateElements(elements),
     permalink: p.permalink || "",
+    modified: p.modified,
+    elementCount: typeof p.elementCount === "number" ? p.elementCount : undefined,
+    // Summary del servidor: sin elements hasta que se pide el detalle.
+    loaded: hasInlineElements || isLocalPageId(p.id),
     template_type: p.template_type,
-    template_conditions: p.template_conditions,
+    template_conditions: Array.isArray(p.template_conditions) ? p.template_conditions : undefined,
     layout: p.layout || "default",
     hideTitle: !!p.hideTitle,
     pageTemplate: p.pageTemplate || "default",
@@ -101,6 +109,20 @@ function buildWpPage(p: WPPageData): Page {
     seoCanonical: p.seoCanonical || "",
     seoImageUrl: p.seoImageUrl || "",
     seoNoindex: !!p.seoNoindex,
+  };
+}
+
+/** Fusiona el detalle REST/AJAX con el summary ya cargado. */
+function mergePageDetail(base: Page, detail: WPPageData): Page {
+  const full = buildWpPage(detail);
+  return {
+    ...base,
+    ...full,
+    id: base.id,
+    elementCount: base.elementCount,
+    modified: base.modified,
+    elements: migrateElements(Array.isArray(detail.elements) ? detail.elements : []),
+    loaded: true,
   };
 }
 
@@ -182,6 +204,7 @@ function getInitialPages(): PagesState {
     const pages = restoreStoredLocalPages(rawPages.map(buildWpPage)).map((page) => ({
       ...page,
       elements: migrateElements(page.elements),
+      loaded: isLocalPageId(page.id) ? true : page.loaded,
     }));
     const params = new URLSearchParams(window.location.search);
     const urlPostId = params.get("velocita_post_id");
@@ -199,6 +222,7 @@ function getInitialPages(): PagesState {
   const pages = restoreStoredLocalPages(getDemoPages()).map((page) => ({
     ...page,
     elements: migrateElements(page.elements),
+    loaded: true,
   }));
   const storedActivePageId = readStoredPagesState()?.activePageId;
   const activePageId = storedActivePageId && pages.some((p) => p.id === storedActivePageId)
@@ -214,6 +238,12 @@ interface WPMeta {
   post_date: string;
   custom_meta: string;
 }
+
+type PageLoadState = {
+  pageId: string;
+  status: "loading" | "error";
+  message?: string;
+};
 
 interface AppContextValue {
   pagesState: PagesState;
@@ -231,6 +261,9 @@ interface AppContextValue {
   redo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  /** Estado de carga del detalle de la pagina activa (summary -> REST/AJAX). */
+  pageLoad: PageLoadState | null;
+  retryPageLoad: () => void;
   /** Marca el contenido indicado como persistido. El snapshot evita limpiar
    *  `isDirty` si el usuario siguio editando durante el guardado manual. */
   markAsSaved: (savedElementsSnapshot?: string) => void;
@@ -272,6 +305,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       custom_meta: "Optimización: 99.8%",
     }
   );
+
+  // --- Carga perezosa del detalle de pagina -------------------------------
+  // El config inicial solo trae el summary. El detalle se pide al activar una
+  // pagina no cargada y se hidrata antes de permitir editar/guardar.
+  const [pageLoad, setPageLoad] = React.useState<PageLoadState | null>(null);
+  const hydratingPagesRef = useRef<Set<string>>(new Set());
 
   // --- Autosave -----------------------------------------------------------
   // Un timer, un snapshot confirmado y un fallo por pagina. Antes habia un
@@ -318,6 +357,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     const page = usePagesStore.getState().pages.find((p) => p.id === pageId);
     if (!page) return;
+    // Nunca guardar un summary vacio antes de que llegue el detalle.
+    if (page.loaded === false) return;
 
     const applySaveSuccess = (savedSnapshot: string) => {
       const state = usePagesStore.getState();
@@ -458,6 +499,99 @@ export function AppProvider({ children }: { children: ReactNode }) {
     autosaveTimersRef.current.set(pageId, timer);
   }, []);
 
+  // Pide el detalle completo de una pagina que solo tiene summary. No se
+  // permite editar/guardar hasta que `loaded` sea true (ver overlay en App).
+  const loadPageDetail = useCallback(async (pageId: string) => {
+    if (!pageId || isNonPersistablePageId(pageId) || isLocalPageId(pageId)) return;
+    const page = usePagesStore.getState().pages.find((item) => item.id === pageId);
+    if (!page || page.loaded !== false) return;
+    if (hydratingPagesRef.current.has(pageId)) return;
+
+    const wpConfig = typeof window !== "undefined"
+      ? (window as any).velocita_wp_config
+      : undefined;
+    const isActive = () => usePagesStore.getState().activePageId === pageId;
+
+    if (!wpConfig || (!wpConfig.rest_url && !wpConfig.ajax_url)) {
+      if (isActive()) {
+        setPageLoad({
+          pageId,
+          status: "error",
+          message: "WordPress no expone REST ni AJAX para cargar la pagina.",
+        });
+      }
+      return;
+    }
+
+    hydratingPagesRef.current.add(pageId);
+    if (isActive()) setPageLoad({ pageId, status: "loading" });
+
+    try {
+      let detail: WPPageData | null = null;
+
+      if (wpConfig.rest_url) {
+        const response = await fetch(
+          wpConfig.rest_url + encodeURIComponent(pageId),
+          { headers: { "X-WP-Nonce": wpConfig.rest_nonce } }
+        );
+        if (!response.ok) throw new Error(`El servidor respondio ${response.status}.`);
+        detail = (await response.json()) as WPPageData;
+      } else {
+        const formData = new FormData();
+        formData.append("action", "velocita_get_page");
+        formData.append("nonce", wpConfig.nonce);
+        formData.append("post_id", pageId);
+        const response = await fetch(wpConfig.ajax_url, { method: "POST", body: formData });
+        if (!response.ok) throw new Error(`El servidor respondio ${response.status}.`);
+        const payload = await response.json();
+        if (!payload?.success || !payload?.data?.page) {
+          throw new Error(payload?.data?.message || "El servidor no devolvio la pagina.");
+        }
+        detail = payload.data.page as WPPageData;
+      }
+
+      if (!detail || String(detail.id) !== String(pageId) || !Array.isArray(detail.elements)) {
+        throw new Error("El servidor no devolvio los elementos de la pagina.");
+      }
+
+      const current = usePagesStore.getState().pages.find((item) => item.id === pageId);
+      if (!current) return;
+
+      const detailed = mergePageDetail(current, detail);
+      usePagesStore.getState().updatePage(pageId, detailed);
+      // El detalle recien cargado es la nueva base de guardado.
+      savedSnapshotsRef.current.set(pageId, createPageSnapshot(detailed));
+      failedSnapshotsRef.current.delete(pageId);
+
+      if (isActive()) {
+        useCanvasStore.getState().setElements(detailed.elements);
+        useUIStore.getState().setDirty(false);
+        setPageLoad(null);
+      }
+    } catch (error) {
+      if (isActive()) {
+        const reason = error instanceof Error && error.message ? ` ${error.message}` : "";
+        setPageLoad({
+          pageId,
+          status: "error",
+          message: `No se pudo cargar la pagina.${reason} Revisa la conexion o tus permisos.`,
+        });
+      }
+    } finally {
+      hydratingPagesRef.current.delete(pageId);
+    }
+  }, []);
+
+  const retryPageLoad = useCallback(() => {
+    const pageId = usePagesStore.getState().activePageId;
+    if (!pageId) return;
+    const page = usePagesStore.getState().pages.find((item) => item.id === pageId);
+    if (page && page.loaded === false) {
+      setPageLoad(null);
+      void loadPageDetail(pageId);
+    }
+  }, [loadPageDetail]);
+
   // Initialize pages once
   useEffect(() => {
     if (pagesStore.pages.length === 0) {
@@ -475,6 +609,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pagesStore.setPageElements(pagesStore.activePageId, canvas.elements);
     }
   }, [canvas.elements, pagesStore.activePageId]);
+
+  // Activa la carga del detalle cuando la pagina activa solo tiene summary.
+  useEffect(() => {
+    const pageId = pagesStore.activePageId;
+    if (!pageId) return;
+    const page = usePagesStore.getState().pages.find((item) => item.id === pageId);
+    if (!page) return;
+    if (page.loaded === false) {
+      void loadPageDetail(pageId);
+      return;
+    }
+    setPageLoad((previous) => (previous && previous.pageId === pageId ? null : previous));
+  }, [pagesStore.activePageId, pagesStore.pages, loadPageDetail]);
 
   // Derived state to maintain compatibility with existing consumers
   const pagesState: PagesState = {
@@ -506,16 +653,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     switch (action.type) {
       case "SET_PAGES": store.setPages(action.pages); break;
       case "ADD_PAGE": {
-        store.addPage(action.page);
-        canvas.setElements(action.page.elements);
+        const pageElements = Array.isArray(action.page.elements) ? action.page.elements : [];
+        const pageToAdd = pageElements === action.page.elements ? action.page : { ...action.page, elements: pageElements };
+        store.addPage(pageToAdd);
+        canvas.setElements(pageElements);
         // Una pagina local nueva se registra de inmediato para que sobreviva a
         // una recarga aunque el usuario no llegue a editarla.
-        if (isLocalPageId(action.page.id)) {
-          const elementsStored = writeStoredElements(action.page.id, action.page.elements);
+        if (isLocalPageId(pageToAdd.id)) {
+          const elementsStored = writeStoredElements(pageToAdd.id, pageElements);
           const pagesStored = writeCurrentPagesState();
           if (elementsStored && pagesStored) {
-            savedSnapshotsRef.current.set(action.page.id, createPageSnapshot(action.page));
-            failedSnapshotsRef.current.delete(action.page.id);
+            savedSnapshotsRef.current.set(pageToAdd.id, createPageSnapshot(pageToAdd));
+            failedSnapshotsRef.current.delete(pageToAdd.id);
           }
         }
         break;
@@ -538,7 +687,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       case "SET_ACTIVE_PAGE": {
         store.setActivePage(action.pageId);
         const page = usePagesStore.getState().pages.find(p => p.id === action.pageId);
-        if (page) canvas.setElements(page.elements);
+        if (page) canvas.setElements(Array.isArray(page.elements) ? page.elements : []);
         break;
       }
       case "SET_PAGE_ELEMENTS":
@@ -573,6 +722,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setElementsForActivePage = useCallback(
     (newElements: PageElement[] | ((prev: PageElement[]) => PageElement[])) => {
+      // Mientras el detalle de la pagina carga no se aceptan ediciones.
+      const activeId = usePagesStore.getState().activePageId;
+      const activePage = usePagesStore.getState().pages.find((p) => p.id === activeId);
+      if (activePage && activePage.loaded === false) return;
       // Always read the latest tree from the store. Sequential calls inside a
       // single tick (multi-delete, bulk insertions...) must not overwrite each
       // other with a stale closure value.
@@ -617,6 +770,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (pageId.startsWith("component-") || pageId.startsWith("template-")) return;
     const page = usePagesStore.getState().pages.find((p) => p.id === pageId);
     if (!page) return;
+    if (page.loaded === false) return;
     if (savedSnapshotsRef.current.get(pageId) === createPageSnapshot(page)) {
       // Sin cambios autosaveables (p. ej. solo titulo/slug de una pagina de
       // WordPress): no se anuncia "Guardado" porque aun requiere publicar.
@@ -700,7 +854,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const markAsSaved = useCallback((savedElementsSnapshot?: string) => {
     const state = usePagesStore.getState();
     const page = state.pages.find((p) => p.id === state.activePageId);
-    if (!page) return;
+    if (!page || page.loaded === false) return;
     const currentSnapshot = createPageSnapshot(page);
     // Al publicar una pagina local su id pasa a ser el post id: para las
     // paginas de WordPress el endpoint solo persiste elementos.
@@ -737,6 +891,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       redo,
       canUndo: editorState.historyPast.length > 0,
       canRedo: editorState.historyFuture.length > 0,
+      pageLoad,
+      retryPageLoad,
       markAsSaved,
       cancelAutosave,
       persistPages,
@@ -745,7 +901,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pagesState, editorState, activeElements, setElementsForActivePage,
       dashboardWidgets, wpMetaSimulation,
       pagesDispatch, editorDispatch, setDashboardWidgets, setWpMetaSimulation,
-      pushHistory, undo, redo, markAsSaved, cancelAutosave, persistPages,
+      pushHistory, undo, redo, pageLoad, retryPageLoad,
+      markAsSaved, cancelAutosave, persistPages,
     ]
   );
 

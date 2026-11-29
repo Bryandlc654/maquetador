@@ -19,6 +19,32 @@ function velocita_builder_find_element( $elements, $id ) {
 }
 
 /**
+ * Contrato del summary de paginas que viaja en velocita_wp_config.
+ *
+ * El editor pide el detalle bajo demanda; este whitelist evita que un cambio
+ * futuro vuelva a colar `elements`, SEO, CSS/JS o cualquier campo pesado en el
+ * payload inicial.
+ */
+function velocita_builder_page_summary_keys() {
+	return array(
+		'id',
+		'title',
+		'slug',
+		'status',
+		'type',
+		'permalink',
+		'modified',
+		'elementCount',
+		'template_type',
+		'popup_enabled',
+	);
+}
+
+function velocita_builder_filter_page_summary( array $page ) {
+	return array_intersect_key( $page, array_flip( velocita_builder_page_summary_keys() ) );
+}
+
+/**
  * Decodes a JSON value stored in post meta. WordPress returns meta already
  * unslashed, but JSON unicode escapes (e.g. \u00ed) must survive until
  * json_decode. Try the raw value first and fall back to unslashing.

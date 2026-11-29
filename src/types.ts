@@ -662,6 +662,10 @@ export interface Page {
   customCss?: string;
   customJsHead?: string;
   customJsBody?: string;
+  /** 1.3: summary ligero; `elements` llega al pedir el detalle. */
+  elementCount?: number;
+  modified?: string;
+  loaded?: boolean;
 }
 
 export interface PerformanceMetrics {

@@ -3,6 +3,26 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.3.0] — 2026-11-29
+
+### Rendimiento del editor
+
+- El payload inicial de `saved_pages` pasa a un **summary** sin `elements`,
+  SEO ni código custom: id, título, slug, estado, tipo, permalink, modificación
+  y `elementCount`.
+- `elementCount` se mantiene en la meta `_velocita_element_count` mediante
+  hooks de guardado; el contenido antiguo se cuenta una vez y se cachea.
+- El detalle de cada página se carga bajo demanda por REST
+  (`velocita/v1/page/{id}`) con fallback AJAX (`velocita_get_page`).
+- Overlay de carga y error con **Reintentar**; edición, autosave y guardado
+  bloqueados hasta que el detalle está hidratado.
+- Crear, duplicar, importar, revisiones y Page Manager siguen funcionando con
+  el nuevo contrato.
+- Tests: whitelist del summary, ausencia de campos pesados, conteo, list/detalle
+  AJAX y REST con permisos; 50 tests PHP.
+- Medición de referencia: **2.105 B → 193 B** por página en el fixture
+  (≈91 % menos).
+
 ## [1.2.0] — 2026-11-29
 
 ### Accesibilidad (P2-03)

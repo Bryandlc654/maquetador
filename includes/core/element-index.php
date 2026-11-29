@@ -107,6 +107,53 @@ function velocita_builder_invalidate_element_index() {
 }
 
 /**
+ * Recuento de elementos de un post sin decodificar el JSON en cada listado.
+ *
+ * `_velocita_element_count` se mantiene al guardar/restaurar elementos (misma
+ * familia de hooks que invalida el indice). En contenido antiguo se calcula una
+ * sola vez y queda cacheado en post meta.
+ */
+function velocita_builder_get_element_count_for_post( $post_id ) {
+	$post_id = (int) $post_id;
+	if ( $post_id <= 0 ) {
+		return 0;
+	}
+	$stored = get_post_meta( $post_id, '_velocita_element_count', true );
+	if ( is_numeric( $stored ) ) {
+		return max( 0, (int) $stored );
+	}
+	$raw = get_post_meta( $post_id, '_velocita_elements_json', true );
+	if ( empty( $raw ) ) {
+		update_post_meta( $post_id, '_velocita_element_count', 0 );
+		return 0;
+	}
+	$elements = velocita_builder_decode_json_value( $raw );
+	$count    = is_array( $elements ) ? velocita_builder_count_elements( $elements ) : 0;
+	update_post_meta( $post_id, '_velocita_element_count', $count );
+	return $count;
+}
+
+function velocita_builder_maybe_update_element_count( $meta_id, $object_id, $meta_key, $meta_value ) {
+	if ( '_velocita_elements_json' !== $meta_key ) {
+		return;
+	}
+	$elements = velocita_builder_decode_json_value( $meta_value );
+	$count    = is_array( $elements ) ? velocita_builder_count_elements( $elements ) : 0;
+	update_post_meta( (int) $object_id, '_velocita_element_count', $count );
+}
+
+add_action( 'added_post_meta', 'velocita_builder_maybe_update_element_count', 10, 4 );
+add_action( 'updated_post_meta', 'velocita_builder_maybe_update_element_count', 10, 4 );
+
+function velocita_builder_maybe_delete_element_count( $meta_id, $object_id, $meta_key ) {
+	if ( '_velocita_elements_json' === $meta_key ) {
+		delete_post_meta( (int) $object_id, '_velocita_element_count' );
+	}
+}
+
+add_action( 'deleted_post_meta', 'velocita_builder_maybe_delete_element_count', 10, 3 );
+
+/**
  * Devuelve el elemento indexado (array completo) o null. Comprueba que el
  * post siga publicado y que el elemento siga ahi; si el indice estaba
  * desactualizado se reconstruye una sola vez.

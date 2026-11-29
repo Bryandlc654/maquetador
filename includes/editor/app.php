@@ -150,6 +150,8 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 			'rest_nonce'  => wp_create_nonce( 'wp_rest' ),
 			'site_title'  => get_bloginfo( 'name' ),
 			'saved_pages' => $saved_pages,
+			'pages_total' => count( $saved_pages ),
+			'pages_payload_version' => 2,
 			'page_templates' => velocita_builder_get_page_templates(),
 			'design_system' => velocita_builder_get_design_system(),
 			'widget_visibility' => velocita_builder_get_widget_visibility_config(),
@@ -369,20 +371,110 @@ function velocita_builder_get_page_data( $p ) {
 }
 
 /**
- * Arbol inicial que consume el editor (paginas, posts y plantillas).
+ * Posts editables por el usuario actual (paginas, posts y plantillas).
  */
-function velocita_builder_get_saved_pages_data() {
+function velocita_builder_get_editable_builder_posts() {
 	$posts = get_posts( array(
-		'post_type'      => array( 'page', 'post', 'velocita_layout', 'velocita_loop_item', 'velocita_popup' ),
-		'posts_per_page' => -1,
-		'post_status'    => 'any',
+		'post_type'        => array( 'page', 'post', 'velocita_layout', 'velocita_loop_item', 'velocita_popup' ),
+		'posts_per_page'   => -1,
+		'post_status'      => 'any',
+		'no_found_rows'    => true,
+		'update_post_meta_cache' => true,
 	) );
 
+	return array_values( array_filter( $posts, function ( $p ) {
+		return $p instanceof WP_Post && current_user_can( 'edit_post', $p->ID );
+	} ) );
+}
+
+/**
+ * Fecha ISO de modificacion con fallback a la fecha de publicacion.
+ *
+ * Los borradores creados por API pueden quedar con `post_modified` vacio; el
+ * summary igualmente necesita una fecha ordenable.
+ */
+function velocita_builder_get_post_modified_iso( $p ) {
+	$modified = (string) get_post_modified_time( 'c', true, $p );
+	if ( '' === $modified ) {
+		// Borradores: la fecha GMT puede ser 0000-00-00; la local sí existe.
+		$modified = (string) get_post_modified_time( 'c', false, $p );
+	}
+	if ( '' !== $modified ) {
+		return $modified;
+	}
+	$published = (string) get_post_time( 'c', true, $p );
+	if ( '' === $published ) {
+		$published = (string) get_post_time( 'c', false, $p );
+	}
+	return $published;
+}
+
+/**
+ * Summary ligero: sin elements, SEO, CSS/JS ni metadatos pesados.
+ */
+function velocita_builder_build_page_summary( $p ) {
+	if ( ! $p instanceof WP_Post ) {
+		return null;
+	}
+	$summary = array(
+		'id'           => (string) $p->ID,
+		'title'        => wp_kses_post( $p->post_title ),
+		'slug'         => sanitize_title( $p->post_name ),
+		'status'       => $p->post_status,
+		'type'         => $p->post_type,
+		'permalink'    => get_permalink( $p->ID ),
+		'modified'     => velocita_builder_get_post_modified_iso( $p ),
+		'elementCount' => velocita_builder_get_element_count_for_post( $p->ID ),
+	);
+
+	if ( 'velocita_layout' === $p->post_type ) {
+		$summary['template_type'] = (string) get_post_meta( $p->ID, '_velocita_template_type', true );
+	}
+	if ( 'velocita_popup' === $p->post_type ) {
+		$summary['popup_enabled'] = get_post_meta( $p->ID, '_velocita_popup_enabled', true ) === '1';
+	}
+
+	return velocita_builder_filter_page_summary( $summary );
+}
+
+function velocita_builder_get_saved_pages_summary() {
 	$saved_pages = array();
-	foreach ( $posts as $p ) {
-		if ( ! current_user_can( 'edit_post', $p->ID ) ) {
-			continue;
+	foreach ( velocita_builder_get_editable_builder_posts() as $p ) {
+		$summary = velocita_builder_build_page_summary( $p );
+		if ( $summary ) {
+			$saved_pages[] = $summary;
 		}
+	}
+
+	if ( empty( $saved_pages ) ) {
+		$saved_pages[] = velocita_builder_filter_page_summary( array(
+			'id'           => 'default-home',
+			'title'        => __( 'Pagina de Inicio Velocita', 'velocita-builder' ),
+			'slug'         => 'inicio-velocita',
+			'status'       => 'draft',
+			'type'         => 'page',
+			'permalink'    => '',
+			'modified'     => '',
+			'elementCount' => 0,
+		) );
+	}
+
+	return $saved_pages;
+}
+
+/**
+ * Arbol inicial que consume el editor (paginas, posts y plantillas).
+ *
+ * Por defecto devuelve el summary. `$full = true` conserva el payload antiguo
+ * solo para compatibilidad interna; nunca se envia en la config inicial.
+ */
+function velocita_builder_get_saved_pages_data( $full = false ) {
+	if ( ! $full ) {
+		return velocita_builder_get_saved_pages_summary();
+	}
+
+	$saved_pages = array();
+	foreach ( velocita_builder_get_editable_builder_posts() as $p ) {
 		$page_data = velocita_builder_get_page_data( $p );
 		if ( $page_data ) {
 			$saved_pages[] = $page_data;
