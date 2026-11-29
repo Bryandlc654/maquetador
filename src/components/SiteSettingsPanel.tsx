@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Image as ImageIcon, Save, Trash2, X, Upload, Type, Shapes, Wrench } from "lucide-react";
+import { Image as ImageIcon, Save, Trash2, X, Upload, Type, Shapes, Wrench, Cookie } from "lucide-react";
 import { saveDesignSystemNow, useThemeStore } from "../store/themeStore";
+import type { CookieConsentSettings } from "../store/themeStore";
 import { usePagesStore } from "../store/pagesStore";
 import { useWpMedia } from "../hooks/useWpMedia";
 import { __ } from "../i18n";
@@ -71,6 +72,9 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
 
   const openLogo = useWpMedia((url, _alt, id) => updateSite({ logoId: id || 0, logoUrl: url }));
   const openFavicon = useWpMedia((url, _alt, id) => updateSite({ faviconId: id || 0, faviconUrl: url }));
+  const cookieConsent = design.site.cookieConsent;
+  const updateCookieConsent = (patch: Partial<CookieConsentSettings>) =>
+    updateSite({ cookieConsent: { ...cookieConsent, ...patch } });
 
   const save = async () => {
     if ((design.site.globalCss || "") !== globalCss) {
@@ -662,6 +666,182 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                     {__("No has seleccionado página. Se mostrará un mensaje genérico.")}
                   </p>
                 )}
+              </>
+            )}
+          </section>
+
+          <section className="mt-5 space-y-3 rounded-xl border border-slate-200 p-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <Cookie className="h-4 w-4 text-rose-500" />
+                <h3 className="text-[11px] font-bold text-slate-800">{__("Cookies")}</h3>
+              </div>
+              <p className="mt-1 text-[9px] leading-relaxed text-slate-400">
+                {__("Banner de consentimiento en el frontend. Guarda la elección en la cookie velocita_consent y activa solo los scripts opt-in marcados. No es un CMP certificado.")}
+              </p>
+            </div>
+
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-2">
+              <input
+                type="checkbox"
+                checked={cookieConsent.enabled}
+                onChange={(event) => updateCookieConsent({ enabled: event.target.checked })}
+                className="rounded accent-indigo-600"
+              />
+              <span className="text-[10px] font-semibold text-slate-700">
+                {__("Activar banner de consentimiento")}
+              </span>
+            </label>
+
+            {cookieConsent.enabled && (
+              <>
+                <div>
+                  <label className={labelClass} htmlFor="vb-cookie-message">
+                    {__("Mensaje")}
+                  </label>
+                  <textarea
+                    id="vb-cookie-message"
+                    value={cookieConsent.message}
+                    onChange={(event) => updateCookieConsent({ message: event.target.value.slice(0, 300) })}
+                    maxLength={300}
+                    rows={3}
+                    className={fieldClass}
+                  />
+                  <p className="mt-1 text-[9px] text-slate-400">
+                    {__("Texto plano, sin HTML.")} {cookieConsent.message.length}/300
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label className={labelClass} htmlFor="vb-cookie-accept">
+                      {__("Botón aceptar")}
+                    </label>
+                    <input
+                      id="vb-cookie-accept"
+                      value={cookieConsent.acceptLabel}
+                      onChange={(event) => updateCookieConsent({ acceptLabel: event.target.value.slice(0, 60) })}
+                      maxLength={60}
+                      className={fieldClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass} htmlFor="vb-cookie-reject">
+                      {__("Botón rechazar")}
+                    </label>
+                    <input
+                      id="vb-cookie-reject"
+                      value={cookieConsent.rejectLabel}
+                      onChange={(event) => updateCookieConsent({ rejectLabel: event.target.value.slice(0, 60) })}
+                      maxLength={60}
+                      className={fieldClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label className={labelClass} htmlFor="vb-cookie-policy-label">
+                      {__("Texto del enlace")}
+                    </label>
+                    <input
+                      id="vb-cookie-policy-label"
+                      value={cookieConsent.policyLabel}
+                      onChange={(event) => updateCookieConsent({ policyLabel: event.target.value.slice(0, 80) })}
+                      maxLength={80}
+                      className={fieldClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass} htmlFor="vb-cookie-policy-url">
+                      {__("URL de la política")}
+                    </label>
+                    <input
+                      id="vb-cookie-policy-url"
+                      value={cookieConsent.policyUrl}
+                      onChange={(event) => updateCookieConsent({ policyUrl: event.target.value.slice(0, 2048) })}
+                      placeholder="/politica-de-cookies"
+                      className={fieldClass}
+                    />
+                    <p className="mt-1 text-[9px] text-slate-400">
+                      {__("URL http(s) o ruta del sitio. Si se deja vacía no se muestra el enlace.")}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label className={labelClass} htmlFor="vb-cookie-position">
+                      {__("Posición")}
+                    </label>
+                    <select
+                      id="vb-cookie-position"
+                      value={cookieConsent.position}
+                      onChange={(event) =>
+                        updateCookieConsent({ position: event.target.value === "top" ? "top" : "bottom" })
+                      }
+                      className={fieldClass}
+                    >
+                      <option value="bottom">{__("Abajo")}</option>
+                      <option value="top">{__("Arriba")}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelClass} htmlFor="vb-cookie-expiry">
+                      {__("Duración (días)")}
+                    </label>
+                    <input
+                      id="vb-cookie-expiry"
+                      type="number"
+                      min={30}
+                      max={365}
+                      value={cookieConsent.expiryDays}
+                      onChange={(event) => {
+                        const days = parseInt(event.target.value, 10);
+                        updateCookieConsent({
+                          expiryDays: Number.isFinite(days) ? Math.max(30, Math.min(365, days)) : 180,
+                        });
+                      }}
+                      className={fieldClass}
+                    />
+                  </div>
+                </div>
+
+                <fieldset className="rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-2">
+                  <legend className="px-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                    {__("Categorías opcionales")}
+                  </legend>
+                  <label className="flex cursor-pointer items-center gap-2 py-1">
+                    <input
+                      type="checkbox"
+                      checked={cookieConsent.categories.analytics}
+                      onChange={(event) =>
+                        updateCookieConsent({
+                          categories: { ...cookieConsent.categories, analytics: event.target.checked },
+                        })
+                      }
+                      className="rounded accent-indigo-600"
+                    />
+                    <span className="text-[10px] text-slate-600">{__("Analítica")}</span>
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2 py-1">
+                    <input
+                      type="checkbox"
+                      checked={cookieConsent.categories.marketing}
+                      onChange={(event) =>
+                        updateCookieConsent({
+                          categories: { ...cookieConsent.categories, marketing: event.target.checked },
+                        })
+                      }
+                      className="rounded accent-indigo-600"
+                    />
+                    <span className="text-[10px] text-slate-600">{__("Marketing")}</span>
+                  </label>
+                </fieldset>
+
+                <p className="text-[9px] leading-relaxed text-slate-400">
+                  {__("Los scripts de terceros solo se bloquean si llevan type=\"text/plain\" y data-vb-consent=\"analytics\" o \"marketing\". El resto se ejecuta siempre. API pública: window.VelocitaConsent.")}
+                </p>
               </>
             )}
           </section>

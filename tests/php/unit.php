@@ -408,6 +408,66 @@ vb_test( 'shortcode: sin code conserva el existente y rechaza nuevos/cambiados',
 	vb_eq( '', $out2[0]['content']['shortcode'], 'cambio bloqueado' );
 });
 
+/* ---------- Cookies (P2-04) ---------- */
+if ( ! function_exists( '__' ) ) {
+	function __( $text, $domain = null ) { return $text; }
+}
+if ( ! function_exists( 'esc_url_raw' ) ) {
+	function esc_url_raw( $url, $protocols = null ) { return (string) $url; }
+}
+
+vb_test( 'cookies: defaults completos y desactivados', function () {
+	$defaults = velocita_builder_design_system_defaults();
+	$cookie   = $defaults['site']['cookieConsent'];
+	vb_eq( false, $cookie['enabled'] );
+	vb_eq( 'bottom', $cookie['position'] );
+	vb_eq( 180, $cookie['expiryDays'] );
+	vb_eq( true, $cookie['categories']['analytics'] );
+	vb_eq( true, $cookie['categories']['marketing'] );
+	vb_eq( '', $cookie['policyUrl'] );
+	vb_true( '' !== $cookie['message'] && '' !== $cookie['acceptLabel'] && '' !== $cookie['rejectLabel'], 'textos por defecto vacios' );
+} );
+
+vb_test( 'cookies: sanea textos, categorias y limites', function () {
+	$defaults = velocita_builder_design_system_defaults();
+	$out      = velocita_builder_sanitize_cookie_consent_settings( array(
+		'enabled'     => '1',
+		'message'     => "<b>Hola</b>\n  mundo",
+		'acceptLabel' => str_repeat( 'a', 100 ),
+		'rejectLabel' => '',
+		'policyLabel' => '<em>Privacidad</em>',
+		'policyUrl'   => '/privacidad',
+		'position'    => 'top',
+		'categories'  => array( 'analytics' => true, 'marketing' => false ),
+		'expiryDays'  => 5,
+	), $defaults['site']['cookieConsent'] );
+	vb_eq( true, $out['enabled'] );
+	vb_eq( 'Hola mundo', $out['message'] );
+	vb_eq( 60, strlen( $out['acceptLabel'] ), 'label sin recortar' );
+	vb_eq( $defaults['site']['cookieConsent']['rejectLabel'], $out['rejectLabel'], 'label vacio no usa fallback' );
+	vb_eq( 'Privacidad', $out['policyLabel'] );
+	vb_eq( home_url( '/privacidad' ), $out['policyUrl'] );
+	vb_eq( 'top', $out['position'] );
+	vb_eq( false, $out['categories']['marketing'] );
+	vb_eq( 30, $out['expiryDays'], 'expiry por debajo del minimo' );
+
+	$out = velocita_builder_sanitize_cookie_consent_settings( array(
+		'enabled'    => true,
+		'position'   => 'side',
+		'expiryDays' => 999,
+	), $defaults['site']['cookieConsent'] );
+	vb_eq( 'bottom', $out['position'], 'posicion invalida' );
+	vb_eq( 365, $out['expiryDays'], 'expiry por encima del maximo' );
+} );
+
+vb_test( 'cookies: URL de politica http(s) o ruta del sitio', function () {
+	vb_eq( 'https://legal.example/politica', velocita_builder_sanitize_consent_policy_url( 'https://legal.example/politica' ) );
+	vb_eq( home_url( '/privacidad' ), velocita_builder_sanitize_consent_policy_url( '/privacidad' ) );
+	foreach ( array( 'javascript:alert(1)', 'data:text/html,x', '//evil.example/x', '/\\evil', 'ftp://example.com/x', 'https://user:pass@example.com/x', '' ) as $bad ) {
+		vb_eq( '', velocita_builder_sanitize_consent_policy_url( $bad ), $bad );
+	}
+} );
+
 /* ---------- Resultado ---------- */
 $r = $GLOBALS['vb_test_results'];
 foreach ( $r['fail'] as $f ) {

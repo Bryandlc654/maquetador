@@ -54,6 +54,7 @@ require_once __DIR__ . '/includes/features/maintenance.php';
 require_once __DIR__ . '/includes/features/breakpoints.php';
 require_once __DIR__ . '/includes/features/element-manager.php';
 require_once __DIR__ . '/includes/features/seo.php';
+require_once __DIR__ . '/includes/features/cookie-consent.php';
 
 // Editor (admin + AJAX).
 require_once __DIR__ . '/includes/editor/app.php';

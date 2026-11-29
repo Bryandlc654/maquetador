@@ -646,7 +646,9 @@ Ventaja actual a conservar:
     Técnico:
     - Nuevo panel de auditoría.
 
-[ ] P2-04 COOKIE CONSENT
+[x] P2-04 COOKIE CONSENT
+    Estado: banner SSR + consentimiento analytics/marketing, cookie y API;
+    activa solo scripts opt-in marcados. No es un CMP certificado.
     Alcance:
     - Banner configurable con el builder.
     - Categorías de cookies.

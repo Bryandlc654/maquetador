@@ -94,6 +94,25 @@ export interface MaintenanceSettings {
   excludeAdmins: boolean;
 }
 
+export type CookieConsentPosition = "bottom" | "top";
+
+export interface CookieConsentCategories {
+  analytics: boolean;
+  marketing: boolean;
+}
+
+export interface CookieConsentSettings {
+  enabled: boolean;
+  message: string;
+  acceptLabel: string;
+  rejectLabel: string;
+  policyLabel: string;
+  policyUrl: string;
+  position: CookieConsentPosition;
+  categories: CookieConsentCategories;
+  expiryDays: number;
+}
+
 export interface SiteSettings {
   logoId: number;
   logoUrl: string;
@@ -107,6 +126,7 @@ export interface SiteSettings {
   globalJsBody: string;
   pageTransition: PageTransitionSettings;
   maintenance: MaintenanceSettings;
+  cookieConsent: CookieConsentSettings;
 }
 
 export interface DesignSystem {
@@ -233,6 +253,21 @@ export const DEFAULT_DESIGN_SYSTEM: DesignSystem = {
       mode: "maintenance",
       pageId: 0,
       excludeAdmins: true,
+    },
+    cookieConsent: {
+      enabled: false,
+      message:
+        "Usamos cookies para analizar el tráfico y mejorar tu experiencia. Puedes aceptar todas o rechazar las no esenciales.",
+      acceptLabel: "Aceptar todo",
+      rejectLabel: "Rechazar no esenciales",
+      policyLabel: "Política de cookies",
+      policyUrl: "",
+      position: "bottom",
+      categories: {
+        analytics: true,
+        marketing: true,
+      },
+      expiryDays: 180,
     },
   },
 };
@@ -393,6 +428,45 @@ export function normalizeDesignSystem(input: any): DesignSystem {
     excludeAdmins: maintenanceInput.excludeAdmins !== false,
   };
 
+  const consentInput =
+    siteInput.cookieConsent && typeof siteInput.cookieConsent === "object"
+      ? siteInput.cookieConsent
+      : defaults.site.cookieConsent;
+  const consentText = (value: unknown, fallback: string, max: number) => {
+    const text = String(value ?? "")
+      .replace(/<[^>]*>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return (text || fallback).slice(0, max);
+  };
+  const consentUrl = (value: unknown) => {
+    const url = String(value ?? "").trim();
+    if (!url || url.length > 2048) return "";
+    if (/[\u0000-\u0020\u007F<>"'\\]/.test(url)) return "";
+    if (/^(javascript|data|vbscript|file):/i.test(url)) return "";
+    if (url.startsWith("//")) return "";
+    if (url.startsWith("/")) return url;
+    if (/^https?:\/\/[^\s]+$/i.test(url)) return url;
+    return "";
+  };
+  const consentDays = Number(consentInput.expiryDays);
+  const cookieConsent: CookieConsentSettings = {
+    enabled: consentInput.enabled === true,
+    message: consentText(consentInput.message, defaults.site.cookieConsent.message, 300),
+    acceptLabel: consentText(consentInput.acceptLabel, defaults.site.cookieConsent.acceptLabel, 60),
+    rejectLabel: consentText(consentInput.rejectLabel, defaults.site.cookieConsent.rejectLabel, 60),
+    policyLabel: consentText(consentInput.policyLabel, defaults.site.cookieConsent.policyLabel, 80),
+    policyUrl: consentUrl(consentInput.policyUrl),
+    position: consentInput.position === "top" ? "top" : "bottom",
+    categories: {
+      analytics: consentInput.categories?.analytics !== false,
+      marketing: consentInput.categories?.marketing !== false,
+    },
+    expiryDays: Number.isFinite(consentDays)
+      ? Math.max(30, Math.min(365, Math.round(consentDays)))
+      : defaults.site.cookieConsent.expiryDays,
+  };
+
   return {
     colors,
     spacing,
@@ -423,6 +497,7 @@ export function normalizeDesignSystem(input: any): DesignSystem {
       globalJsBody,
       pageTransition,
       maintenance,
+      cookieConsent,
     },
   };
 }

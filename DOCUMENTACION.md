@@ -1022,6 +1022,22 @@ LIMPIAR (DELETE PAGE)
 - Page Settings envía los campos en `velocita_save_page`; el servidor revalida
   `edit_post` y sanea cada valor.
 
+### 8.5 Consentimiento de cookies
+
+`includes/features/cookie-consent.php` y `assets/cookies.js` implementan un
+banner SSR opcional (`site.cookieConsent`): mensaje, botones, política,
+posición, categorías analítica/marketing y caducidad 30–365 días.
+
+- Guarda `velocita_consent` JSON (`necessary`, `analytics`, `marketing`,
+  `version`) con `path=/`, `SameSite=Lax` y expiración configurable.
+- API `window.VelocitaConsent { get, has, set, clear }` y evento
+  `velocita:consent`.
+- Activa una vez scripts con `type="text/plain"` y
+  `data-vb-consent="analytics|marketing"`.
+- No se imprime en admin, feeds ni REST; el JS solo se encola si está activo.
+- **No es un CMP certificado**: no bloquea scripts no marcados, iframes, píxeles
+  ni cookies de tema/plugins, y `clear()` no deshace scripts ya ejecutados.
+
 ## 9. Seguridad
 
 ### 9.1 Capas de Proteccion

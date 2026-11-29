@@ -120,6 +120,20 @@ function velocita_builder_design_system_defaults() {
 				'pageId' => 0,
 				'excludeAdmins' => true,
 			),
+			'cookieConsent' => array(
+				'enabled' => false,
+				'message' => __( 'Usamos cookies para analizar el tráfico y mejorar tu experiencia. Puedes aceptar todas o rechazar las no esenciales.', 'velocita-builder' ),
+				'acceptLabel' => __( 'Aceptar todo', 'velocita-builder' ),
+				'rejectLabel' => __( 'Rechazar no esenciales', 'velocita-builder' ),
+				'policyLabel' => __( 'Política de cookies', 'velocita-builder' ),
+				'policyUrl' => '',
+				'position' => 'bottom',
+				'categories' => array(
+					'analytics' => true,
+					'marketing' => true,
+				),
+				'expiryDays' => 180,
+			),
 		),
 	);
 }
@@ -150,6 +164,100 @@ function velocita_builder_css_color( $value, $fallback = '#000000' ) {
 		return strtolower( $value );
 	}
 	return $fallback;
+}
+
+/**
+ * Texto de consentimiento: una linea, sin HTML y con limite de longitud.
+ * Si queda vacio se usa el valor de reserva (nunca se guarda un banner mudo).
+ */
+function velocita_builder_sanitize_consent_text( $value, $fallback, $max_length ) {
+	$value = sanitize_text_field( (string) $value );
+	$value = trim( preg_replace( '/\s+/u', ' ', $value ) );
+	if ( '' === $value ) {
+		return (string) $fallback;
+	}
+	$max_length = max( 1, (int) $max_length );
+	if ( function_exists( 'mb_substr' ) ) {
+		return mb_substr( $value, 0, $max_length, 'UTF-8' );
+	}
+	return substr( $value, 0, $max_length );
+}
+
+/**
+ * URL de la politica de cookies: URL absoluta http(s) o ruta del propio sitio.
+ * Se rechazan esquemas peligrosos, //host, credenciales y caracteres raros.
+ */
+function velocita_builder_sanitize_consent_policy_url( $value ) {
+	$value = trim( (string) $value );
+	if ( '' === $value || strlen( $value ) > 2048 ) {
+		return '';
+	}
+	if ( preg_match( '/[\x00-\x20\x7F<>"\'\\\\]/', $value ) ) {
+		return '';
+	}
+	if ( preg_match( '#^(javascript|data|vbscript|file):#i', $value ) ) {
+		return '';
+	}
+	if ( 0 === strpos( $value, '//' ) ) {
+		return '';
+	}
+	// Ruta del sitio: se normaliza a URL absoluta con home_url().
+	if ( '/' === $value[0] ) {
+		return esc_url_raw( home_url( $value ), array( 'http', 'https' ) );
+	}
+
+	$parts = wp_parse_url( $value );
+	if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+		return '';
+	}
+	if ( isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+		return '';
+	}
+	if ( ! in_array( strtolower( (string) $parts['scheme'] ), array( 'http', 'https' ), true ) ) {
+		return '';
+	}
+	return esc_url_raw( $value, array( 'http', 'https' ) );
+}
+
+/**
+ * Normaliza site.cookieConsent. Es una funcion pura respecto al diseno: recibe
+ * la entrada y el valor de reserva, y devuelve siempre la forma completa.
+ */
+function velocita_builder_sanitize_cookie_consent_settings( $input, $fallback = null ) {
+	$defaults = velocita_builder_design_system_defaults();
+	$fallback = is_array( $fallback ) ? $fallback : $defaults['site']['cookieConsent'];
+	$input    = is_array( $input ) ? $input : $fallback;
+
+	$position = array_key_exists( 'position', $input ) ? sanitize_key( $input['position'] ) : sanitize_key( $fallback['position'] ?? 'bottom' );
+	if ( ! in_array( $position, array( 'bottom', 'top' ), true ) ) {
+		$position = 'bottom';
+	}
+
+	$expiry = isset( $input['expiryDays'] ) ? intval( $input['expiryDays'] ) : intval( $fallback['expiryDays'] ?? 180 );
+	$expiry = max( 30, min( 365, $expiry ) );
+
+	$categories_input = isset( $input['categories'] ) && is_array( $input['categories'] )
+		? $input['categories']
+		: (array) ( $fallback['categories'] ?? array() );
+
+	$policy_url = array_key_exists( 'policyUrl', $input )
+		? $input['policyUrl']
+		: ( $fallback['policyUrl'] ?? '' );
+
+	return array(
+		'enabled'     => array_key_exists( 'enabled', $input ) ? ! empty( $input['enabled'] ) : ! empty( $fallback['enabled'] ),
+		'message'     => velocita_builder_sanitize_consent_text( $input['message'] ?? '', $fallback['message'] ?? '', 300 ),
+		'acceptLabel' => velocita_builder_sanitize_consent_text( $input['acceptLabel'] ?? '', $fallback['acceptLabel'] ?? '', 60 ),
+		'rejectLabel' => velocita_builder_sanitize_consent_text( $input['rejectLabel'] ?? '', $fallback['rejectLabel'] ?? '', 60 ),
+		'policyLabel' => velocita_builder_sanitize_consent_text( $input['policyLabel'] ?? '', $fallback['policyLabel'] ?? '', 80 ),
+		'policyUrl'   => velocita_builder_sanitize_consent_policy_url( $policy_url ),
+		'position'    => $position,
+		'categories'  => array(
+			'analytics' => ! empty( $categories_input['analytics'] ),
+			'marketing' => ! empty( $categories_input['marketing'] ),
+		),
+		'expiryDays'  => $expiry,
+	);
 }
 
 function velocita_builder_sanitize_token_list( $input, $defaults, $type ) {
@@ -466,6 +574,14 @@ function velocita_builder_sanitize_design_system( $input, $base = null ) {
 		$mobile_bp = max( 240, $tablet_bp - 1 );
 	}
 
+	$consent_fallback = isset( $base['site']['cookieConsent'] ) && is_array( $base['site']['cookieConsent'] )
+		? $base['site']['cookieConsent']
+		: $site_fallbacks['site']['cookieConsent'];
+	$consent_input = isset( $site_in['cookieConsent'] ) && is_array( $site_in['cookieConsent'] )
+		? $site_in['cookieConsent']
+		: $consent_fallback;
+	$cookie_consent = velocita_builder_sanitize_cookie_consent_settings( $consent_input, $consent_fallback );
+
 	$design['site'] = array(
 		'logoId' => $logo_id,
 		'logoUrl' => $logo_url,
@@ -479,6 +595,7 @@ function velocita_builder_sanitize_design_system( $input, $base = null ) {
 		'globalJsBody' => $global_js_body,
 		'pageTransition' => $page_transition,
 		'maintenance' => $maintenance,
+		'cookieConsent' => $cookie_consent,
 	);
 
 	return $design;

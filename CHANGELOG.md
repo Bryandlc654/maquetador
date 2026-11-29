@@ -30,6 +30,13 @@ versionado del plugin.
 - Shortcode protegido por `code` y preservación del existente al guardar.
 - `tests/wp/shortcode-preserve.php` y pruebas unitarias de render.
 
+### Etapa 3 · Consentimiento de cookies
+
+- Banner SSR accesible y preferencias analytics/marketing.
+- Cookie `velocita_consent`, API `VelocitaConsent` y evento `velocita:consent`.
+- Opt-in de scripts `type="text/plain" data-vb-consent="..."`.
+- `tests/wp/cookies.php` (61 aserciones). No es un CMP certificado.
+
 ### Etapa 3 · Accesibilidad del inspector
 
 - Tablists con `aria-selected/controls`, flechas y paneles tabpanel.

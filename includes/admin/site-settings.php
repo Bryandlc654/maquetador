@@ -69,6 +69,20 @@ function velocita_builder_render_site_settings_page() {
 			'pageId'        => intval( $_POST['site_maintenance_page'] ?? 0 ),
 			'excludeAdmins' => ! empty( $_POST['site_maintenance_exclude_admins'] ),
 		);
+		$design['site']['cookieConsent'] = array(
+			'enabled'     => ! empty( $_POST['site_cookie_enabled'] ),
+			'message'     => sanitize_text_field( wp_unslash( $_POST['site_cookie_message'] ?? '' ) ),
+			'acceptLabel' => sanitize_text_field( wp_unslash( $_POST['site_cookie_accept'] ?? '' ) ),
+			'rejectLabel' => sanitize_text_field( wp_unslash( $_POST['site_cookie_reject'] ?? '' ) ),
+			'policyLabel' => sanitize_text_field( wp_unslash( $_POST['site_cookie_policy_label'] ?? '' ) ),
+			'policyUrl'   => sanitize_text_field( wp_unslash( $_POST['site_cookie_policy_url'] ?? '' ) ),
+			'position'    => sanitize_key( wp_unslash( $_POST['site_cookie_position'] ?? 'bottom' ) ),
+			'categories'  => array(
+				'analytics' => ! empty( $_POST['site_cookie_analytics'] ),
+				'marketing' => ! empty( $_POST['site_cookie_marketing'] ),
+			),
+			'expiryDays'  => intval( $_POST['site_cookie_expiry'] ?? 180 ),
+		);
 
 		$font_key = sanitize_key( wp_unslash( $_POST['site_body_font'] ?? 'system' ) );
 		$font_keys = wp_list_pluck( $design['fontOptions'], 'key' );
@@ -135,6 +149,9 @@ function velocita_builder_render_site_settings_page() {
 	$maintenance = isset( $design['site']['maintenance'] ) && is_array( $design['site']['maintenance'] )
 		? $design['site']['maintenance']
 		: array( 'enabled' => false, 'mode' => 'maintenance', 'pageId' => 0, 'excludeAdmins' => true );
+	$cookie = isset( $design['site']['cookieConsent'] ) && is_array( $design['site']['cookieConsent'] )
+		? $design['site']['cookieConsent']
+		: velocita_builder_design_system_defaults()['site']['cookieConsent'];
 	$maintenance_pages = get_posts( array(
 		'post_type'      => 'page',
 		'post_status'    => 'publish',
@@ -276,6 +293,40 @@ function velocita_builder_render_site_settings_page() {
 						</p>
 						<p><label><input type="checkbox" name="site_maintenance_exclude_admins" value="1" <?php checked( ! isset( $maintenance['excludeAdmins'] ) || ! empty( $maintenance['excludeAdmins'] ) ); ?> /> Excluir administradores</label></p>
 						<p class="description">Los visitantes verán la página seleccionada. Los administradores seguirán viendo el sitio normal si la exclusión está activa.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Cookies</th>
+					<td>
+						<p><label><input type="checkbox" name="site_cookie_enabled" value="1" <?php checked( ! empty( $cookie['enabled'] ) ); ?> /> Activar banner de consentimiento</label></p>
+						<p>
+							<label for="site-cookie-message">Mensaje</label><br />
+							<textarea id="site-cookie-message" name="site_cookie_message" rows="3" class="large-text" maxlength="300"><?php echo esc_textarea( $cookie['message'] ); ?></textarea>
+						</p>
+						<p>
+							<label>Botón aceptar <input type="text" name="site_cookie_accept" value="<?php echo esc_attr( $cookie['acceptLabel'] ); ?>" maxlength="60" class="regular-text" /></label>
+							<label style="margin-left:12px">Botón rechazar <input type="text" name="site_cookie_reject" value="<?php echo esc_attr( $cookie['rejectLabel'] ); ?>" maxlength="60" class="regular-text" /></label>
+						</p>
+						<p>
+							<label>Texto del enlace <input type="text" name="site_cookie_policy_label" value="<?php echo esc_attr( $cookie['policyLabel'] ); ?>" maxlength="80" class="regular-text" /></label>
+							<label style="margin-left:12px">URL de la política <input type="text" name="site_cookie_policy_url" value="<?php echo esc_attr( $cookie['policyUrl'] ); ?>" class="regular-text" placeholder="/politica-de-cookies" /></label>
+						</p>
+						<p>
+							<label>Posición
+								<select name="site_cookie_position">
+									<option value="bottom" <?php selected( $cookie['position'] ?? 'bottom', 'bottom' ); ?>>Abajo</option>
+									<option value="top" <?php selected( $cookie['position'] ?? 'bottom', 'top' ); ?>>Arriba</option>
+								</select>
+							</label>
+							<label style="margin-left:12px">Duración <input type="number" min="30" max="365" name="site_cookie_expiry" value="<?php echo esc_attr( $cookie['expiryDays'] ?? 180 ); ?>" class="small-text" /> días</label>
+						</p>
+						<p>
+							<label><input type="checkbox" name="site_cookie_analytics" value="1" <?php checked( ! empty( $cookie['categories']['analytics'] ) ); ?> /> Analítica</label>
+							<label style="margin-left:12px"><input type="checkbox" name="site_cookie_marketing" value="1" <?php checked( ! empty( $cookie['categories']['marketing'] ) ); ?> /> Marketing</label>
+						</p>
+						<p class="description">
+							Guarda la elección en la cookie <code>velocita_consent</code> (path=/, SameSite=Lax). Solo activa scripts con <code>type="text/plain"</code> y <code>data-vb-consent</code>; no es un CMP certificado ni bloquea scripts no marcados. URL http(s) o ruta del sitio; vacía oculta el enlace.
+						</p>
 					</td>
 				</tr>
 			</table>
