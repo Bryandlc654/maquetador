@@ -72,3 +72,10 @@ body {
   border-radius: 0.5rem;
 }
 
+/* Etapa 3: foco visible en los nodos editables del Canvas. El outline inline
+   de seleccion/estado se conserva via box-shadow; el foco usa el token del tema. */
+.velocita-canvas-node:focus-visible {
+  outline: 2px solid var(--vbe-focus, #4f46e5) !important;
+  outline-offset: 2px;
+}
+

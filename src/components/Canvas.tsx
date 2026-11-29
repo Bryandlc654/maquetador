@@ -36,6 +36,28 @@ function styleToCssText(style: Partial<PageElement["style"]>): string {
     .join(";");
 }
 
+/** Etiquetas legibles para el nombre accesible de los nodos del Canvas. */
+const CANVAS_NODE_LABELS: Record<string, string> = {
+  [ElementType.SECTION]: "Seccion",
+  [ElementType.CONTAINER]: "Contenedor",
+  [ElementType.HEADING]: "Encabezado",
+  [ElementType.PARAGRAPH]: "Parrafo",
+  [ElementType.BUTTON]: "Boton",
+  [ElementType.IMAGE]: "Imagen",
+  [ElementType.STAT_CARD]: "Estadistica",
+  [ElementType.POST_LIST]: "Lista de posts",
+  [ElementType.HTML_BLOCK]: "HTML",
+  [ElementType.SITE_LOGO]: "Logotipo",
+  [ElementType.DIVIDER]: "Separador",
+  [ElementType.SPACER]: "Espaciador",
+  [ElementType.VIDEO]: "Video",
+  [ElementType.ICON_BOX]: "Icono y texto",
+  [ElementType.ACCORDION]: "Acordeon",
+  [ElementType.TABS]: "Pestanas",
+  [ElementType.FORM]: "Formulario",
+  [ElementType.COMPONENT]: "Componente",
+};
+
 interface CanvasProps {
   elements: PageElement[];
   activeElement: PageElement | null;
@@ -271,7 +293,7 @@ interface RenderElementProps {
   element: PageElement;
   depth: number;
   activeElement: PageElement | null;
-  onSelectElement: (el: PageElement, multi?: boolean) => void;
+  onSelectElement: (el: PageElement | null, multi?: boolean) => void;
   onUpdateElement: (id: string, updated: Partial<PageElement>) => void;
   onDeleteElement: (id: string) => void;
   onDuplicateElement?: (id: string) => void;
@@ -444,6 +466,40 @@ function RenderElement({
     e.dataTransfer.effectAllowed = "all";
     setDragOverId(null);
   }, [element.id]);
+
+  const handleWrapperKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (isReadOnly) return;
+    const target = event.target as HTMLElement | null;
+    // Solo cuando el foco está en el wrapper, nunca en controles o texto editable.
+    if (!target || target !== event.currentTarget) return;
+    if (
+      target.isContentEditable ||
+      target.tagName === "INPUT" ||
+      target.tagName === "TEXTAREA" ||
+      target.tagName === "SELECT" ||
+      target.tagName === "BUTTON" ||
+      target.tagName === "A"
+    ) return;
+
+    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+      event.preventDefault();
+      event.stopPropagation();
+      onSelectElement(element, event.ctrlKey || event.metaKey || event.shiftKey);
+      return;
+    }
+    if (event.key === "Escape") {
+      if (!isActive && !isSelected) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onSelectElement(null);
+      return;
+    }
+    if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!element.isLocked) onDeleteElement(element.id);
+    }
+  }, [element, isActive, isReadOnly, isSelected, onDeleteElement, onSelectElement]);
 
   const resolveText = (text?: string): string => {
     if (!text) return "";
@@ -686,11 +742,35 @@ function RenderElement({
       wpMetaSimulation,
     });
 
+  const nodeLabelText = CANVAS_NODE_LABELS[element.type] || element.type.replace(/_/g, " ");
+  const nodeExcerptSource = [
+    element.content.text,
+    element.content.label,
+    element.content.subtext,
+    element.content.alt,
+    element.content.url,
+  ].find((value): value is string => typeof value === "string" && value.trim().length > 0);
+  const nodeExcerpt = nodeExcerptSource
+    ? resolveText(nodeExcerptSource).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 60)
+    : "";
+  const nodeStates = [
+    isActive || isSelected ? __("seleccionado") : "",
+    element.isLocked ? __("bloqueado") : "",
+    element.isHidden ? __("oculto") : "",
+  ].filter(Boolean).join(", ");
+  const nodeAriaLabel = `${__(nodeLabelText)}${nodeExcerpt ? `: ${nodeExcerpt}` : ""}${nodeStates ? ` (${nodeStates})` : ""}`;
+
   return (
     <div
       {...(isReadOnly ? { "data-ref-id": element.id } : { "data-el-id": element.id })}
       {...elementAttributes}
       data-selected={isSelected ? "true" : undefined}
+      role="group"
+      aria-label={nodeAriaLabel}
+      aria-disabled={isReadOnly || element.isLocked ? true : undefined}
+      aria-current={isActive ? "true" : undefined}
+      tabIndex={isReadOnly ? -1 : 0}
+      onKeyDown={isReadOnly ? undefined : handleWrapperKeyDown}
       id={isReadOnly ? undefined : s.cssId || undefined}
       onClick={isReadOnly ? undefined : handleClick}
       onDoubleClick={isReadOnly ? undefined : handleDoubleClick}
@@ -700,7 +780,7 @@ function RenderElement({
       onDragOver={isReadOnly ? undefined : handleDragOverLocal}
       onDragLeave={isReadOnly ? undefined : handleDragLeaveLocal}
       onDrop={isReadOnly ? undefined : (element.type === ElementType.SECTION || element.type === ElementType.CAROUSEL || element.type === ElementType.CONTAINER || element.type === ElementType.COMPONENT ? handleDropLocal : handleDropWrapper)}
-      className={`group relative vb-type-${element.type}${isReadOnly ? " vb-component-part" : ""}${assignedClassNames.length ? " " + assignedClassNames.join(" ") : ""}${localClassName ? " " + localClassName : ""}${s.customClass ? " " + s.customClass : ""}`}
+      className={`velocita-canvas-node group relative vb-type-${element.type}${isReadOnly ? " vb-component-part" : ""}${assignedClassNames.length ? " " + assignedClassNames.join(" ") : ""}${localClassName ? " " + localClassName : ""}${s.customClass ? " " + s.customClass : ""}`}
       onMouseEnter={isReadOnly ? undefined : () => setIsHovered(true)}
       onMouseLeave={isReadOnly ? undefined : () => setIsHovered(false)}
       style={{
@@ -744,7 +824,7 @@ function RenderElement({
       })()}
       {!isReadOnly && (
         <div className="absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-10 cursor-grab active:cursor-grabbing" style={{ pointerEvents: "auto" }}>
-          <GripVertical className="w-4 h-4 text-slate-300" />
+          <GripVertical aria-hidden="true" className="w-4 h-4 text-slate-300" />
         </div>
       )}
 
@@ -776,13 +856,13 @@ function RenderElement({
       )}
 
       {isActive && (
-        <div className="absolute -top-7 right-0 flex items-center bg-white border border-slate-200 rounded-lg shadow-md px-1 py-0.5 space-x-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-20" style={{ pointerEvents: "auto" }}>
-          <button onClick={(e) => { e.stopPropagation(); onMoveElement(element.id, "up"); }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer"><ArrowUp className="w-3 h-3" /></button>
-          <button onClick={(e) => { e.stopPropagation(); onMoveElement(element.id, "down"); }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer"><ArrowDown className="w-3 h-3" /></button>
-          <button onClick={(e) => { e.stopPropagation(); if (onDuplicateElement) { onDuplicateElement(element.id); } else { const clone = JSON.parse(JSON.stringify(element)); clone.id = `el-${crypto.randomUUID().replace(/-/g, "").substring(0, 12)}`; onUpdateElement(element.id, { children: [...(element.children || []), clone] }); } }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer"><Copy className="w-3 h-3" /></button>
-          {onCopyStyle && <button onClick={(e) => { e.stopPropagation(); onCopyStyle(); }} className="p-1 rounded hover:bg-indigo-100 text-indigo-500 cursor-pointer" title={__("Copiar estilos (Ctrl+Shift+C)")}><Clipboard className="w-3 h-3" /></button>}
-          {onPasteStyle && hasCopiedStyle && <button onClick={(e) => { e.stopPropagation(); onPasteStyle(); }} className="p-1 rounded hover:bg-indigo-100 text-indigo-500 cursor-pointer" title={__("Pegar estilos (Ctrl+Shift+V)")}><ClipboardCheck className="w-3 h-3" /></button>}
-          <button onClick={(e) => { e.stopPropagation(); if (!element.isLocked) onDeleteElement(element.id); }} className="p-1 rounded hover:bg-red-100 text-red-500 cursor-pointer"><Trash2 className="w-3 h-3" /></button>
+        <div className="absolute -top-7 right-0 flex items-center bg-white border border-slate-200 rounded-lg shadow-md px-1 py-0.5 space-x-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity z-20" style={{ pointerEvents: "auto" }}>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onMoveElement(element.id, "up"); }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer" aria-label={__("Mover elemento arriba")} title={__("Mover elemento arriba")}><ArrowUp aria-hidden="true" className="w-3 h-3" /></button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onMoveElement(element.id, "down"); }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer" aria-label={__("Mover elemento abajo")} title={__("Mover elemento abajo")}><ArrowDown aria-hidden="true" className="w-3 h-3" /></button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); if (onDuplicateElement) { onDuplicateElement(element.id); } else { const clone = JSON.parse(JSON.stringify(element)); clone.id = `el-${crypto.randomUUID().replace(/-/g, "").substring(0, 12)}`; onUpdateElement(element.id, { children: [...(element.children || []), clone] }); } }} className="p-1 rounded hover:bg-slate-100 text-slate-500 cursor-pointer" aria-label={__("Duplicar elemento")} title={__("Duplicar elemento")}><Copy aria-hidden="true" className="w-3 h-3" /></button>
+          {onCopyStyle && <button type="button" onClick={(e) => { e.stopPropagation(); onCopyStyle(); }} className="p-1 rounded hover:bg-indigo-100 text-indigo-500 cursor-pointer" aria-label={__("Copiar estilos (Ctrl+Shift+C)")} title={__("Copiar estilos (Ctrl+Shift+C)")}><Clipboard aria-hidden="true" className="w-3 h-3" /></button>}
+          {onPasteStyle && hasCopiedStyle && <button type="button" onClick={(e) => { e.stopPropagation(); onPasteStyle(); }} className="p-1 rounded hover:bg-indigo-100 text-indigo-500 cursor-pointer" aria-label={__("Pegar estilos (Ctrl+Shift+V)")} title={__("Pegar estilos (Ctrl+Shift+V)")}><ClipboardCheck aria-hidden="true" className="w-3 h-3" /></button>}
+          <button type="button" onClick={(e) => { e.stopPropagation(); if (!element.isLocked) onDeleteElement(element.id); }} className="p-1 rounded hover:bg-red-100 text-red-500 cursor-pointer" aria-label={__("Eliminar elemento")} title={__("Eliminar elemento")}><Trash2 aria-hidden="true" className="w-3 h-3" /></button>
         </div>
       )}
 
@@ -898,7 +978,7 @@ function EmptyCanvas({
     return (
       <div className="p-4" onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); onDragOver(e); }} onDragLeave={() => setIsDragOver(false)} onDrop={(e) => { setIsDragOver(false); onDrop(e); }}>
         <div className={`w-full border-2 border-dashed rounded-xl transition-all duration-150 px-4 py-8 flex items-center justify-center gap-3 ${isDragOver ? "border-indigo-400 bg-indigo-50/50" : "border-slate-200 bg-transparent"}`}>
-          <button onClick={() => onAddElement(ElementType.SECTION)} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"><Plus className="w-4 h-4 text-slate-400 hover:text-indigo-600" /></button>
+          <button type="button" onClick={() => onAddElement(ElementType.SECTION)} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" aria-label={__("Agregar seccion")} title={__("Agregar seccion")}><Plus aria-hidden="true" className="w-4 h-4 text-slate-400 hover:text-indigo-600" /></button>
           <span className="text-[11px] text-slate-400">{__("Arrastra widgets aqui")}</span>
         </div>
       </div>

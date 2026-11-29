@@ -888,7 +888,12 @@ expandir/colapsar, Home/End, Enter/Espacio para seleccionar y Supr/Backspace
 para eliminar (respetando locked/readOnly). Las acciones solo-icono tienen
 `aria-label` y el foco visible usa `--vbe-focus` (compatible con dark mode).
 
-Pendiente: aplicar el mismo patrón al Canvas y a los controles del inspector.
+El Canvas aplica el mismo criterio: wrappers `role="group"`, `tabIndex=0`,
+`aria-label` con tipo/extracto/estado, Enter/Espacio para seleccionar, Escape
+para limpiar y Supr para borrar con guardas de locked/readOnly. No intercepta
+inputs ni `contenteditable`.
+
+Pendiente: controles del inspector, contraste WCAG y lector de pantalla.
 
 ## 8. Backend PHP
 

@@ -30,6 +30,12 @@ versionado del plugin.
 - Shortcode protegido por `code` y preservación del existente al guardar.
 - `tests/wp/shortcode-preserve.php` y pruebas unitarias de render.
 
+### Etapa 3 · Accesibilidad del Canvas
+
+- Wrappers focusables con `role=group`, `aria-label` y estados.
+- Enter/Espacio selecciona, Escape limpia y Supr borra con guardas.
+- No intercepta inputs/contenteditable; barra inline etiquetada y foco visible.
+
 ### Etapa 3 · Accesibilidad del árbol
 
 - `role=tree/treeitem`, roving tabindex y ARIA (`level`, `expanded`, `selected`).
