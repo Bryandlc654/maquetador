@@ -74,7 +74,7 @@ versionan.
 | Spec | Comprobaciones |
 |---|---|
 | `editor.spec.ts` | Shell, cabecera, barra lateral, paleta, canvas, command palette (Ctrl/Cmd+K + Escape), Design kit (Global → abrir/cerrar con Escape) y panel Estructura. Falla si hay errores de consola o `pageerror`. **No guarda ni publica contenido.** |
-| `a11y.spec.ts` | axe con etiquetas WCAG 2.0/2.1/2.2 A y AA sobre el dashboard (`#velocita-dashboard`) y el editor (`#app-root`). Imprime el resumen y falla solo con impacto `serious` o `critical`. |
+| `a11y.spec.ts` | axe con etiquetas WCAG 2.0/2.1/2.2 A y AA sobre el dashboard (`#velocita-dashboard`) y el chrome del editor (`#app-root` sin `#canvas-inner`, que es contenido del usuario). Imprime el resumen y falla solo con impacto `serious` o `critical`. |
 
 ## Notas
 

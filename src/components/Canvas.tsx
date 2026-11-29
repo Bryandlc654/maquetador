@@ -169,7 +169,12 @@ function Canvas({
   }, []);
 
   const handleDrop = useCallback((e: React.DragEvent, parentId?: string) => {
+    // El lienzo tiene varios contenedores anidados con onDrop (EmptyCanvas,
+    // #canvas-inner y el wrapper). Sin detener la propagación, un solo drop
+    // inserta el widget una vez por cada ancestro (el bug de "arrastro uno y
+    // aparecen tres").
     e.preventDefault();
+    e.stopPropagation();
     const data = e.dataTransfer.getData("text/plain");
     if (!data) return;
 
@@ -1052,7 +1057,7 @@ function EmptyCanvas({
   const [isDragOver, setIsDragOver] = useState(false);
   if (compact) {
     return (
-      <div className="p-4" onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); onDragOver(e); }} onDragLeave={() => setIsDragOver(false)} onDrop={(e) => { setIsDragOver(false); onDrop(e); }}>
+      <div className="p-4" data-vb-dropzone="canvas-empty" onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); onDragOver(e); }} onDragLeave={() => setIsDragOver(false)} onDrop={(e) => { setIsDragOver(false); onDrop(e); }}>
         <div className={`w-full border-2 border-dashed rounded-xl transition-all duration-150 px-4 py-8 flex items-center justify-center gap-3 ${isDragOver ? "border-indigo-400 bg-indigo-50/50" : "border-slate-200 bg-transparent"}`}>
           <button type="button" onClick={() => onAddElement(ElementType.SECTION)} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-indigo-100 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer" aria-label={__("Agregar seccion")} title={__("Agregar seccion")}><Plus aria-hidden="true" className="w-4 h-4 text-slate-400 hover:text-indigo-600" /></button>
           <span className="text-[11px] vbe-text-muted">{__("Arrastra widgets aqui")}</span>
@@ -1063,6 +1068,7 @@ function EmptyCanvas({
   return (
     <div className="flex items-center justify-center min-h-full p-8">
       <div
+        data-vb-dropzone="canvas-empty"
         className={`w-full min-h-[160px] flex flex-col items-center justify-center gap-4 border-2 border-dashed rounded-xl transition-all duration-150 px-8 py-12 ${isDragOver ? "border-indigo-400 bg-indigo-50/50" : "border-slate-200 bg-transparent"}`}
         onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); onDragOver(e); }}
         onDragLeave={() => setIsDragOver(false)}

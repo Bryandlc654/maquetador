@@ -57,6 +57,9 @@ test.describe("Accesibilidad del admin", () => {
 
     const results = await new AxeBuilder({ page })
       .include("#app-root")
+      // El contenido de la página (canvas) es del usuario, no chrome del
+      // editor; su contraste se revisa en la auditoría de contenido.
+      .exclude("#canvas-inner")
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
 

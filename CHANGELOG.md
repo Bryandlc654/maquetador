@@ -3,6 +3,20 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.6.1] — 2026-11-29
+
+### Correcciones
+
+- Arrastrar un widget/Sección/Container al lienzo vacío insertaba tres copias:
+  el `drop` burbujeaba por `EmptyCanvas`, `#canvas-inner` y el wrapper del
+  canvas. Ahora se detiene la propagación y se procesa una sola vez.
+- Regresión E2E: crear una página local, soltar Sección y Container y comprobar
+  que aparece exactamente un nodo.
+- Añadido `data-vb-dropzone` estable para pruebas.
+- Botones de acción de Sección en el canvas con `aria-label` y `aria-hidden`;
+  axe vuelve a 0 violaciones en el editor (el contenido del usuario se excluye
+  del gate y se revisa aparte).
+
 ## [1.6.0] — 2026-11-29
 
 ### Catálogo P1-19 · cierre

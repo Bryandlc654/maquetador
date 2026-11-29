@@ -298,6 +298,13 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
 - Fuera de alcance documentado: Lottie, Video Playlist y Slides.
 - Tests del helper de árbol, 63 tests PHP y E2E/axe.
 
+## Release 1.6.1 — Fix de drop duplicado (2026-11-29)
+
+- El drop en el lienzo vacío burbujeaba por tres ancestros con `onDrop` y
+  insertaba tres copias. Se detiene la propagación en `handleDrop`.
+- Regresión E2E: una Sección soltada en página vacía produce 1 nodo.
+- `data-vb-dropzone` para pruebas estables.
+
 ## Roadmap 1.2 → 1.5 (backlog restante)
 
 | Fase | Alcance | Gate |
@@ -350,7 +357,7 @@ con su evidencia adjunta.
 
 ## Supuestos de trabajo
 
-- Versión canónica provisional: **1.6.0**; licencia **GPLv2 or later**
+- Versión canónica provisional: **1.6.1**; licencia **GPLv2 or later**
   (coherente en `package.json` y cabecera del plugin).
 - El WordPress de pruebas es el sitio actual, con backup previo verificado.
 - El presupuesto de bundle se mide; no se exige reducirlo en la Etapa 1.

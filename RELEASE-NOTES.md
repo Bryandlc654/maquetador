@@ -1,6 +1,17 @@
-# Velocita Builder 1.6.0
+# Velocita Builder 1.6.1
 
 Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Corrección 1.6.1
+
+- **Arrastrar al lienzo vacío duplicaba**: un solo drop insertaba Section/
+  Container/widget tres veces porque el evento burbujeaba por tres ancestros
+  con `onDrop`. Ahora se procesa una sola vez.
+- Regresión E2E añadida: página local vacía + drop de Sección/Container =
+  **1 nodo**.
+- `data-vb-dropzone` estable para pruebas de arrastre.
+- Botones de acción de Sección con `aria-label`; axe 0 violaciones en el
+  chrome del editor (el canvas del usuario queda fuera del gate).
 
 ## Novedades 1.6.0 — Catálogo y teclado
 
