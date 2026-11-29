@@ -724,6 +724,11 @@ Opciones:
 - `section`, `container`, `template` y `carousel` son estructurales y no se
   pueden desactivar.
 
+Cada categoría del manager tiene un toggle tri-state que aplica el cambio a los
+widgets actuales del grupo (Sitio: activos/algunos/desactivados; Rol:
+visibles/algunos/ocultos) y pide confirmación agregada si hay uso. Los widgets
+nuevos futuros quedan activos por defecto.
+
 El editor expone la configuración en `velocita_wp_config.widget_visibility` y
 el uso se calcula bajo demanda (`velocita_widget_usage`, máximo 100 documentos).
 El modal vive en `src/components/ElementManagerModal.tsx` y el store en

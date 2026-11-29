@@ -573,10 +573,10 @@ Ventaja actual a conservar:
     Técnico:
     - Page Settings + template_include.
 
-[~] P1-17 ELEMENT MANAGER
-    Estado: 2A implementa activar/desactivar widgets por sitio y ocultación por
-    rol, supresión SSR, aviso de estructura y contador de uso. Falta el toggle
-    masivo por categoría.
+[x] P1-17 ELEMENT MANAGER
+    Estado: 2A completa activar/desactivar widgets y categorías por sitio,
+    ocultación por rol, supresión SSR, aviso de estructura y contador de uso.
+    El toggle de categoría es masivo sobre los widgets actuales.
     Alcance:
     - Activar/desactivar widgets.
     - Activar/desactivar categorías.

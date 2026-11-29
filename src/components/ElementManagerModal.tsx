@@ -4,8 +4,10 @@ import {
   Boxes,
   Check,
   EyeOff,
+  Info,
   Loader2,
   Lock,
+  Minus,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -95,6 +97,57 @@ function Toggle({
   );
 }
 
+type GroupState = "all" | "some" | "none";
+
+function groupStateForTypes(types: string[], isOff: (type: string) => boolean): GroupState {
+  if (types.length === 0) return "all";
+  const off = types.filter((type) => isOff(type)).length;
+  if (off === 0) return "all";
+  if (off === types.length) return "none";
+  return "some";
+}
+
+function CategoryToggle({
+  state,
+  disabled,
+  label,
+  ariaLabel,
+  title,
+  onToggle,
+}: {
+  state: GroupState;
+  disabled?: boolean;
+  label: string;
+  ariaLabel: string;
+  title?: string;
+  onToggle: () => void;
+}) {
+  const Icon = state === "all" ? Check : state === "some" ? Minus : EyeOff;
+  const tone =
+    state === "all"
+      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+      : state === "some"
+        ? "border-amber-200 bg-amber-50 text-amber-700"
+        : "border-slate-300 bg-white text-slate-500";
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={state === "all" ? true : state === "none" ? false : "mixed"}
+      aria-label={ariaLabel}
+      title={title}
+      disabled={disabled}
+      onClick={onToggle}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1 ${tone} ${
+        disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:brightness-95"
+      }`}
+    >
+      <Icon className="h-3 w-3" aria-hidden="true" />
+      <span>{label}</span>
+    </button>
+  );
+}
+
 export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProps) {
   const configured = useWidgetVisibilityStore((state) => state.configured);
   const canEdit = useWidgetVisibilityStore((state) => state.canEdit);
@@ -118,6 +171,12 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
     type: string;
     label: string;
     count: number;
+  } | null>(null);
+  const [pendingCategory, setPendingCategory] = useState<{
+    groupTitle: string;
+    types: string[];
+    usedWidgets: number;
+    totalUses: number;
   } | null>(null);
 
   const panelRef = useRef<HTMLDivElement>(null);
@@ -173,6 +232,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
     setQuery("");
     setSaveError(null);
     setPendingDisable(null);
+    setPendingCategory(null);
     void fetchUsage(true);
 
     const timer = window.setTimeout(() => closeRef.current?.focus(), 30);
@@ -215,8 +275,12 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
     [usage, usageLoading],
   );
 
+  const groupItemsFor = (groupTitle: string) =>
+    groups.find((group) => group.title === groupTitle)?.items || [];
+
   const toggleSiteWidget = (type: string, label: string) => {
     if (!canEdit || STRUCTURAL_WIDGET_TYPES.has(type)) return;
+    setPendingCategory(null);
     if (draftDisabled.includes(type)) {
       setDraftDisabled((current) => current.filter((item) => item !== type));
       if (pendingDisable?.type === type) setPendingDisable(null);
@@ -232,12 +296,82 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
 
   const toggleRoleWidget = (type: string) => {
     if (!canEdit || !activeRole || STRUCTURAL_WIDGET_TYPES.has(type)) return;
+    setPendingDisable(null);
+    setPendingCategory(null);
     setDraftHiddenRoles((current) => {
       const list = current[activeRole] || [];
       const next = list.includes(type)
         ? list.filter((item) => item !== type)
         : [...list, type];
       return { ...current, [activeRole]: next };
+    });
+  };
+
+  /**
+   * Toggle de categoria en modo Sitio. Solo afecta a widgets actuales no
+   * estructurales; si el grupo esta completo se desactiva, si esta parcial o
+   * vacio se activa. Nunca guarda: solo cambia el borrador.
+   */
+  const toggleSiteCategory = (groupTitle: string) => {
+    if (!canEdit) return;
+    const types = groupItemsFor(groupTitle)
+      .map((widget) => String(widget.type))
+      .filter((type) => !STRUCTURAL_WIDGET_TYPES.has(type));
+    if (types.length === 0) return;
+
+    setPendingDisable(null);
+    setPendingCategory(null);
+    const state = groupStateForTypes(types, (type) => draftDisabled.includes(type));
+
+    if (state !== "all") {
+      const removing = new Set(types);
+      setDraftDisabled((current) => current.filter((type) => !removing.has(type)));
+      return;
+    }
+
+    const toDisable = types.filter((type) => !draftDisabled.includes(type));
+    if (toDisable.length === 0 || usageLoading) return;
+
+    const used = toDisable
+      .map((type) => ({ type, count: usageCount(type) || 0 }))
+      .filter((entry) => entry.count > 0);
+    if (used.length > 0) {
+      setPendingCategory({
+        groupTitle,
+        types: toDisable,
+        usedWidgets: used.length,
+        totalUses: used.reduce((sum, entry) => sum + entry.count, 0),
+      });
+      return;
+    }
+
+    setDraftDisabled((current) => Array.from(new Set([...current, ...toDisable])));
+  };
+
+  /**
+   * Toggle de categoria en modo Rol: oculta/muestra para el rol activo los
+   * widgets que siguen activos en el sitio. No imprime nada en frontend.
+   */
+  const toggleRoleCategory = (groupTitle: string) => {
+    if (!canEdit || !activeRole) return;
+    const types = groupItemsFor(groupTitle)
+      .map((widget) => String(widget.type))
+      .filter(
+        (type) =>
+          !STRUCTURAL_WIDGET_TYPES.has(type) && !draftDisabled.includes(type),
+      );
+    if (types.length === 0) return;
+
+    setPendingDisable(null);
+    setPendingCategory(null);
+    const state = groupStateForTypes(types, (type) => roleHidden.includes(type));
+    setDraftHiddenRoles((current) => {
+      const list = current[activeRole] || [];
+      if (state !== "all") {
+        const removing = new Set(types);
+        return { ...current, [activeRole]: list.filter((type) => !removing.has(type)) };
+      }
+      return { ...current, [activeRole]: Array.from(new Set([...list, ...types])) };
     });
   };
 
@@ -255,13 +389,21 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
     setDraftDisabled(state.disabled);
     setDraftHiddenRoles(state.hiddenRoles);
     setPendingDisable(null);
+    setPendingCategory(null);
     setSaveError(result.message || __("No se pudo guardar el catálogo de widgets."));
   };
 
   const handleClose = () => {
     if (saving) return;
     setPendingDisable(null);
+    setPendingCategory(null);
     onClose();
+  };
+
+  const changeTab = (nextTab: "site" | "role") => {
+    setTab(nextTab);
+    setPendingDisable(null);
+    setPendingCategory(null);
   };
 
   if (!isOpen) return null;
@@ -275,91 +417,193 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
         : "";
 
   const renderWidgets = (mode: "site" | "role") =>
-    visibleGroups.map((group) => (
-      <div key={group.title} className="mb-4">
-        <h4 className="mb-1 px-3 text-[9px] font-bold uppercase tracking-widest text-slate-400">
-          {group.title}
-        </h4>
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-          {group.items.map((widget) => {
-            const type = String(widget.type);
-            const label = widget.label || widget.name || type;
-            const structural = STRUCTURAL_WIDGET_TYPES.has(type);
-            const hiddenForSite = draftDisabled.includes(type);
-            const hiddenForRole = roleHidden.includes(type);
-            const checked = mode === "site" ? !hiddenForSite : !hiddenForRole && !hiddenForSite;
-            const count = usageCount(type);
-            const extra =
-              mode === "site"
-                ? structural
-                  ? __("Estructural · siempre disponible")
-                  : count === null
-                    ? usageLoading
-                      ? __("Calculando uso…")
-                      : undefined
-                    : count > 0
-                      ? sprintf(__("Usado en %d página(s)"), count)
-                      : __("Sin uso")
-                : hiddenForSite
-                  ? __("Desactivado en el sitio")
-                  : undefined;
-            return (
-              <div key={`${mode}-${type}`} className="border-b border-slate-100 last:border-0">
-                <Toggle
-                  id={`wm-${mode}-${type}`}
-                  checked={structural ? true : checked}
-                  disabled={
-                    !canEdit ||
-                    structural ||
-                    (mode === "role" && hiddenForSite) ||
-                    (mode === "site" && usageLoading && !hiddenForSite)
-                  }
-                  onChange={() =>
-                    mode === "site" ? toggleSiteWidget(type, label) : toggleRoleWidget(type)
-                  }
-                  label={label}
-                  description={widget.desc || widget.group}
-                  extra={extra}
-                />
-                {mode === "site" && pendingDisable?.type === type && (
-                  <div role="alert" className="mx-3 mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5">
-                    <p className="flex items-start gap-1.5 text-[10px] font-semibold text-amber-800">
-                      <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-                      <span>
-                        {sprintf(
-                          __("«%s» se usa en %d página(s). Si lo desactivas, su HTML dejará de mostrarse en el frontend, pero el JSON se conservará para reactivarlo."),
-                          label,
-                          pendingDisable.count,
-                        )}
-                      </span>
-                    </p>
-                    <div className="mt-2 flex gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDraftDisabled((current) => [...current, type]);
-                          setPendingDisable(null);
-                        }}
-                        className="rounded-md bg-amber-600 px-2 py-1 text-[9px] font-semibold text-white hover:bg-amber-700"
-                      >
-                        {__("Desactivar igualmente")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPendingDisable(null)}
-                        className="rounded-md border border-amber-300 px-2 py-1 text-[9px] font-semibold text-amber-800 hover:bg-amber-100"
-                      >
-                        {__("Cancelar")}
-                      </button>
-                    </div>
-                  </div>
-                )}
+    visibleGroups.map((group) => {
+      const fullItems = groupItemsFor(group.title);
+      const categoryTypes = fullItems
+        .map((widget) => String(widget.type))
+        .filter(
+          (type) =>
+            !STRUCTURAL_WIDGET_TYPES.has(type) &&
+            (mode === "site" || !draftDisabled.includes(type)),
+        );
+      const noConfigurable = categoryTypes.length === 0;
+      const categoryState = noConfigurable
+        ? "some"
+        : groupStateForTypes(
+            categoryTypes,
+            mode === "site"
+              ? (type) => draftDisabled.includes(type)
+              : (type) => roleHidden.includes(type),
+          );
+      const stateLabel = noConfigurable
+        ? __("No configurable")
+        : mode === "site"
+          ? categoryState === "all"
+            ? __("Todos activos")
+            : categoryState === "some"
+              ? __("Algunos")
+              : __("Todos desactivados")
+          : categoryState === "all"
+            ? __("Visibles")
+            : categoryState === "some"
+              ? __("Algunos")
+              : __("Todos ocultos");
+      const actionLabel =
+        mode === "site"
+          ? categoryState === "all"
+            ? __("Desactivar todos los widgets de la categoría")
+            : __("Activar todos los widgets de la categoría")
+          : categoryState === "all"
+            ? __("Ocultar todos los widgets para este rol")
+            : __("Mostrar todos los widgets para este rol");
+      const categoryDisabled =
+        !canEdit ||
+        noConfigurable ||
+        (mode === "site" && usageLoading && categoryState === "all");
+      const pending =
+        mode === "site" && pendingCategory?.groupTitle === group.title
+          ? pendingCategory
+          : null;
+
+      return (
+        <div key={group.title} className="mb-4">
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-1.5 px-3">
+            <h4 className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
+              {group.title}
+            </h4>
+            <CategoryToggle
+              state={categoryState}
+              disabled={categoryDisabled}
+              label={stateLabel}
+              ariaLabel={`${group.title}: ${stateLabel}. ${actionLabel}`}
+              title={`${actionLabel}. ${__("Afecta a todos los widgets actuales de la categoría, no solo a los resultados de búsqueda. Los widgets nuevos quedarán activos por defecto.")}`}
+              onToggle={() =>
+                mode === "site"
+                  ? toggleSiteCategory(group.title)
+                  : toggleRoleCategory(group.title)
+              }
+            />
+          </div>
+
+          {pending && (
+            <div role="alert" className="mx-3 mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5">
+              <p className="flex items-start gap-1.5 text-[10px] font-semibold text-amber-800">
+                <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                <span>
+                  {sprintf(
+                    __("La categoría «%s» desactivará %d widget(s) usados en el sitio (total de usos: %d). Su HTML dejará de mostrarse, pero el JSON se conservará."),
+                    group.title,
+                    pending.usedWidgets,
+                    pending.totalUses,
+                  )}
+                </span>
+              </p>
+              <div className="mt-2 flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const adding = new Set(pending.types);
+                    setDraftDisabled((current) =>
+                      Array.from(new Set([...current, ...adding])),
+                    );
+                    setPendingCategory(null);
+                  }}
+                  className="rounded-md bg-amber-600 px-2 py-1 text-[9px] font-semibold text-white hover:bg-amber-700"
+                >
+                  {__("Desactivar categoría")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPendingCategory(null)}
+                  className="rounded-md border border-amber-300 px-2 py-1 text-[9px] font-semibold text-amber-800 hover:bg-amber-100"
+                >
+                  {__("Cancelar")}
+                </button>
               </div>
-            );
-          })}
+            </div>
+          )}
+
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            {group.items.map((widget) => {
+              const type = String(widget.type);
+              const label = widget.label || widget.name || type;
+              const structural = STRUCTURAL_WIDGET_TYPES.has(type);
+              const hiddenForSite = draftDisabled.includes(type);
+              const hiddenForRole = roleHidden.includes(type);
+              const checked = mode === "site" ? !hiddenForSite : !hiddenForRole && !hiddenForSite;
+              const count = usageCount(type);
+              const extra =
+                mode === "site"
+                  ? structural
+                    ? __("Estructural · siempre disponible")
+                    : count === null
+                      ? usageLoading
+                        ? __("Calculando uso…")
+                        : undefined
+                      : count > 0
+                        ? sprintf(__("Usado en %d página(s)"), count)
+                        : __("Sin uso")
+                  : hiddenForSite
+                    ? __("Desactivado en el sitio")
+                    : undefined;
+              return (
+                <div key={`${mode}-${type}`} className="border-b border-slate-100 last:border-0">
+                  <Toggle
+                    id={`wm-${mode}-${type}`}
+                    checked={structural ? true : checked}
+                    disabled={
+                      !canEdit ||
+                      structural ||
+                      (mode === "role" && hiddenForSite) ||
+                      (mode === "site" && usageLoading && !hiddenForSite)
+                    }
+                    onChange={() =>
+                      mode === "site" ? toggleSiteWidget(type, label) : toggleRoleWidget(type)
+                    }
+                    label={label}
+                    description={widget.desc || widget.group}
+                    extra={extra}
+                  />
+                  {mode === "site" && pendingDisable?.type === type && (
+                    <div role="alert" className="mx-3 mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5">
+                      <p className="flex items-start gap-1.5 text-[10px] font-semibold text-amber-800">
+                        <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                        <span>
+                          {sprintf(
+                            __("«%s» se usa en %d página(s). Si lo desactivas, su HTML dejará de mostrarse en el frontend, pero el JSON se conservará para reactivarlo."),
+                            label,
+                            pendingDisable.count,
+                          )}
+                        </span>
+                      </p>
+                      <div className="mt-2 flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDraftDisabled((current) => [...current, type]);
+                            setPendingDisable(null);
+                          }}
+                          className="rounded-md bg-amber-600 px-2 py-1 text-[9px] font-semibold text-white hover:bg-amber-700"
+                        >
+                          {__("Desactivar igualmente")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDisable(null)}
+                          className="rounded-md border border-amber-300 px-2 py-1 text-[9px] font-semibold text-amber-800 hover:bg-amber-100"
+                        >
+                          {__("Cancelar")}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
-    ));
+      );
+    });
 
   return (
     <div
@@ -407,7 +651,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
               type="button"
               role="tab"
               aria-selected={tab === "site"}
-              onClick={() => setTab("site")}
+              onClick={() => changeTab("site")}
               className={`rounded-t-lg border-b-2 px-3 py-2 text-[11px] font-semibold ${
                 tab === "site"
                   ? "border-indigo-600 text-indigo-700"
@@ -420,7 +664,7 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
               type="button"
               role="tab"
               aria-selected={tab === "role"}
-              onClick={() => setTab("role")}
+              onClick={() => changeTab("role")}
               className={`rounded-t-lg border-b-2 px-3 py-2 text-[11px] font-semibold ${
                 tab === "role"
                   ? "border-indigo-600 text-indigo-700"
@@ -493,6 +737,10 @@ export function ElementManagerModal({ isOpen, onClose }: ElementManagerModalProp
                 <span>{__("Ocultar por rol solo afecta a la paleta y al Finder de ese rol. El contenido publicado sigue renderizando.")}</span>
               </>
             )}
+          </div>
+          <div className="mb-3 flex items-start gap-1.5 px-1 text-[9px] leading-relaxed text-slate-400">
+            <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>{__("Los controles de categoría afectan solo a los widgets actuales del grupo; los widgets nuevos quedarán activos por defecto.")}</span>
           </div>
         </div>
 

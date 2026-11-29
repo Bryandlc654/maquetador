@@ -50,6 +50,7 @@ versionado del plugin.
 - Ocultación por rol solo en paleta/Finder; contenido publicado intacto.
 - Widgets estructurales protegidos, contador de uso y aviso antes de desactivar.
 - Modal accesible desde «Más», con búsqueda, pestañas, rollback y permisos.
+- Toggle masivo por categoría con tri-state y aviso agregado de uso.
 - `tests/wp/element-manager.php` (20 aserciones).
 
 ## [1.0.0] — 2026-11-28

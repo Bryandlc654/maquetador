@@ -26,7 +26,7 @@ el estado del repositorio y la evidencia de despliegue de la Stage 1A.
 | **1A. Hardening servidor** ✅ | Rechazar JSON inválido, redirect seguro, popups con permiso `templates`, rate limit REST, CI y README. | Dev + QA | Etapa 0 | Desplegada + smoke 28/0. |
 | **1B. Integridad de guardado** ✅ | Autosave con `isDirty`, captura de página al programar, estado veraz, borrador local y aviso al salir. | Dev + QA | 1A | Guardar → recargar → cambiar de página sin pérdida; error visible; verificado en editor real. |
 | **1C. Verificación y cierre** ✅ | CI ejecutado, re-smoke tras 1B, docs y ZIP final. | QA + PM | 1B | CI success (run 46215934042) + smoke/widgets/stage1/landing + editor real. |
-| **2. Producto** | 2B landing ✅; 2A widgets+rol ✅ (categoría pendiente); 2C design kit ✅; 2D 5 widgets ✅. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
+| **2. Producto** | 2B landing ✅; 2A widgets/rol/categorías ✅; 2C design kit ✅; 2D 5 widgets ✅. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
 | **3. Experiencia** | Dark base ✅; SEO por página ✅ (MVP); A11y/teclado, cookies y RTL pendientes. | UX + Dev | 1C (solapa con 2) | Auditoría UX + checks de accesibilidad. |
 | **4. Release** | Rendimiento, paquete, documentación, notas y rollback. | PM + QA | 2 y 3 cerradas o recortadas por escrito | QA `GO` + ZIP instalado en staging. |
 
@@ -136,7 +136,16 @@ Implementado y verificado:
   rechazan (`tests/wp/shortcode-preserve.php`: 3/0).
 - Evidencia: `agents/reports/qa-stage2d.md`.
 
-Pendiente de Stage 2: toggle masivo por categoría (2A.2) y más widgets de P1-19.
+### 2A.2 · Categorías
+
+- Toggle tri-state por grupo en Sitio (`Todos activos / Algunos / Todos
+  desactivados`) y Por rol (`Visibles / Algunos / Todos ocultos`).
+- Confirmación agregada con número de widgets usados y total de usos.
+- Opera sobre los widgets actuales del grupo; los futuros quedan activos.
+- QA real: desactivar/activar categoría Texto, aviso 5 widgets/11 usos,
+  persistencia y restauración. Opciones limpias al cerrar.
+
+Pendiente de Stage 2: más widgets de P1-19.
 
 ## Stage 3 — SEO por página (MVP)
 
