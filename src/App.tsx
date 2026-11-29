@@ -1969,7 +1969,7 @@ function AppInner() {
               <div role="status" aria-live="polite" className="flex flex-col items-center gap-3 text-center">
                 <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-indigo-600" aria-hidden="true" />
                 <p className="text-xs font-semibold text-slate-600">{__("Cargando página…")}</p>
-                <p className="text-[11px] text-slate-400">{__("Preparando los elementos del editor.")}</p>
+                <p className="text-[11px] vbe-text-muted">{__("Preparando los elementos del editor.")}</p>
               </div>
             ) : (
               <div role="alert" className="flex max-w-md flex-col items-center gap-3 text-center">

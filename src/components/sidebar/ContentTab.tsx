@@ -9,6 +9,8 @@ import { FormBuilderPanel } from "../inspector/FormBuilderPanel";
 import { SectionPanel } from "../inspector/SectionPanel";
 import { ContainerPanel } from "../inspector/ContainerPanel";
 import { ListItemsPanel } from "../inspector/ListItemsPanel";
+import { TestimonialItemsPanel } from "../inspector/TestimonialItemsPanel";
+import { ProgressStepsPanel } from "../inspector/ProgressStepsPanel";
 import { canUseCodeWidgets } from "../../utils/capabilities";
 import { __ } from "../../i18n";
 
@@ -888,6 +890,152 @@ export function ContentTab({
           showLevel
           addLabel={__("Añadir ancla")}
         />
+      )}
+
+      {element.type === ElementType.TESTIMONIAL_CAROUSEL && (
+        <>
+          <TestimonialItemsPanel
+            items={element.content.items || []}
+            onChange={(items) => updateContent({ items })}
+          />
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+            <label className="flex items-center justify-between gap-2 text-[11px] text-slate-700">
+              <span>{__("Reproduccion automatica")}</span>
+              <input
+                type="checkbox"
+                checked={element.content.autoplay === true}
+                onChange={(event) => updateContent({ autoplay: event.target.checked })}
+                aria-label={__("Reproduccion automatica")}
+                className="accent-indigo-600 rounded cursor-pointer"
+              />
+            </label>
+            <label className="flex items-center justify-between gap-2 text-[11px] text-slate-700">
+              <span>{__("Mostrar puntos de navegacion")}</span>
+              <input
+                type="checkbox"
+                checked={element.content.showDots !== false}
+                onChange={(event) => updateContent({ showDots: event.target.checked })}
+                aria-label={__("Mostrar puntos de navegacion")}
+                className="accent-indigo-600 rounded cursor-pointer"
+              />
+            </label>
+            <p className="vbe-help">
+              {__("El autoplay se pausa al pasar el raton o enfocar y respeta prefers-reduced-motion.")}
+            </p>
+          </div>
+        </>
+      )}
+
+      {element.type === ElementType.PROGRESS_TRACKER && (() => {
+        const steps = Array.isArray(element.content.steps) ? element.content.steps : [];
+        const activeStep = Math.max(1, Number(element.content.activeStep) || 1);        return (
+          <>
+            <ProgressStepsPanel
+              steps={steps}
+              onChange={(nextSteps) => updateContent({ steps: nextSteps })}
+            />
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
+              <div className="space-y-1">
+                <label htmlFor={`vb-active-step-${element.id}`} className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  {__("Paso activo (1-based)")}
+                </label>
+                <input
+                  id={`vb-active-step-${element.id}`}
+                  type="number"
+                  min={1}
+                  max={Math.max(1, steps.length || 3)}
+                  value={activeStep}
+                  onChange={(event) => updateContent({ activeStep: Math.max(1, parseInt(event.target.value, 10) || 1) })}
+                  className="vbe-field w-full"
+                />
+              </div>
+              <SelectControl
+                label={__("Orientacion")}
+                value={element.content.orientation === "vertical" ? "vertical" : "horizontal"}
+                onChange={(value) => updateContent({ orientation: value as "horizontal" | "vertical" })}
+                options={[
+                  { label: "Horizontal", value: "horizontal" },
+                  { label: "Vertical", value: "vertical" },
+                ]}
+              />
+              <p className="vbe-help">{__("En movil, la orientacion horizontal pasa a vertical.")}</p>
+            </div>
+          </>
+        );
+      })()}
+
+      {element.type === ElementType.SITEMAP && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
+          <SelectControl
+            label={__("Tipo de contenido")}
+            value={element.content.postType === "post" ? "post" : "page"}
+            onChange={(value) => updateContent({ postType: value as "page" | "post" })}
+            options={[
+              { label: "Paginas", value: "page" },
+              { label: "Entradas", value: "post" },
+            ]}
+          />
+          <label className="flex items-center justify-between gap-2 text-[11px] text-slate-700">
+            <span>{__("Incluir entradas")}</span>
+            <input
+              type="checkbox"
+              checked={element.content.showPosts === true}
+              onChange={(event) => updateContent({ showPosts: event.target.checked })}
+              aria-label={__("Incluir entradas")}
+              className="accent-indigo-600 rounded cursor-pointer"
+            />
+          </label>
+          <SelectControl
+            label={__("Orden")}
+            value={element.content.orderBy === "menu_order" ? "menu_order" : "title"}
+            onChange={(value) => updateContent({ orderBy: value as "menu_order" | "title" })}
+            options={[
+              { label: "Titulo", value: "title" },
+              { label: "Orden de menu", value: "menu_order" },
+            ]}
+          />
+          <div className="space-y-1">
+            <label htmlFor={`vb-sitemap-depth-${element.id}`} className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              {__("Profundidad (0 = todas)")}
+            </label>
+            <input
+              id={`vb-sitemap-depth-${element.id}`}
+              type="number"
+              min={0}
+              max={10}
+              value={Number(element.content.depth) || 0}
+              onChange={(event) => updateContent({ depth: Math.max(0, parseInt(event.target.value, 10) || 0) })}
+              className="vbe-field w-full"
+            />
+          </div>
+          <p className="vbe-help">{__("El frontend excluye paginas y entradas marcadas como noindex.")}</p>
+        </div>
+      )}
+
+      {element.type === ElementType.SITE_TITLE && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
+          <SelectControl
+            label={__("Nivel del titulo")}
+            value={element.content.level === "h1" ? "h1" : element.content.level === "h3" ? "h3" : "h2"}
+            onChange={(value) => updateContent({ level: value as "h1" | "h2" | "h3" })}
+            options={[
+              { label: "H1", value: "h1" },
+              { label: "H2", value: "h2" },
+              { label: "H3", value: "h3" },
+            ]}
+          />
+          <label className="flex items-center justify-between gap-2 text-[11px] text-slate-700">
+            <span>{__("Enlazar a la portada")}</span>
+            <input
+              type="checkbox"
+              checked={element.content.linkHome !== false}
+              onChange={(event) => updateContent({ linkHome: event.target.checked })}
+              aria-label={__("Enlazar a la portada")}
+              className="accent-indigo-600 rounded cursor-pointer"
+            />
+          </label>
+          <p className="vbe-help">{__("Usa el nombre del sitio configurado en WordPress.")}</p>
+        </div>
       )}
 
       {element.type === ElementType.SHORTCODE && (

@@ -600,8 +600,9 @@ Ventaja actual a conservar:
     Puede moverse a P2.
 
 [~] P1-19 AMPLIAR CATÁLOGO DE WIDGETS
-    Estado: 2D anade Icon List, Image Box, Animated Headline, Table of Contents
-    y Shortcode (5 de los pendientes); quedan carruseles/slides/etc.
+    Estado: 1.4 anade Testimonial Carousel, Progress Tracker, Sitemap y Site
+    Title. Catálogo actual: 90 widgets. Quedan Lottie, Hotspot, SoundCloud,
+    Video Playlist, Price List avanzado y variantes de carrusel.
     Alcance (widgets de Elementor que aún no existen):
     - Icon / Icon List.
     - Image Box.
@@ -635,11 +636,9 @@ Ventaja actual a conservar:
 
 
 [x] P2-03 ACCESIBILIDAD
-    Estado: auditoría WCAG 2.2 AA completada (29 PASS, 11 FAIL, 14 N/A) y P0/P1
-    corregidos (labels, contraste, diálogo, live regions, Finder, menú
-    contextual, targets, reflow, text spacing). Arnés Playwright + axe en
-    tests/e2e. Pendiente: lector de pantalla real, zoom 400 % y reparentado por
-    teclado.
+    Estado: auditoría WCAG 2.2 AA completada y P0/P1 corregidos; E2E + axe
+    ejecutados en staging (6/6, 0 violaciones graves). Pendiente: lector de
+    pantalla real, zoom 400 % y reparentado por teclado.
     Alcance:
     - Auditoría de contraste, alt, landmarks, headings.
     - Corrección guiada.

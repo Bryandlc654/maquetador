@@ -1,6 +1,20 @@
-# Velocita Builder 1.3.0
+# Velocita Builder 1.4.0
 
 Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 1.4.0 — Catálogo
+
+- **90 widgets** con paridad editor/PHP (450 renders en la suite).
+- Nuevos: **Testimonial Carousel**, **Progress Tracker**, **Sitemap** y
+  **Site Title**.
+- Editores de listas en el inspector para testimonios y pasos.
+- Carrusel accesible: región, flechas/dots etiquetados, pausa por hover/foco y
+  reduced motion.
+- Sitemap SSR con jerarquía, orden, profundidad y exclusión de `noindex`.
+- RTL y responsive en los cuatro widgets; CSS propio y JS vanilla reutilizado.
+- Tests de render, defaults, escape, jerarquía y ausencia de warnings.
+- **E2E real**: 6/6 Playwright contra el WordPress de pruebas y axe con
+  **0 violaciones graves/críticas** en dashboard y editor.
 
 ## Novedades 1.3.0 — Rendimiento
 
@@ -137,9 +151,11 @@ lógica, datos ni render del sitio: el Canvas y el frontend siguen intactos.
 - **WCAG**: auditoría 2.2 AA completada y P0/P1 corregidos; falta prueba con
   NVDA/VoiceOver, zoom 400 % real y foco no tapado en runtime. Reparentar entre
   contenedores sigue requiriendo arrastre.
-- **E2E**: arnés Playwright + axe listo; falta ejecutarlo en CI con un staging
-  y credenciales (`VB_E2E_BASE_URL`).
-- **Catálogo**: P1-19 sigue ampliándose.
+- **E2E**: arnés Playwright + axe ejecutado contra el WordPress de pruebas
+  (6/6 y 0 violaciones graves). La CI sigue sin staging; para ejecutarlo hacen
+  falta `VB_E2E_BASE_URL` y credenciales.
+- **Catálogo**: 90 widgets. P1-19 sigue abierto para Lottie, Hotspot,
+  SoundCloud/Video Playlist, Price List y Progress List avanzado.
 - **Rendimiento**: el payload inicial ya no incluye elementos; el resumen aún
   lista todos los posts editables (sin contenido pesado). Con miles de páginas
   conviene paginar el propio listado en una fase posterior.

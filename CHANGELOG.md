@@ -3,6 +3,26 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.4.0] — 2026-11-29
+
+### Catálogo P1-19
+
+- **Testimonial Carousel**: tarjetas con cita, autor, rol, rating e imagen;
+  autoplay con pausa por hover/foco y `prefers-reduced-motion`; flechas y dots
+  accesibles.
+- **Progress Tracker**: pasos con estado activo/completado, `aria-current`,
+  orientación horizontal/vertical y vertical automático en móvil.
+- **Sitemap**: mapa SSR de páginas/posts con jerarquía, orden, profundidad y
+  exclusión de páginas `noindex`.
+- **Site Title**: título del sitio con nivel h1-h3 y enlace a inicio opcional.
+- Editores de listas en el inspector para testimonios y pasos (añadir, quitar,
+  reordenar).
+- Frontend SSR sin React; CSS propio (`assets/widgets-p119.css`), RTL con
+  propiedades lógicas y JS de carrusel reutilizado.
+- Catálogo: **90 widgets** y **450 renders** en paridad editor/PHP.
+- Tests unitarios de defaults/rating y de integración de render, escape,
+  jerarquía, noindex y ausencia de warnings.
+
 ## [1.3.0] — 2026-11-29
 
 ### Rendimiento del editor

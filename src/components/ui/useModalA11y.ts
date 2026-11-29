@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
 
 /**
  * Accesibilidad de modales del editor (sin lógica de negocio).
@@ -47,7 +47,7 @@ export function useModalA11y({ open = true, onClose, initialFocusRef }: UseModal
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open || typeof document === "undefined" || typeof window === "undefined") return;
     const dialog = dialogRef.current;
     if (!dialog) return;

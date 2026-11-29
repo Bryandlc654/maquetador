@@ -53,7 +53,7 @@ test.describe("Accesibilidad del admin", () => {
 
   test("editor sin violaciones graves", async ({ page }) => {
     await page.goto("/wp-admin/admin.php?page=velocita-builder", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("#app-root .vbe-shell")).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator("#app-root.vbe-shell")).toBeVisible({ timeout: 60_000 });
 
     const results = await new AxeBuilder({ page })
       .include("#app-root")

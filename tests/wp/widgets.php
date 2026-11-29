@@ -15,7 +15,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $GLOBALS['vb_errs'] = array();
+$GLOBALS['vb_assert_fails'] = array();
 $GLOBALS['vb_ctx']  = '';
+function vb_w( $name, $cond, $info = '' ) {
+	if ( $cond ) {
+		return;
+	}
+	$GLOBALS['vb_assert_fails'][] = $name . ( $info ? ' -- ' . $info : '' );
+}
 set_error_handler( function ( $no, $msg, $file, $line ) {
 	if ( false === strpos( wp_normalize_path( $file ), '/velocita-builder/' ) ) {
 		return false;
@@ -96,6 +103,93 @@ try {
 			}
 		}
 	}
+
+	WP_CLI::log( 'P1-19: catalogo nuevo' );
+	$GLOBALS['vb_ctx'] = 'p119/testimonial_carousel';
+	$tc = velocita_builder_render_element( array(
+		'id'      => 'tc1',
+		'type'    => 'testimonial_carousel',
+		'content' => array(
+			'items'    => array(
+				array( 'text' => '<script>alert(1)</script> Cita con "comillas" y R & D', 'author' => 'A <b>B</b>', 'role' => 'R & D', 'rating' => 4, 'imageUrl' => 'javascript:alert(1)' ),
+				array( 'text' => 'Segundo testimonio', 'author' => 'Cliente Dos', 'role' => 'Gerente', 'rating' => 5, 'imageUrl' => '' ),
+			),
+			'autoplay' => false,
+			'showDots' => true,
+		),
+		'style'   => array(),
+	), $page_id, 0 );
+	vb_w( 'testimonial: sin script', false === strpos( $tc, '<script>' ), $tc );
+	vb_w( 'testimonial: texto escapado', false !== strpos( $tc, '&quot;' ) && false !== strpos( $tc, '&amp;' ), $tc );
+	vb_w( 'testimonial: estrellas', false !== strpos( $tc, '★★★★☆' ), $tc );
+	vb_w( 'testimonial: aria carrusel', false !== strpos( $tc, 'aria-roledescription="carrusel"' ) && false !== strpos( $tc, 'data-carousel-prev' ), $tc );
+	vb_w( 'testimonial: URL javascript descartada', false === strpos( $tc, 'javascript:' ), $tc );
+	$tc_default = velocita_builder_render_element( array( 'id' => 'tc2', 'type' => 'testimonial_carousel', 'content' => array(), 'style' => array() ), $page_id, 0 );
+	vb_w( 'testimonial: ejemplos por defecto', false !== strpos( $tc_default, 'Excelente servicio' ) && false !== strpos( $tc_default, 'Testimonio 1 de 3' ), $tc_default );
+
+	$GLOBALS['vb_ctx'] = 'p119/progress_tracker';
+	$pt = velocita_builder_render_element( array(
+		'id'      => 'pt1',
+		'type'    => 'progress_tracker',
+		'content' => array(
+			'steps'       => array(
+				array( 'label' => 'Uno', 'description' => 'Primer paso' ),
+				array( 'label' => 'Dos', 'description' => 'Segundo paso' ),
+				array( 'label' => 'Tres', 'description' => 'Tercer paso' ),
+			),
+			'activeStep'  => 2,
+			'orientation' => 'horizontal',
+		),
+		'style'   => array(),
+	), $page_id, 0 );
+	vb_w( 'progress: paso activo', false !== strpos( $pt, 'aria-current="step"' ) && false !== strpos( $pt, 'is-active' ), $pt );
+	vb_w( 'progress: completado', false !== strpos( $pt, 'is-completed' ), $pt );
+	vb_w( 'progress: etiquetas', false !== strpos( $pt, 'Uno' ) && false !== strpos( $pt, 'Tres' ), $pt );
+	$pt_default = velocita_builder_render_element( array( 'id' => 'pt2', 'type' => 'progress_tracker', 'content' => array(), 'style' => array() ), $page_id, 0 );
+	vb_w( 'progress: ejemplos por defecto', false !== strpos( $pt_default, 'Descubre' ) && false !== strpos( $pt_default, 'Publica' ), $pt_default );
+
+	$sitemap_child = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'VB SITEMAP CHILD', 'post_parent' => $page_id ) );
+	if ( ! is_wp_error( $sitemap_child ) ) {
+		$created[] = $sitemap_child;
+	}
+	$sitemap_hidden = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'VB SITEMAP HIDDEN' ) );
+	if ( ! is_wp_error( $sitemap_hidden ) ) {
+		$created[] = $sitemap_hidden;
+		update_post_meta( $sitemap_hidden, '_velocita_seo_noindex', '1' );
+	}
+
+	$GLOBALS['vb_ctx'] = 'p119/sitemap';
+	$sm = velocita_builder_render_element( array(
+		'id'      => 'sm1',
+		'type'    => 'sitemap',
+		'content' => array( 'postType' => 'page', 'showPosts' => true, 'orderBy' => 'title', 'depth' => 0 ),
+		'style'   => array(),
+	), $page_id, 0 );
+	vb_w( 'sitemap: paginas y posts', false !== strpos( $sm, 'VB WIDGETS PAGE' ) && false !== strpos( $sm, 'VB SITEMAP CHILD' ) && false !== strpos( $sm, 'VB WIDGETS POST' ), $sm );
+	vb_w( 'sitemap: noindex excluido', false === strpos( $sm, 'VB SITEMAP HIDDEN' ), $sm );
+	vb_w( 'sitemap: accesible', false !== strpos( $sm, '<nav' ) && false !== strpos( $sm, 'aria-label="Mapa del sitio"' ), $sm );
+	$sm_depth = velocita_builder_render_element( array(
+		'id'      => 'sm2',
+		'type'    => 'sitemap',
+		'content' => array( 'postType' => 'page', 'showPosts' => false, 'orderBy' => 'title', 'depth' => 1 ),
+		'style'   => array(),
+	), $page_id, 0 );
+	vb_w( 'sitemap: profundidad 1', false !== strpos( $sm_depth, 'VB WIDGETS PAGE' ) && false === strpos( $sm_depth, 'VB SITEMAP CHILD' ), $sm_depth );
+	$sm_default = velocita_builder_render_element( array( 'id' => 'sm3', 'type' => 'sitemap', 'content' => array(), 'style' => array() ), $page_id, 0 );
+	vb_w( 'sitemap: defecto con paginas reales', false !== strpos( $sm_default, 'VB WIDGETS PAGE' ) && false !== strpos( $sm_default, '<nav' ), $sm_default );
+
+	$GLOBALS['vb_ctx'] = 'p119/site_title';
+	$st = velocita_builder_render_element( array(
+		'id'      => 'st1',
+		'type'    => 'site_title',
+		'content' => array( 'level' => 'h1', 'linkHome' => true ),
+		'style'   => array(),
+	), $page_id, 0 );
+	vb_w( 'site title: h1 enlazado', false !== strpos( $st, '<h1' ) && false !== strpos( $st, '<a href="' . esc_url( home_url( '/' ) ) . '"' ), $st );
+	vb_w( 'site title: nombre del sitio', false !== strpos( $st, esc_html( get_bloginfo( 'name' ) ) ), $st );
+	$st_plain = velocita_builder_render_element( array( 'id' => 'st2', 'type' => 'site_title', 'content' => array( 'level' => 'h3', 'linkHome' => false ), 'style' => array() ), $page_id, 0 );
+	vb_w( 'site title: h3 sin enlace', false !== strpos( $st_plain, '<h3' ) && false === strpos( $st_plain, '<a ' ), $st_plain );
+	vb_w( 'P1-19: sin warnings nuevos', empty( $GLOBALS['vb_errs'] ), wp_json_encode( $GLOBALS['vb_errs'] ) );
 } finally {
 	restore_error_handler();
 	foreach ( $created as $id ) {
@@ -113,8 +207,11 @@ foreach ( $fatal as $f ) {
 foreach ( $GLOBALS['vb_errs'] as $k => $ctxs ) {
 	WP_CLI::log( "  WARN  $k  en: " . implode( ', ', array_slice( array_unique( $ctxs ), 0, 5 ) ) );
 }
-$bad = count( $fatal ) + count( $GLOBALS['vb_errs'] );
-WP_CLI::log( sprintf( "\nResultado: %d errores fatales, %d warnings", count( $fatal ), count( $GLOBALS['vb_errs'] ) ) );
+foreach ( $GLOBALS['vb_assert_fails'] as $fail ) {
+	WP_CLI::log( "  FAIL  $fail" );
+}
+$bad = count( $fatal ) + count( $GLOBALS['vb_errs'] ) + count( $GLOBALS['vb_assert_fails'] );
+WP_CLI::log( sprintf( "\nResultado: %d errores fatales, %d warnings, %d asserts fallidos", count( $fatal ), count( $GLOBALS['vb_errs'] ), count( $GLOBALS['vb_assert_fails'] ) ) );
 if ( $bad ) {
 	WP_CLI::halt( 1 );
 }

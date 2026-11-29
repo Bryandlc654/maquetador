@@ -47,7 +47,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 
 | Metrica | Valor |
 |---------|-------|
-| Widgets disponibles | 86 |
+| Widgets disponibles | 90 |
 | Propiedades de estilo | 98 |
 | JavaScript en frontend | **0 KB** |
 | JavaScript en editor | ~830 KB (~219 KB gzip) en chunks |
@@ -55,7 +55,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 | CSS por pagina | Cacheado en `/uploads/velocita/css/` |
 | Tiempo de renderizado PHP | O(n) donde n = numero de elementos |
 | Historial de cambios | 50 niveles (undo/redo) |
-| Tests | 25 PHP unit + smoke WP (28) + widgets (405 renders) |
+| Tests | 25 PHP unit + smoke WP (28) + widgets (450 renders) |
 | CI | GitHub Actions: tests + build + ZIP |
 
 ### Principios de Diseno
@@ -82,7 +82,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 │  │  │  Header  │  │   Sidebar    │  │       Canvas          │ │ │
 │  │  │          │  │              │  │                       │ │ │
 │  │  │ • Undo   │  │ • Widgets    │  │ • RenderElement       │ │ │
-│  │  │ • Redo   │  │   Panel      │  │   (86 widgets)        │ │ │
+│  │  │ • Redo   │  │   Panel      │  │   (90 widgets)        │ │ │
 │  │  │ • Device │  │   (grid 2col)│  │ • inlineStyle         │ │ │
 │  │  │ • Save   │  │              │  │ • Drag & Drop          │ │ │
 │  │  │ • CSS    │  │ • Inspector  │  │   (reorder + insert)   │ │ │
@@ -645,16 +645,16 @@ Cada seccion genera:
 | Grupo | Widgets | Total |
 |-------|---------|-------|
 | **Estructura** | Section, Container, Template, Carousel, Divider, Spacer, MenuAnchor | 7 |
-| **Texto** | Heading, Paragraph, Blockquote, Button, IconBox, Accordion, Tabs, CTA, Icon List, Animated Headline | 10 |
+| **Texto** | Heading, Paragraph, Blockquote, Button, IconBox, Accordion, Tabs, CTA, Icon List, Animated Headline, Site Title | 11 |
 | **Medios** | Image, Video, ImageSlider, Audio, Gallery, SiteLogo, FlipBox, Image Box | 8 |
-| **Dinamicos** | StatCard, Counter, ProgressBar, StarRating, Countdown, Testimonial, PriceTable, TeamMember, PostList, LoopGrid, HTML | 11 |
+| **Dinamicos** | StatCard, Counter, ProgressBar, StarRating, Countdown, Testimonial, Testimonial Carousel, Progress Tracker, PriceTable, TeamMember, PostList, LoopGrid, HTML | 13 |
 | **Utilidades** | Alert, SocialIcons, SharingButtons, GoogleMaps, Table of Contents, Shortcode | 6 |
 | **Formularios** | Form, Login, Newsletter, Search, TableWidget | 5 |
-| **Navegacion** | Menu, Breadcrumbs, ScrollTop, WhatsApp | 4 |
+| **Navegacion** | Menu, Breadcrumbs, ScrollTop, WhatsApp, Sitemap | 5 |
 | **Tema** | PostTitle, PostContent, PostExcerpt, PostFeaturedImage, PostInfo, PostComments, PostNavigation, AuthorBox, ArchivePosts, Portfolio | 10 |
 | **WooCommerce** | 24 widgets de tienda (producto, carrito, checkout, cuenta...) | 24 |
 | **Popups** | Popup | 1 |
-| **Total** | | **86** |
+| **Total** | | **90** |
 
 ### 6.2 Widget Registration API
 
@@ -702,7 +702,7 @@ const renderContent = () => {
       return <div style={inlineStyle}><a href={...}>{element.content.label}</a></div>;
     case ElementType.IMAGE:
       return <div style={inlineStyle}><img src={...} /></div>;
-    // ... casos para los widgets nativos (86 en total) ...
+    // ... casos para los widgets nativos (90 en total) ...
     default:
       return <div>Tipo desconocido</div>;
   }
@@ -824,7 +824,7 @@ function RenderElement({
 Sidebar
 │
 ├── WidgetsPanel (cuando no hay elemento activo)
-│   └── Grid 2-columnas con 86 widgets por grupo
+│   └── Grid 2-columnas con 90 widgets por grupo
 │       └── Cada widget: icono + nombre + descripcion
 │       └── Draggable para soltar en el canvas
 │       └── Click para agregar al final
@@ -1170,7 +1170,7 @@ add_filter('velocita_before_save_elements', 'velocita_builder_sanitize_elements'
 │  │ └ chunks/app-*.js (React + editor)   ││
 │  │ └ chunks/vendor-*.js (React/lucide)  ││
 │  │ └ chunks/*Modal-*.js (lazy al abrir) ││
-│  │ • 86 widgets en Canvas              ││
+│  │ • 90 widgets en Canvas              ││
 │  └─────────────────────────────────────┘│
 │  CSS: velocita-builder.css (~66 KB)      │
 └─────────────────────────────────────────┘

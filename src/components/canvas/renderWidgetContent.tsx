@@ -941,6 +941,193 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
           </div>
         );
       }
+      case ElementType.TESTIMONIAL_CAROUSEL: {
+        const defaults = [
+          { text: "Excelente servicio, transformo completamente nuestro sitio web.", author: "Maria Garcia", role: "CEO, Estudio Norte", rating: 5, imageUrl: "" },
+          { text: "La velocidad de carga mejoro desde el primer dia.", author: "Carlos Ruiz", role: "Fundador, Cafe Central", rating: 5, imageUrl: "" },
+          { text: "El editor es claro y el soporte respondio muy rapido.", author: "Ana Torres", role: "Marketing, Tienda Lunar", rating: 4, imageUrl: "" },
+        ];
+        const items = element.content.items?.length ? element.content.items : defaults;
+        const safeIndex = Math.min(Math.max(0, Number(carouselIndex) || 0), items.length - 1);
+        const showDots = element.content.showDots !== false;
+        const rtlPreview = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+        return (
+          <div
+            className="vb-testimonial-carousel"
+            style={{ ...inlineStyle, position: "relative", overflow: "hidden" } as React.CSSProperties}
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label={__("Testimonios")}
+          >
+            <div style={{ display: "flex", transition: "transform .3s ease", transform: `translateX(${rtlPreview ? safeIndex * 100 : -safeIndex * 100}%)` }}>
+              {items.map((item, index) => {
+                const rating = Math.min(5, Math.max(1, Number(item.rating) || 5));
+                const image = safeWidgetUrl(item.imageUrl);
+                return (
+                  <div key={item.id || index} style={{ minWidth: "100%", flexShrink: 0 }}>
+                    <figure className="vb-tcarousel-card" style={{ margin: 0, padding: "24px", background: "#fff", border: "1px solid #e2e8f0", borderRadius: "14px" }}>
+                      <div className="vb-tcarousel-stars" role="img" aria-label={`${rating} ${__("de 5 estrellas")}`} style={{ color: "#f59e0b", fontSize: "14px", letterSpacing: "1px", marginBottom: "10px" }}>
+                        {"★".repeat(rating)}{"☆".repeat(5 - rating)}
+                      </div>
+                      <blockquote style={{ margin: "0 0 16px 0", fontSize: s.fontSize || "16px", lineHeight: 1.7, color: s.textColor || "#334155", fontStyle: "italic" }}>
+                        {resolveText(item.text || "")}
+                      </blockquote>
+                      <figcaption style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                        {image ? (
+                          <img src={image} alt="" style={{ width: "40px", height: "40px", borderRadius: "50%", objectFit: "cover" }} />
+                        ) : (
+                          <span aria-hidden="true" style={{ width: "40px", height: "40px", borderRadius: "50%", background: "#e2e8f0", flexShrink: 0 }} />
+                        )}
+                        <span>
+                          <strong style={{ display: "block", fontSize: "13px", color: s.textColor || "#1e293b" }}>{item.author || __("Cliente")}</strong>
+                          <span style={{ display: "block", fontSize: "11px", color: "#64748b" }}>{item.role || ""}</span>
+                        </span>
+                      </figcaption>
+                    </figure>
+                  </div>
+                );
+              })}
+            </div>
+            {items.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(event) => { event.stopPropagation(); setCarouselIndex((value: number) => (value - 1 + items.length) % items.length); }}
+                  aria-label={__("Testimonio anterior")}
+                  style={{ position: "absolute", left: rtlPreview ? undefined : "8px", right: rtlPreview ? "8px" : undefined, top: "50%", transform: "translateY(-50%)", width: "34px", height: "34px", borderRadius: "50%", border: "none", background: "rgba(15,23,42,.45)", color: "#fff", cursor: "pointer", zIndex: 5 }}
+                >
+                  {rtlPreview ? "›" : "‹"}
+                </button>
+                <button
+                  type="button"
+                  onClick={(event) => { event.stopPropagation(); setCarouselIndex((value: number) => (value + 1) % items.length); }}
+                  aria-label={__("Testimonio siguiente")}
+                  style={{ position: "absolute", left: rtlPreview ? "8px" : undefined, right: rtlPreview ? undefined : "8px", top: "50%", transform: "translateY(-50%)", width: "34px", height: "34px", borderRadius: "50%", border: "none", background: "rgba(15,23,42,.45)", color: "#fff", cursor: "pointer", zIndex: 5 }}
+                >
+                  {rtlPreview ? "‹" : "›"}
+                </button>
+                {showDots && (
+                  <div style={{ position: "absolute", bottom: "10px", left: "50%", transform: "translateX(-50%)", display: "flex", gap: "6px", zIndex: 5 }}>
+                    {items.map((_, index) => (
+                      <button
+                        key={index}
+                        type="button"
+                        onClick={(event) => { event.stopPropagation(); setCarouselIndex(index); }}
+                        aria-label={`${__("Ir al testimonio")} ${index + 1}`}
+                        style={{ width: "8px", height: "8px", borderRadius: "50%", border: "none", padding: 0, cursor: "pointer", background: index === safeIndex ? "#4f46e5" : "#cbd5e1" }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        );
+      }
+      case ElementType.PROGRESS_TRACKER: {
+        const defaults = [
+          { label: "Descubre", description: "Explora el catalogo" },
+          { label: "Configura", description: "Elige las opciones" },
+          { label: "Publica", description: "Lanza tu sitio" },
+        ];
+        const steps = Array.isArray(element.content.steps) && element.content.steps.length ? element.content.steps : defaults;
+        const active = Math.min(Math.max(1, Number(element.content.activeStep) || 1), steps.length);
+        const vertical = element.content.orientation === "vertical" || device === "mobile";
+        return (
+          <ol
+            className={`vb-progress-tracker vb-progress-tracker--${vertical ? "vertical" : "horizontal"}`}
+            style={{ ...inlineStyle, display: "grid", gridTemplateColumns: vertical ? "1fr" : `repeat(${Math.max(1, steps.length)}, minmax(0, 1fr))`, gap: "18px", listStyle: "none", margin: 0, padding: 0 } as React.CSSProperties}
+          >
+            {steps.map((step, index) => {
+              const number = index + 1;
+              const completed = number < active;
+              const current = number === active;
+              return (
+                <li
+                  key={step.id || index}
+                  className={`vb-progress-tracker__step${completed ? " is-completed" : ""}${current ? " is-active" : ""}`}
+                  aria-current={current ? "step" : undefined}
+                  style={{ position: "relative", display: "flex", flexDirection: vertical ? "row" : "column", alignItems: vertical ? "flex-start" : "center", textAlign: vertical ? "start" : "center", gap: "8px" } as React.CSSProperties}
+                >
+                  <span
+                    className="vb-progress-tracker__circle"
+                    aria-hidden="true"
+                    style={{ width: "36px", height: "36px", borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "13px", flexShrink: 0, background: completed || current ? "#4f46e5" : "#f1f5f9", color: completed || current ? "#fff" : "#64748b", border: completed || current ? "2px solid #4f46e5" : "2px solid #e2e8f0" }}
+                  >
+                    {completed ? "✓" : number}
+                  </span>
+                  <span style={{ display: "block", minWidth: 0 }}>
+                    <strong style={{ display: "block", fontSize: "13px", color: current ? "#4338ca" : "#1e293b" }}>{step.label || `${__("Paso")} ${number}`}</strong>
+                    <span style={{ display: "block", fontSize: "11px", color: "#64748b", lineHeight: 1.5 }}>{step.description || ""}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        );
+      }
+      case ElementType.SITEMAP: {
+        const config = typeof window !== "undefined" ? (window as any).velocita_wp_config : undefined;
+        const postType = element.content.postType === "post" ? "post" : "page";
+        const showPosts = element.content.showPosts === true;
+        const orderBy = element.content.orderBy === "menu_order" ? "menu_order" : "title";
+        const demoPages = [
+          { title: "Inicio", permalink: "#", type: "page", status: "publish" },
+          { title: "Sobre nosotros", permalink: "#", type: "page", status: "publish" },
+          { title: "Contacto", permalink: "#", type: "page", status: "publish" },
+        ];
+        const demoPosts = [
+          { title: "Primera entrada", permalink: "#", type: "post", status: "publish" },
+          { title: "Segunda entrada", permalink: "#", type: "post", status: "publish" },
+        ];
+        const real = Array.isArray(config?.saved_pages) ? config.saved_pages : [];
+        const source = real.length ? real : demoPages.concat(demoPosts);
+        const published = source.filter((item: any) => item?.status === "publish");
+        const byType = (type: string) => published.filter((item: any) => item?.type === type);
+        const sortItems = (items: any[]) => (orderBy === "title" ? [...items].sort((a, b) => String(a.title).localeCompare(String(b.title))) : items);
+        const primary = sortItems(byType(postType));
+        const secondary = postType === "page" && showPosts ? sortItems(byType("post")) : [];
+        const renderList = (items: any[], label: string) => (
+          <ul aria-label={label} style={{ listStyle: "none", margin: "0 0 10px", padding: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
+            {items.map((item, index) => (
+              <li key={`${item.id || item.title}-${index}`}>
+                <a href={safeWidgetUrl(item.permalink) || "#"} onClick={(event) => event.preventDefault()} style={{ color: "#4f46e5", textDecoration: "none", fontSize: "13px" }}>
+                  {item.title || __("Sin titulo")}
+                </a>
+              </li>
+            ))}
+          </ul>
+        );
+        return (
+          <nav className="vb-sitemap" aria-label={__("Mapa del sitio")} style={{ ...inlineStyle, padding: "14px", border: "1px solid #e2e8f0", borderRadius: "12px", background: "#fff" } as React.CSSProperties}>
+            <span className="vb-sitemap__heading" style={{ display: "block", marginBottom: "8px", fontSize: "10px", fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: "#64748b" }}>
+              {postType === "post" ? __("Entradas") : __("Paginas")}
+            </span>
+            {primary.length ? renderList(primary, postType === "post" ? __("Entradas") : __("Paginas")) : <p style={{ margin: "0 0 8px", fontSize: "11px", color: "#94a3b8" }}>{__("No hay contenido publicado.")}</p>}
+            {secondary.length > 0 && (
+              <>
+                <span className="vb-sitemap__heading" style={{ display: "block", margin: "10px 0 8px", fontSize: "10px", fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: "#64748b" }}>{__("Entradas")}</span>
+                {renderList(secondary, __("Entradas"))}
+              </>
+            )}
+          </nav>
+        );
+      }
+      case ElementType.SITE_TITLE: {
+        const Tag = (element.content.level === "h1" ? "h1" : element.content.level === "h3" ? "h3" : "h2") as React.ElementType;
+        const config = typeof window !== "undefined" ? (window as any).velocita_wp_config : undefined;
+        const name = config?.site_title || "Velocita Builder";
+        const linkHome = element.content.linkHome !== false;
+        return (
+          <Tag className="vb-site-title" style={{ ...inlineStyle, margin: 0 } as React.CSSProperties}>
+            {linkHome ? (
+              <a href="/" onClick={(event) => event.preventDefault()} style={{ color: "inherit", textDecoration: "none" }}>{name}</a>
+            ) : (
+              name
+            )}
+          </Tag>
+        );
+      }
       case ElementType.POPUP:
         return <div style={{ ...inlineStyle, position: "relative", border: "2px dashed #818cf8", minHeight: "150px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" } as React.CSSProperties}>
           <span style={{ fontSize: "10px", color: "#818cf8", fontWeight: "600", textTransform: "uppercase", marginBottom: "4px" }}>{__("Popup — Vista previa")}</span>

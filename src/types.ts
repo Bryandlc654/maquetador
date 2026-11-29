@@ -89,6 +89,10 @@ export enum ElementType {
   IMAGE_BOX = "image_box",
   ANIMATED_HEADLINE = "animated_headline",
   TABLE_OF_CONTENTS = "table_of_contents",
+  TESTIMONIAL_CAROUSEL = "testimonial_carousel",
+  PROGRESS_TRACKER = "progress_tracker",
+  SITEMAP = "sitemap",
+  SITE_TITLE = "site_title",
   SHORTCODE = "shortcode",
 }
 
@@ -455,6 +459,18 @@ export interface WidgetListItem {
   linkUrl?: string;
   /** Solo TOC: 1 = principal, 2 = subnivel. */
   level?: 1 | 2;
+  /** Testimonial Carousel. */
+  author?: string;
+  role?: string;
+  rating?: number;
+  imageUrl?: string;
+}
+
+/** P1-19: paso del Progress Tracker. */
+export interface ProgressStep {
+  id?: string;
+  label?: string;
+  description?: string;
 }
 
 export interface PageElement {
@@ -473,8 +489,20 @@ export interface PageElement {
     label?: string;
     icon?: string;
     html?: string;
-    /** Etapa 2D: items de Icon List y Table of Contents. */
+    /** Etapa 2D: items de Icon List, Table of Contents y Testimonial Carousel. */
     items?: WidgetListItem[];
+    /** P1-19: Progress Tracker (array) o Form Builder (número). */
+    steps?: number | ProgressStep[];
+    activeStep?: number;
+    orientation?: "horizontal" | "vertical";
+    autoplay?: boolean;
+    showDots?: boolean;
+    postType?: "page" | "post";
+    showPosts?: boolean;
+    orderBy?: "menu_order" | "title";
+    depth?: number;
+    level?: "h1" | "h2" | "h3";
+    linkHome?: boolean;
     /** Etapa 2D: animación del texto resaltado (fade | underline). */
     headlineAnimation?: "fade" | "underline";
     /** Etapa 2D: shortcode de WordPress (solo usuarios con permiso `code`). */
@@ -567,7 +595,6 @@ export interface PageElement {
     convertkitFormId?: string;
     activecampaignListId?: string;
     brevoListId?: string;
-    steps?: number;
     cartIcon?: "shopping-bag" | "shopping-cart" | "basket";
     /** Boton carrito: ID del producto (vacio = producto actual). */
     productId?: number;

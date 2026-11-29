@@ -267,13 +267,25 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
 - Diferido a 1.4: paginar el listado de resúmenes, `ExportModal` y reparentado
   por teclado.
 
+## Release 1.4.0 — Catálogo (2026-11-29)
+
+- Cuatro widgets nuevos: `testimonial_carousel`, `progress_tracker`, `sitemap`
+  y `site_title`; 90 widgets y 450 renders en paridad.
+- Editores de listas en el inspector, carrusel accesible y Sitemap SSR con
+  exclusión de noindex.
+- CSS `assets/widgets-p119.css`, RTL lógico y JS vanilla reutilizado.
+- Tests de render/escape/jerarquía y 52 tests PHP.
+- E2E Playwright ejecutado contra staging: 6/6 y axe 0 violaciones graves.
+- Diferido a 1.5: A/B testing (P2-08), Lottie/Hotspot/Video Playlist,
+  `ExportModal` y reparentado por teclado.
+
 ## Roadmap 1.2 → 1.5 (backlog restante)
 
 | Fase | Alcance | Gate |
 |---|---|---|
 | **1.2.0 · Accesibilidad, RTL y SEO** | P2-03 (WCAG 2.2 AA + correcciones), P2-05 (multisite + RTL), cierre de P2-06, P2-07 (AIOSEO/SEOPress/TSF) y arnés E2E/a11y. | Auditoría con FAIL corregidos o aceptados; tests y build verdes; QA claro/oscuro. |
 | **1.3.0 · Rendimiento** | Summary de páginas, detalle bajo demanda, contador cacheado y overlay de carga. | Payload acotado y editor funcional con muchas páginas. |
-| **1.4.0 · Catálogo P1-19** | Carrusel de testimonios, Slides, Progress Tracker, Sitemap y Site Title. | Paridad editor/PHP, tests de widgets y documentación. |
+| **1.4.0 · Catálogo P1-19** | Testimonial Carousel, Progress Tracker, Sitemap y Site Title; editores de listas. | 90 widgets en paridad editor/PHP y tests de render. |
 | **1.5.0 · A/B testing (P2-08)** | Variantes de página/sección y métrica básica. | Decisión de producto + módulo de experimentos con nonce/capability. |
 
 Cada fase se cierra con `npm test`, build, QA real, notas y tag propio. Las
@@ -319,7 +331,7 @@ con su evidencia adjunta.
 
 ## Supuestos de trabajo
 
-- Versión canónica provisional: **1.3.0**; licencia **GPLv2 or later**
+- Versión canónica provisional: **1.4.0**; licencia **GPLv2 or later**
   (coherente en `package.json` y cabecera del plugin).
 - El WordPress de pruebas es el sitio actual, con backup previo verificado.
 - El presupuesto de bundle se mide; no se exige reducirlo en la Etapa 1.

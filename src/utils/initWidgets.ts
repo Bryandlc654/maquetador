@@ -112,4 +112,58 @@ export function initWidgetRegistry() {
     { text: "Segunda sección", linkUrl: "#segunda-seccion", level: 2 },
   ] } });
   ComponentRegistry.register({ type: ElementType.SHORTCODE, name: "Shortcode", label: "Shortcode", desc: "Shortcode de WordPress (requiere permiso code)", group: "Utilidades", icon: "Code", requires: "code", defaultContent: {} });
+
+  // P1-19: catalogo ampliado
+  ComponentRegistry.register({
+    type: ElementType.TESTIMONIAL_CAROUSEL,
+    name: "Carrusel de testimonios",
+    label: "Carrusel de testimonios",
+    desc: "Testimonios con estrellas y navegacion",
+    group: "Dinamicos",
+    icon: "MessageCircle",
+    defaultContent: {
+      autoplay: false,
+      showDots: true,
+      items: [
+        { text: "Excelente servicio, transformo completamente nuestro sitio web.", author: "Maria Garcia", role: "CEO, Estudio Norte", rating: 5, imageUrl: "" },
+        { text: "La velocidad de carga mejoro desde el primer dia.", author: "Carlos Ruiz", role: "Fundador, Cafe Central", rating: 5, imageUrl: "" },
+        { text: "El editor es claro y el soporte respondio muy rapido.", author: "Ana Torres", role: "Marketing, Tienda Lunar", rating: 4, imageUrl: "" },
+      ],
+    },
+  });
+  ComponentRegistry.register({
+    type: ElementType.PROGRESS_TRACKER,
+    name: "Pasos de progreso",
+    label: "Pasos de progreso",
+    desc: "Progreso por pasos con estado activo",
+    group: "Dinamicos",
+    icon: "Activity",
+    defaultContent: {
+      activeStep: 2,
+      orientation: "horizontal",
+      steps: [
+        { label: "Descubre", description: "Explora el catalogo" },
+        { label: "Configura", description: "Elige las opciones" },
+        { label: "Publica", description: "Lanza tu sitio" },
+      ],
+    },
+  });
+  ComponentRegistry.register({
+    type: ElementType.SITEMAP,
+    name: "Mapa del sitio",
+    label: "Mapa del sitio",
+    desc: "Lista jerarquica de paginas y entradas",
+    group: "Navegacion",
+    icon: "List",
+    defaultContent: { postType: "page", showPosts: false, orderBy: "title", depth: 0 },
+  });
+  ComponentRegistry.register({
+    type: ElementType.SITE_TITLE,
+    name: "Titulo del sitio",
+    label: "Titulo del sitio",
+    desc: "Nombre del sitio con enlace opcional",
+    group: "Texto",
+    icon: "Type",
+    defaultContent: { level: "h2", linkHome: true },
+  });
 }

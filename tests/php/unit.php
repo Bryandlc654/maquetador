@@ -555,6 +555,18 @@ vb_test( 'summary: contrato de claves estable', function () {
 	vb_true( ! in_array( 'elements', $keys, true ), 'elements no debe estar permitido' );
 } );
 
+/* ---------- 1.4: defaults de widgets P1-19 ---------- */
+vb_test( 'p119: testimonios y pasos de ejemplo', function () {
+	vb_eq( 3, count( velocita_builder_p119_testimonial_defaults() ) );
+	vb_eq( 3, count( velocita_builder_p119_progress_defaults() ) );
+} );
+vb_test( 'p119: estrellas 1-5 con recorte', function () {
+	vb_eq( '★★★★★', velocita_builder_p119_rating_stars( 5 ) );
+	vb_eq( '★☆☆☆☆', velocita_builder_p119_rating_stars( 1 ) );
+	vb_eq( '★★★★★', velocita_builder_p119_rating_stars( 99 ) );
+	vb_eq( '★☆☆☆☆', velocita_builder_p119_rating_stars( 0 ) );
+} );
+
 /* ---------- Resultado ---------- */
 $r = $GLOBALS['vb_test_results'];
 foreach ( $r['fail'] as $f ) {
