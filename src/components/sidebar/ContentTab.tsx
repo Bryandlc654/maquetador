@@ -32,10 +32,13 @@ export function ContentTab({
       {(GENERIC_CONTENT_FIELDS[element.type] || []).map((field) => {
         const rawValue = element.content[field.key];
         const value = typeof rawValue === "string" ? rawValue : rawValue === undefined || rawValue === null ? "" : String(rawValue);
+        const fieldId = `vb-content-${element.id}-${field.key}`;
+        const helpId = `${fieldId}-help`;
+        const showHtmlHelp = (element.type === ElementType.HEADING || element.type === ElementType.PARAGRAPH) && field.key === "text";
         return (
           <div key={field.key} className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+              <label htmlFor={fieldId} className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
                 {field.label}
               </label>
               {field.dynamic && (
@@ -46,22 +49,26 @@ export function ContentTab({
             </div>
             {field.multiline ? (
               <textarea
+                id={fieldId}
                 value={value}
                 onChange={(e) => updateContent({ [field.key]: e.target.value } as Partial<PageElement["content"]>)}
                 placeholder={field.placeholder}
+                aria-describedby={showHtmlHelp ? helpId : undefined}
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 min-h-[80px]"
               />
             ) : (
               <input
+                id={fieldId}
                 type="text"
                 value={value}
                 onChange={(e) => updateContent({ [field.key]: e.target.value } as Partial<PageElement["content"]>)}
                 placeholder={field.placeholder}
+                aria-describedby={showHtmlHelp ? helpId : undefined}
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             )}
-            {(element.type === ElementType.HEADING || element.type === ElementType.PARAGRAPH) && field.key === "text" && (
-              <p className="text-[9px] leading-relaxed text-slate-400">
+            {showHtmlHelp && (
+              <p id={helpId} className="text-[9px] leading-relaxed text-slate-600">
                 Acepta HTML: &lt;strong&gt;, &lt;em&gt;, &lt;a&gt;, &lt;ul&gt;, &lt;ol&gt;. Doble clic en el canvas para editar con la barra de formato.
               </p>
             )}
@@ -81,7 +88,7 @@ export function ContentTab({
         <>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+              <label htmlFor={`vb-content-${element.id}-label`} className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
                 {__("Etiqueta del Botón")}
               </label>
               <DynamicTagPicker
@@ -91,6 +98,7 @@ export function ContentTab({
               />
             </div>
             <input
+              id={`vb-content-${element.id}-label`}
               type="text"
               value={element.content.label || ""}
               onChange={(e) => updateContent({ label: e.target.value })}
@@ -100,7 +108,7 @@ export function ContentTab({
           </div>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+              <label htmlFor={`vb-content-${element.id}-link-url`} className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
                 {__("URL del Enlace")}
               </label>
               <DynamicTagPicker
@@ -110,6 +118,7 @@ export function ContentTab({
               />
             </div>
             <input
+              id={`vb-content-${element.id}-link-url`}
               type="url"
               value={element.content.linkUrl || ""}
               onChange={(e) => updateContent({ linkUrl: e.target.value })}
@@ -143,6 +152,7 @@ export function ContentTab({
           <textarea
             value={element.content.text || ""}
             onChange={(e) => updateContent({ text: e.target.value })}
+            aria-label={__("URLs de imagenes")}
             rows={4}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-[11px] text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
             placeholder="https://.../imagen-1.jpg&#10;https://.../imagen-2.jpg"
@@ -169,6 +179,7 @@ export function ContentTab({
                     next[index] = e.target.value;
                     updateContent({ tabTitles: next });
                   }}
+                  aria-label={`${__("Titulo de la pestana")} ${index + 1}`}
                   className="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   placeholder={`Titulo pestana ${index + 1}`}
                 />
@@ -179,6 +190,7 @@ export function ContentTab({
                     next[index] = e.target.value;
                     updateContent({ tabContents: next });
                   }}
+                  aria-label={`${__("Contenido de la pestana")} ${index + 1}`}
                   rows={2}
                   className="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
                   placeholder={`Contenido pestana ${index + 1}`}
@@ -198,6 +210,7 @@ export function ContentTab({
             type="text"
             value={element.content.text || ""}
             onChange={(e) => updateContent({ text: e.target.value })}
+            aria-label={__("Fecha objetivo")}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             placeholder="2027-01-01 00:00"
           />
@@ -226,8 +239,9 @@ export function ContentTab({
           </span>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[9px] text-slate-400 font-bold uppercase block mb-1">{__("Post type")}</label>
+              <label htmlFor={`vb-content-${element.id}-archive-post-type`} className="text-[9px] text-slate-600 font-bold uppercase block mb-1">{__("Post type")}</label>
               <input
+                id={`vb-content-${element.id}-archive-post-type`}
                 value={element.content.archivePostType || (element.type === ElementType.PORTFOLIO ? "portfolio" : "post")}
                 onChange={(e) => updateContent({ archivePostType: e.target.value })}
                 className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] text-slate-700 font-mono"
@@ -235,11 +249,13 @@ export function ContentTab({
               />
             </div>
             <div>
-              <label className="text-[9px] text-slate-400 font-bold uppercase block mb-1">{__("Límite")}</label>
+              <label htmlFor={`vb-content-${element.id}-archive-limit`} className="text-[9px] text-slate-600 font-bold uppercase block mb-1">{__("Límite")}</label>
               <input
+                id={`vb-content-${element.id}-archive-limit`}
                 type="number"
                 min={1}
                 max={24}
+                inputMode="numeric"
                 value={element.content.archiveLimit || 6}
                 onChange={(e) => updateContent({ archiveLimit: Number(e.target.value) })}
                 className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] text-slate-700"
@@ -248,8 +264,8 @@ export function ContentTab({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[9px] text-slate-400 font-bold uppercase block mb-1">{__("Columnas")}</label>
-              <select value={element.content.archiveColumns || "3"} onChange={(e) => updateContent({ archiveColumns: e.target.value as any })} className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px]">
+              <label htmlFor={`vb-content-${element.id}-archive-columns`} className="text-[9px] text-slate-600 font-bold uppercase block mb-1">{__("Columnas")}</label>
+              <select id={`vb-content-${element.id}-archive-columns`} value={element.content.archiveColumns || "3"} onChange={(e) => updateContent({ archiveColumns: e.target.value as any })} className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px]">
                 <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
               </select>
             </div>
@@ -257,7 +273,7 @@ export function ContentTab({
               <input type="checkbox" checked={element.content.showExcerpt !== false} onChange={(e) => updateContent({ showExcerpt: e.target.checked })} /> Extracto
             </label>
           </div>
-          <p className="text-[9px] text-slate-400">
+          <p className="text-[9px] text-slate-600">
             En archivos y búsqueda se usa el query principal; fuera de ellos se consulta el post type indicado.
           </p>
         </div>
@@ -278,6 +294,7 @@ export function ContentTab({
             <select
               value={String(element.content.menuId || "")}
               onChange={(e) => updateContent({ menuId: e.target.value })}
+              aria-label={__("Menu de WordPress")}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
             >
               <option value="">{__("Selecciona un menu...")}</option>
@@ -285,7 +302,7 @@ export function ContentTab({
                 <option key={menu.id} value={String(menu.id)}>{menu.name}</option>
               ))}
             </select>
-            <p className="text-[9px] text-slate-400">
+            <p className="text-[9px] text-slate-600">
               {__("Si no eliges menu se usa la ubicacion del tema o el primer menu disponible.")}
             </p>
           </div>
@@ -297,6 +314,7 @@ export function ContentTab({
             <select
               value={element.content.menuLocation || ""}
               onChange={(e) => updateContent({ menuLocation: e.target.value })}
+              aria-label={__("Ubicacion del tema (fallback)")}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
             >
               <option value="">{__("Ninguna")}</option>
@@ -372,10 +390,11 @@ export function ContentTab({
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+              <label htmlFor={`vb-content-${element.id}-menu-toggle`} className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
                 {__("Texto del boton")}
               </label>
               <input
+                id={`vb-content-${element.id}-menu-toggle`}
                 type="text"
                 value={element.content.menuToggleLabel || "Menu"}
                 onChange={(e) => updateContent({ menuToggleLabel: e.target.value })}
@@ -396,6 +415,7 @@ export function ContentTab({
               type="text"
               value={element.content.text || ""}
               onChange={(e) => updateContent({ text: e.target.value })}
+              aria-label={__("Etiqueta")}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               placeholder={__("Métrica")}
             />
@@ -409,6 +429,7 @@ export function ContentTab({
                 type="text"
                 value={element.content.statValue || ""}
                 onChange={(e) => updateContent({ statValue: e.target.value })}
+                aria-label={__("Valor")}
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 placeholder="100"
               />
@@ -423,6 +444,7 @@ export function ContentTab({
                 onChange={(e) =>
                   updateContent({ statSuffix: e.target.value })
                 }
+                aria-label={__("Sufijo")}
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 placeholder="%"
               />
@@ -447,6 +469,7 @@ export function ContentTab({
           <textarea
             value={element.content.html || ""}
             onChange={(e) => updateContent({ html: e.target.value })}
+            aria-label={__("Código HTML")}
             rows={10}
             className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-emerald-400 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
             placeholder="<div>Tu HTML aquí</div>"
@@ -484,6 +507,7 @@ export function ContentTab({
                 type="text"
                 value={element.content.mailchimpList || ""}
                 onChange={(e) => updateContent({ mailchimpList: e.target.value })}
+                aria-label={__("ID de Lista Mailchimp")}
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
                 placeholder={__("ej: a1b2c3d4")}
               />
@@ -498,6 +522,7 @@ export function ContentTab({
                 type="text"
                 value={element.content.convertkitFormId || ""}
                 onChange={(e) => updateContent({ convertkitFormId: e.target.value })}
+                aria-label={__("ID de Formulario ConvertKit")}
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
                 placeholder={__("ej: 1234567")}
               />
@@ -512,6 +537,7 @@ export function ContentTab({
                 type="text"
                 value={element.content.activecampaignListId || ""}
                 onChange={(e) => updateContent({ activecampaignListId: e.target.value })}
+                aria-label={__("ID de Lista ActiveCampaign")}
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
                 placeholder={__("ej: 1")}
               />
@@ -526,6 +552,7 @@ export function ContentTab({
                 type="text"
                 value={element.content.brevoListId || ""}
                 onChange={(e) => updateContent({ brevoListId: e.target.value })}
+                aria-label={__("ID de Lista Brevo (Sendinblue)")}
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
                 placeholder={__("ej: 2")}
               />
@@ -539,6 +566,7 @@ export function ContentTab({
               type="url"
               value={element.content.webhookUrl || ""}
               onChange={(e) => updateContent({ webhookUrl: e.target.value })}
+              aria-label={__("URL de Webhook (Zapier / Make)")}
               className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono"
               placeholder="https://hooks.zapier.com/..."
             />
@@ -551,6 +579,7 @@ export function ContentTab({
               type="email"
               value={element.content.emailTo || ""}
               onChange={(e) => updateContent({ emailTo: e.target.value })}
+              aria-label={__("Email Destino")}
               className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700"
               placeholder={__("admin@misitio.com")}
             />
@@ -563,6 +592,7 @@ export function ContentTab({
               type="url"
               value={element.content.redirectUrl || ""}
               onChange={(e) => updateContent({ redirectUrl: e.target.value })}
+              aria-label={__("URL de Redirección")}
               className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700"
               placeholder="/gracias"
             />
@@ -600,6 +630,7 @@ export function ContentTab({
               type="checkbox"
               checked={element.content.showBadge !== false}
               onChange={(e) => updateContent({ showBadge: e.target.checked })}
+              aria-label={__("Mostrar Contador (Badge)")}
               className="accent-indigo-600 rounded cursor-pointer"
             />
           </div>
@@ -609,6 +640,7 @@ export function ContentTab({
               type="checkbox"
               checked={element.content.showSubtotal !== false}
               onChange={(e) => updateContent({ showSubtotal: e.target.checked })}
+              aria-label={__("Mostrar Subtotal en Cabecera")}
               className="accent-indigo-600 rounded cursor-pointer"
             />
           </div>
@@ -620,6 +652,7 @@ export function ContentTab({
               type="text"
               value={element.content.cartButtonText || "Ver Carrito"}
               onChange={(e) => updateContent({ cartButtonText: e.target.value })}
+              aria-label={__("Texto Botón \"Ver Carrito\"")}
               className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700"
             />
           </div>
@@ -631,6 +664,7 @@ export function ContentTab({
               type="text"
               value={element.content.checkoutButtonText || "Finalizar Compra"}
               onChange={(e) => updateContent({ checkoutButtonText: e.target.value })}
+              aria-label={__("Texto Botón \"Finalizar Compra\"")}
               className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700"
             />
           </div>
@@ -642,10 +676,13 @@ export function ContentTab({
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
             {__("Botón Carrito")}
           </span>
-          <label className="text-xs font-medium text-slate-700 block">{__("ID del producto")}</label>
+          <label htmlFor={`vb-content-${element.id}-product-id`} className="text-xs font-medium text-slate-700 block">{__("ID del producto")}</label>
           <input
+            id={`vb-content-${element.id}-product-id`}
             type="number"
             min={0}
+            inputMode="numeric"
+            aria-describedby={`vb-content-${element.id}-product-id-help`}
             value={element.content.productId || ""}
             onChange={(e) => {
               const id = parseInt(e.target.value, 10);
@@ -654,7 +691,7 @@ export function ContentTab({
             placeholder={__("Vacío = producto actual")}
             className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
-          <p className="text-[10px] text-slate-400">{__("Déjalo vacío en plantillas de producto para usar el producto que se está viendo.")}</p>
+          <p id={`vb-content-${element.id}-product-id-help`} className="text-[10px] text-slate-600">{__("Déjalo vacío en plantillas de producto para usar el producto que se está viendo.")}</p>
         </div>
       )}
 
@@ -675,11 +712,11 @@ export function ContentTab({
           />
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-700">{__("Mostrar contador")}</span>
-            <input type="checkbox" checked={element.content.menuCartShowCount !== false} onChange={(e) => updateContent({ menuCartShowCount: e.target.checked })} className="accent-indigo-600 rounded cursor-pointer" />
+            <input type="checkbox" checked={element.content.menuCartShowCount !== false} onChange={(e) => updateContent({ menuCartShowCount: e.target.checked })} aria-label={__("Mostrar contador")} className="accent-indigo-600 rounded cursor-pointer" />
           </div>
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-700">{__("Mostrar subtotal")}</span>
-            <input type="checkbox" checked={element.content.menuCartShowSubtotal !== false} onChange={(e) => updateContent({ menuCartShowSubtotal: e.target.checked })} className="accent-indigo-600 rounded cursor-pointer" />
+            <input type="checkbox" checked={element.content.menuCartShowSubtotal !== false} onChange={(e) => updateContent({ menuCartShowSubtotal: e.target.checked })} aria-label={__("Mostrar subtotal")} className="accent-indigo-600 rounded cursor-pointer" />
           </div>
         </div>
       )}
@@ -712,7 +749,7 @@ export function ContentTab({
           )}
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-700">{__("Mostrar número de productos")}</span>
-            <input type="checkbox" checked={element.content.categoriesShowCount !== false} onChange={(e) => updateContent({ categoriesShowCount: e.target.checked })} className="accent-indigo-600 rounded cursor-pointer" />
+            <input type="checkbox" checked={element.content.categoriesShowCount !== false} onChange={(e) => updateContent({ categoriesShowCount: e.target.checked })} aria-label={__("Mostrar número de productos")} className="accent-indigo-600 rounded cursor-pointer" />
           </div>
         </div>
       )}
@@ -739,7 +776,7 @@ export function ContentTab({
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-700">{__("Mostrar cantidad disponible")}</span>
-            <input type="checkbox" checked={element.content.stockShowQuantity !== false} onChange={(e) => updateContent({ stockShowQuantity: e.target.checked })} className="accent-indigo-600 rounded cursor-pointer" />
+            <input type="checkbox" checked={element.content.stockShowQuantity !== false} onChange={(e) => updateContent({ stockShowQuantity: e.target.checked })} aria-label={__("Mostrar cantidad disponible")} className="accent-indigo-600 rounded cursor-pointer" />
           </div>
         </div>
       )}
@@ -764,6 +801,7 @@ export function ContentTab({
               type="text"
               value={element.content.text || ""}
               onChange={(e) => updateContent({ text: e.target.value })}
+              aria-label={__("Título")}
               placeholder={__("Título de la imagen")}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
@@ -773,6 +811,7 @@ export function ContentTab({
             <textarea
               value={element.content.subtext || ""}
               onChange={(e) => updateContent({ subtext: e.target.value })}
+              aria-label={__("Descripción")}
               rows={3}
               placeholder={__("Describe brevemente la imagen")}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
@@ -784,6 +823,7 @@ export function ContentTab({
               type="url"
               value={element.content.linkUrl || ""}
               onChange={(e) => updateContent({ linkUrl: e.target.value })}
+              aria-label={__("Enlace (opcional)")}
               placeholder="https://..."
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
@@ -808,6 +848,7 @@ export function ContentTab({
               type="text"
               value={element.content.text || ""}
               onChange={(e) => updateContent({ text: e.target.value })}
+              aria-label={__("Texto normal")}
               placeholder={__("Diseña más rápido con")}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
@@ -818,6 +859,7 @@ export function ContentTab({
               type="text"
               value={element.content.subtext || ""}
               onChange={(e) => updateContent({ subtext: e.target.value })}
+              aria-label={__("Texto resaltado")}
               placeholder={__("Velocita Builder")}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
@@ -831,7 +873,7 @@ export function ContentTab({
               { label: "Subrayado", value: "underline" },
             ]}
           />
-          <p className="text-[9px] leading-relaxed text-slate-400">
+          <p className="text-[9px] leading-relaxed text-slate-600">
             {__("Respeta prefers-reduced-motion: sin animación si el visitante la desactiva.")}
           </p>
         </>
@@ -856,11 +898,12 @@ export function ContentTab({
               <textarea
                 value={element.content.shortcode || ""}
                 onChange={(e) => updateContent({ shortcode: e.target.value })}
+                aria-label={__("Shortcode")}
                 rows={3}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-emerald-400 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
                 placeholder="[contact-form-7 id=&quot;123&quot;]"
               />
-              <p className="text-[9px] leading-relaxed text-slate-400">
+              <p className="text-[9px] leading-relaxed text-slate-600">
                 {__("Se ejecuta en el frontend con do_shortcode. En el editor solo se muestra como texto seguro.")}
               </p>
             </>

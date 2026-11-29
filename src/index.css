@@ -79,3 +79,10 @@ body {
   outline-offset: 2px;
 }
 
+/* Etapa 3: foco visible coherente en la barra lateral y el inspector. */
+.velocita-sidebar :where(button, input, select, textarea, [role="tab"]):focus-visible,
+.velocita-inspector :where(button, input, select, textarea, [role="tab"]):focus-visible {
+  outline: 2px solid var(--vbe-focus, #4f46e5);
+  outline-offset: 2px;
+}
+

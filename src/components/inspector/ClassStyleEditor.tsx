@@ -48,7 +48,7 @@ const STATE_HINTS: Partial<Record<ClassStateName, string>> = {
 const fieldClass =
   "w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 const labelClass =
-  "block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1";
+  "block text-[9px] font-bold uppercase tracking-wider text-slate-600 mb-1";
 
 function TextField({
   label,

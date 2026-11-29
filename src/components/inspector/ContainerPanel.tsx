@@ -115,6 +115,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
                   columnsLayout: event.target.value === "grid" ? "2-col" : "1-col",
                 })
               }
+              aria-label={__("Estructura")}
               className={fieldClass}
             >
               <option value="flex">{__("Flexbox")}</option>
@@ -130,6 +131,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
                   contentWidth: event.target.value === "full" ? "full_width" : "boxed",
                 })
               }
+              aria-label={__("Ancho")}
               className={fieldClass}
             >
               <option value="boxed">{__("Caja")}</option>
@@ -164,6 +166,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
                 onChange={(event) =>
                   updateStyle({ columnsLayout: event.target.value as ElementStyle["columnsLayout"] })
                 }
+                aria-label={__("Columnas")}
                 className={fieldClass}
               >
                 <option value="2-col">2 columnas</option>
@@ -179,6 +182,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
                 <select
                   value={s.alignItems || "stretch"}
                   onChange={(event) => updateStyle({ alignItems: event.target.value })}
+                  aria-label={__("Alinear ítems")}
                   className={fieldClass}
                 >
                   <option value="stretch">{__("Estirar")}</option>
@@ -192,6 +196,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
                 <select
                   value={s.justifyItems || "stretch"}
                   onChange={(event) => updateStyle({ justifyItems: event.target.value })}
+                  aria-label={__("Justificar ítems")}
                   className={fieldClass}
                 >
                   <option value="stretch">{__("Estirar")}</option>
@@ -206,6 +211,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
               <select
                 value={s.alignContent || "normal"}
                 onChange={(event) => updateStyle({ alignContent: event.target.value })}
+                aria-label={__("Alinear contenido")}
                 className={fieldClass}
               >
                 <option value="normal">{__("Normal")}</option>
@@ -222,13 +228,15 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
           <>
             <div>
               <label className={labelClass}>{__("Dirección")}</label>
-              <div className="grid grid-cols-4 gap-1">
-                {DIRECTIONS.map(([value, symbol, title]) => (
+              <div role="group" aria-label={__("Dirección")} className="grid grid-cols-4 gap-1">
+                {DIRECTIONS.map(([value, symbol, text]) => (
                   <button
                     key={value}
                     type="button"
                     onClick={() => updateStyle({ flexDirection: value })}
-                    title={title}
+                    aria-label={text}
+                    aria-pressed={direction === value}
+                    title={text}
                     className={`rounded-lg border py-1.5 text-[11px] font-bold ${
                       direction === value
                         ? "border-indigo-400 bg-indigo-50 text-indigo-700"
@@ -246,6 +254,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
                 <select
                   value={s.justifyContent || "flex-start"}
                   onChange={(event) => updateStyle({ justifyContent: event.target.value })}
+                  aria-label={__("Justificar")}
                   className={fieldClass}
                 >
                   <option value="flex-start">{__("Inicio")}</option>
@@ -261,6 +270,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
                 <select
                   value={s.alignItems || "stretch"}
                   onChange={(event) => updateStyle({ alignItems: event.target.value })}
+                  aria-label={__("Alinear ítems")}
                   className={fieldClass}
                 >
                   <option value="stretch">{__("Estirar")}</option>
@@ -293,6 +303,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
                 <select
                   value={s.flexWrap || "nowrap"}
                   onChange={(event) => updateStyle({ flexWrap: event.target.value })}
+                  aria-label={__("Wrap")}
                   className={fieldClass}
                 >
                   <option value="nowrap">{__("No wrap")}</option>
@@ -310,6 +321,8 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
             <button
               type="button"
               onClick={() => setLinkedGap((value) => !value)}
+              aria-pressed={linkedGap}
+              aria-label={linkedGap ? __("Gap vinculado") : __("Gap separado")}
               className={`rounded px-1.5 py-0.5 text-[8px] font-bold uppercase ${
                 linkedGap
                   ? "bg-indigo-50 text-indigo-600"
@@ -351,6 +364,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
           <input
             value={s.backgroundImage || ""}
             onChange={(event) => updateStyle({ backgroundImage: event.target.value })}
+            aria-label={__("Imagen de fondo")}
             placeholder="https://… o linear-gradient(...)"
             className={`${fieldClass} min-w-0 font-mono`}
           />
@@ -392,6 +406,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
             <select
               value={s.backgroundPosition || "center"}
               onChange={(event) => updateStyle({ backgroundPosition: event.target.value })}
+              aria-label={__("Posición")}
               className={fieldClass}
             >
               <option value="center">{__("Centro")}</option>
@@ -408,6 +423,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
             <select
               value={s.backgroundSize || "cover"}
               onChange={(event) => updateStyle({ backgroundSize: event.target.value })}
+              aria-label={__("Tamaño")}
               className={fieldClass}
             >
               <option value="cover">{__("Cubrir")}</option>
@@ -420,6 +436,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
             <select
               value={s.backgroundRepeat || "no-repeat"}
               onChange={(event) => updateStyle({ backgroundRepeat: event.target.value })}
+              aria-label={__("Repetición")}
               className={fieldClass}
             >
               <option value="no-repeat">{__("No repetir")}</option>
@@ -433,6 +450,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
             <select
               value={s.backgroundAttachment || "scroll"}
               onChange={(event) => updateStyle({ backgroundAttachment: event.target.value })}
+              aria-label={__("Fijación")}
               className={fieldClass}
             >
               <option value="scroll">{__("Normal")}</option>
@@ -454,6 +472,7 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
             <select
               value={s.alignSelf || "auto"}
               onChange={(event) => updateStyle({ alignSelf: event.target.value })}
+              aria-label={__("Alinear como hijo")}
               className={fieldClass}
             >
               <option value="auto">{__("Automático")}</option>
@@ -469,12 +488,14 @@ export function ContainerPanel({ style: s, updateStyle }: Props) {
               type="number"
               value={s.order || ""}
               onChange={(event) => updateStyle({ order: event.target.value })}
+              aria-label={__("Orden")}
+              inputMode="numeric"
               placeholder="0"
               className={`${fieldClass} font-mono`}
             />
           </div>
         </div>
-        <p className="text-[8px] leading-relaxed text-slate-400">
+        <p className="text-[8px] leading-relaxed text-slate-600">
           {__("Se aplica cuando el container está dentro de otro Flex o Grid.")}
         </p>
       </Block>

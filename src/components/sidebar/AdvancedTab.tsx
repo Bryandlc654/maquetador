@@ -237,6 +237,7 @@ export function AdvancedTab({
                 </label>
                 <input
                   value={String((element.content as Record<string, unknown>)[key] ?? "")}
+                  aria-label={fieldLabel}
                   onChange={(event) =>
                     onUpdateElement(element.id, {
                       content: { ...element.content, [key]: event.target.value },
@@ -307,7 +308,7 @@ export function AdvancedTab({
               return (
                 <div key={target.id} className="rounded-lg border border-indigo-200 bg-white p-2">
                   <div className="mb-1 flex items-center justify-between gap-1">
-                    <span className="truncate text-[8px] uppercase tracking-wider text-slate-400">
+                    <span className="truncate text-[8px] uppercase tracking-wider text-slate-600">
                       {target.type} · {target.id}
                     </span>
                     <div className="flex shrink-0 items-center gap-1">
@@ -323,7 +324,7 @@ export function AdvancedTab({
                       <button
                         type="button"
                         onClick={() => resetComponentOverride(target.id)}
-                        className="text-[8px] font-semibold text-slate-400 hover:text-red-500"
+                        className="text-[8px] font-semibold text-slate-600 hover:text-red-500"
                       >
                         {__("Restablecer")}
                       </button>
@@ -331,6 +332,7 @@ export function AdvancedTab({
                   </div>
                   <input
                     value={(override as Record<string, unknown>)[textField] as string ?? target.text}
+                    aria-label={__("Texto del slot")}
                     onChange={(event) => setComponentOverride(target.id, { [textField]: event.target.value })}
                     className="w-full rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
@@ -370,6 +372,7 @@ export function AdvancedTab({
         </label>
         <input
           value={String(element.content.componentSlot || "")}
+          aria-label={__("Slot de componente")}
           onChange={(event) =>
             onUpdateElement(element.id, {
               content: {
@@ -390,6 +393,7 @@ export function AdvancedTab({
         <select
           value={s.hiddenOn || "none"}
           onChange={(e) => handleUpdateStyle({ hiddenOn: e.target.value as any })}
+          aria-label={__("Visibilidad")}
           className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         >
           <option value="none">{__("Visible en todos los dispositivos")}</option>
@@ -452,6 +456,7 @@ export function AdvancedTab({
             addAssignedClass(e.target.value);
             e.currentTarget.value = "";
           }}
+          aria-label={__("Anadir clase")}
           className="w-full bg-white border border-indigo-200 rounded-lg px-2 py-1.5 text-[10px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
         >
           <option value="">{__("Anadir clase...")}</option>
@@ -469,6 +474,7 @@ export function AdvancedTab({
             onKeyDown={(e) => {
               if (e.key === "Enter") createAndAssignClass();
             }}
+            aria-label={__("Nueva clase")}
             placeholder={classesCanEdit ? "Nueva clase" : "Solo lectura"}
             disabled={!classesCanEdit}
             className="min-w-0 flex-1 bg-white border border-indigo-200 rounded-lg px-2 py-1.5 text-[10px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:opacity-50"
@@ -491,7 +497,7 @@ export function AdvancedTab({
             {__("Clase local")}
           </span>
           {s.localClass && (
-            <span className="text-[9px] text-slate-400">
+            <span className="text-[9px] text-slate-600">
               {__("Solo este elemento")}
             </span>
           )}
@@ -501,6 +507,7 @@ export function AdvancedTab({
           <>
             <input
               value={s.localClass.name}
+              aria-label={__("Nombre de clase local")}
               onChange={(e) => {
                 handleUpdateStyle({
                   localClass: { ...s.localClass!, name: e.target.value.slice(0, 60) },
@@ -555,6 +562,7 @@ export function AdvancedTab({
           <div className="flex gap-1">
             <input
               value={localName}
+              aria-label={__("Nombre de clase local")}
               onChange={(e) => setLocalName(e.target.value)}
               placeholder={__("Ej: boton-destacado")}
               className="min-w-0 flex-1 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[10px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
@@ -586,7 +594,7 @@ export function AdvancedTab({
 
         {(s.localOverrides || []).filter((key) => (CLASS_STYLE_KEYS as string[]).includes(key)).length > 0 && (
           <div className="space-y-1 pt-1">
-            <div className="text-[8px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="text-[8px] font-bold uppercase tracking-wider text-slate-600">
               {__("Sobrescrituras locales (ganan a las clases)")}
             </div>
             <div className="flex flex-wrap gap-1">
@@ -617,6 +625,7 @@ export function AdvancedTab({
           <select
             value={s.htmlTag || "section"}
             onChange={(e) => handleUpdateStyle({ htmlTag: e.target.value })}
+            aria-label={__("Etiqueta HTML")}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
             {["section", "div", "main", "article", "header", "footer", "nav", "aside", "h1", "h2", "h3", "h4", "p", "span"].map((tag) => (
@@ -632,6 +641,7 @@ export function AdvancedTab({
             type="text"
             value={s.cssId || ""}
             onChange={(e) => handleUpdateStyle({ cssId: e.target.value })}
+            aria-label={__("CSS ID")}
             placeholder="mi-ancla"
             className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
@@ -646,6 +656,7 @@ export function AdvancedTab({
           type="text"
           value={s.customClass || ""}
           onChange={(e) => handleUpdateStyle({ customClass: e.target.value })}
+          aria-label={__("Clase CSS personalizada")}
           className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"
           placeholder="mi-clase-extra"
         />
@@ -656,7 +667,7 @@ export function AdvancedTab({
           <span className="text-[10px] text-slate-600 font-bold uppercase tracking-wider">
             {__("Atributos personalizados")}
           </span>
-          <span className="text-[9px] text-slate-400">
+          <span className="text-[9px] text-slate-600">
             {__("data-* / aria-*")}
           </span>
         </div>
@@ -675,6 +686,7 @@ export function AdvancedTab({
                 <div key={attribute.id} className="flex items-start gap-1">
                   <input
                     value={attribute.name}
+                    aria-label={__("Nombre del atributo")}
                     onChange={(e) =>
                       updateCustomAttribute(attribute.id, { name: e.target.value })
                     }
@@ -685,6 +697,7 @@ export function AdvancedTab({
                   />
                   <input
                     value={attribute.value}
+                    aria-label={__("Valor del atributo")}
                     onChange={(e) =>
                       updateCustomAttribute(attribute.id, { value: e.target.value })
                     }
@@ -694,7 +707,7 @@ export function AdvancedTab({
                   <button
                     type="button"
                     onClick={() => removeCustomAttribute(attribute.id)}
-                    className="mt-0.5 rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-500"
+                    className="mt-0.5 rounded p-1 text-slate-600 hover:bg-red-50 hover:text-red-500"
                     title={__("Quitar atributo")}
                   >
                     <Trash2 className="h-3 w-3" />
@@ -732,6 +745,7 @@ export function AdvancedTab({
           <textarea
             value={s.customCss || ""}
             onChange={(e) => handleUpdateStyle({ customCss: e.target.value })}
+            aria-label={__("CSS personalizado")}
             rows={5}
             className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-[11px] text-emerald-400 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
             placeholder="color: red; font-size: 20px;"
@@ -828,7 +842,7 @@ export function AdvancedTab({
           <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
             {__("Efectos de scroll")}
           </span>
-          <p className="text-[8px] leading-relaxed text-slate-400">
+          <p className="text-[8px] leading-relaxed text-slate-600">
             {__("Los valores se interpolan según la posición del elemento en la ventana. Usa 0 para desactivar cada efecto.")}
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -1147,6 +1161,7 @@ export function AdvancedTab({
               <input
                 type="text"
                 value={element.dynamicBinding.fallbackValue}
+                aria-label={__("Valor de respaldo")}
                 onChange={(e) =>
                   onUpdateElement(element.id, {
                     dynamicBinding: {

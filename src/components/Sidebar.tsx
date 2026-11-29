@@ -141,13 +141,19 @@ function Sidebar({
   }, [activeElement?.id, selectedIds.length]);
 
   return (
-    <div className="w-80 bg-white border-r border-slate-200 flex flex-col h-full overflow-hidden">
+    <div className="velocita-sidebar w-80 bg-white border-r border-slate-200 flex flex-col h-full overflow-hidden">
       <SidebarHeader
         mode={sidebarMode}
         setMode={setSidebarMode}
         hasActive={!!activeElement}
       />
 
+      <div
+        id="velocita-sidebar-panel"
+        role="tabpanel"
+        aria-labelledby={`velocita-sidebar-tab-${sidebarMode}`}
+        className="flex min-h-0 flex-1 flex-col overflow-hidden"
+      >
       {sidebarMode === "widgets" && (
         <WidgetsPanel
           onAddElement={handleAddFromWidgets}
@@ -259,6 +265,7 @@ function Sidebar({
           message={aiMessage}
         />
       )}
+      </div>
     </div>
   );
 }

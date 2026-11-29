@@ -893,7 +893,9 @@ El Canvas aplica el mismo criterio: wrappers `role="group"`, `tabIndex=0`,
 para limpiar y Supr para borrar con guardas de locked/readOnly. No intercepta
 inputs ni `contenteditable`.
 
-Pendiente: controles del inspector, contraste WCAG y lector de pantalla.
+El inspector usa tablists con `aria-selected/controls`, labels `htmlFor/id`,
+`aria-describedby`, ColorPicker como diálogo con Esc/foco y etiquetas de
+contraste `slate-600`. Pendiente: checklist WCAG formal y lector de pantalla.
 
 ## 8. Backend PHP
 

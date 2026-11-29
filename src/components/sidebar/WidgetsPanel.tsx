@@ -103,7 +103,7 @@ export function WidgetsPanel({
     if (items.length === 0) return null;
     return (
       <div key={title} className="mb-4">
-        <h3 className="mb-2 flex items-center gap-1 px-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+        <h3 className="mb-2 flex items-center gap-1 px-1 text-[10px] font-bold uppercase tracking-widest text-slate-600">
           {recent && <Clock className="h-3 w-3" />}
           {title}
         </h3>
@@ -128,7 +128,7 @@ export function WidgetsPanel({
                 onClick={() => insertWidget(String(w.type))}
                 className="flex flex-col items-center justify-center p-2.5 bg-slate-50 border border-slate-200 rounded-xl hover:border-indigo-300 hover:bg-indigo-50 transition-all group cursor-grab active:cursor-grabbing"
               >
-                <IconComp className="w-5 h-5 text-slate-400 group-hover:text-indigo-500 mb-1.5 transition-colors" />
+                <IconComp className="w-5 h-5 text-slate-600 group-hover:text-indigo-500 mb-1.5 transition-colors" />
                 <span className="text-[10px] font-bold text-slate-600 group-hover:text-indigo-700">
                   {w.label}
                 </span>
@@ -150,24 +150,27 @@ export function WidgetsPanel({
     <div className="flex-1 overflow-y-auto">
       <div className="sticky top-0 z-20 space-y-2 border-b border-slate-100 bg-white p-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
           <input
+            type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Escape") setQuery("");
             }}
             placeholder={__("Buscar bloque o widget...")}
+            aria-label={__("Buscar bloque o widget")}
             className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-500 hover:bg-slate-200 hover:text-slate-700"
+              aria-label={__("Limpiar búsqueda")}
               title={__("Limpiar búsqueda")}
             >
-              <X className="h-3 w-3" />
+              <X aria-hidden="true" className="h-3 w-3" />
             </button>
           )}
         </div>
@@ -193,7 +196,7 @@ export function WidgetsPanel({
         <div className="border-b border-slate-100 p-3">
           {components.length > 0 && (
             <div className="mb-3">
-              <h3 className="mb-2 px-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              <h3 className="mb-2 px-1 text-[10px] font-bold uppercase tracking-widest text-slate-600">
                 {__("Componentes")}
               </h3>
               <div className="space-y-1">
@@ -208,7 +211,7 @@ export function WidgetsPanel({
                       <span className="block truncate text-[11px] font-semibold text-slate-700">
                         {component.title}
                       </span>
-                      <span className="block text-[8px] text-slate-400">
+                      <span className="block text-[8px] text-slate-600">
                         {component.elements.length} bloque(s)
                       </span>
                     </span>
@@ -220,7 +223,7 @@ export function WidgetsPanel({
           )}
           {globals.length > 0 && (
             <div>
-              <h3 className="mb-2 px-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              <h3 className="mb-2 px-1 text-[10px] font-bold uppercase tracking-widest text-slate-600">
                 {__("Widgets globales")}
               </h3>
               <div className="space-y-1">
@@ -256,7 +259,7 @@ export function WidgetsPanel({
             <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-6 text-center">
               <Search className="mx-auto mb-2 h-5 w-5 text-slate-300" />
               <p className="text-[10px] font-semibold text-slate-600">{__("Sin resultados")}</p>
-              <p className="mt-1 text-[9px] text-slate-400">{__("Prueba con otro nombre o limpia la búsqueda.")}</p>
+              <p className="mt-1 text-[9px] text-slate-600">{__("Prueba con otro nombre o limpia la búsqueda.")}</p>
               <button
                 type="button"
                 onClick={() => setQuery("")}
@@ -274,7 +277,7 @@ export function WidgetsPanel({
               <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-6 text-center">
                 <Layers className="mx-auto mb-2 h-5 w-5 text-slate-300" />
                 <p className="text-[10px] font-semibold text-slate-600">{__("No hay widgets disponibles")}</p>
-                <p className="mt-1 text-[9px] text-slate-400">{__("Este catálogo está oculto para tu rol o desactivado en el sitio.")}</p>
+                <p className="mt-1 text-[9px] text-slate-600">{__("Este catálogo está oculto para tu rol o desactivado en el sitio.")}</p>
                 {onOpenElementManager && (
                   <button
                     type="button"
@@ -291,7 +294,10 @@ export function WidgetsPanel({
 
         <div className="border-t border-slate-100 pt-3 mt-3">
           <button
+            type="button"
             onClick={() => setShowTemplates(!showTemplates)}
+            aria-expanded={showTemplates}
+            aria-controls={showTemplates ? "velocita-widget-templates" : undefined}
             className="w-full flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 hover:border-indigo-300 transition-colors cursor-pointer"
           >
             <div className="flex items-center space-x-2">
@@ -301,13 +307,13 @@ export function WidgetsPanel({
               </span>
             </div>
             {showTemplates ? (
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-600" />
             ) : (
-              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+              <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
             )}
           </button>
           {showTemplates && (
-            <div className="mt-2 space-y-1.5">
+            <div id="velocita-widget-templates" className="mt-2 space-y-1.5">
               {templates.map((t) => (
                 <button
                   key={t.id}

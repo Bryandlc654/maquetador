@@ -64,7 +64,7 @@ export function InspectorPanel({
     : ["content", "style", "interactions"];
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
+    <div className="velocita-inspector flex-1 flex flex-col overflow-hidden">
       <div className="border-b border-slate-200 bg-slate-50">
         <div className="flex items-center justify-between px-3 py-2">
           <div className="flex items-center space-x-2">
@@ -79,27 +79,32 @@ export function InspectorPanel({
                   c.toUpperCase()
                 )}
               </span>
-              <span className="text-[8px] text-slate-400 font-mono">
+              <span className="text-[8px] text-slate-600 font-mono">
                 {element.id.substring(0, 12)}
               </span>
             </div>
           </div>
           <div className="flex items-center space-x-0.5">
             <button
+              type="button"
               onClick={() => { if (!element.isLocked) onMoveElement(element.id, "up"); }}
               className="p-1 rounded hover:bg-slate-200 text-slate-500 cursor-pointer"
+              aria-label={__("Mover arriba")}
               title={__("Mover arriba")}
             >
-              <ArrowUp className="w-3 h-3" />
+              <ArrowUp aria-hidden="true" className="w-3 h-3" />
             </button>
             <button
+              type="button"
               onClick={() => { if (!element.isLocked) onMoveElement(element.id, "down"); }}
               className="p-1 rounded hover:bg-slate-200 text-slate-500 cursor-pointer"
+              aria-label={__("Mover abajo")}
               title={__("Mover abajo")}
             >
-              <ArrowDown className="w-3 h-3" />
+              <ArrowDown aria-hidden="true" className="w-3 h-3" />
             </button>
             <button
+              type="button"
               onClick={() => {
                 if (onDuplicateElement) {
                   onDuplicateElement(element.id);
@@ -112,43 +117,80 @@ export function InspectorPanel({
                 });
               }}
               className="p-1 rounded hover:bg-slate-200 text-slate-500 cursor-pointer"
+              aria-label={__("Duplicar")}
               title={__("Duplicar")}
             >
-              <Copy className="w-3 h-3" />
+              <Copy aria-hidden="true" className="w-3 h-3" />
             </button>
             <button
+              type="button"
               onClick={() => { if (!element.isLocked) onDeleteElement(element.id); }}
               className="p-1 rounded hover:bg-red-100 text-red-500 cursor-pointer"
+              aria-label={__("Eliminar")}
               title={__("Eliminar")}
             >
-              <Trash2 className="w-3 h-3" />
+              <Trash2 aria-hidden="true" className="w-3 h-3" />
             </button>
           </div>
         </div>
-        <div className="flex px-3">
-          {inspectorTabs.map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setInspectorTab(tab)}
-              className={`flex-1 py-2 text-[9px] font-bold uppercase tracking-wider transition-colors border-b-2 cursor-pointer ${
-                inspectorTab === tab
-                  ? "text-indigo-600 border-indigo-600"
-                  : "text-slate-400 border-transparent hover:text-slate-600"
-              }`}
-            >
-              {tab === "content"
-                ? "Contenido"
-                : tab === "style"
-                  ? "Estilo"
-                  : tab === "advanced"
-                    ? "Avanzado"
-                    : "Acciones"}
-            </button>
-          ))}
+        <div
+          className="flex px-3"
+          role="tablist"
+          aria-label={__("Pestañas del inspector")}
+          onKeyDown={(event) => {
+            const targetId = (event.target as HTMLElement | null)?.id || "";
+            const focusedTab = inspectorTabs.find((tab) => targetId === `velocita-inspector-tab-${tab}`) || inspectorTab;
+            const index = inspectorTabs.indexOf(focusedTab);
+            if (index === -1) return;
+            let next = index;
+            if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % inspectorTabs.length;
+            else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + inspectorTabs.length) % inspectorTabs.length;
+            else if (event.key === "Home") next = 0;
+            else if (event.key === "End") next = inspectorTabs.length - 1;
+            else return;
+            event.preventDefault();
+            const tab = inspectorTabs[next];
+            setInspectorTab(tab);
+            document.getElementById(`velocita-inspector-tab-${tab}`)?.focus();
+          }}
+        >
+          {inspectorTabs.map((tab) => {
+            const label = tab === "content"
+              ? "Contenido"
+              : tab === "style"
+                ? "Estilo"
+                : tab === "advanced"
+                  ? "Avanzado"
+                  : "Acciones";
+            return (
+              <button
+                key={tab}
+                id={`velocita-inspector-tab-${tab}`}
+                type="button"
+                role="tab"
+                aria-selected={inspectorTab === tab}
+                aria-controls="velocita-inspector-panel"
+                tabIndex={inspectorTab === tab ? 0 : -1}
+                onClick={() => setInspectorTab(tab)}
+                className={`flex-1 py-2 text-[9px] font-bold uppercase tracking-wider transition-colors border-b-2 cursor-pointer ${
+                  inspectorTab === tab
+                    ? "text-indigo-600 border-indigo-600"
+                    : "text-slate-600 border-transparent hover:text-slate-800"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+      <div
+        id="velocita-inspector-panel"
+        role="tabpanel"
+        aria-labelledby={`velocita-inspector-tab-${inspectorTab}`}
+        className="flex-1 overflow-y-auto p-3 space-y-3"
+      >
         {inspectorTab === "content" && (
           <ContentTab element={displayElement} updateContent={updateContent} updateStyle={updateStyle} onConfigurePopup={onConfigurePopup} />
         )}

@@ -84,22 +84,53 @@ export function StyleTab({
 
   return (
     <div className="space-y-1">
-      <div className="mb-3 grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1">
+      <div
+        className="mb-3 grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1"
+        role="tablist"
+        aria-label={__("Estado del elemento")}
+        onKeyDown={(event) => {
+          const targetId = (event.target as HTMLElement | null)?.id || "";
+          const focusedState = INSPECTOR_STATE_TABS.find((state) => targetId === `velocita-style-state-tab-${state.id}`);
+          const index = INSPECTOR_STATE_TABS.findIndex((state) => state.id === (focusedState?.id || pseudoState));
+          if (index === -1) return;
+          let next = index;
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % INSPECTOR_STATE_TABS.length;
+          else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + INSPECTOR_STATE_TABS.length) % INSPECTOR_STATE_TABS.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = INSPECTOR_STATE_TABS.length - 1;
+          else return;
+          event.preventDefault();
+          const state = INSPECTOR_STATE_TABS[next];
+          setPseudoState(state.id);
+          document.getElementById(`velocita-style-state-tab-${state.id}`)?.focus();
+        }}
+      >
         {INSPECTOR_STATE_TABS.map((state) => (
           <button
             key={state.id}
+            id={`velocita-style-state-tab-${state.id}`}
             type="button"
+            role="tab"
+            aria-selected={pseudoState === state.id}
+            aria-controls="velocita-style-state-panel"
+            tabIndex={pseudoState === state.id ? 0 : -1}
             onClick={() => setPseudoState(state.id)}
             className={`rounded px-1.5 py-1 text-[9px] font-bold uppercase ${
               pseudoState === state.id
                 ? "bg-white text-indigo-600 shadow"
-                : "text-slate-500 hover:text-slate-700"
+                : "text-slate-600 hover:text-slate-800"
             }`}
           >
             {state.label}
           </button>
         ))}
       </div>
+      <div
+        id="velocita-style-state-panel"
+        role="tabpanel"
+        aria-labelledby={`velocita-style-state-tab-${pseudoState}`}
+        className="space-y-1"
+      >
       {INSPECTOR_STATE_HINTS[pseudoState] && (
         <p className="mb-3 rounded-lg border border-indigo-100 bg-indigo-50 px-2 py-1.5 text-[9px] leading-relaxed text-indigo-700">
           {INSPECTOR_STATE_HINTS[pseudoState]}
@@ -204,22 +235,23 @@ export function StyleTab({
       >
         <div className="space-y-3">
           <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-            <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-2">
+            <span className="text-[9px] text-slate-600 font-bold uppercase tracking-wider block mb-2">
               {__("Padding (Interior)")}
             </span>
             <div className="grid grid-cols-4 gap-1.5">
               {[
-                { label: "↑", key: "paddingTop" },
-                { label: "→", key: "paddingRight" },
-                { label: "↓", key: "paddingBottom" },
-                { label: "←", key: "paddingLeft" },
+                { label: "↑", key: "paddingTop", name: __("Padding superior") },
+                { label: "→", key: "paddingRight", name: __("Padding derecho") },
+                { label: "↓", key: "paddingBottom", name: __("Padding inferior") },
+                { label: "←", key: "paddingLeft", name: __("Padding izquierdo") },
               ].map((p) => (
                 <div key={p.key} className="text-center">
-                  <span className="text-[8px] text-slate-400 block mb-0.5">
+                  <span aria-hidden="true" className="text-[8px] text-slate-600 block mb-0.5">
                     {p.label}
                   </span>
                   <input
                     type="text"
+                    aria-label={p.name}
                     value={s[p.key as keyof typeof s] || "0px"}
                     onChange={(e) =>
                       handleUpdateStyle({
@@ -234,22 +266,23 @@ export function StyleTab({
           </div>
 
           <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-            <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-2">
+            <span className="text-[9px] text-slate-600 font-bold uppercase tracking-wider block mb-2">
               {__("Margin (Exterior)")}
             </span>
             <div className="grid grid-cols-4 gap-1.5">
               {[
-                { label: "↑", key: "marginTop" },
-                { label: "→", key: "marginRight" },
-                { label: "↓", key: "marginBottom" },
-                { label: "←", key: "marginLeft" },
+                { label: "↑", key: "marginTop", name: __("Margin superior") },
+                { label: "→", key: "marginRight", name: __("Margin derecho") },
+                { label: "↓", key: "marginBottom", name: __("Margin inferior") },
+                { label: "←", key: "marginLeft", name: __("Margin izquierdo") },
               ].map((p) => (
                 <div key={p.key} className="text-center">
-                  <span className="text-[8px] text-slate-400 block mb-0.5">
+                  <span aria-hidden="true" className="text-[8px] text-slate-600 block mb-0.5">
                     {p.label}
                   </span>
                   <input
                     type="text"
+                    aria-label={p.name}
                     value={s[p.key as keyof typeof s] || "0px"}
                     onChange={(e) =>
                       handleUpdateStyle({
@@ -389,6 +422,7 @@ export function StyleTab({
           presets={SPACING_PRESETS}
         />
       </CollapsibleSection>
+      </div>
     </div>
   );
 }

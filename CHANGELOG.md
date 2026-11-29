@@ -30,6 +30,12 @@ versionado del plugin.
 - Shortcode protegido por `code` y preservación del existente al guardar.
 - `tests/wp/shortcode-preserve.php` y pruebas unitarias de render.
 
+### Etapa 3 · Accesibilidad del inspector
+
+- Tablists con `aria-selected/controls`, flechas y paneles tabpanel.
+- Labels `htmlFor/id`, `aria-describedby`, ColorPicker con diálogo/Esc/foco.
+- Contraste de etiquetas a `slate-600` y botones icono etiquetados.
+
 ### Etapa 3 · Accesibilidad del Canvas
 
 - Wrappers focusables con `role=group`, `aria-label` y estados.

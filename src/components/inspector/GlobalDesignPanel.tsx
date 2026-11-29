@@ -42,7 +42,7 @@ function fieldClass() {
 }
 
 function labelClass() {
-  return "block text-[9px] font-bold uppercase tracking-wider text-slate-400";
+  return "block text-[9px] font-bold uppercase tracking-wider text-slate-600";
 }
 
 function ColorTokenSelect({
@@ -149,7 +149,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
           <div className="flex items-center space-x-2">
             {isWP ? (
               <>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] text-slate-600">
                   {saveStatus === "saving"
                     ? "Guardando..."
                     : saveStatus === "saved"
@@ -176,7 +176,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
             )}
             <button
               onClick={onClose}
-              className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
+              className="rounded p-1.5 text-slate-600 hover:bg-slate-200 hover:text-slate-600"
               title={__("Cerrar")}
             >
               <X className="h-4 w-4" />
@@ -201,7 +201,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                 className={`flex items-center space-x-1 border-b-2 px-3 py-2 text-[10px] font-bold uppercase tracking-wider ${
                   active
                     ? "border-indigo-600 text-indigo-600"
-                    : "border-transparent text-slate-400 hover:text-slate-600"
+                    : "border-transparent text-slate-600 hover:text-slate-600"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -340,7 +340,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                     <div key={font.key} className="flex items-center justify-between rounded-lg border border-slate-100 px-2 py-1.5">
                       <div className="min-w-0">
                         <div className="text-[11px] font-semibold text-slate-700">{font.label}</div>
-                        <div className="truncate text-[10px] text-slate-400">{font.value}</div>
+                        <div className="truncate text-[10px] text-slate-600">{font.value}</div>
                       </div>
                       <button
                         type="button"
@@ -548,7 +548,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                   {design.site.logoUrl ? (
                     <div className="flex items-center space-x-2">
                       <img src={design.site.logoUrl} alt="" className="h-10 w-24 rounded border border-slate-200 object-contain" />
-                      <button type="button" onClick={() => updateSite({ logoId: 0, logoUrl: "" })} className="rounded p-1 text-slate-400 hover:text-red-500">
+                      <button type="button" onClick={() => updateSite({ logoId: 0, logoUrl: "" })} className="rounded p-1 text-slate-600 hover:text-red-500">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
@@ -566,7 +566,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
                   {design.site.faviconUrl ? (
                     <div className="flex items-center space-x-2">
                       <img src={design.site.faviconUrl} alt="" className="h-10 w-10 rounded border border-slate-200 object-contain" />
-                      <button type="button" onClick={() => updateSite({ faviconId: 0, faviconUrl: "" })} className="rounded p-1 text-slate-400 hover:text-red-500">
+                      <button type="button" onClick={() => updateSite({ faviconId: 0, faviconUrl: "" })} className="rounded p-1 text-slate-600 hover:text-red-500">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
@@ -583,7 +583,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
               <div className="space-y-1">
                 <label className={labelClass()}>{__("Ancho de contenido")}</label>
                 <input value={design.site.contentWidth} onChange={(e) => updateSite({ contentWidth: e.target.value })} className={fieldClass()} placeholder="1200px" />
-                <p className="text-[10px] text-slate-400">Se aplica a las secciones nuevas mediante `var(--velocita-content-width)`.</p>
+                <p className="text-[10px] text-slate-600">Se aplica a las secciones nuevas mediante `var(--velocita-content-width)`.</p>
               </div>
             </div>
           )}
@@ -595,7 +595,7 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
             onClick={() => {
               if (window.confirm("Restablecer todo el diseno global a los valores por defecto?")) resetTheme();
             }}
-            className="text-[10px] font-medium text-slate-400 hover:text-red-500"
+            className="text-[10px] font-medium text-slate-600 hover:text-red-500"
           >
             {__("Restablecer diseno")}
           </button>

@@ -19,7 +19,7 @@ import { __ } from "../../i18n";
 const fieldClass =
   "w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 const labelClass =
-  "mb-1 block text-[9px] font-bold uppercase tracking-wider text-slate-400";
+  "mb-1 block text-[9px] font-bold uppercase tracking-wider text-slate-600";
 
 const TRIGGERS: Array<{ value: InteractionTrigger; label: string }> = [
   { value: "click", label: "Al hacer clic" },
@@ -205,11 +205,11 @@ export function InteractionsPanel({
 
       {interactions.length === 0 && (
         <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-5 text-center">
-          <MousePointerClick className="mx-auto mb-2 h-5 w-5 text-slate-400" />
+          <MousePointerClick className="mx-auto mb-2 h-5 w-5 text-slate-600" />
           <p className="text-[10px] font-semibold text-slate-600">
             {__("Sin interacciones")}
           </p>
-          <p className="mt-1 text-[9px] leading-relaxed text-slate-400">
+          <p className="mt-1 text-[9px] leading-relaxed text-slate-600">
             {__("Ejemplo: al hacer clic en este botón, abrir un popup.")}
           </p>
         </div>
@@ -238,7 +238,7 @@ export function InteractionsPanel({
               <button
                 type="button"
                 onClick={() => removeInteraction(interaction.id)}
-                className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-500"
+                className="rounded p-1 text-slate-600 hover:bg-red-50 hover:text-red-500"
                 title={__("Eliminar interacción")}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -247,7 +247,7 @@ export function InteractionsPanel({
 
             <div>
               <label className={labelClass}>{__("Disparador")}</label>
-              <select
+              <select aria-label={__("Disparador")}
                 value={interaction.trigger}
                 onChange={(event) => {
                   const trigger = event.target.value as InteractionTrigger;
@@ -269,7 +269,7 @@ export function InteractionsPanel({
 
             <div>
               <label className={labelClass}>{__("Acción")}</label>
-              <select
+              <select aria-label={__("Acción")}
                 value={interaction.action}
                 onChange={(event) => {
                   const action = event.target.value as InteractionAction;
@@ -341,7 +341,7 @@ export function InteractionsPanel({
             ) && (
               <div>
                 <label className={labelClass}>{__("Clase CSS")}</label>
-                <input
+                <input aria-label={__("Clase CSS")}
                   value={interaction.className || ""}
                   onChange={(event) =>
                     updateInteraction(interaction.id, {
@@ -358,7 +358,7 @@ export function InteractionsPanel({
               <div className="space-y-2">
                 <div>
                   <label className={labelClass}>{__("Animación")}</label>
-                  <select
+                  <select aria-label={__("Animación")}
                     value={interaction.animation || "fadeIn"}
                     onChange={(event) =>
                       updateInteraction(interaction.id, {
@@ -378,7 +378,7 @@ export function InteractionsPanel({
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className={labelClass}>{__("Duración")}</label>
-                    <input
+                    <input aria-label={__("Duración")}
                       value={interaction.duration || "0.6s"}
                       onChange={(event) =>
                         updateInteraction(interaction.id, {
@@ -391,7 +391,7 @@ export function InteractionsPanel({
                   </div>
                   <div>
                     <label className={labelClass}>{__("Retardo")}</label>
-                    <input
+                    <input aria-label={__("Retardo")}
                       value={interaction.delay || "0s"}
                       onChange={(event) =>
                         updateInteraction(interaction.id, {
@@ -435,7 +435,7 @@ export function InteractionsPanel({
       </button>
 
       <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[9px] leading-relaxed text-slate-500">
-        <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+        <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600" />
         <span>
           {__("Las interacciones de scroll se activan cuando el elemento entra en pantalla. Las acciones de mostrar/ocultar y animación aceptan este elemento u otro de la página.")}
         </span>

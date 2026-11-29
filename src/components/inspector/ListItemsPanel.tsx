@@ -53,7 +53,7 @@ export function ListItemsPanel({
       </span>
 
       {safeItems.length === 0 && (
-        <p className="text-[10px] text-slate-400">{__("Sin items. Añade el primero.")}</p>
+        <p className="text-[10px] text-slate-600">{__("Sin items. Añade el primero.")}</p>
       )}
 
       {safeItems.map((item, index) => (
@@ -78,10 +78,10 @@ export function ListItemsPanel({
               placeholder={showIcon ? __("Texto del item") : __("Etiqueta del ancla")}
               className="min-w-0 flex-1 rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
-            <button type="button" onClick={() => move(index, -1)} disabled={index === 0} title={__("Subir")} className="rounded p-1 text-slate-400 hover:bg-slate-100 disabled:opacity-30">
+            <button type="button" onClick={() => move(index, -1)} disabled={index === 0} title={__("Subir")} className="rounded p-1 text-slate-600 hover:bg-slate-100 disabled:opacity-30">
               <ArrowUp className="h-3 w-3" />
             </button>
-            <button type="button" onClick={() => move(index, 1)} disabled={index === safeItems.length - 1} title={__("Bajar")} className="rounded p-1 text-slate-400 hover:bg-slate-100 disabled:opacity-30">
+            <button type="button" onClick={() => move(index, 1)} disabled={index === safeItems.length - 1} title={__("Bajar")} className="rounded p-1 text-slate-600 hover:bg-slate-100 disabled:opacity-30">
               <ArrowDown className="h-3 w-3" />
             </button>
             <button type="button" onClick={() => remove(index)} title={__("Quitar")} className="rounded p-1 text-red-400 hover:bg-red-50">
@@ -91,10 +91,11 @@ export function ListItemsPanel({
 
           {showLevel && (
             <div className="flex items-center gap-2">
-              <label className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{__("Nivel")}</label>
+              <label className="text-[9px] font-bold uppercase tracking-wider text-slate-600">{__("Nivel")}</label>
               <select
                 value={String(item.level || 1)}
                 onChange={(event) => update(index, { level: event.target.value === "2" ? 2 : 1 })}
+                aria-label={__("Nivel")}
                 className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-700"
               >
                 <option value="1">{__("Principal")}</option>

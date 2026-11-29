@@ -117,7 +117,7 @@ export const DynamicTagPicker: React.FC<DynamicTagPickerProps> = ({ onSelectTag 
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-md transition-colors"
+                className="text-slate-600 hover:text-white p-1 rounded-md transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -153,7 +153,7 @@ export const DynamicTagPicker: React.FC<DynamicTagPickerProps> = ({ onSelectTag 
               <div className="space-y-3">
                 {DYNAMIC_TAG_GROUPS.map((group) => (
                   <div key={group.category} className="space-y-1">
-                    <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1">
+                    <h4 className="text-[11px] font-bold text-slate-600 uppercase tracking-wider px-1">
                       {group.category}
                     </h4>
                     <div className="grid gap-1">

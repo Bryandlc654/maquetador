@@ -91,6 +91,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
                     event.target.value === "grid" ? "2-col" : "1-col",
                 })
               }
+              aria-label={__("Estructura")}
               className={fieldClass}
             >
               <option value="flex">{__("Flexbox")}</option>
@@ -107,6 +108,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
                     event.target.value === "full" ? "full_width" : "boxed",
                 })
               }
+              aria-label={__("Ancho")}
               className={fieldClass}
             >
               <option value="boxed">{__("Caja")}</option>
@@ -139,6 +141,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
                 onChange={(event) =>
                   updateStyle({ columnsLayout: event.target.value as ElementStyle["columnsLayout"] })
                 }
+                aria-label={__("Columnas")}
                 className={fieldClass}
               >
                 <option value="2-col">2 columnas</option>
@@ -160,6 +163,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
                 <select
                   value={s.alignItems || "stretch"}
                   onChange={(event) => updateStyle({ alignItems: event.target.value })}
+                  aria-label={__("Alinear ítems")}
                   className={fieldClass}
                 >
                   <option value="stretch">{__("Estirar")}</option>
@@ -174,23 +178,25 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
           <>
             <div>
               <label className={labelClass}>{__("Dirección")}</label>
-              <div className="grid grid-cols-4 gap-1">
+              <div role="group" aria-label={__("Dirección")} className="grid grid-cols-4 gap-1">
                 {[
-                  ["column", "↓"],
-                  ["row", "→"],
-                  ["column-reverse", "↑"],
-                  ["row-reverse", "←"],
-                ].map(([value, symbol]) => (
+                  ["column", "↓", "Vertical"],
+                  ["row", "→", "Horizontal"],
+                  ["column-reverse", "↑", "Vertical inverso"],
+                  ["row-reverse", "←", "Horizontal inverso"],
+                ].map(([value, symbol, text]) => (
                   <button
                     key={value}
                     type="button"
                     onClick={() => updateStyle({ flexDirection: value })}
+                    aria-label={text}
+                    aria-pressed={direction === value}
                     className={`rounded-lg border py-1.5 text-[11px] font-bold ${
                       direction === value
                         ? "border-indigo-400 bg-indigo-50 text-indigo-700"
                         : "border-slate-200 bg-white text-slate-500 hover:border-indigo-200"
                     }`}
-                    title={value}
+                    title={text}
                   >
                     {symbol}
                   </button>
@@ -203,6 +209,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
                 <select
                   value={s.justifyContent || "flex-start"}
                   onChange={(event) => updateStyle({ justifyContent: event.target.value })}
+                  aria-label={__("Justificar")}
                   className={fieldClass}
                 >
                   <option value="flex-start">{__("Inicio")}</option>
@@ -218,6 +225,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
                 <select
                   value={s.alignItems || "stretch"}
                   onChange={(event) => updateStyle({ alignItems: event.target.value })}
+                  aria-label={__("Alinear ítems")}
                   className={fieldClass}
                 >
                   <option value="stretch">{__("Estirar")}</option>
@@ -234,6 +242,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
                 <select
                   value={s.alignContent || "normal"}
                   onChange={(event) => updateStyle({ alignContent: event.target.value })}
+                  aria-label={__("Alinear contenido")}
                   className={fieldClass}
                 >
                   <option value="normal">{__("Normal")}</option>
@@ -250,6 +259,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
                 <select
                   value={s.flexWrap || "nowrap"}
                   onChange={(event) => updateStyle({ flexWrap: event.target.value })}
+                  aria-label={__("Wrap")}
                   className={fieldClass}
                 >
                   <option value="nowrap">{__("No wrap")}</option>
@@ -270,6 +280,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
                 <select
                   value={isRow ? "row" : "column"}
                   onChange={(event) => updateStyle({ flexDirection: event.target.value })}
+                  aria-label={__("Flujo")}
                   className={fieldClass}
                 >
                   <option value="column">{__("Vertical")}</option>
@@ -287,6 +298,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
             <input
               value={s.backgroundImage || ""}
               onChange={(event) => updateStyle({ backgroundImage: event.target.value })}
+              aria-label={__("Imagen de fondo")}
               placeholder="https://… o linear-gradient(...)"
               className={`${fieldClass} min-w-0 font-mono`}
             />
@@ -322,7 +334,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className={labelClass}>{__("Posición")}</label>
-              <select value={s.backgroundPosition || "center"} onChange={(event) => updateStyle({ backgroundPosition: event.target.value })} className={fieldClass}>
+              <select value={s.backgroundPosition || "center"} onChange={(event) => updateStyle({ backgroundPosition: event.target.value })} aria-label={__("Posición")} className={fieldClass}>
                 <option value="center">{__("Centro")}</option>
                 <option value="top">{__("Arriba")}</option>
                 <option value="bottom">{__("Abajo")}</option>
@@ -334,7 +346,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
             </div>
             <div>
               <label className={labelClass}>{__("Tamaño")}</label>
-              <select value={s.backgroundSize || "cover"} onChange={(event) => updateStyle({ backgroundSize: event.target.value })} className={fieldClass}>
+              <select value={s.backgroundSize || "cover"} onChange={(event) => updateStyle({ backgroundSize: event.target.value })} aria-label={__("Tamaño")} className={fieldClass}>
                 <option value="cover">{__("Cubrir")}</option>
                 <option value="contain">{__("Contener")}</option>
                 <option value="auto">{__("Auto")}</option>
@@ -342,7 +354,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
             </div>
             <div>
               <label className={labelClass}>{__("Repetición")}</label>
-              <select value={s.backgroundRepeat || "no-repeat"} onChange={(event) => updateStyle({ backgroundRepeat: event.target.value })} className={fieldClass}>
+              <select value={s.backgroundRepeat || "no-repeat"} onChange={(event) => updateStyle({ backgroundRepeat: event.target.value })} aria-label={__("Repetición")} className={fieldClass}>
                 <option value="no-repeat">{__("No repetir")}</option>
                 <option value="repeat">{__("Repetir")}</option>
                 <option value="repeat-x">{__("Horizontal")}</option>
@@ -351,7 +363,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
             </div>
             <div>
               <label className={labelClass}>{__("Fijación")}</label>
-              <select value={s.backgroundAttachment || "scroll"} onChange={(event) => updateStyle({ backgroundAttachment: event.target.value })} className={fieldClass}>
+              <select value={s.backgroundAttachment || "scroll"} onChange={(event) => updateStyle({ backgroundAttachment: event.target.value })} aria-label={__("Fijación")} className={fieldClass}>
                 <option value="scroll">{__("Normal")}</option>
                 <option value="fixed">{__("Fija")}</option>
               </select>
@@ -370,6 +382,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
           <input
             value={s.backgroundVideo || ""}
             onChange={(event) => updateStyle({ backgroundVideo: event.target.value })}
+            aria-label={__("Video de fondo")}
             placeholder="https://…/video.mp4"
             className={`${fieldClass} min-w-0 font-mono`}
           />
@@ -396,6 +409,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
           <input
             value={s.backgroundVideoFallback || ""}
             onChange={(event) => updateStyle({ backgroundVideoFallback: event.target.value })}
+            aria-label={__("Imagen de respaldo del video")}
             placeholder={__("Imagen de respaldo (opcional)")}
             className={`${fieldClass} min-w-0 font-mono`}
           />
@@ -414,7 +428,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className={labelClass}>{__("Arriba")}</label>
-            <select value={s.shapeDividerTop || "none"} onChange={(event) => updateStyle({ shapeDividerTop: event.target.value as ElementStyle["shapeDividerTop"] })} className={fieldClass}>
+            <select value={s.shapeDividerTop || "none"} onChange={(event) => updateStyle({ shapeDividerTop: event.target.value as ElementStyle["shapeDividerTop"] })} aria-label={__("Divisor superior")} className={fieldClass}>
               <option value="none">{__("Ninguno")}</option>
               <option value="wave">{__("Ola")}</option>
               <option value="triangle">{__("Triángulo")}</option>
@@ -425,7 +439,7 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
           </div>
           <div>
             <label className={labelClass}>{__("Abajo")}</label>
-            <select value={s.shapeDividerBottom || "none"} onChange={(event) => updateStyle({ shapeDividerBottom: event.target.value as ElementStyle["shapeDividerBottom"] })} className={fieldClass}>
+            <select value={s.shapeDividerBottom || "none"} onChange={(event) => updateStyle({ shapeDividerBottom: event.target.value as ElementStyle["shapeDividerBottom"] })} aria-label={__("Divisor inferior")} className={fieldClass}>
               <option value="none">{__("Ninguno")}</option>
               <option value="wave">{__("Ola")}</option>
               <option value="triangle">{__("Triángulo")}</option>
@@ -455,19 +469,22 @@ export function SectionPanel({ style: s, updateStyle }: Props) {
           <input
             value={s.sectionLink || ""}
             onChange={(event) => updateStyle({ sectionLink: event.target.value })}
+            aria-label={__("Enlace de sección")}
+            aria-describedby="vb-section-link-help"
             placeholder="https://… o #ancla"
             className={fieldClass}
           />
           <select
             value={s.sectionLinkTarget || "_self"}
             onChange={(event) => updateStyle({ sectionLinkTarget: event.target.value as "_self" | "_blank" })}
+            aria-label={__("Destino del enlace de sección")}
             className={fieldClass}
           >
             <option value="_self">{__("Misma pestaña")}</option>
             <option value="_blank">{__("Nueva pestaña")}</option>
           </select>
         </div>
-        <p className="text-[8px] leading-relaxed text-slate-400">
+        <p id="vb-section-link-help" className="text-[8px] leading-relaxed text-slate-600">
           {__("Convierte toda la sección en un enlace sin afectar a los widgets internos.")}
         </p>
       </Block>

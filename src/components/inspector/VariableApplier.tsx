@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import { Braces, Settings2 } from "lucide-react";
 import type { ElementStyle } from "../../types";
 import {
@@ -26,6 +26,8 @@ export default function VariableApplier({ onChange, onManage, label }: Props) {
   const variables = useVariablesStore((state) => state.variables);
   const [variableId, setVariableId] = useState("");
   const [property, setProperty] = useState("");
+  const variableSelectId = useId();
+  const propertySelectId = useId();
 
   const selected = variables.find((variable) => variable.id === variableId);
   const properties = useMemo(
@@ -70,8 +72,8 @@ export default function VariableApplier({ onChange, onManage, label }: Props) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-          <Braces className="h-3 w-3 text-indigo-500" />
+        <label htmlFor={variableSelectId} className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+          <Braces aria-hidden="true" className="h-3 w-3 text-indigo-500" />
           {label || "Variable global"}
         </label>
         {onManage && (
@@ -81,13 +83,14 @@ export default function VariableApplier({ onChange, onManage, label }: Props) {
             className="flex items-center gap-0.5 text-[9px] font-semibold text-indigo-600 hover:text-indigo-800"
             title={__("Administrar variables")}
           >
-            <Settings2 className="h-2.5 w-2.5" />
+            <Settings2 aria-hidden="true" className="h-2.5 w-2.5" />
             {__("Administrar")}
           </button>
         )}
       </div>
       <div className="grid grid-cols-[1.3fr_1.3fr_auto] gap-1">
         <select
+          id={variableSelectId}
           value={variableId}
           onChange={(e) => setVariableId(e.target.value)}
           className={fieldClass}
@@ -108,9 +111,11 @@ export default function VariableApplier({ onChange, onManage, label }: Props) {
           })}
         </select>
         <select
+          id={propertySelectId}
           value={property}
           onChange={(e) => setProperty(e.target.value)}
           disabled={!selected}
+          aria-label={__("Propiedad de la variable")}
           className={fieldClass}
         >
           {properties.length === 0 && <option value="">{__("Propiedad...")}</option>}
@@ -131,7 +136,7 @@ export default function VariableApplier({ onChange, onManage, label }: Props) {
         </button>
       </div>
       {selected && (
-        <code className="block truncate text-[9px] text-slate-400">
+        <code className="block truncate text-[9px] text-slate-600">
           {`var(--vb-${selected.id})`}
         </code>
       )}

@@ -34,7 +34,11 @@ const DEFAULT_LABEL: Record<FormFieldType, string> = {
 const inputClass =
   "w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 const labelClass =
-  "block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1";
+  "block text-[9px] font-bold uppercase tracking-wider text-slate-600 mb-1";
+
+function fieldDomId(fieldId: string, key: string): string {
+  return `vb-form-field-${fieldId}-${key}`;
+}
 
 function slug(value: string, fallback: string): string {
   return (
@@ -130,6 +134,7 @@ export function FormBuilderPanel({
         <select
           value={newType}
           onChange={(event) => setNewType(event.target.value as FormFieldType)}
+          aria-label={__("Tipo de campo nuevo")}
           className={inputClass}
         >
           {FIELD_TYPES.map((type) => (
@@ -146,7 +151,7 @@ export function FormBuilderPanel({
       </div>
 
       {fields.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-200 p-3 text-center text-[10px] text-slate-400">
+        <p className="rounded-lg border border-dashed border-slate-200 p-3 text-center text-[10px] text-slate-600">
           {__("Anade el primer campo para empezar.")}
         </p>
       )}
@@ -159,30 +164,31 @@ export function FormBuilderPanel({
                 {FIELD_TYPES.find((type) => type.value === field.type)?.label || field.type}
               </span>
               <div className="flex items-center gap-0.5">
-                <button type="button" onClick={() => moveField(field.id, -1)} disabled={index === 0} className="rounded p-0.5 text-slate-400 hover:text-indigo-600 disabled:opacity-30" title={__("Subir")}>
-                  <ArrowUp className="h-3 w-3" />
+                <button type="button" onClick={() => moveField(field.id, -1)} disabled={index === 0} className="rounded p-0.5 text-slate-500 hover:text-indigo-600 disabled:opacity-30" aria-label={__("Subir campo")} title={__("Subir")}>
+                  <ArrowUp aria-hidden="true" className="h-3 w-3" />
                 </button>
-                <button type="button" onClick={() => moveField(field.id, 1)} disabled={index === fields.length - 1} className="rounded p-0.5 text-slate-400 hover:text-indigo-600 disabled:opacity-30" title={__("Bajar")}>
-                  <ArrowDown className="h-3 w-3" />
+                <button type="button" onClick={() => moveField(field.id, 1)} disabled={index === fields.length - 1} className="rounded p-0.5 text-slate-500 hover:text-indigo-600 disabled:opacity-30" aria-label={__("Bajar campo")} title={__("Bajar")}>
+                  <ArrowDown aria-hidden="true" className="h-3 w-3" />
                 </button>
-                <button type="button" onClick={() => removeField(field.id)} className="rounded p-0.5 text-slate-400 hover:bg-red-50 hover:text-red-500" title={__("Eliminar")}>
-                  <Trash2 className="h-3 w-3" />
+                <button type="button" onClick={() => removeField(field.id)} className="rounded p-0.5 text-slate-500 hover:bg-red-50 hover:text-red-500" aria-label={__("Eliminar campo")} title={__("Eliminar")}>
+                  <Trash2 aria-hidden="true" className="h-3 w-3" />
                 </button>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-1.5">
               <div>
-                <label className={labelClass}>{__("Etiqueta")}</label>
-                <input value={field.label} onChange={(event) => updateField(field.id, { label: event.target.value })} className={inputClass} />
+                <label htmlFor={fieldDomId(field.id, "label")} className={labelClass}>{__("Etiqueta")}</label>
+                <input id={fieldDomId(field.id, "label")} value={field.label} onChange={(event) => updateField(field.id, { label: event.target.value })} className={inputClass} />
               </div>
               <div>
-                <label className={labelClass}>{__("Nombre interno")}</label>
-                <input value={field.name} onChange={(event) => updateField(field.id, { name: slug(event.target.value, field.id) })} className={inputClass} />
+                <label htmlFor={fieldDomId(field.id, "name")} className={labelClass}>{__("Nombre interno")}</label>
+                <input id={fieldDomId(field.id, "name")} value={field.name} onChange={(event) => updateField(field.id, { name: slug(event.target.value, field.id) })} className={inputClass} />
               </div>
               <div>
-                <label className={labelClass}>{__("Tipo")}</label>
+                <label htmlFor={fieldDomId(field.id, "type")} className={labelClass}>{__("Tipo")}</label>
                 <select
+                  id={fieldDomId(field.id, "type")}
                   value={field.type}
                   onChange={(event) => {
                     const type = event.target.value as FormFieldType;
@@ -200,8 +206,8 @@ export function FormBuilderPanel({
                 </select>
               </div>
               <div>
-                <label className={labelClass}>{__("Ancho")}</label>
-                <select value={field.width || "100"} onChange={(event) => updateField(field.id, { width: event.target.value as FormField["width"] })} className={inputClass}>
+                <label htmlFor={fieldDomId(field.id, "width")} className={labelClass}>{__("Ancho")}</label>
+                <select id={fieldDomId(field.id, "width")} value={field.width || "100"} onChange={(event) => updateField(field.id, { width: event.target.value as FormField["width"] })} className={inputClass}>
                   <option value="100">100%</option>
                   <option value="50">50%</option>
                   <option value="33">33%</option>
@@ -209,20 +215,21 @@ export function FormBuilderPanel({
               </div>
               {!["hidden", "checkbox", "radio", "file"].includes(field.type) && (
                 <div className="col-span-2">
-                  <label className={labelClass}>{__("Placeholder")}</label>
-                  <input value={field.placeholder || ""} onChange={(event) => updateField(field.id, { placeholder: event.target.value })} className={inputClass} />
+                  <label htmlFor={fieldDomId(field.id, "placeholder")} className={labelClass}>{__("Placeholder")}</label>
+                  <input id={fieldDomId(field.id, "placeholder")} value={field.placeholder || ""} onChange={(event) => updateField(field.id, { placeholder: event.target.value })} className={inputClass} />
                 </div>
               )}
               {field.type === "file" && (
                 <div className="col-span-2">
-                  <label className={labelClass}>{__("Tipos aceptados (accept)")}</label>
-                  <input value={field.accept || ""} onChange={(event) => updateField(field.id, { accept: event.target.value })} className={inputClass} placeholder={__("image/*,.pdf")} />
+                  <label htmlFor={fieldDomId(field.id, "accept")} className={labelClass}>{__("Tipos aceptados (accept)")}</label>
+                  <input id={fieldDomId(field.id, "accept")} value={field.accept || ""} onChange={(event) => updateField(field.id, { accept: event.target.value })} className={inputClass} placeholder={__("image/*,.pdf")} />
                 </div>
               )}
               {["select", "radio"].includes(field.type) && (
                 <div className="col-span-2">
-                  <label className={labelClass}>{__("Opciones (una por linea)")}</label>
+                  <label htmlFor={fieldDomId(field.id, "options")} className={labelClass}>{__("Opciones (una por linea)")}</label>
                   <textarea
+                    id={fieldDomId(field.id, "options")}
                     value={(field.options || []).join("\n")}
                     onChange={(event) => updateField(field.id, { options: event.target.value.split("\n").map((item) => item.trim()).filter(Boolean) })}
                     rows={3}
@@ -231,8 +238,8 @@ export function FormBuilderPanel({
                 </div>
               )}
               <div>
-                <label className={labelClass}>{__("Paso")}</label>
-                <select value={String(field.step || 1)} onChange={(event) => updateField(field.id, { step: Number(event.target.value) })} className={inputClass}>
+                <label htmlFor={fieldDomId(field.id, "step")} className={labelClass}>{__("Paso")}</label>
+                <select id={fieldDomId(field.id, "step")} value={String(field.step || 1)} onChange={(event) => updateField(field.id, { step: Number(event.target.value) })} className={inputClass}>
                   {Array.from({ length: stepCount }, (_, i) => (
                     <option key={i} value={String(i + 1)}>Paso {i + 1}</option>
                   ))}
@@ -250,7 +257,7 @@ export function FormBuilderPanel({
       <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{__("Pasos")}</span>
-          <select value={String(stepCount)} onChange={(event) => setStepCount(Number(event.target.value))} className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px]">
+          <select value={String(stepCount)} onChange={(event) => setStepCount(Number(event.target.value))} aria-label={__("Numero de pasos")} className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px]">
             {[1, 2, 3, 4, 5, 6].map((value) => (
               <option key={value} value={String(value)}>{value} paso(s)</option>
             ))}
@@ -261,8 +268,8 @@ export function FormBuilderPanel({
             const step = steps[index] || { title: `Paso ${index + 1}`, description: "" };
             return (
               <div key={index} className="grid grid-cols-2 gap-1.5">
-                <input value={step.title || ""} onChange={(event) => updateStep(index, { title: event.target.value })} className={inputClass} placeholder={`Titulo paso ${index + 1}`} />
-                <input value={step.description || ""} onChange={(event) => updateStep(index, { description: event.target.value })} className={inputClass} placeholder={__("Descripcion")} />
+                <input value={step.title || ""} onChange={(event) => updateStep(index, { title: event.target.value })} aria-label={`${__("Titulo del paso")} ${index + 1}`} className={inputClass} placeholder={`Titulo paso ${index + 1}`} />
+                <input value={step.description || ""} onChange={(event) => updateStep(index, { description: event.target.value })} aria-label={`${__("Descripcion del paso")} ${index + 1}`} className={inputClass} placeholder={__("Descripcion")} />
               </div>
             );
           })}
@@ -272,20 +279,22 @@ export function FormBuilderPanel({
       <button
         type="button"
         onClick={() => setShowSettings((value) => !value)}
+        aria-expanded={showSettings}
+        aria-controls={showSettings ? "vb-form-send-settings" : undefined}
         className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50"
       >
         {showSettings ? "Ocultar ajustes de envio" : "Ajustes de envio y post-envio"}
       </button>
 
       {showSettings && (
-        <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-2">
+        <div id="vb-form-send-settings" className="space-y-2 rounded-lg border border-slate-200 bg-white p-2">
           <div>
-            <label className={labelClass}>{__("Texto del boton")}</label>
-            <input value={element.content.formSubmitLabel || ""} onChange={(event) => updateContent({ formSubmitLabel: event.target.value })} className={inputClass} placeholder={__("Enviar formulario")} />
+            <label htmlFor="vb-form-submit-label" className={labelClass}>{__("Texto del boton")}</label>
+            <input id="vb-form-submit-label" value={element.content.formSubmitLabel || ""} onChange={(event) => updateContent({ formSubmitLabel: event.target.value })} className={inputClass} placeholder={__("Enviar formulario")} />
           </div>
           <div>
-            <label className={labelClass}>{__("Mensaje de exito")}</label>
-            <input value={element.content.formSuccessMessage || ""} onChange={(event) => updateContent({ formSuccessMessage: event.target.value })} className={inputClass} />
+            <label htmlFor="vb-form-success-message" className={labelClass}>{__("Mensaje de exito")}</label>
+            <input id="vb-form-success-message" value={element.content.formSuccessMessage || ""} onChange={(event) => updateContent({ formSuccessMessage: event.target.value })} className={inputClass} />
           </div>
           <div className="rounded-lg border border-slate-100 p-2">
             <label className="flex items-center gap-1 text-[10px] font-semibold text-slate-700">
@@ -298,8 +307,8 @@ export function FormBuilderPanel({
             </label>
             {element.content.formPopup?.enabled !== false && (
               <div className="mt-1.5 space-y-1.5">
-                <input value={element.content.formPopup?.title || ""} onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), title: event.target.value } })} className={inputClass} placeholder={__("Titulo del popup")} />
-                <textarea value={element.content.formPopup?.message || ""} onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), message: event.target.value } })} rows={2} className={`${inputClass} resize-none`} placeholder={__("Mensaje del popup")} />
+                <input value={element.content.formPopup?.title || ""} onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), title: event.target.value } })} aria-label={__("Titulo del popup")} className={inputClass} placeholder={__("Titulo del popup")} />
+                <textarea value={element.content.formPopup?.message || ""} onChange={(event) => updateContent({ formPopup: { ...(element.content.formPopup || {}), message: event.target.value } })} aria-label={__("Mensaje del popup")} rows={2} className={`${inputClass} resize-none`} placeholder={__("Mensaje del popup")} />
               </div>
             )}
           </div>
@@ -314,9 +323,9 @@ export function FormBuilderPanel({
             </label>
             {element.content.formConfirmation?.enabled !== false && (
               <div className="mt-1.5 space-y-1.5">
-                <input value={element.content.formConfirmation?.subject || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), subject: event.target.value } })} className={inputClass} placeholder={__("Asunto")} />
-                <textarea value={element.content.formConfirmation?.message || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), message: event.target.value } })} rows={3} className={`${inputClass} resize-none`} placeholder="Hola {name}, gracias..." />
-                <p className="text-[8px] text-slate-400">Variables: {"{name}"}, {"{email}"}, {"{site}"}.</p>
+                <input value={element.content.formConfirmation?.subject || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), subject: event.target.value } })} aria-label={__("Asunto del email de confirmacion")} className={inputClass} placeholder={__("Asunto")} />
+                <textarea value={element.content.formConfirmation?.message || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), message: event.target.value } })} aria-label={__("Mensaje del email de confirmacion")} aria-describedby="vb-form-confirmation-vars" rows={3} className={`${inputClass} resize-none`} placeholder="Hola {name}, gracias..." />
+                <p id="vb-form-confirmation-vars" className="text-[8px] text-slate-600">Variables: {"{name}"}, {"{email}"}, {"{site}"}.</p>
               </div>
             )}
           </div>
@@ -331,8 +340,8 @@ export function FormBuilderPanel({
             </label>
           </div>
           <div>
-            <label className={labelClass}>{__("Tamano maximo de archivo (MB)")}</label>
-            <input type="number" min={1} max={25} value={element.content.formMaxFileSize || 5} onChange={(event) => updateContent({ formMaxFileSize: Number(event.target.value) })} className={inputClass} />
+            <label htmlFor="vb-form-max-file-size" className={labelClass}>{__("Tamano maximo de archivo (MB)")}</label>
+            <input id="vb-form-max-file-size" type="number" min={1} max={25} inputMode="numeric" value={element.content.formMaxFileSize || 5} onChange={(event) => updateContent({ formMaxFileSize: Number(event.target.value) })} className={inputClass} />
           </div>
           <p className="text-[9px] text-slate-500">
             {__("Email destino, webhook, redirect y CRM se configuran en la seccion CRM de abajo.")}

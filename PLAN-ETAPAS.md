@@ -27,7 +27,7 @@ el estado del repositorio y la evidencia de despliegue de la Stage 1A.
 | **1B. Integridad de guardado** ✅ | Autosave con `isDirty`, captura de página al programar, estado veraz, borrador local y aviso al salir. | Dev + QA | 1A | Guardar → recargar → cambiar de página sin pérdida; error visible; verificado en editor real. |
 | **1C. Verificación y cierre** ✅ | CI ejecutado, re-smoke tras 1B, docs y ZIP final. | QA + PM | 1B | CI success (run 46215934042) + smoke/widgets/stage1/landing + editor real. |
 | **2. Producto** | 2B landing ✅; 2A widgets/rol/categorías ✅; 2C design kit ✅; 2D 5 widgets ✅. | PO + Dev | 1C | Criterios de aceptación del PO por ítem. |
-| **3. Experiencia** | Dark base ✅; SEO ✅; teclado/ARIA Estructura y Canvas ✅; paneles, cookies y RTL pendientes. | UX + Dev | 1C (solapa con 2) | Auditoría UX + checks de accesibilidad. |
+| **3. Experiencia** | Dark base ✅; SEO ✅; A11y Estructura/Canvas/Inspector ✅; cookies, RTL y dark completo pendientes. | UX + Dev | 1C (solapa con 2) | Auditoría UX + checks de accesibilidad. |
 | **4. Release** | Rendimiento, paquete, documentación, notas y rollback. | PM + QA | 2 y 3 cerradas o recortadas por escrito | QA `GO` + ZIP instalado en staging. |
 
 ## Stage 1A — cerrada (evidencia)
@@ -173,8 +173,16 @@ Canvas accesible (2026-11-29):
 - QA real: selección, Escape, borrado y edición sin pérdida; evidencia en
   `agents/reports/qa-stage3-a11y-canvas.md`.
 
-Pendiente de Stage 3: paneles/controles con teclado/ARIA, contraste WCAG,
-cookies, RTL, SEO avanzado (AIOSEO/SEOPress) y dark mode completo.
+Inspector accesible (2026-11-29):
+
+- Tablists con `aria-selected/controls`, navegación por flechas y paneles.
+- Labels `htmlFor/id`, `aria-describedby`, botones icono etiquetados.
+- ColorPicker con diálogo, Esc y retorno de foco; contraste a `slate-600`.
+- Corregido el salto doble al navegar desde una pestaña no seleccionada.
+- Evidencia: `agents/reports/qa-stage3-a11y-inspector.md`.
+
+Pendiente de Stage 3: checklist WCAG formal/lector de pantalla, cookies, RTL,
+SEO avanzado (AIOSEO/SEOPress) y dark mode completo.
 
 ## Criterios de salida de la Etapa 1 (1A+1B+1C)
 

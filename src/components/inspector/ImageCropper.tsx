@@ -79,7 +79,7 @@ export default function ImageCropper({ imageUrl, onCrop, onClose }: Props) {
       <div className="bg-white rounded-xl shadow-2xl p-4 max-w-2xl w-full mx-4">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-semibold text-slate-700">{__("Recortar imagen")}</span>
-          <button onClick={onClose} className="p-1 rounded hover:bg-slate-100 text-slate-400 cursor-pointer"><X className="w-4 h-4" /></button>
+          <button type="button" onClick={onClose} className="p-1 rounded hover:bg-slate-100 text-slate-600 cursor-pointer" aria-label={__("Cerrar recorte")} title={__("Cerrar recorte")}><X aria-hidden="true" className="w-4 h-4" /></button>
         </div>
         <div
           ref={containerRef}
