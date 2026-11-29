@@ -406,6 +406,13 @@
 	padding: var(--vb-space-5);
 }
 
+.velocita-admin .vb-cta .vb-btn {
+	min-height: 40px;
+	max-width: 100%;
+	padding: 0 var(--vb-space-5);
+	text-align: center;
+}
+
 /* -------------------------------------------------------------------------
  * Botones (scoped: no toca wp-admin fuera de Velocita)
  * ---------------------------------------------------------------------- */
@@ -620,7 +627,9 @@
 
 .velocita-admin .vb-inline-field {
 	display: inline-flex;
+	flex-wrap: wrap;
 	align-items: center;
+	max-width: 100%;
 	gap: var(--vb-space-1);
 	margin: 0 var(--vb-space-3) var(--vb-space-2) 0;
 }
@@ -665,7 +674,9 @@
 }
 
 .velocita-admin .vb-media-preview {
+	max-width: 100%;
 	max-height: 60px;
+	height: auto;
 	margin-top: var(--vb-space-2);
 	padding: var(--vb-space-1);
 	background: var(--vb-slate-50);
@@ -686,6 +697,15 @@
 	background: #fff;
 	border: var(--vb-border);
 	border-radius: var(--vb-radius);
+	-webkit-overflow-scrolling: touch;
+}
+
+.velocita-admin .vb-table-wrap > table {
+	min-width: 720px;
+}
+
+.velocita-admin .vb-table-wrap > table.vb-bp-table {
+	min-width: 560px;
 }
 
 .velocita-admin table.widefat,
@@ -970,20 +990,20 @@
 		padding: var(--vb-space-4);
 	}
 
-	.velocita-admin .form-table,
-	.velocita-admin .form-table tbody,
-	.velocita-admin .form-table tr,
-	.velocita-admin .form-table th,
-	.velocita-admin .form-table td {
+	.velocita-admin .form-table:not(.vb-bp-table),
+	.velocita-admin .form-table:not(.vb-bp-table) tbody,
+	.velocita-admin .form-table:not(.vb-bp-table) tr,
+	.velocita-admin .form-table:not(.vb-bp-table) th,
+	.velocita-admin .form-table:not(.vb-bp-table) td {
 		display: block;
 		width: 100%;
 	}
 
-	.velocita-admin .form-table tr {
+	.velocita-admin .form-table:not(.vb-bp-table) tr {
 		padding: var(--vb-space-2) 0;
 	}
 
-	.velocita-admin .form-table th {
+	.velocita-admin .form-table:not(.vb-bp-table) th {
 		padding-bottom: var(--vb-space-1);
 	}
 
@@ -1004,6 +1024,10 @@
 	.velocita-admin .vb-actions .button,
 	.velocita-admin .vb-actions .vb-btn {
 		width: 100%;
+	}
+
+	.velocita-admin .vb-empty {
+		padding: var(--vb-space-5) var(--vb-space-4);
 	}
 }
 

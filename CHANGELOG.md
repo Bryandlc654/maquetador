@@ -3,6 +3,37 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.1.1] — 2026-11-29
+
+### Modales del editor
+
+- Revisions, ClassManager, Variables, Popup Triggers, Conditions y Components
+  Manager migrados al shell `vbe-*` (overlay, cabecera con icono, cuerpo con
+  scroll y pie con jerarquía de botones).
+- `ExportModal` normalizado en superficies/tipografía; conserva su estructura
+  de panel porque no tiene cierre ni punto de montaje.
+- Nuevo `useModalA11y`: foco inicial, trampa de foco, Escape (respeta diálogos
+  anidados), bloqueo de scroll con contador y retorno de foco al disparador.
+- Acciones de fila visibles con teclado (sin depender de hover) y chips
+  sky/rose/pink remapeados en oscuro.
+
+### Chrome de WordPress
+
+- La pantalla del editor oculta avisos no críticos, `#screen-meta` y el pie de
+  wp-admin; conserva `.notice-error`.
+- El editor ocupa el viewport bajo la barra de admin
+  (`calc(100vh - 32px)`, 46 px en móvil) sin márgenes heredados ni scroll.
+- La barra de admin se fuerza a una sola fila: con muchos plugins su menú
+  derecho se partía y se montaba sobre el editor.
+- Fullscreen sigue ocultando todo el chrome.
+
+### Administración
+
+- `admin-ui.css` también cubre Ajustes → Velocita Forms.
+- Tablas con scroll horizontal real, CTAs y medios a ancho completo en móvil.
+- Acentos y ñ corregidos en el texto visible del dashboard, envíos/CRM y
+  ajustes.
+
 ## [1.1.0] — 2026-11-29
 
 ### Interfaz · editor

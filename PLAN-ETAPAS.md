@@ -227,6 +227,20 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
 - Diferido a 1.2: modales heredados al shell `vbe-*`, RTL/multisite, WCAG
   formal, mapeo AIOSEO/SEOPress, E2E y paginación de `saved_pages`.
 
+## Release 1.1.1 — Modales y chrome (2026-11-29)
+
+- Revisions, ClassManager, Variables, Popup, Conditions y Components Manager
+  migrados al shell `vbe-*`; `useModalA11y` con foco inicial, trampa, Escape,
+  scroll lock y retorno de foco.
+- Chrome de wp-admin limpio en la pantalla del editor: sin avisos no críticos,
+  altura exacta bajo la barra (32/46 px) y barra de admin en una sola fila.
+- `admin-ui.css` cubre Ajustes → Velocita Forms; responsive de tablas/CTAs y
+  acentos corregidos en el texto visible.
+- QA: `tsc`, 41 tests PHP, 46/46 principios, build y verificación real de
+  altura/chrome en WordPress.
+- Diferido a 1.2: `ExportModal` (sin cierre), RTL/multisite, WCAG formal,
+  AIOSEO/SEOPress, E2E y paginación de `saved_pages`.
+
 ## Criterios de salida de la Etapa 1 (1A+1B+1C)
 
 1. `npm test` y CI verdes, con run archivado.
@@ -266,7 +280,7 @@ con su evidencia adjunta.
 
 ## Supuestos de trabajo
 
-- Versión canónica provisional: **1.1.0**; licencia **GPLv2 or later**
+- Versión canónica provisional: **1.1.1**; licencia **GPLv2 or later**
   (coherente en `package.json` y cabecera del plugin).
 - El WordPress de pruebas es el sitio actual, con backup previo verificado.
 - El presupuesto de bundle se mide; no se exige reducirlo en la Etapa 1.

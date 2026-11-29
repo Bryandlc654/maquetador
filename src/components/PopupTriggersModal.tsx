@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import type { PopupTriggerConfig } from '../types';
 import { __ } from "../i18n";
+import { useModalA11y } from "./ui/useModalA11y";
 
 export type { PopupTriggerConfig };
 
@@ -58,10 +59,9 @@ function normalizeConfig(input?: Partial<PopupTriggerConfig>): PopupTriggerConfi
   };
 }
 
-const inputClass =
-  'w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-hidden';
-const labelClass = 'block text-xs font-bold uppercase tracking-wider text-slate-600';
-const smallLabelClass = 'block text-[11px] font-semibold text-slate-600 mb-1';
+const inputClass = 'vbe-field font-semibold';
+const labelClass = 'vbe-label';
+const smallLabelClass = 'vbe-label';
 
 export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
   isOpen,
@@ -74,6 +74,7 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
   const [config, setConfig] = useState<PopupTriggerConfig>(() => normalizeConfig(initialConfig));
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
+  const { dialogRef } = useModalA11y({ open: isOpen, onClose });
 
   useEffect(() => {
     if (isOpen) {
@@ -154,25 +155,37 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
   ] as const;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div className="vbe-overlay items-center pt-4">
       <div
-        className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vbe-popup-title"
+        tabIndex={-1}
+        className="vbe-modal max-w-3xl outline-none"
       >
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div className="vbe-modal-header">
           <div className="flex items-center gap-2.5">
-            <Sparkles className="w-5 h-5 text-amber-400 fill-amber-400" />
+            <div className="vbe-modal-icon">
+              <Sparkles aria-hidden="true" className="w-4 h-4" />
+            </div>
             <div>
-              <h3 className="font-bold text-base">{__("Popup Builder Avanzado")}</h3>
-              <p className="text-xs text-slate-400">{__("Disparadores, targeting, posición y frecuencia")}</p>
+              <h2 id="vbe-popup-title" className="vbe-modal-title">{__("Popup Builder Avanzado")}</h2>
+              <p className="vbe-modal-sub">{__("Disparadores, targeting, posición y frecuencia")}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-white p-1.5 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="vbe-iconbtn ml-auto"
+            aria-label={__("Cerrar")}
+            title={__("Cerrar")}
+          >
+            <X aria-hidden="true" className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-7 max-h-[76vh] overflow-y-auto">
+        <div className="vbe-modal-body space-y-7">
           {isPopupPage === false && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
               Estás configurando un popup desde una página normal. Para que el popup se inyecte en el frontend, abre un elemento de tipo <strong>{__("Popup")}</strong> desde Páginas y edítalo allí.
@@ -190,21 +203,20 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => update({ triggerType: item.id })}
-                    className={`p-3 rounded-xl border text-left transition-all ${
-                      active ? 'bg-amber-50 border-amber-400 text-slate-900 shadow-xs' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-200'
-                    }`}
+                    aria-pressed={active}
+                    className={`vbe-choice ${active ? "is-active" : ""}`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <Icon className={`w-4 h-4 ${active ? 'text-amber-600' : 'text-slate-400'}`} />
+                      <Icon aria-hidden="true" className={`w-4 h-4 ${active ? "text-[color:var(--vbe-accent-text)]" : "text-[color:var(--vbe-muted)]"}`} />
                       <span className="text-[11px] font-bold">{item.label}</span>
                     </div>
-                    <p className="text-[10px] text-slate-500 mt-1">{item.desc}</p>
+                    <p className="text-[10px] text-[color:var(--vbe-muted)] mt-1">{item.desc}</p>
                   </button>
                 );
               })}
             </div>
 
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <div className="vbe-card space-y-3 p-4">
               {config.triggerType === 'load' && (
                 <div>
                   <label className={smallLabelClass}>{__("Retardo tras carga (segundos)")}</label>
@@ -252,12 +264,11 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => update({ position: item.id })}
-                    className={`p-3 rounded-xl border text-center transition-all ${
-                      active ? 'bg-indigo-50 border-indigo-400 text-indigo-800 shadow-xs' : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-200'
-                    }`}
+                    aria-pressed={active}
+                    className={`vbe-choice is-center ${active ? "is-active" : ""}`}
                   >
-                    <Icon className={`w-4 h-4 mx-auto mb-1 ${active ? 'text-indigo-600' : 'text-slate-400'}`} />
-                    <span className="text-[10px] font-bold">{item.label}</span>
+                    <Icon aria-hidden="true" className="w-4 h-4" />
+                    <span className="text-[11px] font-bold">{item.label}</span>
                   </button>
                 );
               })}
@@ -302,11 +313,10 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
                       key={item.id}
                       type="button"
                       onClick={() => update({ deviceRule: item.id })}
-                      className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-[11px] font-semibold ${
-                        active ? 'bg-emerald-50 border-emerald-400 text-emerald-800' : 'bg-white border-slate-200 text-slate-600 hover:border-emerald-200'
-                      }`}
+                      aria-pressed={active}
+                      className={`vbe-choice is-center ${active ? "is-active" : ""}`}
                     >
-                      <Icon className="w-3.5 h-3.5" /> {item.label}
+                      <Icon aria-hidden="true" className="w-3.5 h-3.5" /> {item.label}
                     </button>
                   );
                 })}
@@ -382,28 +392,27 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => update({ frequency: item.id as any })}
-                  className={`px-3 py-2 text-[11px] font-semibold rounded-lg border transition-all ${
-                    config.frequency === item.id ? 'bg-amber-500 border-amber-500 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'
-                  }`}
+                  aria-pressed={config.frequency === item.id}
+                  className={`vbe-choice is-center ${config.frequency === item.id ? "is-active" : ""}`}
                 >
                   {item.label}
                 </button>
               ))}
             </div>
             {config.frequency === 'days' && (
-              <div className="flex items-center gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
-                <Repeat className="w-3.5 h-3.5 text-amber-500" />
-                <label className="text-xs font-semibold text-slate-700">{__("Re-mostrar cada")}</label>
-                <input type="number" min={1} max={365} value={config.cookieDays} onChange={(e) => update({ cookieDays: Number(e.target.value) })} className="w-20 px-2 py-1 bg-white border border-slate-300 rounded-md text-xs font-bold text-center" />
-                <span className="text-xs text-slate-500">{__("días")}</span>
+              <div className="vbe-card flex items-center gap-2 p-3">
+                <Repeat aria-hidden="true" className="w-3.5 h-3.5 text-[color:var(--vbe-muted)]" />
+                <label className="vbe-label mb-0">{__("Re-mostrar cada")}</label>
+                <input type="number" min={1} max={365} value={config.cookieDays} onChange={(e) => update({ cookieDays: Number(e.target.value) })} className="vbe-field is-narrow text-[11px] font-bold" />
+                <span className="vbe-help">{__("días")}</span>
               </div>
             )}
             {config.frequency === 'impressions' && (
-              <div className="flex items-center gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
-                <Eye className="w-3.5 h-3.5 text-amber-500" />
-                <label className="text-xs font-semibold text-slate-700">{__("Máximo")}</label>
-                <input type="number" min={1} max={100} value={config.maxImpressions} onChange={(e) => update({ maxImpressions: Number(e.target.value) })} className="w-20 px-2 py-1 bg-white border border-slate-300 rounded-md text-xs font-bold text-center" />
-                <span className="text-xs text-slate-500">{__("impresiones por sesión")}</span>
+              <div className="vbe-card flex items-center gap-2 p-3">
+                <Eye aria-hidden="true" className="w-3.5 h-3.5 text-[color:var(--vbe-muted)]" />
+                <label className="vbe-label mb-0">{__("Máximo")}</label>
+                <input type="number" min={1} max={100} value={config.maxImpressions} onChange={(e) => update({ maxImpressions: Number(e.target.value) })} className="vbe-field is-narrow text-[11px] font-bold" />
+                <span className="vbe-help">{__("impresiones por sesión")}</span>
               </div>
             )}
           </section>
@@ -440,29 +449,29 @@ export const PopupTriggersModal: React.FC<PopupTriggersModalProps> = ({
           </section>
 
           {saveMessage && (
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-medium text-center">
+            <div className="vbe-hint text-center">
               {saveMessage}
             </div>
           )}
         </div>
 
-        <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-          <span className="text-[11px] text-slate-400 flex items-center gap-1">
-            <Shield className="w-3.5 h-3.5 text-emerald-500" />
+        <div className="vbe-modal-footer">
+          <span className="vbe-help flex items-center gap-1">
+            <Shield aria-hidden="true" className="w-3.5 h-3.5 text-[color:var(--vbe-success)]" />
             {__("Targeting evaluado en servidor y navegador")}
           </span>
-          <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition-colors">
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={onClose} className="vbe-btn vbe-btn-sm">
               {__("Cancelar")}
             </button>
             <button
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="px-4 py-2 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition-all"
+              className="vbe-btn vbe-btn-primary"
             >
-              <Check className="w-4 h-4" />
-              {isSaving ? 'Guardando...' : 'Guardar configuración'}
+              <Check aria-hidden="true" className="w-4 h-4" />
+              {isSaving ? __("Guardando...") : __("Guardar configuración")}
             </button>
           </div>
         </div>

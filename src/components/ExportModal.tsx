@@ -128,70 +128,68 @@ add_action( 'wp_enqueue_scripts', 'velocita_performance_tweaks', 100 );
   };
 
   return (
-    <div className="flex-1 bg-slate-950 p-6 overflow-y-auto flex flex-col items-center" id="export-workspace">
-      <div className="w-full max-w-7xl space-y-6">
+    <div className="vbe-sidebar-scroll p-6" id="export-workspace">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
         
         {/* Header Title */}
-        <div className="border-b border-slate-800 pb-5">
-          <h2 className="text-2xl font-black text-white tracking-tight flex items-center space-x-2">
-            <span className="bg-emerald-500 w-2.5 h-6 rounded inline-block"></span>
+        <div className="border-b border-[color:var(--vbe-border)] pb-5">
+          <h2 className="vbe-modal-title flex items-center gap-2.5 text-[15px] font-black">
+            <span aria-hidden="true" className="inline-block h-5 w-1.5 rounded-full bg-[color:var(--vbe-success)]"></span>
             <span>Exportar Código y Plugin de WordPress</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="vbe-help mt-1">
             Copia los bloques directamente a tu editor Gutenberg o descarga el plugin completo para diseñar en vivo dentro de tu WordPress.
           </p>
         </div>
 
         {/* HERO CARD: FULL WORDPRESS ZIP PLUGIN DOWNLOAD (ELEMENTOR STYLE) */}
-        <div className="bg-gradient-to-r from-indigo-950 via-slate-900 to-slate-900 border-2 border-indigo-500/30 rounded-2xl p-6 shadow-2xl relative overflow-hidden" id="full-plugin-download-hero">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl -ml-20 -mb-20 pointer-events-none"></div>
-
-          <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6 z-10">
-            <div className="space-y-3 max-w-2xl">
-              <span className="text-[10px] uppercase font-black bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 px-2.5 py-1 rounded-full inline-block tracking-wider">
+        <div className="vbe-card p-6" id="full-plugin-download-hero">
+          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+            <div className="max-w-2xl space-y-3">
+              <span className="vbe-badge vbe-badge-accent">
                 Recomendado (Estilo Elementor)
               </span>
-              <h3 className="text-xl font-black text-white tracking-tight">
+              <h3 className="text-[15px] font-bold tracking-tight text-[color:var(--vbe-text)]">
                 Descargar Plugin de WordPress Completo (.zip)
               </h3>
-              <p className="text-xs text-slate-300 leading-relaxed font-sans">
+              <p className="vbe-help leading-relaxed">
                 Instala este constructor visual de alta velocidad directamente en tu WordPress. Te permitirá gestionar, añadir, editar y eliminar páginas en tiempo real, guardando los diseños directamente en tu base de datos y cargando las páginas públicas con un rendimiento absoluto de 100% Core Web Vitals.
               </p>
               
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <div className="bg-slate-950/40 border border-slate-800 p-2.5 rounded-lg">
-                  <span className="text-[10px] text-emerald-400 font-extrabold block">● Editor Visual Live</span>
-                  <span className="text-[9px] text-slate-400 block mt-0.5">La misma interfaz que ves aquí, integrada en tu admin de WP.</span>
+                <div className="vbe-card p-2.5 shadow-none">
+                  <span className="block text-[10px] font-extrabold text-[color:var(--vbe-success-text)]">● Editor Visual Live</span>
+                  <span className="vbe-help mt-0.5 block">La misma interfaz que ves aquí, integrada en tu admin de WP.</span>
                 </div>
-                <div className="bg-slate-950/40 border border-slate-800 p-2.5 rounded-lg">
-                  <span className="text-[10px] text-emerald-400 font-extrabold block">● Publicación en Caliente</span>
-                  <span className="text-[9px] text-slate-400 block mt-0.5">Publica y actualiza páginas en vivo con un solo clic.</span>
+                <div className="vbe-card p-2.5 shadow-none">
+                  <span className="block text-[10px] font-extrabold text-[color:var(--vbe-success-text)]">● Publicación en Caliente</span>
+                  <span className="vbe-help mt-0.5 block">Publica y actualiza páginas en vivo con un solo clic.</span>
                 </div>
-                <div className="bg-slate-950/40 border border-slate-800 p-2.5 rounded-lg">
-                  <span className="text-[10px] text-emerald-400 font-extrabold block">● Carga de 0.1s</span>
-                  <span className="text-[9px] text-slate-400 block mt-0.5">Un backend ultra limpio sin el bloatware habitual de Elementor.</span>
+                <div className="vbe-card p-2.5 shadow-none">
+                  <span className="block text-[10px] font-extrabold text-[color:var(--vbe-success-text)]">● Carga de 0.1s</span>
+                  <span className="vbe-help mt-0.5 block">Un backend ultra limpio sin el bloatware habitual de Elementor.</span>
                 </div>
               </div>
             </div>
 
-            <div className="w-full md:w-auto shrink-0 flex flex-col items-center justify-center space-y-2 bg-slate-950/55 p-5 border border-slate-800 rounded-xl min-w-[260px]">
-              <div className="bg-indigo-600/10 p-3 rounded-full border border-indigo-500/20 text-indigo-400 animate-pulse">
-                <Download className="w-7 h-7" />
+            <div className="flex w-full shrink-0 flex-col items-center justify-center gap-2 rounded-xl border border-[color:var(--vbe-border)] bg-[color:var(--vbe-surface-2)] p-5 md:w-auto md:min-w-[260px]">
+              <div className="vbe-modal-icon h-9 w-9">
+                <Download aria-hidden="true" className="w-4 h-4" />
               </div>
               <div className="text-center">
-                <span className="text-xs font-bold text-white block">Versión 1.0.0 Core</span>
-                <span className="text-[9px] text-slate-400 block mt-0.5">Tamaño aproximado: ~550 KB</span>
+                <span className="block text-[11px] font-bold text-[color:var(--vbe-text)]">Versión 1.0.0 Core</span>
+                <span className="vbe-help mt-0.5 block">Tamaño aproximado: ~550 KB</span>
               </div>
               <button
                 onClick={() => {
                   window.location.href = "/api/download-plugin-zip";
                 }}
-                className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all shadow-lg shadow-emerald-500/20 hover:scale-[1.02] cursor-pointer"
+                className="vbe-btn vbe-btn-primary w-full"
               >
+                <Download aria-hidden="true" className="w-3.5 h-3.5" />
                 <span>Descargar Plugin (.zip)</span>
               </button>
-              <span className="text-[9px] text-slate-500 text-center block">Instalable vía Plugins &gt; Subir</span>
+              <span className="vbe-help text-center">Instalable vía Plugins &gt; Subir</span>
             </div>
           </div>
         </div>
@@ -199,10 +197,10 @@ add_action( 'wp_enqueue_scripts', 'velocita_performance_tweaks', 100 );
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           
           {/* Section 1: Copy/Paste Gutenberg Blocks */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg flex flex-col space-y-4">
+          <div className="vbe-card flex flex-col space-y-4 p-5">
             <div>
-              <span className="text-xs font-black uppercase tracking-wider text-emerald-400 block mb-1">Opción 1: Bloques Nativos Gutenberg</span>
-              <p className="text-xs text-slate-400">
+              <span className="vbe-section-title mb-1">Opción 1: Bloques Nativos Gutenberg</span>
+              <p className="vbe-help">
                 Copia este bloque de código e insértalo directamente en cualquier entrada o página de WordPress. No requiere la instalación de ningún plugin.
               </p>
             </div>
@@ -215,9 +213,9 @@ add_action( 'wp_enqueue_scripts', 'velocita_performance_tweaks', 100 );
                 </span>
                 <button
                   onClick={() => copyToClipboard(rawGutenbergMarkup, "gutenberg")}
-                  className="bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold px-2.5 py-1 rounded-lg text-[10px] flex items-center space-x-1 transition-colors border border-slate-800"
+                  className="vbe-btn vbe-btn-xs"
                 >
-                  {copiedGutenberg ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                  {copiedGutenberg ? <Check aria-hidden="true" className="w-3 h-3" /> : <Copy aria-hidden="true" className="w-3 h-3" />}
                   <span>{copiedGutenberg ? "Copiado!" : "Copiar Bloques"}</span>
                 </button>
               </div>
@@ -231,32 +229,32 @@ add_action( 'wp_enqueue_scripts', 'velocita_performance_tweaks', 100 );
           </div>
 
           {/* Section 2: PHP Plugin Generator */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg flex flex-col space-y-4">
+          <div className="vbe-card flex flex-col space-y-4 p-5">
             <div>
-              <span className="text-xs font-black uppercase tracking-wider text-emerald-400 block mb-1">Opción 2: Generador de Plugin WordPress Core (.php)</span>
-              <p className="text-xs text-slate-400">
+              <span className="vbe-section-title mb-1">Opción 2: Generador de Plugin WordPress Core (.php)</span>
+              <p className="vbe-help">
                 Crea un plugin PHP real y ligero que registre estos patrones en el núcleo de WordPress y optimice las llamadas HTTP del tema.
               </p>
             </div>
 
-            <div className="space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-850">
+            <div className="space-y-3 rounded-xl border border-[color:var(--vbe-border)] bg-[color:var(--vbe-surface-2)] p-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[10px] text-slate-400 font-bold block">Nombre del Plugin</label>
+                  <label className="vbe-label">Nombre del Plugin</label>
                   <input
                     type="text"
                     value={pluginName}
                     onChange={(e) => setPluginName(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                    className="vbe-field"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] text-slate-400 font-bold block">Email del Autor</label>
+                  <label className="vbe-label">Email del Autor</label>
                   <input
                     type="text"
                     value={authorEmail}
                     onChange={(e) => setAuthorEmail(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                    className="vbe-field"
                   />
                 </div>
               </div>
@@ -264,7 +262,7 @@ add_action( 'wp_enqueue_scripts', 'velocita_performance_tweaks', 100 );
               <button
                 onClick={handleExportPlugin}
                 disabled={loading}
-                className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-lg text-xs flex items-center justify-center space-x-2 transition-all shadow-lg shadow-emerald-500/15 disabled:opacity-45"
+                className="vbe-btn vbe-btn-primary w-full"
               >
                 {loading ? (
                   <>
@@ -292,16 +290,16 @@ add_action( 'wp_enqueue_scripts', 'velocita_performance_tweaks', 100 );
                   <div className="flex items-center space-x-2">
                     <button
                       onClick={() => copyToClipboard(phpCode, "php")}
-                      className="bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold px-2 py-1 rounded text-[10px] flex items-center space-x-1 border border-slate-800"
+                      className="vbe-btn vbe-btn-xs"
                     >
-                      {copiedPhp ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                      {copiedPhp ? <Check aria-hidden="true" className="w-3 h-3" /> : <Copy aria-hidden="true" className="w-3 h-3" />}
                       <span>{copiedPhp ? "Copiado!" : "Copiar PHP"}</span>
                     </button>
                     <button
                       onClick={() => downloadFile(phpCode, exportedFilename)}
-                      className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-2 py-1 rounded text-[10px] flex items-center space-x-1 shadow-md shadow-emerald-500/10"
+                      className="vbe-btn vbe-btn-xs vbe-btn-primary"
                     >
-                      <Download className="w-3 h-3" />
+                      <Download aria-hidden="true" className="w-3 h-3" />
                       <span>Descargar</span>
                     </button>
                   </div>
@@ -313,18 +311,18 @@ add_action( 'wp_enqueue_scripts', 'velocita_performance_tweaks', 100 );
                   className="w-full h-[200px] bg-transparent text-slate-300 font-mono text-[10px] leading-relaxed focus:outline-none resize-none custom-scrollbar"
                 />
 
-                <div className="mt-3 bg-emerald-950/20 border border-emerald-900/40 p-2.5 rounded-lg text-[10px] text-slate-400 flex items-start space-x-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <div className="vbe-hint mt-3 flex items-start gap-2">
+                  <ShieldCheck aria-hidden="true" className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
-                    <strong>¿Cómo instalarlo?</strong> Sube el archivo PHP generado a tu servidor WordPress en la carpeta <code className="text-emerald-400">wp-content/plugins/</code>, o colócalo en un archivo comprimido .zip e instálalo desde <strong>Plugins &gt; Añadir Nuevo &gt; Subir Plugin</strong>. Actívalo para registrar tus bloques en Gutenberg.
+                    <strong>¿Cómo instalarlo?</strong> Sube el archivo PHP generado a tu servidor WordPress en la carpeta <code>wp-content/plugins/</code>, o colócalo en un archivo comprimido .zip e instálalo desde <strong>Plugins &gt; Añadir Nuevo &gt; Subir Plugin</strong>. Actívalo para registrar tus bloques en Gutenberg.
                   </span>
                 </div>
               </div>
             ) : (
-              <div className="flex-1 min-h-[150px] bg-slate-950/40 border border-dashed border-slate-850 rounded-xl flex flex-col items-center justify-center text-slate-500">
-                <Code className="w-8 h-8 mb-2" />
-                <span className="text-xs font-semibold text-slate-400">Ningún Plugin PHP Generado</span>
-                <p className="text-[10px] mt-0.5">Configura los datos del formulario arriba y presiona Generar.</p>
+              <div className="flex-1 min-h-[150px] vbe-empty">
+                <Code aria-hidden="true" className="vbe-empty-icon w-8 h-8 mb-2" />
+                <span className="vbe-empty-title">Ningún Plugin PHP Generado</span>
+                <p className="vbe-empty-text mt-0.5">Configura los datos del formulario arriba y presiona Generar.</p>
               </div>
             )}
 

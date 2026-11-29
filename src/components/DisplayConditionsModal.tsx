@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Layers, Plus, Trash2, Check, X, Shield, Eye } from 'lucide-react';
 import { __ } from "../i18n";
+import { useModalA11y } from "./ui/useModalA11y";
 
 interface DisplayConditionRule {
   id: string;
@@ -93,6 +94,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
   const ruleOptions = buildRuleOptions();
+  const { dialogRef } = useModalA11y({ open: isOpen, onClose });
 
   useEffect(() => {
     setTemplateType(initialType);
@@ -168,37 +170,45 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div className="vbe-overlay items-center pt-4">
       <div
-        className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vbe-conditions-title"
+        tabIndex={-1}
+        className="vbe-modal max-w-xl outline-none"
       >
         {/* Header */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div className="vbe-modal-header">
           <div className="flex items-center gap-2.5">
-            <Layers className="w-5 h-5 text-indigo-400" />
+            <div className="vbe-modal-icon">
+              <Layers aria-hidden="true" className="h-4 w-4" />
+            </div>
             <div>
-              <h3 className="font-bold text-base">{__("Condiciones de Visualización")}</h3>
-              <p className="text-xs text-slate-400">{__("Theme Builder — Velocita Builder")}</p>
+              <h2 id="vbe-conditions-title" className="vbe-modal-title">{__("Condiciones de Visualización")}</h2>
+              <p className="vbe-modal-sub">{__("Theme Builder — Velocita Builder")}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-lg transition-colors"
+            className="vbe-iconbtn ml-auto"
+            aria-label={__("Cerrar")}
+            title={__("Cerrar")}
           >
-            <X className="w-5 h-5" />
+            <X aria-hidden="true" className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+        <div className="vbe-modal-body space-y-6">
           {/* Template Type Selector */}
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+          <div className="vbe-card space-y-2 p-4">
+            <label className="vbe-label">
               {__("Tipo de Plantilla (Theme Builder)")}
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
               {[
                 { value: 'header', label: 'Cabecera (Header)' },
                 { value: 'footer', label: 'Pie de Página (Footer)' },
@@ -217,11 +227,8 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
                   key={item.value}
                   type="button"
                   onClick={() => setTemplateType(item.value)}
-                  className={`px-3 py-2 text-xs font-semibold rounded-lg border text-left transition-all ${
-                    templateType === item.value
-                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
-                      : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
-                  }`}
+                  aria-pressed={templateType === item.value}
+                  className={`vbe-choice ${templateType === item.value ? "is-active" : ""}`}
                 >
                   {item.label}
                 </button>
@@ -232,30 +239,33 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
           {/* Conditions List */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-                <Eye className="w-4 h-4 text-indigo-500" />
+              <label className="vbe-label mb-0 flex items-center gap-1.5">
+                <Eye aria-hidden="true" className="h-4 w-4 text-[color:var(--vbe-accent-text)]" />
                 {__("Reglas de Inclusión y Exclusión")}
               </label>
               <button
                 type="button"
                 onClick={handleAddCondition}
-                className="px-2.5 py-1 text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-semibold rounded-md flex items-center gap-1 transition-colors"
+                className="vbe-btn vbe-btn-xs"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus aria-hidden="true" className="w-3.5 h-3.5" />
                 {__("Añadir Regla")}
               </button>
             </div>
 
             {conditions.length === 0 ? (
-              <div className="p-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 text-slate-500 text-xs">
-                No hay reglas configuradas. Haz clic en &quot;Añadir Regla&quot; para definir dónde se mostrará esta plantilla.
+              <div className="vbe-empty">
+                <Layers aria-hidden="true" className="vbe-empty-icon h-5 w-5" />
+                <p className="vbe-empty-text">
+                  No hay reglas configuradas. Haz clic en &quot;Añadir Regla&quot; para definir dónde se mostrará esta plantilla.
+                </p>
               </div>
             ) : (
               <div className="space-y-2">
                 {conditions.map((cond, index) => (
                   <div
                     key={cond.id}
-                    className="flex items-center gap-2 p-2.5 bg-white border border-slate-200 rounded-xl hover:border-slate-300 transition-all shadow-2xs"
+                    className="vbe-card flex items-center gap-2 p-2.5"
                   >
                     {/* Include / Exclude */}
                     <select
@@ -263,11 +273,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
                       onChange={(e) =>
                         handleUpdateCondition(cond.id, 'type', e.target.value)
                       }
-                      className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg border focus:outline-hidden ${
-                        cond.type === 'include'
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                          : 'bg-rose-50 text-rose-700 border-rose-300'
-                      }`}
+                      className={`vbe-field is-${cond.type} w-auto text-[11px] font-semibold`}
                     >
                       <option value="include">{__("Incluir")}</option>
                       <option value="exclude">{__("Excluir")}</option>
@@ -279,7 +285,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
                       onChange={(e) =>
                         handleUpdateCondition(cond.id, 'rule', e.target.value)
                       }
-                      className="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                      className="vbe-field flex-1 text-[11px] font-medium"
                     >
                       {ruleOptions.map((grp) => (
                         <optgroup key={grp.group} label={grp.group}>
@@ -296,10 +302,11 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveCondition(cond.id)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                      className="vbe-iconbtn is-danger"
+                      aria-label={__("Eliminar regla")}
                       title={__("Eliminar regla")}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 aria-hidden="true" className="w-4 h-4" />
                     </button>
                   </div>
                 ))}
@@ -308,23 +315,23 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
           </div>
 
           {saveMessage && (
-            <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-700 font-medium text-center">
+            <div className="vbe-hint text-center">
               {saveMessage}
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-          <span className="text-[11px] text-slate-400 flex items-center gap-1">
-            <Shield className="w-3.5 h-3.5 text-emerald-500" />
+        <div className="vbe-modal-footer">
+          <span className="vbe-help flex items-center gap-1">
+            <Shield aria-hidden="true" className="w-3.5 h-3.5 text-[color:var(--vbe-success)]" />
             {__("0 KB JS visitante — Evaluación ultra-rápida PHP SSR")}
           </span>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition-colors"
+              className="vbe-btn vbe-btn-sm"
             >
               {__("Cancelar")}
             </button>
@@ -332,10 +339,10 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition-all"
+              className="vbe-btn vbe-btn-primary"
             >
-              <Check className="w-4 h-4" />
-              {isSaving ? 'Guardando...' : 'Guardar Condiciones'}
+              <Check aria-hidden="true" className="w-4 h-4" />
+              {isSaving ? __("Guardando...") : __("Guardar Condiciones")}
             </button>
           </div>
         </div>

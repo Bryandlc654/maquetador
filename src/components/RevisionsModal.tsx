@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { History, RotateCcw, Clock, User, Shield, X, Check, FileText } from 'lucide-react';
 import { PageElement } from '../types';
 import { __ } from "../i18n";
+import { useModalA11y } from "./ui/useModalA11y";
 
 export interface RevisionItem {
   id: number;
@@ -29,6 +30,8 @@ export const RevisionsModal: React.FC<RevisionsModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [message, setMessage] = useState('');
+
+  const { dialogRef } = useModalA11y({ open: isOpen, onClose });
 
   useEffect(() => {
     if (isOpen && postId) {
@@ -118,42 +121,57 @@ export const RevisionsModal: React.FC<RevisionsModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div
+      className="vbe-overlay items-center pt-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
-        className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vbe-revisions-title"
+        tabIndex={-1}
+        className="vbe-modal max-w-lg outline-none"
       >
         {/* Header */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div className="vbe-modal-header">
           <div className="flex items-center gap-2.5">
-            <History className="w-5 h-5 text-amber-400" />
+            <div className="vbe-modal-icon">
+              <History aria-hidden="true" className="h-4 w-4" />
+            </div>
             <div>
-              <h3 className="font-bold text-base">{__("Historial de Revisiones Nativas")}</h3>
-              <p className="text-xs text-slate-400">{__("Restaura versiones anteriores guardadas por WordPress")}</p>
+              <h2 id="vbe-revisions-title" className="vbe-modal-title">{__("Historial de Revisiones Nativas")}</h2>
+              <p className="vbe-modal-sub">{__("Restaura versiones anteriores guardadas por WordPress")}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-lg transition-colors"
+            className="vbe-iconbtn ml-auto"
+            aria-label={__("Cerrar")}
+            title={__("Cerrar")}
           >
-            <X className="w-5 h-5" />
+            <X aria-hidden="true" className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+        <div className="vbe-modal-body space-y-4">
           {isLoading ? (
-            <div className="p-8 text-center text-slate-500 text-xs font-medium">
-              {__("Obteniendo revisiones de WordPress...")}
+            <div className="vbe-empty">
+              <p className="vbe-empty-text">{__("Obteniendo revisiones de WordPress...")}</p>
             </div>
           ) : revisions.length === 0 ? (
-            <div className="p-8 text-center bg-slate-50 rounded-xl border border-slate-200 text-slate-500 text-xs">
-              {__("No se encontraron revisiones anteriores para esta página.")}
+            <div className="vbe-empty">
+              <History aria-hidden="true" className="vbe-empty-icon h-5 w-5" />
+              <p className="vbe-empty-title">{__("Sin revisiones")}</p>
+              <p className="vbe-empty-text">{__("No se encontraron revisiones anteriores para esta página.")}</p>
             </div>
           ) : (
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+              <label className="vbe-label">
                 {__("Selecciona la versión a restaurar:")}
               </label>
               {revisions.map((rev) => {
@@ -163,36 +181,29 @@ export const RevisionsModal: React.FC<RevisionsModalProps> = ({
                     key={rev.id}
                     type="button"
                     onClick={() => setSelectedId(rev.id)}
-                    className={`w-full p-3.5 rounded-xl border text-left transition-all flex items-center justify-between ${
-                      selected
-                        ? 'bg-amber-50 border-amber-400 text-slate-900 shadow-xs'
-                        : 'bg-white border-slate-200 text-slate-700 hover:border-amber-200'
-                    }`}
+                    aria-pressed={selected}
+                    className={`vbe-row-item ${selected ? "is-active" : ""}`}
                   >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-3.5 h-3.5 text-amber-600" />
-                        <span className="text-xs font-bold">{rev.date}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                    <span className="min-w-0 space-y-1 text-left">
+                      <span className="flex items-center gap-2">
+                        <Clock aria-hidden="true" className="h-3.5 w-3.5 text-[color:var(--vbe-accent-text)]" />
+                        <span className="text-[11.5px] font-semibold text-[color:var(--vbe-text)]">{rev.date}</span>
+                      </span>
+                      <span className="vbe-help flex items-center gap-3">
                         <span className="flex items-center gap-1">
-                          <User className="w-3 h-3 text-slate-400" />
+                          <User aria-hidden="true" className="h-3 w-3" />
                           {rev.author}
                         </span>
                         <span className="flex items-center gap-1">
-                          <FileText className="w-3 h-3 text-slate-400" />
+                          <FileText aria-hidden="true" className="h-3 w-3" />
                           {rev.elementsCount} elementos
                         </span>
-                      </div>
-                    </div>
+                      </span>
+                    </span>
 
-                    <div
-                      className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                        selected ? 'bg-amber-500 border-amber-500 text-white' : 'border-slate-300'
-                      }`}
-                    >
-                      {selected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                    </div>
+                    <span className={`vbe-check-dot ${selected ? "is-on" : ""}`} aria-hidden="true">
+                      {selected && <Check className="w-3.5 h-3.5" />}
+                    </span>
                   </button>
                 );
               })}
@@ -200,23 +211,23 @@ export const RevisionsModal: React.FC<RevisionsModalProps> = ({
           )}
 
           {message && (
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-medium text-center">
+            <div className="vbe-hint text-center">
               {message}
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-          <span className="text-[11px] text-slate-400 flex items-center gap-1">
-            <Shield className="w-3.5 h-3.5 text-emerald-500" />
+        <div className="vbe-modal-footer">
+          <span className="vbe-help flex items-center gap-1">
+            <Shield aria-hidden="true" className="w-3.5 h-3.5 text-[color:var(--vbe-success)]" />
             {__("Revisiones oficiales de la base de datos de WordPress")}
           </span>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition-colors"
+              className="vbe-btn vbe-btn-sm"
             >
               {__("Cancelar")}
             </button>
@@ -224,10 +235,10 @@ export const RevisionsModal: React.FC<RevisionsModalProps> = ({
               type="button"
               onClick={handleRestore}
               disabled={isRestoring || !selectedId}
-              className="px-4 py-2 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition-all"
+              className="vbe-btn vbe-btn-primary"
             >
-              <RotateCcw className="w-4 h-4" />
-              {isRestoring ? 'Restaurando...' : 'Restaurar Revisión'}
+              <RotateCcw aria-hidden="true" className="w-3.5 h-3.5" />
+              {isRestoring ? __("Restaurando...") : __("Restaurar Revisión")}
             </button>
           </div>
         </div>

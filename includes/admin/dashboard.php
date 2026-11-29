@@ -32,39 +32,39 @@ function velocita_builder_render_home() {
 		<div class="vb-card">
 			<div class="vb-hero">
 				<h1>Velocita Builder</h1>
-				<p>El constructor visual de paginas mas rapido para WordPress. Disena paginas impresionantes sin sacrificar el rendimiento. Zero JavaScript en el frontend, 100% Core Web Vitals.</p>
-				<div><span class="vb-badge"><?php echo esc_html( $total_pages ); ?> paginas</span><span class="vb-badge"><?php echo esc_html( $widget_count ); ?> widgets</span><span class="vb-badge">0 KB JS frontend</span></div>
+				<p>El constructor visual de páginas más rápido para WordPress. Diseña páginas impresionantes sin sacrificar el rendimiento. Cero JavaScript en el frontend, 100 % Core Web Vitals.</p>
+				<div><span class="vb-badge"><?php echo esc_html( $total_pages ); ?> páginas</span><span class="vb-badge"><?php echo esc_html( $widget_count ); ?> widgets</span><span class="vb-badge">0 KB JS frontend</span></div>
 			</div>
 			<div class="vb-stats">
 				<div class="vb-stat"><span class="vb-num"><?php echo esc_html( $widget_count ); ?></span><span class="vb-lbl">Widgets</span></div>
-				<div class="vb-stat"><span class="vb-num"><?php echo esc_html( $total_pages ); ?></span><span class="vb-lbl">Paginas Velocita</span></div>
-				<div class="vb-stat"><span class="vb-num">0 KB</span><span class="vb-lbl">JS en Frontend</span></div>
+				<div class="vb-stat"><span class="vb-num"><?php echo esc_html( $total_pages ); ?></span><span class="vb-lbl">Páginas Velocita</span></div>
+				<div class="vb-stat"><span class="vb-num">0 KB</span><span class="vb-lbl">JS en el frontend</span></div>
 			</div>
 		</div>
 		<div class="vb-card"><div class="vb-section">
-			<h2>Como funciona</h2>
+			<h2>Cómo funciona</h2>
 			<div class="vb-benefits">
-				<div class="vb-benefit"><span class="vb-b-icon">1</span><h3>Arrastra y suelta</h3><p>Selecciona cualquier widget del panel izquierdo y arrastralo al canvas.</p></div>
-				<div class="vb-benefit"><span class="vb-b-icon">2</span><h3>Personaliza al detalle</h3><p>98 propiedades de estilo: colores, tipografia, espaciado, bordes, sombras, transform, animaciones.</p></div>
-				<div class="vb-benefit"><span class="vb-b-icon">3</span><h3>Publica y listo</h3><p>Velocita genera HTML y CSS puro. Tus visitantes ven una pagina instantanea sin JavaScript.</p></div>
+				<div class="vb-benefit"><span class="vb-b-icon">1</span><h3>Arrastra y suelta</h3><p>Selecciona cualquier widget del panel izquierdo y arrástralo al canvas.</p></div>
+				<div class="vb-benefit"><span class="vb-b-icon">2</span><h3>Personaliza al detalle</h3><p>98 propiedades de estilo: colores, tipografía, espaciado, bordes, sombras, transform, animaciones.</p></div>
+				<div class="vb-benefit"><span class="vb-b-icon">3</span><h3>Publica y listo</h3><p>Velocita genera HTML y CSS puro. Tus visitantes ven una página instantánea sin JavaScript.</p></div>
 			</div>
 			<div class="vb-cta"><a class="vb-btn vb-btn-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=velocita-builder' ) ); ?>">Abrir el Editor</a></div>
 		</div></div>
 		<div class="vb-card"><div class="vb-section">
 			<h2>Biblioteca de widgets</h2>
-			<p class="vb-muted"><?php echo esc_html( $widget_count ); ?> widgets de estructura, texto, medios, dinamicos, formularios, navegacion, tema, WooCommerce y popups. Activa o desactiva lo que necesites desde el Gestor de elementos.</p>
+			<p class="vb-muted"><?php echo esc_html( $widget_count ); ?> widgets de estructura, texto, medios, dinámicos, formularios, navegación, tema, WooCommerce y popups. Activa o desactiva lo que necesites desde el Gestor de elementos.</p>
 			<div class="vb-cta"><a class="vb-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=velocita-builder' ) ); ?>">Gestionar widgets</a></div>
 		</div></div>
 		<div class="vb-card"><div class="vb-section">
 			<h2>Beneficios clave</h2>
 			<div class="vb-benefits">
-				<div class="vb-benefit"><span class="vb-b-icon">&#9889;</span><h3>Rendimiento extremo</h3><p>Zero JavaScript en frontend. HTML y CSS puro generado en el servidor.</p></div>
-				<div class="vb-benefit"><span class="vb-b-icon">&#127912;</span><h3>98 propiedades</h3><p>Control total: colores, tipografia, espaciado, filtros, animaciones.</p></div>
+				<div class="vb-benefit"><span class="vb-b-icon">&#9889;</span><h3>Rendimiento extremo</h3><p>Cero JavaScript en el frontend. HTML y CSS puro generado en el servidor.</p></div>
+				<div class="vb-benefit"><span class="vb-b-icon">&#127912;</span><h3>98 propiedades</h3><p>Control total: colores, tipografía, espaciado, filtros, animaciones.</p></div>
 				<div class="vb-benefit"><span class="vb-b-icon">&#128241;</span><h3>Responsive nativo</h3><p>Breakpoints individuales por dispositivo.</p></div>
 				<div class="vb-benefit"><span class="vb-b-icon">&#128260;</span><h3>Undo/Redo</h3><p>50 niveles de historial. Ctrl+Z deshacer, Ctrl+Y rehacer.</p></div>
-				<div class="vb-benefit"><span class="vb-b-icon">&#128268;</span><h3>API de extension</h3><p>Hooks y filtros para plugins externos.</p></div>
+				<div class="vb-benefit"><span class="vb-b-icon">&#128268;</span><h3>API de extensión</h3><p>Hooks y filtros para plugins externos.</p></div>
 				<div class="vb-benefit"><span class="vb-b-icon">&#128722;</span><h3>WooCommerce</h3><p>Widgets de producto, add to cart, precios.</p></div>
-				<div class="vb-benefit"><span class="vb-b-icon">&#128203;</span><h3>Forms avanzados</h3><p>Webhooks, email, Mailchimp, multi-step.</p></div>
+				<div class="vb-benefit"><span class="vb-b-icon">&#128203;</span><h3>Formularios avanzados</h3><p>Webhooks, email, Mailchimp, multi-step.</p></div>
 				<div class="vb-benefit"><span class="vb-b-icon">&#127916;</span><h3>Motion effects</h3><p>Sticky, parallax, animaciones scroll.</p></div>
 			</div>
 		</div></div>

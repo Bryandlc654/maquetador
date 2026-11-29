@@ -15,6 +15,7 @@ import {
 } from "../store/componentsStore";
 import { useGlobalsStore } from "../store/globalsStore";
 import { __ } from "../i18n";
+import { useModalA11y } from "./ui/useModalA11y";
 
 function countInstances(elements: PageElement[], componentId: string): number {
   let total = 0;
@@ -57,6 +58,7 @@ export function ComponentsManagerModal({
   const [tab, setTab] = useState<"components" | "globals">("components");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const { dialogRef } = useModalA11y({ open: isOpen, onClose });
 
   if (!isOpen) return null;
 
@@ -74,20 +76,27 @@ export function ComponentsManagerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 pt-14"
+      className="vbe-overlay"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[82vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-3">
-          <div className="flex items-center space-x-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600">
-              <Boxes className="h-4 w-4" />
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vbe-components-title"
+        tabIndex={-1}
+        className="vbe-modal max-w-3xl outline-none"
+      >
+        <div className="vbe-modal-header">
+          <div className="flex items-center gap-2.5">
+            <div className="vbe-modal-icon">
+              <Boxes aria-hidden="true" className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">{__("Componentes y widgets globales")}</h2>
-              <p className="text-[10px] text-slate-500">
+              <h2 id="vbe-components-title" className="vbe-modal-title">{__("Componentes y widgets globales")}</h2>
+              <p className="vbe-modal-sub">
                 {__("Instancias sincronizadas con overrides por instancia")}
               </p>
             </div>
@@ -95,42 +104,50 @@ export function ComponentsManagerModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
+            className="vbe-iconbtn ml-auto"
             title={__("Cerrar")}
+            aria-label={__("Cerrar")}
           >
-            <X className="h-4 w-4" />
+            <X aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex border-b border-slate-100 px-3">
-          {[
-            { id: "components" as const, label: "Componentes", count: components.length },
-            { id: "globals" as const, label: "Widgets globales", count: globals.length },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`flex items-center gap-1 border-b-2 px-3 py-2 text-[10px] font-bold uppercase tracking-wider ${
-                tab === item.id
-                  ? "border-indigo-600 text-indigo-600"
-                  : "border-transparent text-slate-400 hover:text-slate-600"
-              }`}
-            >
-              {item.label}
-              <span className="rounded-full bg-slate-200 px-1.5 text-[8px] text-slate-600">{item.count}</span>
-            </button>
-          ))}
+        <div className="px-4 pt-2">
+          <div role="tablist" aria-label={__("Componentes y widgets globales")} className="vbe-tabs-underline">
+            {[
+              { id: "components" as const, label: "Componentes", count: components.length },
+              { id: "globals" as const, label: "Widgets globales", count: globals.length },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                id={`vbe-components-tab-${item.id}`}
+                aria-selected={tab === item.id}
+                aria-controls="vbe-components-panel"
+                onClick={() => setTab(item.id)}
+                className={`vbe-tab-underline ${tab === item.id ? "is-active" : ""}`}
+              >
+                {item.label}
+                <span className="vbe-badge">{item.count}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div
+          className="vbe-modal-body"
+          id="vbe-components-panel"
+          role="tabpanel"
+          aria-labelledby={`vbe-components-tab-${tab}`}
+        >
           {tab === "components" && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3">
-                <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+              <div className="vbe-card space-y-2 p-3">
+                <div className="vbe-section-title">
                   {__("Crear componente desde seleccion")}
                 </div>
-                <p className="mb-2 text-[10px] text-indigo-900/70">
+                <p className="vbe-help">
                   {selection.length
                     ? `${selection.length} elemento(s) seleccionado(s).`
                     : "Selecciona uno o varios elementos en el canvas para crear un componente."}
@@ -140,40 +157,43 @@ export function ComponentsManagerModal({
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     placeholder={__("Nombre del componente")}
-                    className="min-w-0 flex-1 rounded-lg border border-indigo-200 bg-white px-2 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="vbe-field min-w-0 flex-1"
                   />
                   <button
                     type="button"
                     onClick={handleCreate}
                     disabled={!selection.length || busy}
-                    className="flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
+                    className="vbe-btn vbe-btn-sm vbe-btn-primary"
                   >
-                    <Plus className="h-3 w-3" />
+                    <Plus aria-hidden="true" className="h-3 w-3" />
                     {busy ? "Creando..." : "Crear"}
                   </button>
                 </div>
               </div>
 
               {components.length === 0 && (
-                <div className="py-8 text-center text-[11px] text-slate-400">
-                  {__("Aun no hay componentes. Selecciona elementos y crea el primero.")}
+                <div className="vbe-empty">
+                  <Boxes aria-hidden="true" className="vbe-empty-icon h-5 w-5" />
+                  <p className="vbe-empty-text">
+                    {__("Aun no hay componentes. Selecciona elementos y crea el primero.")}
+                  </p>
                 </div>
               )}
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 {components.map((component) => {
                   const usage = countInstances(elements, component.id);
                   const targets = collectOverrideTargets(component.elements).length;
                   return (
                     <div
                       key={component.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2"
+                      className="vbe-row-item"
                     >
                       <div className="min-w-0">
-                        <div className="truncate text-[12px] font-semibold text-slate-700">
+                        <div className="truncate text-[12px] font-semibold text-[color:var(--vbe-text)]">
                           {component.title}
                         </div>
-                        <div className="text-[9px] text-slate-400">
+                        <div className="vbe-help">
                           {component.elements.length} bloque(s) · {targets} override(s) · {usage} instancia(s)
                         </div>
                       </div>
@@ -184,9 +204,9 @@ export function ComponentsManagerModal({
                             onInsertComponent?.(component.id);
                             onClose();
                           }}
-                          className="flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-indigo-700"
+                          className="vbe-btn vbe-btn-xs vbe-btn-primary"
                         >
-                          <Copy className="h-3 w-3" />
+                          <Copy aria-hidden="true" className="h-3 w-3" />
                           {__("Insertar")}
                         </button>
                         <button
@@ -195,10 +215,11 @@ export function ComponentsManagerModal({
                             onEditComponent?.(component.id);
                             onClose();
                           }}
-                          className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:border-indigo-300 hover:text-indigo-600"
+                          className="vbe-iconbtn vbe-iconbtn-sm"
                           title={__("Editar componente")}
+                          aria-label={__("Editar componente")}
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
@@ -207,10 +228,11 @@ export function ComponentsManagerModal({
                               await deleteComponent(component.id);
                             }
                           }}
-                          className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:border-red-200 hover:text-red-500"
+                          className="vbe-iconbtn vbe-iconbtn-sm is-danger"
                           title={__("Eliminar componente")}
+                          aria-label={__("Eliminar componente")}
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
@@ -223,22 +245,25 @@ export function ComponentsManagerModal({
           {tab === "globals" && (
             <div className="space-y-1">
               {globals.length === 0 && (
-                <div className="py-8 text-center text-[11px] text-slate-400">
-                  {__("No hay widgets globales. Usa clic derecho → “Hacer widget global”.")}
+                <div className="vbe-empty">
+                  <Layers aria-hidden="true" className="vbe-empty-icon h-5 w-5" />
+                  <p className="vbe-empty-text">
+                    {__("No hay widgets globales. Usa clic derecho → “Hacer widget global”.")}
+                  </p>
                 </div>
               )}
               {globals.map((global) => (
                 <div
                   key={global.globalId}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2"
+                  className="vbe-row-item"
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <Layers className="h-4 w-4 shrink-0 text-emerald-500" />
+                    <Layers aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--vbe-success)]" />
                     <div className="min-w-0">
-                      <div className="truncate text-[12px] font-semibold text-slate-700">
+                      <div className="truncate text-[12px] font-semibold text-[color:var(--vbe-text)]">
                         {global.title}
                       </div>
-                      <code className="block truncate text-[9px] text-slate-400">
+                      <code className="vbe-mono block truncate">
                         {global.globalId}
                       </code>
                     </div>
@@ -249,9 +274,9 @@ export function ComponentsManagerModal({
                       onInsertGlobal?.(global.globalId);
                       onClose();
                     }}
-                    className="flex shrink-0 items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-100"
+                    className="vbe-btn vbe-btn-xs shrink-0"
                   >
-                    <Copy className="h-3 w-3" />
+                    <Copy aria-hidden="true" className="h-3 w-3" />
                     {__("Insertar")}
                   </button>
                 </div>
@@ -260,11 +285,11 @@ export function ComponentsManagerModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end border-t border-slate-100 bg-slate-50 px-5 py-2.5">
+        <div className="vbe-modal-footer is-end">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-slate-900 px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800"
+            className="vbe-btn vbe-btn-sm"
           >
             {__("Listo")}
           </button>

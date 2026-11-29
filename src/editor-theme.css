@@ -311,6 +311,24 @@
 .vbe-iconbtn svg { width: 14px; height: 14px; }
 .vbe-iconbtn.is-danger:hover { background: var(--vbe-danger-soft); color: var(--vbe-danger-text); }
 .vbe-iconbtn:disabled { opacity: 0.4; cursor: not-allowed; }
+.vbe-iconbtn.is-primary {
+  background: var(--vbe-accent);
+  color: var(--vbe-on-accent);
+}
+.vbe-iconbtn.is-primary:hover { background: var(--vbe-accent-hover); color: var(--vbe-on-accent); }
+.vbe-iconbtn-sm { width: 24px; height: 24px; }
+.vbe-iconbtn-sm svg { width: 12px; height: 12px; }
+.vbe-code {
+  display: inline-block;
+  padding: 3px 6px;
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-xs);
+  background: var(--vbe-surface-2);
+  color: var(--vbe-muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  line-height: 1.4;
+}
 
 .vbe-segment {
   display: inline-flex;
@@ -392,6 +410,53 @@
   background: var(--vbe-surface-2);
 }
 .vbe-tabs-grid .vbe-tab { height: 26px; }
+.vbe-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid var(--vbe-border);
+  border-radius: var(--vbe-r-sm);
+  background: var(--vbe-surface);
+  color: var(--vbe-text);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.vbe-choice:hover {
+  border-color: color-mix(in oklab, var(--vbe-accent) 35%, var(--vbe-border));
+  background: var(--vbe-hover);
+}
+.vbe-choice.is-active {
+  border-color: color-mix(in oklab, var(--vbe-accent) 50%, var(--vbe-border));
+  background: var(--vbe-accent-soft);
+  color: var(--vbe-accent-text);
+}
+.vbe-choice.is-center {
+  align-items: center;
+  text-align: center;
+}
+.vbe-field.is-include,
+.vbe-field.is-exclude {
+  width: auto;
+  min-width: 92px;
+}
+.vbe-field.is-include {
+  border-color: color-mix(in oklab, var(--vbe-success) 40%, var(--vbe-border));
+  background: var(--vbe-success-soft);
+  color: var(--vbe-success-text);
+}
+.vbe-field.is-exclude {
+  border-color: color-mix(in oklab, var(--vbe-danger) 40%, var(--vbe-border));
+  background: var(--vbe-danger-soft);
+  color: var(--vbe-danger-text);
+}
 .vbe-hint {
   padding: 6px 8px;
   border: 1px solid color-mix(in oklab, var(--vbe-accent) 28%, var(--vbe-border));
@@ -505,6 +570,11 @@
   min-height: 28px;
   padding: 0 24px 0 8px;
   font-size: 10.5px;
+}
+.vbe-field.is-narrow {
+  width: 80px;
+  min-width: 80px;
+  text-align: center;
 }
 
 /* 4.5 Badges y estados vacíos */
@@ -711,6 +781,27 @@
   border-color: color-mix(in oklab, var(--vbe-accent) 35%, var(--vbe-border));
   background: var(--vbe-hover);
 }
+.vbe-row-item.is-active {
+  border-color: color-mix(in oklab, var(--vbe-accent) 40%, var(--vbe-border));
+  background: var(--vbe-accent-soft);
+}
+.vbe-row-item.is-active .vbe-help { color: var(--vbe-muted); }
+.vbe-check-dot {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--vbe-border-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+}
+.vbe-check-dot.is-on {
+  border-color: var(--vbe-accent);
+  background: var(--vbe-accent);
+  color: var(--vbe-on-accent);
+}
 .vbe-disclosure {
   display: flex;
   width: 100%;
@@ -865,6 +956,12 @@
 }
 .vbe-modal-sub { margin-top: 2px; font-size: 10.5px; line-height: 1.45; color: var(--vbe-muted); }
 .vbe-modal-body { flex: 1; overflow-y: auto; padding: 18px; }
+.vbe-modal-body.is-flush {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
 .vbe-modal-footer {
   display: flex;
   align-items: center;
@@ -879,6 +976,7 @@
   align-items: stretch;
   gap: var(--vbe-s2);
 }
+.vbe-modal-footer.is-end { justify-content: flex-end; }
 .vbe-form-strip {
   padding: var(--vbe-s4);
   border-bottom: 1px solid var(--vbe-border);
@@ -1039,8 +1137,14 @@
   background-color: var(--vbe-success-soft);
 }
 :root[data-vbe-theme="dark"] .vbe-shell .text-emerald-700,
-:root[data-vbe-theme="dark"] .vbe-shell .text-emerald-600 {
+:root[data-vbe-theme="dark"] .vbe-shell .text-emerald-600,
+:root[data-vbe-theme="dark"] .vbe-shell .text-emerald-800,
+:root[data-vbe-theme="dark"] .vbe-shell .text-emerald-900 {
   color: var(--vbe-success-text);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .border-emerald-200,
+:root[data-vbe-theme="dark"] .vbe-shell .border-emerald-300 {
+  border-color: color-mix(in oklab, var(--vbe-success) 40%, var(--vbe-border));
 }
 :root[data-vbe-theme="dark"] .vbe-shell .bg-red-50,
 :root[data-vbe-theme="dark"] .vbe-shell .bg-red-100,
@@ -1048,20 +1152,68 @@
   background-color: var(--vbe-danger-soft);
 }
 :root[data-vbe-theme="dark"] .vbe-shell .text-red-600,
-:root[data-vbe-theme="dark"] .vbe-shell .text-red-700 {
+:root[data-vbe-theme="dark"] .vbe-shell .text-red-700,
+:root[data-vbe-theme="dark"] .vbe-shell .text-red-800,
+:root[data-vbe-theme="dark"] .vbe-shell .text-red-900 {
   color: var(--vbe-danger-text);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .border-red-200,
+:root[data-vbe-theme="dark"] .vbe-shell .border-red-300 {
+  border-color: color-mix(in oklab, var(--vbe-danger) 40%, var(--vbe-border));
 }
 :root[data-vbe-theme="dark"] .vbe-shell .bg-amber-50,
 :root[data-vbe-theme="dark"] .vbe-shell .bg-amber-100 {
   background-color: var(--vbe-warning-soft);
 }
 :root[data-vbe-theme="dark"] .vbe-shell .text-amber-700,
-:root[data-vbe-theme="dark"] .vbe-shell .text-amber-800 {
+:root[data-vbe-theme="dark"] .vbe-shell .text-amber-800,
+:root[data-vbe-theme="dark"] .vbe-shell .text-amber-900 {
   color: var(--vbe-warning-text);
 }
 :root[data-vbe-theme="dark"] .vbe-shell .border-amber-200,
 :root[data-vbe-theme="dark"] .vbe-shell .border-amber-300 {
   border-color: color-mix(in oklab, var(--vbe-warning-text) 35%, var(--vbe-border));
+}
+
+/* Aviso informativo (sky) y rosa: mismo tratamiento que acento/peligro para
+   que los chips y textos sigan legibles en oscuro. */
+:root[data-vbe-theme="dark"] .vbe-shell .bg-sky-50,
+:root[data-vbe-theme="dark"] .vbe-shell .bg-sky-100 {
+  background-color: var(--vbe-accent-soft-2);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .text-sky-700,
+:root[data-vbe-theme="dark"] .vbe-shell .text-sky-800,
+:root[data-vbe-theme="dark"] .vbe-shell .text-sky-900 {
+  color: var(--vbe-accent-text);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .border-sky-200,
+:root[data-vbe-theme="dark"] .vbe-shell .border-sky-300 {
+  border-color: color-mix(in oklab, var(--vbe-accent) 40%, var(--vbe-border));
+}
+:root[data-vbe-theme="dark"] .vbe-shell .bg-rose-50,
+:root[data-vbe-theme="dark"] .vbe-shell .bg-rose-100,
+:root[data-vbe-theme="dark"] .vbe-shell .hover\:bg-rose-50:hover {
+  background-color: var(--vbe-danger-soft);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .text-rose-600,
+:root[data-vbe-theme="dark"] .vbe-shell .text-rose-700,
+:root[data-vbe-theme="dark"] .vbe-shell .text-rose-800 {
+  color: var(--vbe-danger-text);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .border-rose-200,
+:root[data-vbe-theme="dark"] .vbe-shell .border-rose-300 {
+  border-color: color-mix(in oklab, var(--vbe-danger) 40%, var(--vbe-border));
+}
+:root[data-vbe-theme="dark"] .vbe-shell .bg-pink-100,
+:root[data-vbe-theme="dark"] .vbe-shell .bg-pink-50 {
+  background-color: var(--vbe-danger-soft);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .text-pink-700,
+:root[data-vbe-theme="dark"] .vbe-shell .text-pink-600 {
+  color: var(--vbe-danger-text);
+}
+:root[data-vbe-theme="dark"] .vbe-shell .border-pink-200 {
+  border-color: color-mix(in oklab, var(--vbe-danger) 40%, var(--vbe-border));
 }
 
 /* Scrollbars del chrome */

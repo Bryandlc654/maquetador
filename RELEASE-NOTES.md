@@ -1,6 +1,23 @@
-# Velocita Builder 1.1.0
+# Velocita Builder 1.1.1
 
 Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 1.1.1 — Modales y chrome
+
+- **Modales del editor** migrados al shell `vbe-*`: Revisions, ClassManager,
+  Variables, Popup Triggers, Conditions y Components Manager. Un solo patrón de
+  cabecera, cuerpo con scroll y pie de acciones.
+- **Accesibilidad de modal**: foco inicial, trampa de foco, Escape con soporte
+  de diálogos anidados, bloqueo de scroll y retorno de foco al disparador
+  (`useModalA11y`).
+- **Chrome de WordPress limpio**: el editor ocupa el viewport bajo la barra de
+  admin, sin avisos no críticos, `#screen-meta` ni pie de wp-admin; los errores
+  reales (`.notice-error`) siguen visibles.
+- **Barra de admin en una fila** dentro del editor: con muchos plugins su menú
+  derecho se partía y se montaba sobre el header.
+- **Administración**: `admin-ui.css` cubre también Ajustes → Velocita Forms;
+  tablas con scroll real, CTAs y medios responsive, y acentos/ñ corregidos en
+  el texto visible.
 
 ## Novedades 1.1 — Interfaz
 
@@ -57,9 +74,11 @@ lógica, datos ni render del sitio: el Canvas y el frontend siguen intactos.
   landing 23/0 · element-manager 20/0 · design-kit 75/0 · SEO 50/0 ·
   shortcode 3/0 · cookies 61/0.
 - PHP lint 41 archivos; `tsc --noEmit` y `npm run build:wp` sin errores.
-- QA visual real en WordPress de pruebas: admin (Inicio, Ajustes, Roles,
-  Breakpoints, Envíos, CRM, Auditoría) y editor en claro/oscuro, sin overflow a
-  912 px y sin errores de consola.
+- QA visual real en WordPress de pruebas: admin (Inicio, Ajustes, Formularios,
+  Roles, Breakpoints, Envíos, CRM, Auditoría) y editor en claro/oscuro con los
+  modales migrados, sin overflow ni errores de consola.
+- Chrome del editor verificado a 912×670: `#root` a 32 px, alto exacto y barra
+  de admin en una sola fila.
 - CI GitHub Actions en verde (tests + build + ZIP).
 
 ## Instalación
@@ -73,10 +92,9 @@ lógica, datos ni render del sitio: el Canvas y el frontend siguen intactos.
 ## Límites conocidos (previstos para 1.2)
 
 - **RTL/multisite**: no completos; el editor y el frontend asumen LTR.
-- **Dark mode**: el chrome del editor y los modales principales están
-  cubiertos; los modales heredados (Export, Revisions, Variables, Popup,
-  Conditions) usan la capa de compatibilidad y conviene migrarlos al shell
-  `vbe-*` en la próxima pasada.
+- **Dark mode**: el chrome del editor y todos los modales principales están
+  cubiertos. `ExportModal` conserva su estructura de panel hasta decidir su
+  retirada o añadirle un cierre.
 - **SEO avanzado**: AIOSEO/SEOPress/The SEO Framework solo evitan duplicados;
   falta mapear sus meta keys.
 - **WCAG**: accesibilidad implementada en Estructura/Canvas/Inspector; falta

@@ -37,18 +37,18 @@ function velocita_builder_render_app() {
 		wp_die( esc_html__( 'No tienes permiso para acceder al Velocita Builder.', 'velocita-builder' ) );
 	}
 	$is_fullscreen = isset( $_GET['velocita_fullscreen'] ) && $_GET['velocita_fullscreen'] === '1';
-	$container_style = $is_fullscreen
-		? 'background: #f8fafc; margin: 0; padding: 0;'
-		: 'background: #f8fafc; margin: 0; padding: 0;';
+	// El contenedor ocupa todo el ancho disponible: sin margenes heredados de
+	// .wrap ni el hack de -20px que descuadraba el canvas.
+	$container_style = 'width: 100%; max-width: none; background: #f8fafc; margin: 0; padding: 0;';
 	$root_style = $is_fullscreen
 		? 'min-height: 100vh; background: #f8fafc;'
-		: 'margin-top: 15px; margin-left: -20px; min-height: calc(100vh - 120px); background: #f8fafc;';
+		: 'background: #f8fafc;';
 	?>
 	<div class="wrap" style="<?php echo esc_attr( $container_style ); ?>">
 		<div id="root" style="<?php echo esc_attr( $root_style ); ?>">
 			<div style="padding: 40px; text-align: center; font-family: sans-serif; color: #4b5563;">
 				<h2 style="font-weight: 700; color: #1e1b4b; margin-bottom: 8px;">Cargando Velocita Builder...</h2>
-				<p>Por favor espera un momento mientras se inicia el entorno de diseno.</p>
+				<p>Por favor espera un momento mientras se inicia el entorno de diseño.</p>
 			</div>
 		</div>
 	</div>
@@ -173,8 +173,9 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 		wp_add_inline_script( 'velocita-builder-app', 'window.velocitaI18n = ' . wp_json_encode( $i18n ) . ';', 'before' );
 	}
 
-	// Full-screen mode: hide WordPress admin chrome
-	if ( isset( $_GET['velocita_fullscreen'] ) && $_GET['velocita_fullscreen'] === '1' ) {
+	// Full-screen mode: hide WordPress admin chrome.
+	$is_fullscreen = isset( $_GET['velocita_fullscreen'] ) && $_GET['velocita_fullscreen'] === '1';
+	if ( $is_fullscreen ) {
 		add_action( 'admin_head', function() {
 			echo '<style>
 				#wpadminbar, #adminmenumain, #adminmenuback, #adminmenuwrap, #adminmenu,
@@ -183,6 +184,36 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 				#wpcontent, #wpbody, #wpbody-content { margin:0 !important; padding:0 !important; }
 				html.wp-toolbar { padding-top:0 !important; }
 				#wpfooter { display:none !important; }
+			</style>';
+		} );
+	} else {
+		// Modo normal: solo se limpia el chrome que empuja el editor. El menu de
+		// administracion y los errores reales (.notice-error) se conservan.
+		add_action( 'admin_head', function() {
+			echo '<style id="velocita-builder-chrome">
+				#wpcontent { padding-left: 0; }
+				#wpbody-content { padding-bottom: 0; }
+				#wpbody .notice:not(.notice-error),
+				#wpbody .updated,
+				#wpbody .update-nag,
+				#screen-meta-links,
+				#screen-meta,
+				#wpfooter,
+				.wp-footer { display: none; }
+				#wpbody .notice-error { margin: 12px 20px 0; }
+				/* Con muchos plugins la barra de admin parte su menu derecho a una
+				   segunda fila y se monta sobre el editor. Se fuerza una sola fila:
+				   el menu izquierdo se recorta y el de cuenta queda visible. */
+				#wpadminbar .quicklinks { display: flex; align-items: stretch; justify-content: space-between; }
+				#wpadminbar .quicklinks > ul { float: none; display: flex; min-width: 0; }
+				#wp-admin-bar-root-default { flex: 1 1 auto; overflow: hidden; }
+				#wp-admin-bar-top-secondary { flex: 0 0 auto; }
+				#root { min-height: calc(100vh - 32px); }
+				#root > .vbe-shell { height: calc(100vh - 32px); }
+				@media screen and (max-width: 782px) {
+					#root { min-height: calc(100vh - 46px); }
+					#root > .vbe-shell { height: calc(100vh - 46px); }
+				}
 			</style>';
 		} );
 	}
@@ -195,7 +226,8 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
  * Pantallas propias que usan el sistema visual del admin (1.1).
  *
  * Los submenus de `velocita-builder` generan hook suffix con el formato
- * `velocita-builder_page_{slug}`. El editor React queda fuera: usa su propio
+ * `velocita-builder_page_{slug}`. También se incluye la pantalla heredada
+ * Ajustes → Velocita Forms. El editor React queda fuera: usa su propio
  * bundle y no debe recibir esta hoja.
  */
 function velocita_builder_admin_ui_screen_hooks() {
@@ -207,6 +239,7 @@ function velocita_builder_admin_ui_screen_hooks() {
 		'velocita-builder_page_velocita-roles',
 		'velocita-builder_page_velocita-breakpoints',
 		'velocita-builder_page_velocita-audit',
+		'settings_page_velocita-forms',
 	);
 }
 
