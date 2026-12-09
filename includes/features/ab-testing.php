@@ -159,6 +159,11 @@ function velocita_ab_save_experiment( $post_id, $raw ) {
 		return false;
 	}
 
+	$control = get_post( $post_id );
+	if ( ! $control instanceof WP_Post || 'page' !== $control->post_type ) {
+		return false;
+	}
+
 	$experiment = velocita_ab_normalize_experiment( $raw );
 	$previous   = velocita_ab_get_experiment( $post_id );
 	$previous_variant = (int) $previous['variant_id'];
@@ -758,7 +763,7 @@ function velocita_builder_ajax_ab_stats() {
 	velocita_builder_check_authenticated_rate_limit( 'ab_stats', 60, 60 );
 
 	$post_id = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
-	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) ) {
+	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) || ! velocita_builder_user_can( 'builder', $post_id ) ) {
 		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para ver las metricas.', 'velocita-builder' ) ) );
 	}
 

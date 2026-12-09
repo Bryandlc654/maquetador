@@ -171,8 +171,8 @@ export function ClassManagerModal({
         )}
 
         <div className="vbe-modal-body is-flush">
-        <fieldset disabled={!canEdit} className="flex min-h-0 flex-1">
-          <div className="flex w-72 shrink-0 flex-col border-e border-slate-100">
+        <fieldset disabled={!canEdit} className="vbe-split flex min-h-0 flex-1">
+          <div className="vbe-split-side flex w-72 shrink-0 flex-col border-e border-slate-100">
             <div className="flex items-center space-x-1 border-b border-slate-100 p-3">
               <input
                 value={newName}

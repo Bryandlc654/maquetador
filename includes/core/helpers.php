@@ -45,6 +45,53 @@ function velocita_builder_filter_page_summary( array $page ) {
 }
 
 /**
+ * Meta imprescindible para construir el summary sin cargar el JSON de
+ * elementos. `_velocita_ab_variant_of` se incluye para que el indice inverso
+ * de A/B quede disponible si algun filtro lo consulta.
+ */
+function velocita_builder_summary_meta_keys() {
+	return array(
+		'_velocita_element_count',
+		'_velocita_template_type',
+		'_velocita_popup_enabled',
+		'_velocita_ab_variant_of',
+	);
+}
+
+/**
+ * Convierte filas de `$wpdb->postmeta` en un mapa post_id => meta_key => value,
+ * descartando cualquier clave que no pertenezca al summary. Funcion pura para
+ * poder probarla sin WordPress.
+ */
+function velocita_builder_build_summary_meta_map( $rows ) {
+	$allowed = array_flip( velocita_builder_summary_meta_keys() );
+	$map     = array();
+
+	if ( ! is_array( $rows ) ) {
+		return $map;
+	}
+
+	foreach ( $rows as $row ) {
+		if ( is_object( $row ) ) {
+			$row = (array) $row;
+		}
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+
+		$post_id = isset( $row['post_id'] ) ? (int) $row['post_id'] : 0;
+		$key     = isset( $row['meta_key'] ) ? (string) $row['meta_key'] : '';
+		if ( $post_id <= 0 || '' === $key || ! isset( $allowed[ $key ] ) ) {
+			continue;
+		}
+
+		$map[ $post_id ][ $key ] = isset( $row['meta_value'] ) ? $row['meta_value'] : '';
+	}
+
+	return $map;
+}
+
+/**
  * Decodes a JSON value stored in post meta. WordPress returns meta already
  * unslashed, but JSON unicode escapes (e.g. \u00ed) must survive until
  * json_decode. Try the raw value first and fall back to unslashing.

@@ -193,9 +193,10 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
             onClick={onTogglePages}
             className={`vbe-btn vbe-btn-sm vbe-btn-ghost ${showPages ? "is-active" : ""}`}
             title={__("Gestionar paginas")}
+            aria-label={__("Gestionar paginas")}
           >
             <Files aria-hidden="true" className="w-3.5 h-3.5" />
-            <span>{__("Paginas")}</span>
+            <span className="vbe-label-secondary">{__("Paginas")}</span>
           </button>
         )}
         {onTogglePageSettings && (
@@ -203,7 +204,7 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
             <div className="vbe-divider-v" aria-hidden="true"></div>
             <button
               onClick={onTogglePageSettings}
-              className={`vbe-btn vbe-btn-sm vbe-btn-ghost max-w-[220px] ${showPageSettings ? "is-active" : ""}`}
+              className={`vbe-btn vbe-btn-sm vbe-btn-ghost max-w-[220px] vbe-page-settings-btn ${showPageSettings ? "is-active" : ""}`}
               title={pageStatus === "draft" ? "Ajustes de pagina — borrador" : "Ajustes de pagina"}
             >
               <Settings aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
@@ -265,7 +266,7 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
           <select
             value={previewContext || "post"}
             onChange={(event) => onPreviewContextChange(event.target.value as any)}
-            className="vbe-field vbe-field-compact"
+            className="vbe-field vbe-field-compact vbe-preview-context"
             title={__("Previsualizar plantilla por tipo de contenido")}
             aria-label={__("Previsualizar plantilla por tipo de contenido")}
           >
@@ -282,9 +283,9 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
           <button onClick={onRedo} disabled={!canRedo} className="vbe-iconbtn" aria-label={__("Rehacer")} title={__("Rehacer (Ctrl+Y)")}><Redo2 aria-hidden="true" className="w-3.5 h-3.5" /></button>
         </div>
         <div className="vbe-divider-v" aria-hidden="true"></div>
-        <button onClick={onToggleStructure} className={`vbe-btn vbe-btn-sm vbe-btn-ghost ${showStructure ? "is-active" : ""}`}>
+        <button onClick={onToggleStructure} className={`vbe-btn vbe-btn-sm vbe-btn-ghost ${showStructure ? "is-active" : ""}`} aria-label={__("Estructura")} title={__("Estructura")}>
           <ListTree aria-hidden="true" className="w-3.5 h-3.5" />
-          <span>{__("Estructura")}</span>
+          <span className="vbe-label-secondary">{__("Estructura")}</span>
         </button>
 
         {(onToggleDesign || onToggleClasses || onToggleVariables || onToggleComponents || onToggleSiteSettings || onToggleTemplates || onToggleConditions || onToggleDesignKit) && (

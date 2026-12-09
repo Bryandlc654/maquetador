@@ -260,9 +260,9 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
             )}
             <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
               <div className="vb-node-toolbar opacity-0 group-hover:opacity-100 transition-opacity" style={{ position: "absolute", top: "var(--vb-node-toolbar-top, -14px)", left: "50%", transform: "translateX(-50%)", zIndex: 10, display: "flex", alignItems: "center", gap: "2px", background: "#6366f1", borderRadius: "6px 6px 0 0", padding: "2px 8px" }}>
-                <button onClick={(e) => { e.stopPropagation(); onAddElement(ElementType.SECTION, undefined, 0); }} className="text-white hover:text-indigo-200 cursor-pointer p-0.5" aria-label={__("Agregar seccion")}><Plus aria-hidden="true" className="w-3 h-3" /></button>
+                <button onClick={(e) => { e.stopPropagation(); onAddElement(ElementType.SECTION, undefined, 0); }} className="text-white hover:text-indigo-200 cursor-pointer p-1.5" aria-label={__("Agregar seccion")}><Plus aria-hidden="true" className="w-3 h-3" /></button>
                 <div className="cursor-grab active:cursor-grabbing p-0.5"><GripVertical aria-hidden="true" className="w-3.5 h-3.5 text-white" /></div>
-                <button onClick={(e) => { e.stopPropagation(); onDeleteElement(element.id); }} className="text-white hover:text-red-300 cursor-pointer p-0.5" aria-label={__("Eliminar seccion")}><XIcon aria-hidden="true" className="w-3 h-3" /></button>
+                <button onClick={(e) => { e.stopPropagation(); onDeleteElement(element.id); }} className="text-white hover:text-red-300 cursor-pointer p-1.5" aria-label={__("Eliminar seccion")}><XIcon aria-hidden="true" className="w-3 h-3" /></button>
               </div>
               {s.shapeDividerTop && s.shapeDividerTop !== "none" && (
                 <div style={{ marginBottom: "-1px" }} dangerouslySetInnerHTML={{ __html: svgWaves[s.shapeDividerTop] || "" }} />

@@ -545,7 +545,13 @@ function AppInner() {
    */
   const handleReparentSelection = useCallback((direction: "into" | "out", elementId?: string) => {
     const selection = useSelectionStore.getState();
-    const id = elementId || selection.activeElement?.id || selection.selectedIds[0];
+    // Si el foco está en Estructura, ese treeitem manda: el store puede
+    // conservar una selección anterior tras un drag. Después, selección
+    // explícita y activeElement como fallback.
+    const treeFocus = typeof document !== "undefined"
+      ? document.activeElement?.closest?.("[data-treeitem-id]")?.getAttribute("data-treeitem-id") || ""
+      : "";
+    const id = elementId || treeFocus || selection.selectedIds[0] || selection.activeElement?.id;
     if (!id) return;
     const current = useCanvasStore.getState().elements;
     const result = reparentElement(current, id, direction);
@@ -1789,7 +1795,7 @@ function AppInner() {
           role="status"
           aria-live="polite"
           aria-atomic="true"
-          className="absolute top-14 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2 rounded-lg z-50 shadow-lg"
+          className="vbe-save-toast absolute top-14 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2 rounded-lg z-50 shadow-lg"
         >
           {editorState.saveStatus}
         </div>

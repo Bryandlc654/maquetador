@@ -24,6 +24,41 @@ if ( ! current_user_can( 'manage_options' ) ) {
 $GLOBALS['vb_ab_ok']      = 0;
 $GLOBALS['vb_ab_fail']    = array();
 $GLOBALS['vb_ab_created'] = array();
+$GLOBALS['vb_ab_users']   = array();
+
+// Los handlers AJAX usan wp_send_json -> wp_die. Se intercepta para poder
+// comprobar nonce/capability sin terminar el proceso.
+if ( ! defined( 'DOING_AJAX' ) ) {
+	define( 'DOING_AJAX', true );
+}
+class VB_AB_Die extends Exception {}
+$vb_ab_die_handler = function () {
+	throw new VB_AB_Die();
+};
+add_filter( 'wp_die_ajax_handler', function () use ( $vb_ab_die_handler ) {
+	return $vb_ab_die_handler;
+} );
+add_filter( 'wp_die_cli_handler', function () use ( $vb_ab_die_handler ) {
+	return $vb_ab_die_handler;
+} );
+add_filter( 'wp_die_handler', function () use ( $vb_ab_die_handler ) {
+	return $vb_ab_die_handler;
+} );
+
+function vb_ab_ajax( $fn, array $post = array() ) {
+	$_POST = $_REQUEST = wp_slash( array_merge(
+		array( 'nonce' => wp_create_nonce( 'velocita_builder_action' ) ),
+		$post
+	) );
+	ob_start();
+	try {
+		call_user_func( $fn );
+	} catch ( VB_AB_Die $e ) {
+		// wp_send_json_* termina con wp_die.
+	}
+	return json_decode( (string) ob_get_clean(), true );
+}
+
 
 function vb_ab_t( $name, $cond, $info = '' ) {
 	if ( $cond ) {
@@ -227,6 +262,98 @@ try {
 	vb_ab_t( 'no es ejecutable', ! velocita_ab_experiment_is_runnable( $control, $broken ) );
 	vb_ab_t( 'decide devuelve null', null === velocita_ab_decide_for_visitor( $control, $broken ) );
 
+	WP_CLI::log( 'Seguridad de endpoints' );
+	$sub_id = wp_insert_user( array(
+		'user_login' => 'vb_ab_sub_' . strtolower( wp_generate_password( 6, false, false ) ),
+		'user_pass'  => wp_generate_password( 20, true, true ),
+		'role'       => 'subscriber',
+	) );
+	if ( is_wp_error( $sub_id ) || ! $sub_id ) {
+		$sub_id = 0;
+	} else {
+		$GLOBALS['vb_ab_users'][] = $sub_id;
+	}
+
+	// Nonce invalido: check_ajax_referer debe cortar antes de responder datos.
+	$_POST = $_REQUEST = array( 'nonce' => 'nonce-invalido', 'post_id' => (string) $control );
+	ob_start();
+	try {
+		velocita_builder_ajax_ab_stats();
+	} catch ( VB_AB_Die $e ) {
+		// wp_die interceptado.
+	}
+	$bad_nonce = json_decode( (string) ob_get_clean(), true );
+	vb_ab_t( 'ab stats nonce invalido', empty( $bad_nonce['success'] ) );
+
+	$_POST = $_REQUEST = array( 'nonce' => 'nonce-invalido', 'post_id' => (string) $control );
+	ob_start();
+	try {
+		velocita_builder_ajax_get_page();
+	} catch ( VB_AB_Die $e ) {
+		// wp_die interceptado.
+	}
+	$bad_nonce_page = json_decode( (string) ob_get_clean(), true );
+	vb_ab_t( 'get page nonce invalido', empty( $bad_nonce_page['success'] ) );
+
+	$_POST = $_REQUEST = array( 'nonce' => 'nonce-invalido' );
+	ob_start();
+	try {
+		velocita_builder_ajax_save_page();
+	} catch ( VB_AB_Die $e ) {
+		// wp_die interceptado.
+	}
+	$bad_nonce_save = json_decode( (string) ob_get_clean(), true );
+	vb_ab_t( 'save page nonce invalido', empty( $bad_nonce_save['success'] ) );
+
+	$bad_id = vb_ab_ajax( 'velocita_builder_ajax_ab_stats', array( 'post_id' => '0' ) );
+	vb_ab_t( 'ab stats post_id invalido', empty( $bad_id['success'] ) );
+	$bad_page = vb_ab_ajax( 'velocita_builder_ajax_get_page', array( 'post_id' => '0' ) );
+	vb_ab_t( 'get page post_id invalido', empty( $bad_page['success'] ) );
+
+	if ( $sub_id ) {
+		wp_set_current_user( $sub_id );
+		$sub_stats = vb_ab_ajax( 'velocita_builder_ajax_ab_stats', array( 'post_id' => (string) $control ) );
+		vb_ab_t( 'ab stats sin permiso', empty( $sub_stats['success'] ) );
+		$sub_page = vb_ab_ajax( 'velocita_builder_ajax_get_page', array( 'post_id' => (string) $control ) );
+		vb_ab_t( 'get page sin permiso', empty( $sub_page['success'] ) );
+		$sub_save = velocita_ab_save_experiment( $control, array( 'enabled' => true, 'variant_id' => $variant, 'split' => 50, 'goal_url' => '' ) );
+		vb_ab_t( 'save experiment sin permiso', false === $sub_save );
+
+		$sub_rest = rest_do_request( new WP_REST_Request( 'GET', '/velocita/v1/page/' . $control ) );
+		vb_ab_t( 'REST sin permiso 401/403', in_array( $sub_rest->get_status(), array( 401, 403 ), true ), (string) $sub_rest->get_status() );
+		wp_set_current_user( $admin_id );
+	}
+
+	// Variante no editable: se simula denegando edit_post solo para la variante.
+	$deny_variant = function ( $caps, $cap, $user_id, $args ) use ( $variant ) {
+		if ( 'edit_post' === $cap && ! empty( $args[0] ) && (int) $args[0] === (int) $variant ) {
+			$caps[] = 'do_not_allow';
+		}
+		return $caps;
+	};
+	add_filter( 'map_meta_cap', $deny_variant, 10, 4 );
+	$denied = velocita_ab_save_experiment( $control, array( 'enabled' => true, 'variant_id' => $variant, 'split' => 50, 'goal_url' => '' ) );
+	remove_filter( 'map_meta_cap', $deny_variant, 10 );
+	vb_ab_t( 'variante no editable desactiva', false === $denied['enabled'] && 0 === (int) $denied['variant_id'] );
+
+	$malicious = velocita_ab_save_experiment( $control, array( 'enabled' => true, 'variant_id' => $variant, 'split' => 50, 'goal_url' => 'javascript:alert(1)' ) );
+	vb_ab_t( 'goal javascript descartado', '' === $malicious['goal_url'] );
+	$external = velocita_ab_save_experiment( $control, array( 'enabled' => true, 'variant_id' => $variant, 'split' => 50, 'goal_url' => 'https://evil.example/robo' ) );
+	vb_ab_t( 'goal host externo descartado', '' === $external['goal_url'] );
+	$own_goal = velocita_ab_save_experiment( $control, array( 'enabled' => true, 'variant_id' => $variant, 'split' => 50, 'goal_url' => home_url( '/gracias' ) ) );
+	vb_ab_t( 'goal mismo host aceptado', '' !== $own_goal['goal_url'] );
+
+	$post_control = wp_insert_post( array(
+		'post_type'   => 'post',
+		'post_status' => 'publish',
+		'post_title'  => 'VB AB POST CONTROL',
+	) );
+	if ( $post_control && ! is_wp_error( $post_control ) ) {
+		$GLOBALS['vb_ab_created'][] = $post_control;
+		$not_page = velocita_ab_save_experiment( $post_control, array( 'enabled' => true, 'variant_id' => $variant, 'split' => 50, 'goal_url' => '' ) );
+		vb_ab_t( 'control que no es pagina rechazado', false === $not_page );
+	}
+
 } catch ( Throwable $e ) {
 	$GLOBALS['vb_ab_fail'][] = 'excepcion: ' . $e->getMessage();
 	WP_CLI::warning( $e->getMessage() . ' @ ' . basename( $e->getFile() ) . ':' . $e->getLine() );
@@ -235,6 +362,9 @@ try {
 	remove_filter( 'velocita_ab_has_analytics_consent', $consent_true );
 	remove_filter( 'velocita_ab_has_analytics_consent', $consent_false );
 	remove_filter( 'velocita_ab_visitor_is_editor', $editor_false );
+	if ( isset( $deny_variant ) ) {
+		remove_filter( 'map_meta_cap', $deny_variant, 10 );
+	}
 
 	if ( $control > 0 ) {
 		velocita_ab_reset_stats( $control );
@@ -247,6 +377,15 @@ try {
 
 	foreach ( array_unique( $GLOBALS['vb_ab_created'] ) as $id ) {
 		wp_delete_post( $id, true );
+	}
+
+	if ( ! function_exists( 'wp_delete_user' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+	}
+	foreach ( array_unique( $GLOBALS['vb_ab_users'] ) as $user_id ) {
+		if ( $user_id > 0 && $user_id !== $admin_id ) {
+			wp_delete_user( $user_id );
+		}
 	}
 
 	if ( $old_query ) {

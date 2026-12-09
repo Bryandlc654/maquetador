@@ -1,8 +1,22 @@
-# Velocita Builder 1.6.2
+# Velocita Builder 1.6.3
 
 Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
 
-## Correcciones 1.6.2
+## Novedades 1.6.3 — Hardening
+
+- **Rendimiento**: el summary no prima `_velocita_elements_json`; una consulta
+  selectiva reduce el meta de ~50 MB a 24 KB en un fixture de 500 páginas.
+- **i18n**: POT con 1.486 textos; A/B, widgets y admin incluidos.
+- **Seguridad**: capability `builder` en estadísticas A/B, control debe ser
+  página y tests de nonce/permisos/URLs maliciosas.
+- **Accesibilidad admin**: contraste 4,76:1 y gate axe sin baseline.
+- **Móvil/zoom 400 %**: header, sidebar, modales y canvas sin overflow;
+  overlays bajo la barra de WordPress; targets de Section a 24 px.
+- **Reparentado por teclado**: usa el `treeitem` enfocado y se prueba con E2E.
+- **QA**: 33 E2E (axe admin, dark mode, móvil, modal móvil y teclado) y 66
+  tests PHP.
+
+## Novedades 1.6.2 — QA de widgets
 
 - **Duplicar un hijo** requería dos Ctrl+Z; ahora un solo undo revierte el clon
   (solo los elementos raíz añaden snapshot extra).

@@ -1,23 +1,31 @@
 # Plan por etapas — Velocita Builder
 
-Actualizado: 28/11/2026. Basado en la Etapa 0 de los cinco roles (`agents/`),
-el estado del repositorio y la evidencia de despliegue de la Stage 1A.
+Actualizado: 29/11/2026. Basado en la Etapa 0 de los cinco roles (`agents/`),
+el estado del repositorio, el cierre de 1.2–1.6.2 y la evidencia de 1.6.2.
 
 ## Diagnóstico (estado real)
 
-- `npm test`: 46/46 principios, **25 tests PHP** y `tsc` en verde.
-- 32 módulos PHP, 97 archivos TS/TSX, 12 stores Zustand, build por chunks.
-- **81 widgets** con paridad editor↔frontend; 405 asserts, 0 fallos.
+- `npm test`: 46/46 principios, **63 tests PHP** y `tsc` en verde (verificado
+  el 29/11/2026 sobre `main`).
+- 38 módulos PHP, 114 archivos TS/TSX, 12 stores Zustand, build por chunks.
+- **93 widgets** con paridad editor↔frontend; 465 renders, 0 warnings.
 - Smoke WP: **28 asserts, 0 fallos**; home, nosotros y shop en **200**.
-- CI configurado (tests + build + ZIP), **aún sin ejecución registrada**
-  (`main` va 1 commit por delante de `origin/main`).
-- ZIP local: `dist-plugin/velocita-builder.zip` (433 KB), generado hoy.
-- Repositorio: cambios de Stage 1B integrados y verificados en editor real.
-- **Riesgo abierto**: el autoguardado del cliente todavía puede perder trabajo o
-  mostrar “Guardado” sin confirmación del servidor → **NO-GO de release**.
-- Documentación: `DOCUMENTACION.md` actualizada (81 widgets, build por chunks,
-  tests, estructura modular); añadidos `CHANGELOG.md` y `readme.txt`. Queda
-  reconciliar el checklist (61 → 81) en el cierre.
+- E2E Playwright: **20 tests en 3 specs** (`editor`, `widgets`, `a11y`); axe
+  **0 violaciones graves/críticas** en dashboard y editor.
+- CI GitHub Actions: **success** en 1.6.0, 1.6.1 y 1.6.2 (runs `46250439188`,
+  `46277619865`, `46282909734`); `main` sincronizada con `origin/main` (0/0).
+  La rama **no tiene protección** (consultado el 29/11: 404).
+- Staging real usado por E2E: `https://darkblue-flamingo-706734.hostingersite.com`
+  (`qaadmin20`); el flujo E2E no publica ni altera páginas reales.
+- ZIP regenerable con `npm run package:wp` → `dist-plugin/velocita-builder.zip`.
+- Repositorio: fases **1.2 a 1.6.2 cerradas** con notas propias; sin regresión
+  abierta de guardado, CI ni payload.
+- **Riesgo de release**: ninguno abierto (R1, R4 y R10 cerrados). Los riesgos
+  vivos son de producto y deuda: privacidad de A/B/cachés, hidratación bajo
+  fallo REST y complejidad del catálogo (ver `pm-risk-log.md`).
+- Documentación: `DOCUMENTACION.md`, `readme.txt`, `CHANGELOG.md` y cabecera
+  coinciden en **1.6.2 / 93 widgets / 63 tests**. El checklist aún conserva
+  “61 widgets” en §0, §1 y §8 (fuera de P1-19) → se corrige en 1.7 (R5).
 
 ## Roadmap y dependencias
 
@@ -312,7 +320,73 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
 - 13 casos E2E nuevos de interacción y paneles; login único con storage state.
 - Toolbar del primer nodo reposicionada y test E2E; 20/20 en verde.
 
-## Roadmap 1.2 → 1.5 (backlog restante)
+## Estado 1.6.2 — cerrada (evidencia)
+
+| Gate | Evidencia | Resultado |
+|---|---|---|
+| Tests | `npm test` (tsc + PHP unit + principios) | **63 PHP / 0 fallos**, 46/46 principios |
+| E2E | `RELEASE-NOTES.md` 1.6.2 + `test:e2e:list` (20 tests) | **20/20** en 3 specs |
+| A11y | `tests/e2e/a11y.spec.ts` (dashboard + editor) | **axe 0** graves/críticas |
+| Catálogo | `tests/wp/widgets.php` | **93 widgets / 465 renders / 0 warnings** |
+| Smoke | `tests/wp/smoke.php` | 28/0; home, nosotros y shop 200 |
+| CI | run `46282909734` (commit `927e673`) | **success** |
+| Paquete | `npm run package:wp` | ZIP regenerable e instalable |
+| Docs | `DOCUMENTACION.md`, `readme.txt`, `CHANGELOG.md` | 1.6.2 / 93 / 63 coherentes |
+
+Residuales declarados (no bloquean 1.6.2, entran en 1.7): el E2E no ejecuta
+publicar → recargar contra servidor, la rama no tiene protección y el checklist
+conserva conteos antiguos.
+
+## Release 1.6.3 — Hardening (2026-11-29)
+
+- Summary sin cargar `_velocita_elements_json`: meta ~50 MB → 24 KB en fixture
+  de 500 páginas; tests unitarios.
+- POT regenerado con 1.486 textos (A/B, widgets, reparentado, admin).
+- Seguridad A/B: capability `builder`, control debe ser página y tests de
+  nonce/permisos/URL maliciosa.
+- Contraste admin 4,76:1 y gate axe sin baseline.
+- Responsive 320–480 px y zoom 400 %: header, sidebar, modales y overlays bajo
+  la barra de WordPress; targets de Section 24×24.
+- Reparentado por teclado usa el `treeitem` enfocado; E2E de mover fuera + undo.
+- QA: 33 E2E (axe en 6 pantallas admin, dark mode persistente, móvil, modal
+  móvil y teclado) y 66 tests PHP. Checklist actualizado a 93 widgets.
+
+## Plan 1.7.0 — Consolidación (abierto)
+
+**Objetivo:** convertir 1.6.2 en una base distribuible y medible sin añadir
+superficie de producto nueva: i18n real, listado escalable, accesibilidad
+probada en runtime, privacidad de analítica y catálogo congelado.
+
+**Regla de entrada:** no se abre 1.7 mientras no estén decididas D7 (idioma de
+referencia), D8 (retención de analítica) y D9 (alcance WooCommerce). Talla
+orientativa: S ≤ 3 jornadas, M ≤ 1 semana, L > 1 semana de un mantenedor único.
+
+| ID | Workstream | Alcance | Dueño | Depende de | Gate de salida | Talla |
+|---|---|---|---|---|---|---|
+| **W1** | i18n y POT | Regenerar POT (más de 1.000 `msgid`), envolver los textos del editor que faltan (`alert()`, arrays de opciones, strings con espacios), `editor-strings.json` al día, un locale de prueba (`en_US`) y QA en locale RTL real. | Dev + PM | D7 | `npm run i18n:pot` sin diff inesperado; 0 cadenas huérfanas en rutas críticas; `en_US` carga en editor y admin; POT en el ZIP. | M |
+| **W2** | Rendimiento del listado + deuda del editor | `velocita_builder_get_editable_builder_posts()` pide `posts_per_page => -1` (`includes/editor/app.php`): paginar o limitar con búsqueda server-side y medir con 500/2.000 páginas. Eliminar `ExportModal.tsx` (0 importaciones) o darle cierre; decidir por escrito. | Dev | — | Page Manager y autosave sin regresión; tiempo y payload medidos antes/después; sin archivos muertos en `src/`. | M |
+| **W3** | Accesibilidad runtime | Prueba real con NVDA (y VoiceOver si hay macOS), zoom 400 %, y ampliar `a11y.spec.ts` al contenido del usuario (hoy excluye `#canvas-inner`). Cubre el residual de P2-03. | UX + QA | W2 (specs estables) | Checklist WCAG firmado con PASS/FAIL; 0 bloqueantes; evidencia grabada; axe sigue en 0. | M |
+| **W4** | Privacidad de A/B y cachés | Retención y borrado de `velocita_ab_stats`, gate de consentimiento `analytics`, comportamiento con caché de página completa, aviso de privacidad y límites documentados. Cierra el residual de R11/D8. | PO + Dev | D8 | Documento de privacidad y retención; prueba con caché activa; ninguna cookie de experimento sin consentimiento. | M |
+| **W5** | Plantillas y kits | Verificar el round-trip completo de kit v1 en una instalación limpia (páginas, plantillas, componentes, clases, variables) y cerrar los huecos de UI que aparezcan. | Dev + QA | W1 | Exportar → importar en sitio limpio reproduce diseño y no duplica IDs; backup/rollback probados. | M |
+| **W6** | WooCommerce avanzado | Solo lo que el PO firme (p. ej. filtros de producto, quick view, wishlist). Antes: auditoría de los 15+ widgets actuales con WooCommerce activo. | PO + Dev | D9 | Criterios de aceptación por ítem; shop, producto, carrito, checkout y cuenta en 200; sin warnings. | L |
+
+**Fuera de alcance 1.7:** Lottie, Video Playlist y Slides (siguen documentados
+como fuera de alcance); segundo proveedor de IA; reparentado por ratón;
+multisite real con 2+ subsitios (sigue como limitación conocida).
+
+**Gates globales de 1.7.0 (todos obligatorios):**
+
+1. `npm test` verde con **≥ 63 tests PHP** y 46/46 principios; CI success en el
+   commit de release con el run archivado.
+2. E2E **≥ 20 tests** y sin skips justificados por build sin desplegar; axe 0.
+3. Smoke 28/0 y widgets 93/465/0; PHP lint de todos los módulos tocados.
+4. Dos workstreams con evidencia nueva medible (W1 locale real, W2 medición
+   antes/después) y ninguno abierto a medias.
+5. Documentación y checklist alineados a 93 widgets; `CHANGELOG.md` y notas de
+   1.7.0 escritas antes del tag.
+6. Backup verificado y rollback ensayado en staging antes del `GO`.
+
+## Roadmap 1.2 → 1.6.2 (histórico)
 
 | Fase | Alcance | Gate |
 |---|---|---|
@@ -320,6 +394,9 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
 | **1.3.0 · Rendimiento** | Summary de páginas, detalle bajo demanda, contador cacheado y overlay de carga. | Payload acotado y editor funcional con muchas páginas. |
 | **1.4.0 · Catálogo P1-19** | Testimonial Carousel, Progress Tracker, Sitemap y Site Title; editores de listas. | 90 widgets en paridad editor/PHP y tests de render. |
 | **1.5.0 · A/B testing (P2-08)** | Experimento opt-in por página, variante, split, cookie, noindex y métricas atómicas. | Módulo default-off con tests y documento de límites. |
+| **1.6.0 · Catálogo y teclado** | Price List, Hotspot y SoundCloud; reparentado por teclado y undo/redo. | 93 widgets en paridad; 63 tests PHP; E2E/axe. |
+| **1.6.1 · Fix de drop duplicado** | Propagación detenida en el lienzo vacío; `data-vb-dropzone`. | Regresión E2E: un drop = 1 nodo. |
+| **1.6.2 · QA de widgets** | Doble undo al duplicar hijo, auto-scroll del scrollport y 13 casos E2E. | 20/20 E2E; axe 0; 63 PHP. |
 
 Cada fase se cierra con `npm test`, build, QA real, notas y tag propio. Las
 decisiones de producto (P2-08, retención de PII) siguen requiriendo firma del PO
@@ -338,7 +415,8 @@ antes de implementarse.
 ## Calendario por hitos (secuencia, sin fechas)
 
 No se asignan fechas hasta confirmar capacidad. Cada hito abre el siguiente solo
-con su evidencia adjunta.
+con su evidencia adjunta. H1–H8 tienen evidencia en `RELEASE-NOTES.md` y en los
+runs de CI (1.0.0 a 1.6.2); la secuencia de 1.7 se añade como H9–H11.
 
 | Hito | Entrada | Salida (evidencia) |
 |---|---|---|
@@ -350,28 +428,37 @@ con su evidencia adjunta.
 | **H6 · Stage 3 entregada** | H4 (solape permitido con H5) | Auditoría UX y checks A11y |
 | **H7 · Release candidate** | H5 y H6, o recorte firmado | ZIP RC + notas + rollback probado |
 | **H8 · Release** | H7 + QA `GO` | Tag, ZIP publicado, notas y backup verificados |
+| **H9 · 1.7 alcance congelado** | H8 + D7/D8/D9 decididas | `pm-1.7-plan.md` firmado: W1–W6 con dueño, talla y gate |
+| **H10 · 1.7 implementada** | H9 + backups | W1–W4 con evidencia (POT, medición, NVDA/zoom, privacidad); E2E y axe verdes |
+| **H11 · Release 1.7.0** | H10 + W5/W6 aceptados o recortados por escrito | CI archivado, ZIP en staging, rollback probado y notas publicadas |
 
 ## Decisiones pendientes (bloquean etapas)
 
 | # | Decisión | Opciones | Dueño | Bloquea |
 |---|---|---|---|---|
-| D1 | Versión de salida | `1.0.0` vs `0.9.x` con RC | PM + PO | H7, notas y tag |
-| D2 | Licencia y distribución | GPLv2+ (actual) vs otra; publicar en WP.org o venta directa | PO | `readme.txt`, cabecera y release |
-| D3 | Alcance de Stage 2 | Solo P1-16/P1-17 vs incluir P1-18/P1-19 | PO | H5 |
+| D1 | Versión de salida | `1.0.0` vs `0.9.x` con RC — **resuelta: 1.0.0 y siguientes** | PM + PO | H7, notas y tag |
+| D2 | Licencia y distribución | GPLv2+ (actual) vs otra; publicar en WP.org o venta directa — **licencia resuelta; canal abierto** | PO | `readme.txt`, cabecera y release |
+| D3 | Alcance de Stage 2 | Solo P1-16/P1-17 vs incluir P1-18/P1-19 — **resuelta: P1-16…P1-19 entregados** | PO | H5 |
 | D4 | IA | Mantener pestaña deshabilitada con motivo visible vs endpoint | PO + Dev | Stage 2/3 y promesas de marketing |
-| D5 | Staging | Sitio actual con backup vs staging dedicado | PM + Dev | H4, H7 |
+| D5 | Staging | Sitio actual con backup vs staging dedicado — **resuelta de facto: staging real `darkblue-flamingo-706734`** | PM + Dev | H4, H7 |
 | D6 | Datos de formularios | Retención, exportación y borrado (PII) | PO + Dev | Release y aviso de privacidad |
+| D7 | Idioma de referencia de 1.7 | Solo `es_ES` (documentar) vs `es_ES` + `en_US` traducido y QA en RTL | PO + PM | W1, W3 y promesas de internacionalización |
+| D8 | Datos de analítica y A/B | Retención de `velocita_ab_stats` (30/90/365 días), IP anonimizada y borrado | PO + Dev | W4 y aviso de privacidad |
+| D9 | Alcance WooCommerce | Solo fixes de los widgets actuales vs filtros/quick view/wishlist | PO | W6 y notas de 1.7 |
 
 ## Supuestos de trabajo
 
-- Versión canónica provisional: **1.6.2**; licencia **GPLv2 or later**
-  (coherente en `package.json` y cabecera del plugin).
-- El WordPress de pruebas es el sitio actual, con backup previo verificado.
-- El presupuesto de bundle se mide; no se exige reducirlo en la Etapa 1.
+- Versión publicada: **1.6.3**; siguiente: **1.7.0** (sin fecha asignada).
+  Licencia **GPLv2 or later** coherente en `package.json`, cabecera y `readme.txt`.
+- El WordPress de pruebas es staging (`darkblue-flamingo-706734`), con backup
+  previo verificado; el E2E nunca publica páginas reales.
+- El presupuesto de bundle se mide; 1.7 no exige reducirlo salvo que W2 lo
+  demuestre necesario.
 - La pestaña de IA sigue deshabilitada con motivo visible.
 - Un solo mantenedor: toda decisión necesita registro escrito (ver risk log).
 
 ## Referencias de gobierno
 
 - `agents/reports/pm-release.md` — checklist de release, GO/NO-GO y notas.
-- `agents/reports/pm-risk-log.md` — top 10 riesgos y seguimiento.
+- `agents/reports/pm-1.7-plan.md` — alcance, matriz de pruebas y GO/NO-GO de 1.7.
+- `agents/reports/pm-risk-log.md` — riesgos R1–R13 y seguimiento.

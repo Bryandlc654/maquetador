@@ -328,6 +328,9 @@ export function WidgetsPanel({
             </div>
           )}
         </div>
+        <p className="vbe-mobile-hint vbe-help">
+          {__("En móvil el lienzo y la barra lateral se desplazan por separado. Los atajos (Alt+↑/↓, Alt+Mayús+←/→) requieren teclado físico.")}
+        </p>
       </div>
     </div>
   );

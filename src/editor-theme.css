@@ -741,6 +741,11 @@
   background: var(--vbe-surface);
   border-bottom: 1px solid var(--vbe-border);
 }
+.vbe-mobile-hint {
+  display: none;
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--vbe-border);
+}
 .vbe-shell .vbe-field-search {
   padding-inline-start: 30px;
   padding-inline-end: 28px;
@@ -945,7 +950,9 @@
   justify-content: center;
   overflow-y: auto;
   padding: var(--vbe-s4);
-  padding-top: 64px;
+  /* Respeta la barra de admin de WordPress (32/46 px). Sin barra la variable
+     no existe y el fallback deja el modal a 32 px del borde. */
+  padding-top: calc(var(--wp-admin--admin-bar--height, 0px) + 32px);
   background: var(--vbe-overlay);
   backdrop-filter: blur(2px);
 }
@@ -1296,6 +1303,9 @@
   .vbe-header-group--end {
     margin-inline-start: auto;
   }
+  .vbe-label-secondary {
+    display: none;
+  }
 }
 .vbe-workspace {
   min-height: 0;
@@ -1311,12 +1321,136 @@
     border-inline-end: 0;
     border-block-end: 1px solid var(--vbe-border);
   }
+  .vbe-mobile-hint {
+    display: block;
+    flex: none;
+  }
   .vbe-modal {
-    max-height: none;
+    max-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px) - 16px);
+    max-height: calc(100dvh - var(--wp-admin--admin-bar--height, 0px) - 16px);
   }
   .vbe-overlay {
     align-items: flex-start;
     padding: 8px;
+    padding-top: calc(var(--wp-admin--admin-bar--height, 0px) + 8px);
+  }
+  .vbe-modal-body.is-flush > .vbe-split {
+    flex-direction: column;
+  }
+  .vbe-split-side {
+    width: 100% !important;
+    max-height: 38vh;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--vbe-border);
+  }
+  .vbe-save-toast {
+    top: auto;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+    text-align: center;
+  }
+  #velocita-canvas-container {
+    min-height: 220px;
+  }
+}
+
+/* 9. Móvil 360–480 px y zoom 400 % (~320 CSS px) --------------------------- */
+@media (max-width: 480px) {
+  .vbe-header {
+    gap: 4px;
+    padding: 5px 8px;
+  }
+  .vbe-header-group {
+    gap: 3px;
+    row-gap: 3px;
+  }
+  .vbe-header-group,
+  .vbe-header-group--end {
+    flex: 1 1 100%;
+  }
+  .vbe-header-group--end {
+    gap: 4px;
+    justify-content: flex-end;
+  }
+  .vbe-header .vbe-btn-sm {
+    padding-inline: 6px;
+  }
+  .vbe-header .vbe-segment-btn {
+    width: 26px;
+  }
+  .vbe-brand {
+    font-size: 12px;
+  }
+  .vbe-page-settings-btn {
+    max-width: 132px;
+  }
+  .vbe-modal-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+  .vbe-modal-title {
+    font-size: 12.5px;
+  }
+  .vbe-modal-body {
+    padding: 14px;
+  }
+  .vbe-modal-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  .vbe-modal-footer > .vbe-help {
+    flex: 1 1 100%;
+  }
+  .vbe-tab,
+  .vbe-tab-underline {
+    font-size: 10.5px;
+    padding-inline: 6px;
+  }
+  .vbe-row-item,
+  .vbe-page-row {
+    flex-wrap: wrap;
+  }
+  .vbe-sidebar-search {
+    padding: 8px;
+  }
+  .vbe-tile {
+    min-height: 56px;
+  }
+  .vbe-help {
+    font-size: 10.5px;
+  }
+  .vbe-overlay {
+    padding: 6px;
+    padding-top: calc(var(--wp-admin--admin-bar--height, 0px) + 8px);
+  }
+}
+
+@media (max-width: 380px) {
+  .vbe-brand {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .vbe-divider-v {
+    display: none;
+  }
+  .vbe-sidebar {
+    max-height: 40vh;
+  }
+  .vbe-preview-context {
+    display: none;
+  }
+  .vbe-btn-sm {
+    font-size: 11px;
+  }
+  .vbe-tab {
+    font-size: 10.5px;
+    gap: 4px;
   }
 }
 

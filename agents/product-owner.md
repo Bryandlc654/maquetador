@@ -10,11 +10,12 @@ historias pequeñas y verificables.
 
 - Objetivo: page builder SSR rápido, seguro y con paridad práctica con Elementor.
 - Usuarios: agencias, freelancers y editores que maquetan landings y sitios WP.
-- Estado: 61 widgets, Theme Builder, popups, formularios, WooCommerce, i18n.
-- Pendientes declarados: P1-16 landing pages, P1-17 element manager, P1-18
-  export/import de design system, P1-19 ampliar catálogo, P2-03 accesibilidad,
-  P2-04 cookie consent, P2-05 multisite/RTL, P2-06 dark mode, P2-07 SEO,
-  P2-08 A/B testing (opcional).
+- Estado: 93 widgets, Theme Builder, popups, formularios, WooCommerce,
+  Element Manager, roles, landing pages, design kit, SEO, cookies,
+  accesibilidad, RTL/multisite, A/B opt-in y E2E 20/20 (1.6.2).
+- Pendientes declarados: i18n completa (POT sin traducciones), kits de arranque,
+  plantillas WooCommerce, accesibilidad runtime (NVDA/zoom), paginación del
+  listado de páginas y limpieza de deudas menores (`ExportModal`).
 
 ## Entradas
 

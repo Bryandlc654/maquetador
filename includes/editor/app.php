@@ -381,7 +381,9 @@ function velocita_builder_get_editable_builder_posts() {
 		'posts_per_page'   => -1,
 		'post_status'      => 'any',
 		'no_found_rows'    => true,
-		'update_post_meta_cache' => true,
+		// El summary no debe cargar `_velocita_elements_json`: se precargan
+		// solo las claves necesarias con una consulta aparte.
+		'update_post_meta_cache' => false,
 	) );
 
 	return array_values( array_filter( $posts, function ( $p ) {
@@ -412,12 +414,46 @@ function velocita_builder_get_post_modified_iso( $p ) {
 }
 
 /**
+ * Precarga en un solo SELECT las claves de meta que necesita el summary.
+ * Evita cargar `_velocita_elements_json` (payload pesado) para cada pagina.
+ */
+function velocita_builder_get_summary_meta_map( array $post_ids ) {
+	global $wpdb;
+
+	$post_ids = array_values( array_unique( array_filter( array_map( 'intval', $post_ids ) ) ) );
+	$keys     = velocita_builder_summary_meta_keys();
+	if ( empty( $post_ids ) || empty( $keys ) ) {
+		return array();
+	}
+
+	$id_placeholders  = implode( ',', array_fill( 0, count( $post_ids ), '%d' ) );
+	$key_placeholders = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
+	$sql = "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta}"
+		. " WHERE post_id IN ({$id_placeholders}) AND meta_key IN ({$key_placeholders})";
+
+	$prepared = $wpdb->prepare( $sql, array_merge( $post_ids, $keys ) );
+	if ( false === $prepared || null === $prepared ) {
+		return array();
+	}
+
+	$rows = $wpdb->get_results( $prepared, ARRAY_A );
+	return velocita_builder_build_summary_meta_map( is_array( $rows ) ? $rows : array() );
+}
+
+/**
  * Summary ligero: sin elements, SEO, CSS/JS ni metadatos pesados.
  */
-function velocita_builder_build_page_summary( $p ) {
+function velocita_builder_build_page_summary( $p, $meta = null ) {
 	if ( ! $p instanceof WP_Post ) {
 		return null;
 	}
+	$has_meta = is_array( $meta );
+	if ( ! $has_meta ) {
+		$meta = array();
+	}
+	$element_count = isset( $meta['_velocita_element_count'] ) && is_numeric( $meta['_velocita_element_count'] )
+		? max( 0, (int) $meta['_velocita_element_count'] )
+		: velocita_builder_get_element_count_for_post( $p->ID );
 	$summary = array(
 		'id'           => (string) $p->ID,
 		'title'        => wp_kses_post( $p->post_title ),
@@ -426,14 +462,18 @@ function velocita_builder_build_page_summary( $p ) {
 		'type'         => $p->post_type,
 		'permalink'    => get_permalink( $p->ID ),
 		'modified'     => velocita_builder_get_post_modified_iso( $p ),
-		'elementCount' => velocita_builder_get_element_count_for_post( $p->ID ),
+		'elementCount' => $element_count,
 	);
 
 	if ( 'velocita_layout' === $p->post_type ) {
-		$summary['template_type'] = (string) get_post_meta( $p->ID, '_velocita_template_type', true );
+		$summary['template_type'] = $has_meta
+			? ( isset( $meta['_velocita_template_type'] ) ? (string) $meta['_velocita_template_type'] : '' )
+			: (string) get_post_meta( $p->ID, '_velocita_template_type', true );
 	}
 	if ( 'velocita_popup' === $p->post_type ) {
-		$summary['popup_enabled'] = get_post_meta( $p->ID, '_velocita_popup_enabled', true ) === '1';
+		$summary['popup_enabled'] = $has_meta
+			? ( isset( $meta['_velocita_popup_enabled'] ) && '1' === (string) $meta['_velocita_popup_enabled'] )
+			: ( get_post_meta( $p->ID, '_velocita_popup_enabled', true ) === '1' );
 	}
 
 	return velocita_builder_filter_page_summary( $summary );
@@ -441,8 +481,16 @@ function velocita_builder_build_page_summary( $p ) {
 
 function velocita_builder_get_saved_pages_summary() {
 	$saved_pages = array();
-	foreach ( velocita_builder_get_editable_builder_posts() as $p ) {
-		$summary = velocita_builder_build_page_summary( $p );
+	$posts       = velocita_builder_get_editable_builder_posts();
+	$meta_map    = velocita_builder_get_summary_meta_map( array_map( function ( $p ) {
+		return (int) $p->ID;
+	}, $posts ) );
+
+	foreach ( $posts as $p ) {
+		$summary = velocita_builder_build_page_summary(
+			$p,
+			isset( $meta_map[ $p->ID ] ) && is_array( $meta_map[ $p->ID ] ) ? $meta_map[ $p->ID ] : array()
+		);
 		if ( $summary ) {
 			$saved_pages[] = $summary;
 		}
@@ -476,7 +524,16 @@ function velocita_builder_get_saved_pages_data( $full = false ) {
 	}
 
 	$saved_pages = array();
-	foreach ( velocita_builder_get_editable_builder_posts() as $p ) {
+	$posts       = velocita_builder_get_editable_builder_posts();
+	if ( ! empty( $posts ) ) {
+		// El modo full si necesita todos los metadatos (incluido el JSON);
+		// se priman una sola vez para evitar una consulta por pagina.
+		update_meta_cache( 'post', array_map( function ( $p ) {
+			return (int) $p->ID;
+		}, $posts ) );
+	}
+
+	foreach ( $posts as $p ) {
 		$page_data = velocita_builder_get_page_data( $p );
 		if ( $page_data ) {
 			$saved_pages[] = $page_data;

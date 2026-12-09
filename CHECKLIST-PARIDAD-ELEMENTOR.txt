@@ -41,7 +41,7 @@ PRINCIPIOS-DESARROLLO.md.
 
 Ventaja actual a conservar:
 [x] Render PHP O(n), CSS estático cacheado, JSON limpio.
-[x] 61 widgets registrados.
+[x] 93 widgets registrados.
 [x] Contenedores Flex/Grid anidables.
 [x] Breakpoints configurables.
 [x] Undo/redo, autosave y revisiones.
@@ -57,7 +57,7 @@ Ventaja actual a conservar:
        alinear contenido, fondo con overlay, align-self/orden y responsive
        propio (el layout movil se aplica al wrapper interior en frontend).
 [x] Responsive con overrides tablet/mobile y breakpoints.
-[x] 61 widgets disponibles en la paleta.
+[x] 93 widgets disponibles en la paleta.
 [x] Inspector con pestañas Contenido / Estilo / Avanzado.
 [x] Undo/redo (corregido en QA).
 [x] Autosave y revisiones de WordPress.
@@ -801,7 +801,7 @@ IA/MCP:
 [ ] Restaurar revisiones no vacía el canvas.
 [ ] Elementos ocultos no se renderizan en frontend.
 [ ] Elementos bloqueados no se arrastran ni se borran.
-[ ] Los 61 widgets se añaden sin error de consola.
+[ ] Los 93 widgets se añaden sin error de consola.
 [ ] El build de producción carga y funciona.
 [ ] tsc --noEmit sin errores.
 [ ] php -l sin errores.

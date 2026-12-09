@@ -555,6 +555,41 @@ vb_test( 'summary: contrato de claves estable', function () {
 	}
 	vb_true( ! in_array( 'elements', $keys, true ), 'elements no debe estar permitido' );
 } );
+vb_test( 'summary meta: solo las claves ligeras', function () {
+	$keys = velocita_builder_summary_meta_keys();
+	foreach ( array( '_velocita_element_count', '_velocita_template_type', '_velocita_popup_enabled', '_velocita_ab_variant_of' ) as $required ) {
+		vb_true( in_array( $required, $keys, true ), "falta $required" );
+	}
+	vb_true( ! in_array( '_velocita_elements_json', $keys, true ), 'el JSON pesado no debe precargarse' );
+	vb_true( ! in_array( '_velocita_seo_description', $keys, true ), 'SEO no debe precargarse' );
+} );
+vb_test( 'summary meta: mapa filtra claves y normaliza ids', function () {
+	$map = velocita_builder_build_summary_meta_map( array(
+		array( 'post_id' => '10', 'meta_key' => '_velocita_element_count', 'meta_value' => '4' ),
+		array( 'post_id' => 10, 'meta_key' => '_velocita_template_type', 'meta_value' => 'single' ),
+		array( 'post_id' => 10, 'meta_key' => '_velocita_elements_json', 'meta_value' => '[{"id":"x"}]' ),
+		(object) array( 'post_id' => 11, 'meta_key' => '_velocita_popup_enabled', 'meta_value' => '1' ),
+		array( 'post_id' => 12, 'meta_key' => '_velocita_ab_variant_of', 'meta_value' => '10' ),
+		array( 'post_id' => 0, 'meta_key' => '_velocita_element_count', 'meta_value' => '9' ),
+		array( 'post_id' => 13, 'meta_key' => '_velocita_element_count' ),
+		'no-es-fila',
+	) );
+	vb_eq( '4', $map[10]['_velocita_element_count'] );
+	vb_eq( 'single', $map[10]['_velocita_template_type'] );
+	vb_true( ! isset( $map[10]['_velocita_elements_json'] ), 'JSON filtrado' );
+	vb_eq( '1', $map[11]['_velocita_popup_enabled'] );
+	vb_eq( '10', $map[12]['_velocita_ab_variant_of'] );
+	vb_true( ! isset( $map[0] ), 'post_id invalido descartado' );
+	vb_eq( '', $map[13]['_velocita_element_count'] );
+} );
+vb_test( 'summary meta: fixture JSON pesado no entra en el mapa', function () {
+	$map = velocita_builder_build_summary_meta_map( array(
+		array( 'post_id' => 99, 'meta_key' => '_velocita_elements_json', 'meta_value' => str_repeat( 'x', 1024 * 1024 ) ),
+		array( 'post_id' => 99, 'meta_key' => '_velocita_element_count', 'meta_value' => '12' ),
+	) );
+	vb_eq( 1, count( $map[99] ) );
+	vb_eq( '12', $map[99]['_velocita_element_count'] );
+} );
 
 /* ---------- 1.4: defaults de widgets P1-19 ---------- */
 vb_test( 'p119: testimonios y pasos de ejemplo', function () {

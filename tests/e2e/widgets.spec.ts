@@ -80,6 +80,7 @@ async function dragTileTo(page: Page, type: string, targetSelector: string): Pro
       data.setData("text/plain", widgetType);
       target.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: data }));
       target.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: data }));
+      tile.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: data }));
     },
     { widgetType: type, selector: targetSelector },
   );
@@ -97,6 +98,7 @@ async function dragNodeTo(page: Page, sourceId: string, targetSelector: string):
       source.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: data }));
       target.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: data }));
       target.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: data }));
+      source.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: data }));
     },
     { id: sourceId, selector: targetSelector },
   );
@@ -248,6 +250,53 @@ test.describe("Interacciones de widgets", () => {
     expect(await parentIdOf(page, headingId!)).toBe(second);
     expect(await childIdsOf(page, first)).toEqual([]);
     expect(await childIdsOf(page, second)).toEqual([headingId]);
+
+    expect(diagnostics.errors).toEqual([]);
+  });
+
+  test("reparentado por teclado saca del contenedor y undo lo revierte", async ({ page }) => {
+    const diagnostics = watchDiagnostics(page);
+    await newLocalPage(page, "QA Reparent Teclado");
+
+    await clickTile(page, "section");
+    const [sectionId] = await topLevelIds(page);
+
+    await dragTileTo(page, "container", `[data-el-id="${sectionId}"] .vb-drop-container`);
+
+    // Al soltar, el editor cambia la sidebar a Inspector; vuelve a Bloques.
+    const blocksTab = page.getByRole("tab", { name: /^bloques$/i });
+    if ((await blocksTab.getAttribute("aria-selected")) !== "true") {
+      await blocksTab.click();
+      await page.waitForTimeout(250);
+    }
+
+    const [containerId] = await childIdsOf(page, sectionId);
+    expect(containerId).toBeTruthy();
+    await dragTileTo(page, "heading", `[data-el-id="${containerId}"] .vb-drop-container`);
+
+    const [headingId] = await childIdsOf(page, containerId);
+    expect(headingId).toBeTruthy();
+    expect(await parentIdOf(page, headingId)).toBe(containerId);
+
+    await page.getByRole("button", { name: /^estructura$/i }).click();
+    await page.locator(`[data-treeitem-id="${headingId}"] .velocita-tree-row`).click();
+    await page.waitForTimeout(250);
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "ArrowLeft",
+          ctrlKey: true,
+          shiftKey: true,
+          bubbles: true,
+        }),
+      );
+    });
+    await page.waitForTimeout(400);
+    expect(await parentIdOf(page, headingId)).toBe(sectionId);
+
+    await page.keyboard.press("Control+z");
+    await page.waitForTimeout(400);
+    expect(await parentIdOf(page, headingId)).toBe(containerId);
 
     expect(diagnostics.errors).toEqual([]);
   });

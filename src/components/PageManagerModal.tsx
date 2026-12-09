@@ -311,7 +311,7 @@ export function PageManagerModal({
                 className="vbe-border-field w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 ps-8 pe-3 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
-            <div className="flex items-center space-x-1">
+            <div className="flex flex-wrap items-center gap-1">
               {([
                 ["all", "Todas"],
                 ["page", "Paginas"],
@@ -323,7 +323,8 @@ export function PageManagerModal({
                 <button
                   key={value}
                   onClick={() => setFilter(value)}
-                  className={`rounded-md px-2 py-1 text-[10px] font-semibold ${
+                  aria-pressed={filter === value}
+                  className={`min-h-6 rounded-md px-2 py-1 text-[11px] font-semibold ${
                     filter === value
                       ? "bg-slate-900 text-white"
                       : "bg-slate-100 vbe-text-muted hover:bg-slate-200"

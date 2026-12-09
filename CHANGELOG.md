@@ -3,6 +3,44 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.6.3] — 2026-11-29
+
+### Rendimiento del summary
+
+- `get_editable_builder_posts()` deja de primar todo el post meta.
+- Nueva precarga selectiva (`summary_meta_keys` + mapa) con una consulta
+  `post_id IN (...) AND meta_key IN (...)`: no carga `_velocita_elements_json`.
+- Fixture de 500 páginas con 100 KB de JSON: **~50.045 KB → 24 KB** de meta.
+- Tests unitarios, incluido descarte de un valor JSON de 1 MB.
+
+### i18n
+
+- POT regenerado: **1.486 textos** (208 PHP + 1.278 editor).
+- Verificadas cadenas de A/B, widgets 1.4/1.6, reparentado y administración.
+
+### Seguridad
+
+- `velocita_ab_stats` exige capability `builder` además de `edit_post`.
+- `velocita_ab_save_experiment` exige que el control sea página.
+- Tests de nonce inválido, usuario sin permiso, variante no editable, control
+  inválido y `goal_url` maliciosa.
+
+### Accesibilidad y móvil
+
+- `--vb-slate-500` a `#5b6b82`: 4,76:1 en admin; retirada la baseline del gate.
+- Header/sidebar/modales responsive a 320–480 px y zoom 400 %, sin overflow.
+- Overlays respetan `--wp-admin--admin-bar--height` en móvil; test E2E del
+  Page Manager a 360 px.
+- Acciones de Section a 24×24 px.
+- Reparentado por teclado usa el `treeitem` enfocado (evita selección estale) y
+  se cubre con E2E de mover fuera + undo.
+
+### QA
+
+- 33 tests E2E: axe en 6 pantallas admin, dark mode persistente, editor móvil,
+  modal móvil y reparentado por teclado.
+- 66 tests PHP y 46/46 principios.
+
 ## [1.6.2] — 2026-11-29
 
 ### QA de interacción de widgets
