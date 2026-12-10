@@ -3,6 +3,33 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.7.0] — 2026-11-29
+
+### MCP de Velocita Builder
+
+- **Servidor MCP propio** en `POST /wp-json/velocita/v1/mcp` (JSON-RPC 2.0,
+  Streamable HTTP), sin depender de un adaptador externo.
+- `initialize`, `notifications/initialized`, `tools/list`, `tools/call` y
+  `ping`; errores JSON-RPC estándar y `405` para GET/HEAD.
+- **10 abilities** nativas: site info, list/get document, create/update
+  document, manage elements, design system, preview link, list widgets y
+  publish. Registradas también en la Abilities API para otros adaptadores.
+- Autenticación con **Application Password** (Basic/HTTPS); el cliente hereda
+  los permisos del usuario.
+- **Read-only por defecto**: las escrituras y la publicación requieren
+  desactivarlo y la capacidad correspondiente.
+- `manage-elements`: insert/update/move/duplicate/remove/replace con validación
+  de tipos, IDs únicos, profundidad 10 y 2.000 elementos.
+- Conflictos optimistas `409` con `expected_modified`; rate limit de escrituras
+  y auditoría.
+- Pantalla `Velocita > MCP`: estado, toggles, endpoint, detección de otros
+  adaptadores, prompt copiable, tabla de tools y Application Password de un
+  solo uso.
+- Tests: 21 de abilities, 22 del servidor, E2E de la pantalla y POT con 1.527
+  textos.
+- Límites v1: POST sin SSE ni batch; sin OAuth propio; una variante por
+  experimento A/B.
+
 ## [1.6.3] — 2026-11-29
 
 ### Rendimiento del summary

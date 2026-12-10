@@ -351,6 +351,16 @@ conserva conteos antiguos.
 - QA: 33 E2E (axe en 6 pantallas admin, dark mode persistente, móvil, modal
   móvil y teclado) y 66 tests PHP. Checklist actualizado a 93 widgets.
 
+## Release 1.7.0 — MCP (2026-11-29)
+
+- Servidor MCP propio `/wp-json/velocita/v1/mcp` (JSON-RPC 2.0) sobre 10
+  abilities nativas; autenticación por Application Password.
+- Tools de lectura/escritura de documentos, elementos, design system, preview y
+  publicación; read-only por defecto, conflicto 409 y auditoría.
+- Pantalla `Velocita > MCP` con endpoint, prompt, tools y app password.
+- Verificación HTTP real y tests: 21 abilities + 22 servidor + E2E.
+- Límites v1: POST sin SSE/batch, sin OAuth propio.
+
 ## Plan 1.7.0 — Consolidación (abierto)
 
 **Objetivo:** convertir 1.6.2 en una base distribuible y medible sin añadir
@@ -448,7 +458,7 @@ runs de CI (1.0.0 a 1.6.2); la secuencia de 1.7 se añade como H9–H11.
 
 ## Supuestos de trabajo
 
-- Versión publicada: **1.6.3**; siguiente: **1.7.0** (sin fecha asignada).
+- Versión publicada: **1.7.0**; siguiente: **1.7.1** (sin fecha asignada).
   Licencia **GPLv2 or later** coherente en `package.json`, cabecera y `readme.txt`.
 - El WordPress de pruebas es staging (`darkblue-flamingo-706734`), con backup
   previo verificado; el E2E nunca publica páginas reales.

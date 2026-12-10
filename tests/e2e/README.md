@@ -75,9 +75,10 @@ versionan.
 |---|---|
 | `editor.spec.ts` | Shell, cabecera, barra lateral, paleta, canvas, command palette (desde Buscar + Escape), Design kit (Global → abrir/cerrar) y panel Estructura. Falla si hay errores de consola o `pageerror`. **No guarda ni publica contenido.** |
 | `widgets.spec.ts` | Interacciones: click de tile (Section, Container, Heading, Price List), drag de Heading a Section, drag entre contenedores, duplicar Section con hijos, borrar + undo/redo, insertar + undo/redo y paneles nuevos (Price List, Hotspot, SoundCloud, Testimonial Carousel, Progress Tracker). Crea **páginas locales** desde Page Manager. |
-| `a11y.spec.ts` | axe con etiquetas WCAG 2.0/2.1/2.2 A y AA sobre el dashboard (`#velocita-dashboard`), el chrome del editor (`#app-root` sin `#canvas-inner`) y las seis pantallas de administración (`.velocita-admin`): Ajustes, Roles, Breakpoints, Envíos, CRM y Auditoría. Valida el empty state de Envíos/Auditoría cuando no hay filas. Imprime el resumen y falla solo con impacto `serious` o `critical`, salvo la baseline documentada de contraste `.vb-page-desc`/`.description`. |
+| `a11y.spec.ts` | axe con etiquetas WCAG 2.0/2.1/2.2 A y AA sobre el dashboard (`#velocita-dashboard`), el chrome del editor (`#app-root` sin `#canvas-inner`) y las seis pantallas de administración (`.velocita-admin`): Ajustes, Roles, Breakpoints, Envíos, CRM y Auditoría. Valida el empty state de Envíos/Auditoría cuando no hay filas. Imprime el resumen y falla ante cualquier impacto `serious` o `critical`; sin baseline. |
 | `dark-mode.spec.ts` | Activa Tema oscuro desde Más, comprueba `data-vbe-theme="dark"`, el fondo oscuro del shell y la persistencia en `localStorage` tras recargar; termina volviendo a claro. |
-| `mobile.spec.ts` | Viewport 360×800: shell/cabecera/sidebar/canvas visibles, sin overflow horizontal, sidebar con búsqueda y pestañas usables, botones del chrome ≥24 px y command palette que cabe y cierra con Escape. No guarda contenido. |
+| `mobile.spec.ts` | Viewport 360×800: shell/cabecera/sidebar/canvas visibles, sin overflow horizontal, sidebar con búsqueda y pestañas usables, botones del chrome ≥24 px, command palette que cabe y cierra con Escape y Page Manager por encima de la barra de WordPress. No guarda contenido. |
+| `mcp.spec.ts` | Pantalla `Velocita > MCP`: endpoint propio visible, 10 tools con nombre `velocita-*`, modo read-only y generador de Application Password. Solo lectura. |
 
 ## Páginas de prueba
 

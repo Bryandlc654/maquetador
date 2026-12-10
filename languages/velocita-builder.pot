@@ -2,7 +2,7 @@
 # Generado con npm run i18n:pot. No editar a mano.
 msgid ""
 msgstr ""
-"Project-Id-Version: Velocita Builder 1.6.2\n"
+"Project-Id-Version: Velocita Builder 1.6.3\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -176,7 +176,7 @@ msgstr ""
 msgid "ACF / Campo personalizado"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:373
+#: src/components/PageManagerModal.tsx:374
 msgid "Activa"
 msgstr ""
 
@@ -216,8 +216,16 @@ msgstr ""
 msgid "Activar u ocultar widgets por sitio y rol"
 msgstr ""
 
+#: includes/admin/mcp.php:217
+msgid "Activo"
+msgstr ""
+
 #: src/components/ElementManagerModal.tsx:716
 msgid "Actualizar uso"
+msgstr ""
+
+#: includes/admin/mcp.php:239
+msgid "Adaptador MCP oficial"
 msgstr ""
 
 #: src/components/sidebar/ContentTab.tsx:589
@@ -656,6 +664,10 @@ msgstr ""
 msgid "Autor: Admin"
 msgstr ""
 
+#: includes/admin/mcp.php:291
+msgid "Avanzado: Application Password"
+msgstr ""
+
 #: includes/design/design-system.php:24
 msgid "Aviso"
 msgstr ""
@@ -948,7 +960,7 @@ msgstr ""
 msgid "Capturar estilos"
 msgstr ""
 
-#: src/App.tsx:2047
+#: src/App.tsx:2053
 msgid "Cargando página…"
 msgstr ""
 
@@ -1196,8 +1208,16 @@ msgstr ""
 msgid "Condiciones de visualización guardadas correctamente."
 msgstr ""
 
+#: includes/admin/mcp.php:245
+msgid "Conexión"
+msgstr ""
+
 #: src/components/sidebar/ContentTab.tsx:1174
 msgid "Configura cuando se abre (tiempo, scroll, intencion de salida) y con que frecuencia se muestra a cada visitante."
+msgstr ""
+
+#: includes/admin/mcp.php:179
+msgid "Configuración MCP guardada."
 msgstr ""
 
 #: src/components/sidebar/ContentTab.tsx:1181
@@ -1268,6 +1288,10 @@ msgstr ""
 msgid "Contiene (LIKE)"
 msgstr ""
 
+#: includes/admin/mcp.php:184
+msgid "Contraseña de aplicación generada. Se muestra una sola vez; guárdala ahora."
+msgstr ""
+
 #: src/components/PageSettingsModal.tsx:477
 msgid "Controla como aparece esta pagina en buscadores y al compartirla. Se guarda con la pagina; necesitas permiso para editarla."
 msgstr ""
@@ -1304,8 +1328,16 @@ msgstr ""
 msgid "Copia los estilos locales actuales a la clase local"
 msgstr ""
 
+#: includes/admin/mcp.php:315
+msgid "Copiado"
+msgstr ""
+
 #: src/components/Canvas.tsx:893
 msgid "Copiar estilos (Ctrl+Shift+C)"
+msgstr ""
+
+#: includes/admin/mcp.php:253
+msgid "Copiar prompt"
 msgstr ""
 
 #: src/components/canvas/renderWidgetContent.tsx:672
@@ -1352,7 +1384,7 @@ msgstr ""
 msgid "Ctrl/Cmd+C copiar · Ctrl/Cmd+V pegar · Alt+↑/↓ mover · Ctrl+Mayús+←/→ mover dentro/fuera de un contenedor · Supr eliminar"
 msgstr ""
 
-#: src/App.tsx:1996
+#: src/App.tsx:2002
 msgid "Ctrl+Mayús+→ mover dentro del contenedor anterior · Ctrl+Mayús+← mover fuera al siguiente contenedor"
 msgstr ""
 
@@ -1480,7 +1512,7 @@ msgstr ""
 msgid "Descripcion"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:604 src/components/SavedTemplatesPanel.tsx:301 src/components/sidebar/AIPanel.tsx:61 src/components/sidebar/ContentTab.tsx:815 src/components/sidebar/ContentTab.tsx:819
+#: includes/admin/mcp.php:273 src/components/canvas/renderWidgetContent.tsx:604 src/components/SavedTemplatesPanel.tsx:301 src/components/sidebar/AIPanel.tsx:61 src/components/sidebar/ContentTab.tsx:815 src/components/sidebar/ContentTab.tsx:819
 msgid "Descripción"
 msgstr ""
 
@@ -1550,6 +1582,10 @@ msgstr ""
 
 #: src/components/canvas/renderWidgetContent.tsx:609
 msgid "Detalles extendidos del producto de WooCommerce. Incluye especificaciones técnicas, materiales de confección e instrucciones de lavado."
+msgstr ""
+
+#: includes/admin/mcp.php:227
+msgid "Detección secundaria de easy-mcp u otros adaptadores. El servidor propio no depende de ellos."
 msgstr ""
 
 #: src/components/DashboardSimulation.tsx:306
@@ -1660,7 +1696,7 @@ msgstr ""
 msgid "Duplicar elemento"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:397 src/components/PageManagerModal.tsx:398
+#: src/components/PageManagerModal.tsx:398 src/components/PageManagerModal.tsx:399
 msgid "Duplicar pagina"
 msgstr ""
 
@@ -1680,11 +1716,11 @@ msgstr ""
 msgid "Editando ahora"
 msgstr ""
 
-#: src/App.tsx:1903
+#: src/App.tsx:1909
 msgid "Editando componente"
 msgstr ""
 
-#: src/App.tsx:1933
+#: src/App.tsx:1939
 msgid "Editando plantilla"
 msgstr ""
 
@@ -1834,6 +1870,10 @@ msgstr ""
 msgid "El catálogo no está disponible fuera de WordPress."
 msgstr ""
 
+#: includes/admin/mcp.php:257
+msgid "El cliente hereda los permisos del usuario que autentica. Las escrituras están en read-only por defecto; desactívalo solo tras revisar las tools."
+msgstr ""
+
 #: src/components/canvas/renderWidgetContent.tsx:1645
 msgid "El componente esta vacio."
 msgstr ""
@@ -1924,6 +1964,10 @@ msgstr ""
 msgid "El precio se alinea al final de cada fila; en movil pasa debajo del nombre."
 msgstr ""
 
+#: includes/admin/mcp.php:293
+msgid "El servidor propio usa Application Password (Basic) sobre HTTPS. La contraseña se muestra una vez y caduca en 5 minutos en esta pantalla; no se guarda en options."
+msgstr ""
+
 #: includes/editor/ajax-design.php:291
 msgid "El SVG no contiene elementos permitidos."
 msgstr ""
@@ -1960,11 +2004,11 @@ msgstr ""
 msgid "Elemento"
 msgstr ""
 
-#: src/App.tsx:571
+#: src/App.tsx:577
 msgid "Elemento movido dentro de"
 msgstr ""
 
-#: src/App.tsx:572
+#: src/App.tsx:578
 msgid "Elemento movido fuera de"
 msgstr ""
 
@@ -2056,6 +2100,10 @@ msgstr ""
 msgid "En lista (coma)"
 msgstr ""
 
+#: src/components/sidebar/WidgetsPanel.tsx:332
+msgid "En móvil el lienzo y la barra lateral se desplazan por separado. Los atajos (Alt+↑/↓, Alt+Mayús+←/→) requieren teclado físico."
+msgstr ""
+
 #: src/components/sidebar/ContentTab.tsx:964
 msgid "En movil, la orientacion horizontal pasa a vertical."
 msgstr ""
@@ -2066,6 +2114,10 @@ msgstr ""
 
 #: src/components/canvas/renderWidgetContent.tsx:722
 msgid "En stock · 24 unidades disponibles"
+msgstr ""
+
+#: includes/admin/mcp.php:213
+msgid "Endpoint propio sobre las abilities registradas; no necesita easy-mcp."
 msgstr ""
 
 #: src/components/Canvas.tsx:699
@@ -2120,7 +2172,7 @@ msgstr ""
 msgid "Enviar a la papelera"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:410
+#: src/components/PageManagerModal.tsx:411
 msgid "Enviar a papelera"
 msgstr ""
 
@@ -2164,6 +2216,14 @@ msgstr ""
 msgid "Escribe la cita"
 msgstr ""
 
+#: includes/admin/mcp.php:281
+msgid "Escritura"
+msgstr ""
+
+#: includes/admin/mcp.php:197
+msgid "Escritura permitida"
+msgstr ""
+
 #: src/components/DashboardSimulation.tsx:409
 msgid "Esmeralda Core"
 msgstr ""
@@ -2180,7 +2240,7 @@ msgstr ""
 msgid "Esta revisión no contiene datos del builder."
 msgstr ""
 
-#: src/components/DashboardSimulation.tsx:167 src/components/PageManagerModal.tsx:267 src/components/PageSettingsModal.tsx:248
+#: includes/admin/mcp.php:191 src/components/DashboardSimulation.tsx:167 src/components/PageManagerModal.tsx:267 src/components/PageSettingsModal.tsx:248
 msgid "Estado"
 msgstr ""
 
@@ -2520,6 +2580,10 @@ msgstr ""
 msgid "Generando..."
 msgstr ""
 
+#: includes/admin/mcp.php:297
+msgid "Generar application password"
+msgstr ""
+
 #: src/components/sidebar/AIPanel.tsx:85
 msgid "Generar Bloque"
 msgstr ""
@@ -2568,6 +2632,10 @@ msgstr ""
 msgid "Guardar"
 msgstr ""
 
+#: includes/admin/mcp.php:205
+msgid "Guardar cambios"
+msgstr ""
+
 #: src/components/ElementManagerModal.tsx:804
 msgid "Guardar catálogo"
 msgstr ""
@@ -2576,7 +2644,7 @@ msgstr ""
 msgid "Guardar como plantilla"
 msgstr ""
 
-#: src/App.tsx:1916
+#: src/App.tsx:1922
 msgid "Guardar componente"
 msgstr ""
 
@@ -2596,12 +2664,16 @@ msgstr ""
 msgid "Guardar global"
 msgstr ""
 
-#: src/App.tsx:1946
+#: src/App.tsx:1952
 msgid "Guardar plantilla"
 msgstr ""
 
 #: includes/features/cookie-consent.php:134
 msgid "Guardar preferencias"
+msgstr ""
+
+#: includes/admin/mcp.php:203
+msgid "Habilitar MCP"
 msgstr ""
 
 #: includes/editor/ajax-design-kit.php:277
@@ -2884,6 +2956,10 @@ msgstr ""
 msgid "Interacciones"
 msgstr ""
 
+#: includes/admin/mcp.php:192
+msgid "Interruptor maestro y modo de seguridad para las tools de escritura."
+msgstr ""
+
 #: src/components/canvas/renderWidgetContent.tsx:1017
 msgid "Ir al testimonio"
 msgstr ""
@@ -2993,7 +3069,7 @@ msgstr ""
 msgid "La pagina se crea en el editor. Pulsa Publicar/Actualizar para guardarla en WordPress."
 msgstr ""
 
-#: src/App.tsx:567
+#: src/App.tsx:573
 msgid "la raíz"
 msgstr ""
 
@@ -3019,6 +3095,10 @@ msgstr ""
 msgid "La versión del design kit no es compatible."
 msgstr ""
 
+#: includes/admin/mcp.php:264
+msgid "Las 10 abilities de Velocita con su nombre MCP y modo de acceso."
+msgstr ""
+
 #: includes/features/cookie-consent.php:133
 msgid "Las cookies necesarias están siempre activas."
 msgstr ""
@@ -3031,7 +3111,7 @@ msgstr ""
 msgid "Las interacciones de scroll se activan cuando el elemento entra en pantalla. Las acciones de mostrar/ocultar y animación aceptan este elemento u otro de la página."
 msgstr ""
 
-#: src/App.tsx:1937
+#: src/App.tsx:1943
 msgid "Las plantillas enlazadas se actualizan al guardar."
 msgstr ""
 
@@ -3045,6 +3125,10 @@ msgstr ""
 
 #: src/components/PerformanceAudit.tsx:171
 msgid "LCP (Largest Contentful Paint)"
+msgstr ""
+
+#: includes/admin/mcp.php:281
+msgid "Lectura"
 msgstr ""
 
 #: src/components/canvas/renderWidgetContent.tsx:880
@@ -3135,7 +3219,7 @@ msgstr ""
 msgid "Los buscadores no la mostraran en resultados. La pagina sigue accesible por su URL."
 msgstr ""
 
-#: src/App.tsx:1907
+#: src/App.tsx:1913
 msgid "Los cambios se aplican a todas las instancias al guardar."
 msgstr ""
 
@@ -3255,6 +3339,18 @@ msgstr ""
 msgid "Mayusculas"
 msgstr ""
 
+#: includes/admin/mcp.php:16 includes/admin/mcp.php:17 includes/admin/mcp.php:174
+msgid "MCP"
+msgstr ""
+
+#: includes/admin/mcp.php:196
+msgid "MCP deshabilitado"
+msgstr ""
+
+#: includes/admin/mcp.php:196
+msgid "MCP habilitado"
+msgstr ""
+
 #: src/components/inspector/QueryBuilderPanel.tsx:274
 msgid "Menor o igual"
 msgstr ""
@@ -3327,7 +3423,7 @@ msgstr ""
 msgid "Modificado"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:493 src/components/inspector/QueryBuilderPanel.tsx:494 src/components/SiteSettingsPanel.tsx:592
+#: includes/admin/mcp.php:274 src/components/inspector/QueryBuilderPanel.tsx:493 src/components/inspector/QueryBuilderPanel.tsx:494 src/components/SiteSettingsPanel.tsx:592
 msgid "Modo"
 msgstr ""
 
@@ -3524,6 +3620,10 @@ msgstr ""
 msgid "No contiene"
 msgstr ""
 
+#: includes/admin/mcp.php:217
+msgid "No detectado"
+msgstr ""
+
 #: src/components/inspector/QueryBuilderPanel.tsx:278
 msgid "No en lista"
 msgstr ""
@@ -3588,7 +3688,7 @@ msgstr ""
 msgid "No hay productos disponibles."
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:347
+#: src/components/PageManagerModal.tsx:348
 msgid "No hay resultados para este filtro."
 msgstr ""
 
@@ -3616,6 +3716,14 @@ msgstr ""
 msgid "No se aplicó el design kit"
 msgstr ""
 
+#: includes/admin/mcp.php:231
+msgid "No se detectaron otros adaptadores MCP."
+msgstr ""
+
+#: includes/admin/mcp.php:268
+msgid "No se encontraron abilities de Velocita. Comprueba que WordPress 6.9+ esté activo."
+msgstr ""
+
 #: src/components/inspector/QueryBuilderPanel.tsx:555
 msgid "No se encontraron publicaciones."
 msgstr ""
@@ -3636,7 +3744,7 @@ msgstr ""
 msgid "No se pudo calcular el uso de widgets."
 msgstr ""
 
-#: src/App.tsx:2052
+#: src/App.tsx:2058
 msgid "No se pudo cargar la página"
 msgstr ""
 
@@ -3646,6 +3754,10 @@ msgstr ""
 
 #: src/components/DesignKitModal.tsx:336
 msgid "No se pudo exportar el design kit."
+msgstr ""
+
+#: includes/admin/mcp.php:181
+msgid "No se pudo generar la contraseña de aplicación."
 msgstr ""
 
 #: src/components/ElementManagerModal.tsx:393 src/store/widgetVisibilityStore.ts:231 src/store/widgetVisibilityStore.ts:242
@@ -3703,6 +3815,14 @@ msgstr ""
 
 #: includes/editor/app.php:45
 msgid "No tienes permiso para acceder al Velocita Builder."
+msgstr ""
+
+#: includes/admin/mcp.php:85
+msgid "No tienes permiso para cambiar la configuración MCP."
+msgstr ""
+
+#: includes/admin/mcp.php:103
+msgid "No tienes permiso para generar una contraseña de aplicación."
 msgstr ""
 
 #: includes/editor/ajax-pages.php:50
@@ -3917,6 +4037,10 @@ msgstr ""
 msgid "Otro selector CSS…"
 msgstr ""
 
+#: includes/admin/mcp.php:226
+msgid "Otros adaptadores MCP"
+msgstr ""
+
 #: src/components/sidebar/AdvancedTab.tsx:1084
 msgid "Overflow"
 msgstr ""
@@ -3969,7 +4093,7 @@ msgstr ""
 msgid "Página completa"
 msgstr ""
 
-#: includes/editor/app.php:494 includes/editor/app.php:538
+#: includes/editor/app.php:503 includes/editor/app.php:547
 msgid "Pagina de Inicio Velocita"
 msgstr ""
 
@@ -4158,7 +4282,7 @@ msgstr ""
 msgid "Permisos insuficientes para ver el historial de revisiones."
 msgstr ""
 
-#: includes/features/ab-testing.php:762
+#: includes/features/ab-testing.php:767
 msgid "Permisos insuficientes para ver las metricas."
 msgstr ""
 
@@ -4307,6 +4431,10 @@ msgstr ""
 msgid "Posiciones"
 msgstr ""
 
+#: includes/admin/mcp.php:220
+msgid "POST JSON-RPC 2.0. Autenticación con Application Password (Basic) sobre HTTPS. GET/HEAD devuelven 405; no hay SSE en v1."
+msgstr ""
+
 #: src/components/sidebar/ContentTab.tsx:247
 msgid "Post type"
 msgstr ""
@@ -4319,7 +4447,7 @@ msgstr ""
 msgid "Preferencias"
 msgstr ""
 
-#: src/App.tsx:2048
+#: src/App.tsx:2054
 msgid "Preparando los elementos del editor."
 msgstr ""
 
@@ -4381,6 +4509,14 @@ msgstr ""
 
 #: src/components/PopupTriggersModal.tsx:367
 msgid "Programación por fechas"
+msgstr ""
+
+#: includes/admin/mcp.php:250
+msgid "Prompt de conexión"
+msgstr ""
+
+#: includes/admin/mcp.php:246
+msgid "Prompt listo para copiar en un cliente MCP. Usa Application Password, no OAuth."
 msgstr ""
 
 #: src/components/inspector/VariableApplier.tsx:118
@@ -4600,7 +4736,7 @@ msgstr ""
 msgid "Rehacer (Ctrl+Y)"
 msgstr ""
 
-#: src/App.tsx:2061
+#: src/App.tsx:2067
 msgid "Reintentar"
 msgstr ""
 
@@ -4712,7 +4848,7 @@ msgstr ""
 msgid "Retardo tras carga (segundos)"
 msgstr ""
 
-#: src/App.tsx:2054
+#: src/App.tsx:2060
 msgid "Revisa la conexión e inténtalo de nuevo."
 msgstr ""
 
@@ -4764,7 +4900,7 @@ msgstr ""
 msgid "Salida"
 msgstr ""
 
-#: src/App.tsx:1923 src/App.tsx:1953
+#: src/App.tsx:1929 src/App.tsx:1959
 msgid "Salir sin guardar"
 msgstr ""
 
@@ -4930,6 +5066,14 @@ msgstr ""
 
 #: src/components/sidebar/AdvancedTab.tsx:973
 msgid "Separación superior"
+msgstr ""
+
+#: includes/admin/mcp.php:212
+msgid "Servidor MCP de Velocita"
+msgstr ""
+
+#: includes/admin/mcp.php:175
+msgid "Servidor MCP propio de Velocita (Streamable HTTP) y detección de adaptadores externos. Autenticación con Application Password."
 msgstr ""
 
 #: src/components/DashboardSimulation.tsx:116
@@ -5120,6 +5264,14 @@ msgstr ""
 msgid "Solo este elemento"
 msgstr ""
 
+#: includes/admin/mcp.php:197
+msgid "Solo lectura"
+msgstr ""
+
+#: includes/admin/mcp.php:204
+msgid "Solo lectura (bloquea escrituras)"
+msgstr ""
+
 #: src/components/PopupTriggersModal.tsx:331
 msgid "Solo logueados"
 msgstr ""
@@ -5250,6 +5402,10 @@ msgstr ""
 
 #: src/components/canvas/renderWidgetContent.tsx:545
 msgid "Suscribir"
+msgstr ""
+
+#: includes/admin/mcp.php:255
+msgid "Sustituye <APP_PASSWORD> generando una Application Password en el bloque avanzado de abajo."
 msgstr ""
 
 #: src/components/canvas/renderWidgetContent.tsx:910 src/components/sidebar/ContentTab.tsx:889
@@ -5599,6 +5755,14 @@ msgstr ""
 
 #: src/components/DesignKitModal.tsx:452
 msgid "Tokens, tipografía, theme style, clases y variables. Sin páginas ni plantillas."
+msgstr ""
+
+#: includes/admin/mcp.php:272
+msgid "Tool MCP"
+msgstr ""
+
+#: includes/admin/mcp.php:263
+msgid "Tools MCP"
 msgstr ""
 
 #: src/components/canvas/renderWidgetContent.tsx:661 src/components/canvas/renderWidgetContent.tsx:678 src/components/canvas/renderWidgetContent.tsx:747

@@ -56,6 +56,28 @@ scripts/                   Verificación y empaquetado
    `wp plugin install dist-plugin/velocita-builder.zip --force --activate`.
 3. Verificar home, una página con Section/Container y la tienda (si WooCommerce).
 
+## MCP
+
+El plugin expone un servidor MCP propio en `POST /wp-json/velocita/v1/mcp`
+(JSON-RPC 2.0, Streamable HTTP) con 10 tools para leer y editar documentos,
+elementos, design system y previews. Se activa en **Velocita > MCP**, usa una
+**Application Password** y es **read-only por defecto**.
+
+```json
+{
+  "mcpServers": {
+    "velocita-builder": {
+      "type": "http",
+      "url": "https://sitio.com/wp-json/velocita/v1/mcp",
+      "headers": { "Authorization": "Basic <APP_PASSWORD>" }
+    }
+  }
+}
+```
+
+Requiere WordPress 6.9+ (Abilities API). Límites v1: solo POST, sin SSE ni
+batch, sin OAuth propio y publicación únicamente con capacidad.
+
 ## Documentación
 
 - [`DOCUMENTACION.md`](DOCUMENTACION.md) — arquitectura, pipeline y referencias.

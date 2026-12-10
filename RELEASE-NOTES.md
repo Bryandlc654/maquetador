@@ -1,6 +1,24 @@
-# Velocita Builder 1.6.3
+# Velocita Builder 1.7.0
 
 Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 1.7.0 — MCP
+
+- **Servidor MCP propio** en `/wp-json/velocita/v1/mcp` (JSON-RPC 2.0,
+  Streamable HTTP) sobre 10 abilities nativas. No requiere easy-mcp.
+- Tools: `get-site-info`, `list-documents`, `get-document`, `create-document`,
+  `update-document`, `manage-elements`, `get-design-system`,
+  `create-preview-link`, `list-widgets` y `publish-document`.
+- **Application Password** (Basic/HTTPS), permisos heredados del usuario y
+  **read-only por defecto**.
+- Crear/editar páginas y árboles de widgets, conflicto `409`, rate limit y
+  auditoría; publicación solo con capacidad.
+- Pantalla `Velocita > MCP` con endpoint, prompt para Claude/Cursor/Codex,
+  tabla de tools y generación de contraseña de un solo uso.
+- Verificado por HTTP real: initialize, tools/list, site-info, create draft,
+  insert element, update, publish, preview, conflicto y bloqueo read-only.
+- Tests: 21 de abilities + 22 del servidor MCP + E2E de la pantalla.
+- Límites v1: POST sin SSE ni batch; sin OAuth propio; una sola variante A/B.
 
 ## Novedades 1.6.3 — Hardening
 

@@ -69,6 +69,7 @@ foreach ( array(
 	'core/helpers', 'core/security', 'core/permissions', 'core/sanitize', 'core/element-index',
 	'design/design-system', 'design/global-classes', 'design/variables',
 	'render/element-extras', 'render/widgets', 'render/loop',
+	'features/abilities', 'features/mcp-server',
 ) as $vb_module ) {
 	require VB_ROOT . '/includes/' . $vb_module . '.php';
 }

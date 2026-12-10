@@ -699,7 +699,137 @@ vb_test( 'p160: embed de SoundCloud escapado', function () {
 	vb_eq( '', velocita_builder_p160_soundcloud_embed_url( 'https://evil.com/a' ) );
 } );
 
-/* ---------- Resultado ---------- */
+/* ---------- 1.7: helpers MCP ---------- */
+vb_test( 'mcp: status permitido y publicacion con capacidad', function () {
+	vb_eq( 'draft', velocita_mcp_normalize_status( '', true ) );
+	vb_eq( 'publish', velocita_mcp_normalize_status( 'publish', true ) );
+	vb_eq( 'pending', velocita_mcp_normalize_status( 'pending', false ) );
+	vb_eq( false, velocita_mcp_normalize_status( 'publish', false ) );
+	vb_eq( false, velocita_mcp_normalize_status( 'private', false ) );
+	vb_eq( false, velocita_mcp_normalize_status( 'trash', true ) );
+} );
+vb_test( 'mcp: tipos de documento por capacidad', function () {
+	vb_true( velocita_mcp_allowed_document_type( '', true, true, true ) );
+	vb_true( velocita_mcp_allowed_document_type( 'post', true, true, true ) );
+	vb_true( velocita_mcp_allowed_document_type( 'velocita_popup', true, true, true ) );
+	vb_eq( false, velocita_mcp_allowed_document_type( 'page', false, true, true ) );
+	vb_eq( false, velocita_mcp_allowed_document_type( 'post', true, false, true ) );
+	vb_eq( false, velocita_mcp_allowed_document_type( 'attachment', true, true, true ) );
+} );
+vb_test( 'mcp: conflicto optimista', function () {
+	vb_true( ! velocita_mcp_has_conflict( '', '2026-01-01T00:00:00+00:00' ) );
+	vb_true( ! velocita_mcp_has_conflict( '2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00' ) );
+	vb_true( velocita_mcp_has_conflict( '2026-01-01T00:00:00+00:00', '2026-01-02T00:00:00+00:00' ) );
+} );
+vb_test( 'mcp: merge de elemento conserva claves no enviadas', function () {
+	$current = array(
+		'id'      => 'el-1',
+		'type'    => 'heading',
+		'content' => array( 'text' => 'Hola', 'level' => 1 ),
+		'style'   => array( 'color' => 'red' ),
+		'children' => array(),
+	);
+	$merged = velocita_mcp_merge_element( $current, array(
+		'content' => array( 'text' => 'Adios' ),
+		'style'   => array( 'fontSize' => '20px' ),
+		'extra'   => 'ok',
+	) );
+	vb_eq( 'Adios', $merged['content']['text'] );
+	vb_eq( 1, $merged['content']['level'] );
+	vb_eq( 'red', $merged['style']['color'] );
+	vb_eq( '20px', $merged['style']['fontSize'] );
+	vb_eq( 'ok', $merged['extra'] );
+	vb_eq( null, velocita_mcp_merge_element( $current, array( 'id' => 'el-2' ) ) );
+	vb_eq( null, velocita_mcp_merge_element( $current, array( 'type' => 'paragraph' ) ) );
+	vb_eq( null, velocita_mcp_merge_element( $current, array( 'content' => 'no-array' ) ) );
+} );
+vb_test( 'mcp: insertar, actualizar, mover y quitar elementos', function () {
+	$tree = array(
+		array(
+			'id'       => 'sec',
+			'type'     => 'section',
+			'content'  => array(),
+			'style'    => array(),
+			'children' => array(
+				array( 'id' => 'h1', 'type' => 'heading', 'content' => array( 'text' => 'Uno' ), 'style' => array() ),
+			),
+		),
+	);
+	$tree = velocita_mcp_insert_element( $tree, array( 'id' => 'h2', 'type' => 'heading', 'content' => array( 'text' => 'Dos' ), 'style' => array() ), 'sec', 1 );
+	vb_eq( 2, count( $tree[0]['children'] ) );
+	$tree = velocita_mcp_update_element( $tree, 'h1', array( 'content' => array( 'text' => 'Actualizado' ) ) );
+	vb_eq( 'Actualizado', $tree[0]['children'][0]['content']['text'] );
+	$tree = velocita_mcp_move_element( $tree, 'h2', 0, 0 );
+	vb_eq( 'h2', $tree[0]['id'] );
+	vb_eq( 'sec', $tree[1]['id'] );
+	vb_eq( 1, count( $tree[1]['children'] ) );
+	$removed = null;
+	$tree = velocita_mcp_remove_element( $tree, 'h1', $removed );
+	vb_true( null !== $removed );
+	vb_eq( 0, count( $tree[1]['children'] ) );
+	vb_eq( null, velocita_mcp_move_element( $tree, 'sec', 'sec' ) );
+} );
+vb_test( 'mcp: duplicar genera ids nuevos', function () {
+	$tree = array(
+		array(
+			'id'       => 'sec',
+			'type'     => 'section',
+			'content'  => array(),
+			'style'    => array(),
+			'children' => array(
+				array( 'id' => 'h1', 'type' => 'heading', 'content' => array(), 'style' => array() ),
+			),
+		),
+	);
+	$new_ids = array();
+	$tree = velocita_mcp_duplicate_element( $tree, 'sec', null, null, $new_ids );
+	vb_eq( 2, count( $new_ids ) );
+	vb_eq( 2, count( $tree ) );
+	vb_true( ! in_array( 'sec', $new_ids, true ) && ! in_array( 'h1', $new_ids, true ) );
+	vb_eq( 2, count( array_unique( $new_ids ) ) );
+} );
+vb_test( 'mcp: validacion de tipos, ids, profundidad y total', function () {
+	$allowed = array( 'section', 'heading' );
+	$valid = array(
+		array( 'id' => 'sec', 'type' => 'section', 'children' => array( array( 'id' => 'h1', 'type' => 'heading' ) ) ),
+	);
+	vb_eq( true, velocita_mcp_validate_element_tree( $valid, $allowed ) );
+	vb_eq( 'duplicate_id', velocita_mcp_validate_element_tree( array( array( 'id' => 'x', 'type' => 'heading' ), array( 'id' => 'x', 'type' => 'heading' ) ), $allowed ) );
+	vb_eq( 'unknown_type', velocita_mcp_validate_element_tree( array( array( 'id' => 'x', 'type' => 'video' ) ), $allowed ) );
+	vb_eq( 'missing_id', velocita_mcp_validate_element_tree( array( array( 'type' => 'heading' ) ), $allowed ) );
+	vb_eq( 'total', velocita_mcp_validate_element_tree( array( array( 'id' => 'a', 'type' => 'heading' ), array( 'id' => 'b', 'type' => 'heading' ) ), $allowed, 10, 1 ) );
+	vb_eq( 'depth', velocita_mcp_validate_element_tree( array( array( 'id' => 'a', 'type' => 'section', 'children' => array( array( 'id' => 'b', 'type' => 'heading', 'children' => array( array( 'id' => 'c', 'type' => 'heading' ) ) ) ) ) ), $allowed, 2 ) );
+	vb_eq( 'not_array', velocita_mcp_validate_element_tree( 'nope', $allowed ) );
+} );
+vb_test( 'mcp server: mapeo de nombres de tools', function () {
+	vb_eq( 'velocita-get-site-info', velocita_mcp_server_tool_name( 'velocita/get-site-info' ) );
+	vb_eq( 'velocita-manage-elements', velocita_mcp_server_tool_name( 'velocita/manage-elements' ) );
+	vb_eq( '', velocita_mcp_server_tool_name( 'otro/get-site-info' ) );
+	vb_eq( 'velocita/get-site-info', velocita_mcp_server_ability_name( 'velocita-get-site-info' ) );
+	vb_eq( 'velocita/manage-elements', velocita_mcp_server_ability_name( 'velocita-manage-elements' ) );
+	vb_eq( '', velocita_mcp_server_ability_name( 'otro-get-site-info' ) );
+} );
+vb_test( 'mcp server: version de protocolo', function () {
+	vb_eq( '2025-06-18', velocita_mcp_server_protocol_version( '2025-06-18' ) );
+	vb_eq( '2025-03-26', velocita_mcp_server_protocol_version( '2025-03-26' ) );
+	vb_eq( '2024-11-05', velocita_mcp_server_protocol_version( '2024-11-05' ) );
+	vb_eq( '2025-06-18', velocita_mcp_server_protocol_version( '2020-01-01' ) );
+	vb_eq( '2025-06-18', velocita_mcp_server_protocol_version( '' ) );
+} );
+vb_test( 'mcp server: respuesta y error JSON-RPC', function () {
+	$result = velocita_mcp_server_jsonrpc_result( 7, array( 'ok' => true ) );
+	vb_eq( '2.0', $result['jsonrpc'] );
+	vb_eq( 7, $result['id'] );
+	vb_eq( array( 'ok' => true ), $result['result'] );
+	$error = velocita_mcp_server_jsonrpc_error( null, -32601, 'Method not found' );
+	vb_eq( '2.0', $error['jsonrpc'] );
+	vb_eq( null, $error['id'] );
+	vb_eq( -32601, $error['error']['code'] );
+	vb_eq( 'Method not found', $error['error']['message'] );
+	vb_true( ! isset( $error['error']['data'] ) );
+	$with_data = velocita_mcp_server_jsonrpc_error( 'x', -32002, 'Disabled', array( 'code' => 'mcp_disabled' ) );
+	vb_eq( array( 'code' => 'mcp_disabled' ), $with_data['error']['data'] );
+} );
 $r = $GLOBALS['vb_test_results'];
 foreach ( $r['fail'] as $f ) {
 	echo "FAIL  $f\n";

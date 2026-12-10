@@ -252,6 +252,7 @@ function velocita_builder_admin_ui_screen_hooks() {
 		'velocita-builder_page_velocita-roles',
 		'velocita-builder_page_velocita-breakpoints',
 		'velocita-builder_page_velocita-audit',
+		'velocita-builder_page_velocita-mcp',
 		'settings_page_velocita-forms',
 	);
 }
