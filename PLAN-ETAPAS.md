@@ -361,6 +361,12 @@ conserva conteos antiguos.
 - Verificación HTTP real y tests: 21 abilities + 22 servidor + E2E.
 - Límites v1: POST sin SSE/batch, sin OAuth propio.
 
+## Release 1.7.1 — Fix Basic auth MCP (2026-11-29)
+
+- Prompt/JSON de conexión con base64 de `usuario:application-password` (antes
+  enviaba la contraseña en claro).
+- Helper y test unitario con contraseña con espacios; docs actualizadas.
+
 ## Plan 1.7.0 — Consolidación (abierto)
 
 **Objetivo:** convertir 1.6.2 en una base distribuible y medible sin añadir
@@ -458,7 +464,7 @@ runs de CI (1.0.0 a 1.6.2); la secuencia de 1.7 se añade como H9–H11.
 
 ## Supuestos de trabajo
 
-- Versión publicada: **1.7.0**; siguiente: **1.7.1** (sin fecha asignada).
+- Versión publicada: **1.7.1**; siguiente: **1.8.0** (sin fecha asignada).
   Licencia **GPLv2 or later** coherente en `package.json`, cabecera y `readme.txt`.
 - El WordPress de pruebas es staging (`darkblue-flamingo-706734`), con backup
   previo verificado; el E2E nunca publica páginas reales.

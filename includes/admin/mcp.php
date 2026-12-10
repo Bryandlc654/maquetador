@@ -150,7 +150,12 @@ function velocita_builder_render_mcp_page() {
 	} else {
 		$password = '';
 	}
-	$auth_value = '' !== $password ? $password : '<APP_PASSWORD>';
+	$user_login = wp_get_current_user()->user_login;
+	// Basic exige base64 de "usuario:application-password" (con los espacios
+	// que WordPress genera). No se envía la contraseña en claro en el header.
+	$auth_value = '' !== $password
+		? velocita_mcp_basic_auth_value( $user_login, $password )
+		: '<BASE64_DE_USUARIO:APP_PASSWORD>';
 	$config     = array(
 		'mcpServers' => array(
 			'velocita-builder' => array(
@@ -160,7 +165,7 @@ function velocita_builder_render_mcp_page() {
 			),
 		),
 	);
-	$prompt = "Endpoint: {$own_endpoint}\nTransport: Streamable HTTP\nAuth: Application Password (HTTPS)\n\n"
+	$prompt = "Endpoint: {$own_endpoint}\nTransport: Streamable HTTP\nAuth: Application Password (HTTPS, Basic base64 de usuario:contraseña)\n\n"
 		. wp_json_encode( $config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n\n"
 		. "claude mcp add --transport http velocita-builder {$own_endpoint} --header \"Authorization: Basic {$auth_value}\"\n\n"
 		. "El cliente MCP hereda los permisos del usuario autenticado. Las escrituras están desactivadas por defecto (read-only).";

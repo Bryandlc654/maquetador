@@ -3,6 +3,17 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.7.1] — 2026-11-29
+
+### Corrección MCP
+
+- La pantalla `Velocita > MCP` generaba `Authorization: Basic <application-password>`
+  en claro; Basic exige **base64 de `usuario:contraseña`**. El prompt y el JSON
+  ahora incluyen el valor codificado correcto (con los espacios de WordPress).
+- Nuevo helper `velocita_mcp_basic_auth_value()` y test unitario que decodifica
+  y comprueba el usuario y la contraseña con espacios.
+- Documentación y README actualizados a `<BASE64_USUARIO:APP_PASSWORD>`.
+
 ## [1.7.0] — 2026-11-29
 
 ### MCP de Velocita Builder

@@ -716,6 +716,10 @@ vb_test( 'mcp: tipos de documento por capacidad', function () {
 	vb_eq( false, velocita_mcp_allowed_document_type( 'post', true, false, true ) );
 	vb_eq( false, velocita_mcp_allowed_document_type( 'attachment', true, true, true ) );
 } );
+vb_test( 'mcp: Basic auth codifica usuario:contraseña con espacios', function () {
+	$value = velocita_mcp_basic_auth_value( ' admin@example.com ', 'abcd efgh ijkl mnop qrst uvwx' );
+	vb_eq( 'admin@example.com:abcd efgh ijkl mnop qrst uvwx', base64_decode( $value ) );
+} );
 vb_test( 'mcp: conflicto optimista', function () {
 	vb_true( ! velocita_mcp_has_conflict( '', '2026-01-01T00:00:00+00:00' ) );
 	vb_true( ! velocita_mcp_has_conflict( '2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00' ) );

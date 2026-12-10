@@ -1,6 +1,16 @@
-# Velocita Builder 1.7.0
+# Velocita Builder 1.7.1
 
 Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Corrección 1.7.1
+
+- El prompt de conexión MCP usaba la Application Password en claro en
+  `Authorization: Basic ...`; ahora usa **base64 de `usuario:contraseña`**, que
+  es lo que exige el estándar.
+- Helper `velocita_mcp_basic_auth_value()` y test unitario con contraseña que
+  contiene espacios.
+- El JSON y el comando de Claude Code generados en `Velocita > MCP` ya son
+  copiables y funcionales.
 
 ## Novedades 1.7.0 — MCP
 

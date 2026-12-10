@@ -69,7 +69,7 @@ elementos, design system y previews. Se activa en **Velocita > MCP**, usa una
     "velocita-builder": {
       "type": "http",
       "url": "https://sitio.com/wp-json/velocita/v1/mcp",
-      "headers": { "Authorization": "Basic <APP_PASSWORD>" }
+      "headers": { "Authorization": "Basic <BASE64_USUARIO:APP_PASSWORD>" }
     }
   }
 }

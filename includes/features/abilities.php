@@ -42,6 +42,14 @@ function velocita_mcp_error( $code, $message, $status = 400 ) {
 	return new WP_Error( $code, $message, array( 'status' => (int) $status ) );
 }
 
+/**
+ * Valor Basic para el header Authorization: base64 de usuario:contraseña.
+ * La Application Password conserva sus espacios; solo se recorta el usuario.
+ */
+function velocita_mcp_basic_auth_value( $user_login, $password ) {
+	return base64_encode( trim( (string) $user_login ) . ':' . (string) $password );
+}
+
 /* -------------------------------------------------------------------------
    Helpers puros (probados sin WordPress en tests/php/unit.php)
    ------------------------------------------------------------------------- */

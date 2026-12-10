@@ -1744,7 +1744,7 @@ Categoría `velocita`. Registro en `wp_abilities_api_init` y `abilities_api_init
 
 ### 24.3 Pantalla Velocita > MCP
 
-Requiere `manage_options`. Muestra el **Servidor MCP de Velocita** activo en `rest_url('velocita/v1/mcp')`, estado, versión de WordPress, toggles `velocita_mcp_enabled` / `velocita_mcp_read_only` (nonce + `admin_post`), prompt copiable con configuración JSON y `claude mcp add`, tabla de las 10 tools con nombre MCP y modo, y un bloque avanzado para generar una Application Password (se muestra una vez, caduca a los 5 minutos y nunca se guarda en options). Si hay password en el transient, el prompt la incluye; si no, deja `<APP_PASSWORD>`.
+Requiere `manage_options`. Muestra el **Servidor MCP de Velocita** activo en `rest_url('velocita/v1/mcp')`, estado, versión de WordPress, toggles `velocita_mcp_enabled` / `velocita_mcp_read_only` (nonce + `admin_post`), prompt copiable con configuración JSON y `claude mcp add`, tabla de las 10 tools con nombre MCP y modo, y un bloque avanzado para generar una Application Password (se muestra una vez, caduca a los 5 minutos y nunca se guarda en options). Si hay password en el transient, el prompt incluye el header Basic ya codificado en base64 (`usuario:contraseña`); si no, deja `<BASE64_DE_USUARIO:APP_PASSWORD>`.
 
 Ejemplo de configuración:
 
@@ -1754,7 +1754,7 @@ Ejemplo de configuración:
     "velocita-builder": {
       "type": "http",
       "url": "https://sitio.com/wp-json/velocita/v1/mcp",
-      "headers": { "Authorization": "Basic <APP_PASSWORD>" }
+      "headers": { "Authorization": "Basic <BASE64_USUARIO:APP_PASSWORD>" }
     }
   }
 }
