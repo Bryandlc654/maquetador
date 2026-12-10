@@ -57,11 +57,17 @@ scripts/                   Verificación y empaquetado
    `wp plugin install dist-plugin/velocita-builder.zip --force --activate`.
 3. Verificar home, una página con Section/Container y la tienda (si WooCommerce).
 
+## Kits de arranque
+
+El lienzo vacío ofrece cuatro kits insertables en un clic: SaaS, Corporativo,
+Blog y Tienda. Reemplazan la página vacía, se pueden deshacer con Ctrl+Z y no
+publican nada. Funcionan en claro/oscuro, RTL y móvil.
+
 ## MCP
 
 El plugin expone un servidor MCP propio en `POST /wp-json/velocita/v1/mcp`
-(JSON-RPC 2.0, Streamable HTTP) con 13 tools para leer y editar documentos,
-elementos, design system y previews. Se activa en **Velocita > MCP**, usa
+(JSON-RPC 2.0, Streamable HTTP) con 15 tools para leer y editar documentos,
+elementos, design system, previews y esquemas de los 93 widgets. Se activa en **Velocita > MCP**, usa
 **Application Password (Basic) sobre HTTPS** —nunca cookies— y es **read-only
 por defecto**; publicar exige además `allow_publish`.
 

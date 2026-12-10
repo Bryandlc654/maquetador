@@ -57,7 +57,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 | CSS por pagina | Cacheado en `/uploads/velocita/css/` |
 | Tiempo de renderizado PHP | O(n) donde n = numero de elementos |
 | Historial de cambios | 50 niveles (undo/redo) |
-| Tests | 81 PHP unit + smoke WP (28) + widgets (465 renders) |
+| Tests | 82 PHP unit + smoke WP (28) + widgets (465 renders) |
 | CI | GitHub Actions: tests + build + ZIP |
 
 ### Principios de Diseno
@@ -1730,12 +1730,16 @@ Fase 2 del MCP de Velocita Builder. Incluye un **servidor MCP propio** sobre las
 | `velocita/get-design-system` | lectura |
 | `velocita/create-preview-link` | lectura |
 | `velocita/list-widgets` | lectura |
+| `velocita/list-widget-schemas` | lectura, 93 widgets sin defaults |
+| `velocita/get-widget-schema` | lectura, esquema/defaults por tipo |
 | `velocita/publish-document` | escritura, exige `publish_pages`/`publish_posts` + `allow_publish` |
 | `velocita/update-design-system` | escritura, design system/global classes/variables |
 | `velocita/delete-document` | escritura, trash o force+confirm |
 | `velocita/duplicate-document` | escritura, copia draft sin código/A-B |
 
 Categoría `velocita`. Registro en `wp_abilities_api_init` y `abilities_api_init` (compatibilidad), con guard anti-doble. Cada ability declara `meta.mcp.public = true`, `meta.mcp.type = tool` y anotaciones `readonly/destructive/idempotent`.
+
+`assets/widget-catalog.json` contiene los 93 widgets con `type`, `label`, `group`, `requires`, `defaultContent` y `structural`; se genera con `npm run catalog:widgets` y alimenta `list-widget-schemas`/`get-widget-schema`.
 
 ### 24.2 Permisos y seguridad
 
@@ -1752,7 +1756,7 @@ Categoría `velocita`. Registro en `wp_abilities_api_init` y `abilities_api_init
 
 ### 24.3 Pantalla Velocita > MCP
 
-Requiere `manage_options`. Muestra el **Servidor MCP de Velocita** activo en `rest_url('velocita/v1/mcp')`, estado, versión de WordPress, toggles `velocita_mcp_enabled` / `velocita_mcp_read_only` / `velocita_mcp_allow_publish` (nonce + `admin_post`), panel de seguridad (HTTPS, Application Passwords, read-only, allow_publish, revoke de passwords de Velocita), prompt copiable con configuración JSON base64 y `claude mcp add`, tabla de las 13 tools con nombre MCP y modo, y un bloque avanzado para generar una Application Password (se muestra una vez, caduca a los 5 minutos y nunca se guarda en options). Si hay password en el transient, el prompt incluye el header Basic ya codificado en base64; si no, deja `<APP_PASSWORD_BASE64>`.
+Requiere `manage_options`. Muestra el **Servidor MCP de Velocita** activo en `rest_url('velocita/v1/mcp')`, estado, versión de WordPress, toggles `velocita_mcp_enabled` / `velocita_mcp_read_only` / `velocita_mcp_allow_publish` (nonce + `admin_post`), panel de seguridad (HTTPS, Application Passwords, read-only, allow_publish, revoke de passwords de Velocita), prompt copiable con configuración JSON base64 y `claude mcp add`, tabla de las 15 tools con nombre MCP y modo, y un bloque avanzado para generar una Application Password (se muestra una vez, caduca a los 5 minutos y nunca se guarda en options). Si hay password en el transient, el prompt incluye el header Basic ya codificado en base64; si no, deja `<APP_PASSWORD_BASE64>`.
 
 Ejemplo de configuración:
 
@@ -1790,12 +1794,15 @@ La pantalla mantiene una sección secundaria para easy-mcp y otros adaptadores d
 Pruebas de integración:
 
 ```bash
+npm run catalog:widgets
 wp eval-file tests/wp/mcp.php --user=<id-admin>
 wp eval-file tests/wp/mcp-server.php --user=<id-admin>
 wp eval-file tests/wp/mcp-security.php --user=<id-admin>
 ```
 
 Los helpers puros (status, merge, IDs, conflicto, límites, tipos permitidos, código, rate key, payload, confirmación, mapeo de nombres y JSON-RPC) se prueban en `tests/php/unit.php`.
+
+`npm run catalog:widgets` genera `assets/widget-catalog.json` desde `src/utils/initWidgets.ts` con esbuild; el JSON se versiona y es la fuente de `list-widget-schemas`/`get-widget-schema` (fallback al registro PHP si falta).
 
 Límites v1: solo POST JSON-RPC (sin SSE), una petición por llamada, sin batch, sin catálogo de labels de widgets y sin UI específica para multisite. Las escrituras están en read-only por defecto, `allow_publish` está apagado por defecto y `create-document` crea draft salvo que se pida publish con capacidad y allow_publish.
 

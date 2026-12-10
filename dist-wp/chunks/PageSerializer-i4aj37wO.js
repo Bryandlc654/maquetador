@@ -1,4 +1,4 @@
-import{u as y,b as C,h as b,A as p,E as v,G as T,H as k,I as L,J as j,K as x,L as E,M as O,N as P,e as w,O as G}from"./app-C6q0qDiU.js";import"./vendor-BBoNCyKz.js";class d{static cssPropertiesToString(t){return Object.entries(t).map(([s,a])=>{const o=s.replace(/([A-Z])/g,"-$1").toLowerCase();return typeof a=="string"&&a.startsWith("var(")?`${o}: ${a};`:`${o}: ${a};`}).join(" ")}static generateGlobalCSS(t){return`:root {
+import{u as y,b as C,h as b,A as p,E as v,G as T,H as k,I as L,J as j,K as x,L as E,M as O,N as P,e as w,O as G}from"./app-5be7xvzT.js";import"./vendor-BBoNCyKz.js";class d{static cssPropertiesToString(t){return Object.entries(t).map(([s,a])=>{const o=s.replace(/([A-Z])/g,"-$1").toLowerCase();return typeof a=="string"&&a.startsWith("var(")?`${o}: ${a};`:`${o}: ${a};`}).join(" ")}static generateGlobalCSS(t){return`:root {
   ${Object.entries(t).map(([a,o])=>`--velocita-${a}: ${o};`).join(`
   `)}
 }

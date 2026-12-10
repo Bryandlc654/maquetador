@@ -877,6 +877,19 @@ vb_test( 'mcp server: Basic obligatorio', function () {
 	vb_eq( true, velocita_mcp_server_has_basic_auth( array( 'HTTP_AUTHORIZATION' => 'Basic YWRtaW46eA==' ) ) );
 	vb_eq( true, velocita_mcp_server_has_basic_auth( array( 'REDIRECT_HTTP_AUTHORIZATION' => 'basic abc' ) ) );
 } );
+vb_test( 'mcp widget catalog: normaliza y filtra', function () {
+	$out = velocita_mcp_normalize_widget_catalog( array(
+		array( 'type' => 'heading', 'name' => 'Titulo', 'label' => 'Titulo', 'defaultContent' => array( 'text' => 'Titulo' ), 'structural' => false ),
+		array( 'type' => 'section', 'structural' => 1 ),
+		array( 'type' => '', 'name' => 'invalido' ),
+		'no-es-fila',
+	) );
+	vb_eq( 2, count( $out ) );
+	vb_eq( 'heading', $out[0]['type'] );
+	vb_eq( 'Titulo', $out[0]['defaultContent']['text'] );
+	vb_eq( 'section', $out[1]['type'] );
+	vb_eq( true, $out[1]['structural'] );
+} );
 $r = $GLOBALS['vb_test_results'];
 foreach ( $r['fail'] as $f ) {
 	echo "FAIL  $f\n";

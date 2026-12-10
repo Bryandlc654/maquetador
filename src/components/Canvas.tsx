@@ -93,6 +93,8 @@ interface CanvasProps {
   selectedIds?: string[];
   /** Reparentado accesible (Ctrl+Mayús+←/→) desde el menú contextual. */
   onReparent?: (direction: "into" | "out", elementId?: string) => void;
+  /** Kits de arranque para página vacía (solo presentación). */
+  starterKits?: React.ReactNode;
 }
 
 function Canvas({
@@ -110,6 +112,7 @@ function Canvas({
   onPasteStyle,
   hasCopiedStyle,
   onReparent,
+  starterKits,
   device,
   onClearAll,
   wpMetaSimulation,
@@ -255,6 +258,7 @@ function Canvas({
                 selectedIds={selectedIds}
               />
             ))}
+            {elements.length === 0 && starterKits}
             <EmptyCanvas
               onAddElement={onAddElement}
               onAddSectionWithLayout={onAddSectionWithLayout}

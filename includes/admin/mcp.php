@@ -235,21 +235,36 @@ function velocita_builder_render_mcp_page() {
 
 		<div class="vb-card">
 			<div class="vb-card-header">
-				<h2><?php esc_html_e( 'Estado', 'velocita-builder' ); ?></h2>
-				<p><?php esc_html_e( 'Interruptor maestro y modo de seguridad para las tools de escritura.', 'velocita-builder' ); ?></p>
+				<span class="vb-card-icon dashicons dashicons-admin-tools" aria-hidden="true"></span>
+				<div class="vb-card-heading">
+					<h2><?php esc_html_e( 'Estado', 'velocita-builder' ); ?></h2>
+					<p><?php esc_html_e( 'Interruptor maestro y modo de seguridad para las tools de escritura.', 'velocita-builder' ); ?></p>
+				</div>
 			</div>
 			<div class="vb-card-body">
 				<p>
-					<span class="vb-badge"><?php echo $enabled ? esc_html__( 'MCP habilitado', 'velocita-builder' ) : esc_html__( 'MCP deshabilitado', 'velocita-builder' ); ?></span>
-					<span class="vb-badge"><?php echo $read_only ? esc_html__( 'Solo lectura', 'velocita-builder' ) : esc_html__( 'Escritura permitida', 'velocita-builder' ); ?></span>
-					<span class="vb-badge">WordPress <?php echo esc_html( get_bloginfo( 'version' ) ); ?></span>
+					<span class="vb-badge <?php echo $enabled ? 'is-success' : 'is-danger'; ?>"><?php echo $enabled ? esc_html__( 'MCP habilitado', 'velocita-builder' ) : esc_html__( 'MCP deshabilitado', 'velocita-builder' ); ?></span>
+					<span class="vb-badge <?php echo $read_only ? 'is-neutral' : 'is-warning'; ?>"><?php echo $read_only ? esc_html__( 'Solo lectura', 'velocita-builder' ) : esc_html__( 'Escritura permitida', 'velocita-builder' ); ?></span>
+					<span class="vb-badge is-neutral">WordPress <?php echo esc_html( get_bloginfo( 'version' ) ); ?></span>
 				</p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="velocita_mcp_settings">
 					<?php wp_nonce_field( 'velocita_mcp_settings' ); ?>
-					<label class="vb-check"><input type="checkbox" name="velocita_mcp_enabled" value="1" <?php checked( $enabled ); ?>> <?php esc_html_e( 'Habilitar MCP', 'velocita-builder' ); ?></label>
-					<label class="vb-check"><input type="checkbox" name="velocita_mcp_read_only" value="1" <?php checked( $read_only ); ?>> <?php esc_html_e( 'Solo lectura (bloquea escrituras)', 'velocita-builder' ); ?></label>
-					<label class="vb-check"><input type="checkbox" name="velocita_mcp_allow_publish" value="1" <?php checked( velocita_mcp_allow_publish() ); ?>> <?php esc_html_e( 'Permitir publicar (publish/private)', 'velocita-builder' ); ?></label>
+					<label class="vb-switch">
+						<input type="checkbox" name="velocita_mcp_enabled" value="1" <?php checked( $enabled ); ?>>
+						<span class="vb-switch-track" aria-hidden="true"></span>
+						<span class="vb-switch-text"><?php esc_html_e( 'Habilitar MCP', 'velocita-builder' ); ?></span>
+					</label>
+					<label class="vb-switch">
+						<input type="checkbox" name="velocita_mcp_read_only" value="1" <?php checked( $read_only ); ?>>
+						<span class="vb-switch-track" aria-hidden="true"></span>
+						<span class="vb-switch-text"><?php esc_html_e( 'Solo lectura (bloquea escrituras)', 'velocita-builder' ); ?></span>
+					</label>
+					<label class="vb-switch">
+						<input type="checkbox" name="velocita_mcp_allow_publish" value="1" <?php checked( velocita_mcp_allow_publish() ); ?>>
+						<span class="vb-switch-track" aria-hidden="true"></span>
+						<span class="vb-switch-text"><?php esc_html_e( 'Permitir publicar (publish/private)', 'velocita-builder' ); ?></span>
+					</label>
 					<p><button type="submit" class="vb-btn vb-btn-primary"><?php esc_html_e( 'Guardar cambios', 'velocita-builder' ); ?></button></p>
 				</form>
 			</div>
@@ -257,33 +272,39 @@ function velocita_builder_render_mcp_page() {
 
 		<div class="vb-card">
 			<div class="vb-card-header">
-				<h2><?php esc_html_e( 'Seguridad', 'velocita-builder' ); ?></h2>
-				<p><?php esc_html_e( 'El endpoint solo acepta Application Password (Basic); nunca cookies. HTTPS obligatorio salvo local/development.', 'velocita-builder' ); ?></p>
+				<span class="vb-card-icon dashicons dashicons-shield" aria-hidden="true"></span>
+				<div class="vb-card-heading">
+					<h2><?php esc_html_e( 'Seguridad', 'velocita-builder' ); ?></h2>
+					<p><?php esc_html_e( 'El endpoint solo acepta Application Password (Basic); nunca cookies. HTTPS obligatorio salvo local/development.', 'velocita-builder' ); ?></p>
+				</div>
 			</div>
 			<div class="vb-card-body">
 				<p>
-					<span class="vb-badge"><?php echo $https_ok ? esc_html__( 'HTTPS OK', 'velocita-builder' ) : esc_html__( 'HTTPS requerido', 'velocita-builder' ); ?></span>
-					<span class="vb-badge"><?php echo $app_passwords ? esc_html__( 'Application Passwords disponibles', 'velocita-builder' ) : esc_html__( 'Application Passwords no disponibles', 'velocita-builder' ); ?></span>
-					<span class="vb-badge"><?php echo $read_only ? esc_html__( 'Read-only ON', 'velocita-builder' ) : esc_html__( 'Read-only OFF', 'velocita-builder' ); ?></span>
-					<span class="vb-badge"><?php echo velocita_mcp_allow_publish() ? esc_html__( 'Publish ON', 'velocita-builder' ) : esc_html__( 'Publish OFF', 'velocita-builder' ); ?></span>
+					<span class="vb-badge <?php echo $https_ok ? 'is-success' : 'is-danger'; ?>"><?php echo $https_ok ? esc_html__( 'HTTPS OK', 'velocita-builder' ) : esc_html__( 'HTTPS requerido', 'velocita-builder' ); ?></span>
+					<span class="vb-badge <?php echo $app_passwords ? 'is-success' : 'is-danger'; ?>"><?php echo $app_passwords ? esc_html__( 'Application Passwords disponibles', 'velocita-builder' ) : esc_html__( 'Application Passwords no disponibles', 'velocita-builder' ); ?></span>
+					<span class="vb-badge <?php echo $read_only ? 'is-neutral' : 'is-warning'; ?>"><?php echo $read_only ? esc_html__( 'Read-only ON', 'velocita-builder' ) : esc_html__( 'Read-only OFF', 'velocita-builder' ); ?></span>
+					<span class="vb-badge <?php echo velocita_mcp_allow_publish() ? 'is-success' : 'is-neutral'; ?>"><?php echo velocita_mcp_allow_publish() ? esc_html__( 'Publish ON', 'velocita-builder' ) : esc_html__( 'Publish OFF', 'velocita-builder' ); ?></span>
 				</p>
 				<p class="vb-help"><?php esc_html_e( 'Rate limit: 120 lecturas/min y 30 escrituras/min por usuario e IP. Las operaciones destructivas exigen confirm=true.', 'velocita-builder' ); ?></p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="velocita_mcp_revoke_passwords">
 					<?php wp_nonce_field( 'velocita_mcp_revoke_passwords' ); ?>
-					<button type="submit" class="vb-btn" <?php disabled( $app_count, 0 ); ?>><?php echo esc_html( sprintf( __( 'Revocar application passwords de Velocita (%d)', 'velocita-builder' ), $app_count ) ); ?></button>
+					<button type="submit" class="vb-btn vb-btn-ghost" <?php disabled( $app_count, 0 ); ?>><?php echo esc_html( sprintf( __( 'Revocar application passwords de Velocita (%d)', 'velocita-builder' ), $app_count ) ); ?></button>
 				</form>
 			</div>
 		</div>
 
 		<div class="vb-card">
 			<div class="vb-card-header">
-				<h2><?php esc_html_e( 'Servidor MCP de Velocita', 'velocita-builder' ); ?></h2>
-				<p><?php esc_html_e( 'Endpoint propio sobre las abilities registradas; no necesita easy-mcp.', 'velocita-builder' ); ?></p>
+				<span class="vb-card-icon dashicons dashicons-cloud" aria-hidden="true"></span>
+				<div class="vb-card-heading">
+					<h2><?php esc_html_e( 'Servidor MCP de Velocita', 'velocita-builder' ); ?></h2>
+					<p><?php esc_html_e( 'Endpoint propio sobre las abilities registradas; no necesita easy-mcp.', 'velocita-builder' ); ?></p>
+				</div>
 			</div>
 			<div class="vb-card-body">
 				<p>
-					<span class="vb-badge"><?php echo $own_active ? esc_html__( 'Activo', 'velocita-builder' ) : esc_html__( 'No detectado', 'velocita-builder' ); ?></span>
+					<span class="vb-badge <?php echo $own_active ? 'is-success' : 'is-neutral'; ?>"><?php echo $own_active ? esc_html__( 'Activo', 'velocita-builder' ) : esc_html__( 'No detectado', 'velocita-builder' ); ?></span>
 					<code><?php echo esc_html( $own_endpoint ); ?></code>
 				</p>
 				<p class="vb-help"><?php esc_html_e( 'POST JSON-RPC 2.0. Autenticación con Application Password (Basic) sobre HTTPS. GET/HEAD devuelven 405; no hay SSE en v1.', 'velocita-builder' ); ?></p>
@@ -292,8 +313,11 @@ function velocita_builder_render_mcp_page() {
 
 		<div class="vb-card">
 			<div class="vb-card-header">
-				<h2><?php esc_html_e( 'Otros adaptadores MCP', 'velocita-builder' ); ?></h2>
-				<p><?php esc_html_e( 'Detección secundaria de easy-mcp u otros adaptadores. El servidor propio no depende de ellos.', 'velocita-builder' ); ?></p>
+				<span class="vb-card-icon dashicons dashicons-admin-plugins" aria-hidden="true"></span>
+				<div class="vb-card-heading">
+					<h2><?php esc_html_e( 'Otros adaptadores MCP', 'velocita-builder' ); ?></h2>
+					<p><?php esc_html_e( 'Detección secundaria de easy-mcp u otros adaptadores. El servidor propio no depende de ellos.', 'velocita-builder' ); ?></p>
+				</div>
 			</div>
 			<div class="vb-card-body">
 				<?php if ( empty( $other_endpoints ) ) : ?>
@@ -301,7 +325,7 @@ function velocita_builder_render_mcp_page() {
 				<?php else : ?>
 					<ul>
 						<?php foreach ( $other_endpoints as $item ) : ?>
-							<li><code><?php echo esc_html( $item['url'] ); ?></code> <?php echo $item['oauth'] ? '<span class="vb-badge">OAuth</span>' : ''; ?></li>
+							<li><code><?php echo esc_html( $item['url'] ); ?></code> <?php echo $item['oauth'] ? '<span class="vb-badge is-accent">OAuth</span>' : ''; ?></li>
 						<?php endforeach; ?>
 					</ul>
 				<?php endif; ?>
@@ -311,13 +335,16 @@ function velocita_builder_render_mcp_page() {
 
 		<div class="vb-card">
 			<div class="vb-card-header">
-				<h2><?php esc_html_e( 'Conexión', 'velocita-builder' ); ?></h2>
-				<p><?php esc_html_e( 'Prompt listo para copiar en un cliente MCP. Usa Application Password, no OAuth.', 'velocita-builder' ); ?></p>
+				<span class="vb-card-icon dashicons dashicons-editor-code" aria-hidden="true"></span>
+				<div class="vb-card-heading">
+					<h2><?php esc_html_e( 'Conexión', 'velocita-builder' ); ?></h2>
+					<p><?php esc_html_e( 'Prompt listo para copiar en un cliente MCP. Usa Application Password, no OAuth.', 'velocita-builder' ); ?></p>
+				</div>
 			</div>
 			<div class="vb-card-body">
 				<div class="vb-field">
 					<label for="vb-mcp-prompt"><?php esc_html_e( 'Prompt de conexión', 'velocita-builder' ); ?></label>
-					<textarea id="vb-mcp-prompt" readonly rows="14" class="large-text code"><?php echo esc_textarea( $prompt ); ?></textarea>
+					<textarea id="vb-mcp-prompt" readonly rows="14" class="large-text code vb-code-area"><?php echo esc_textarea( $prompt ); ?></textarea>
 				</div>
 				<p><button type="button" id="vb-mcp-copy" class="vb-btn"><?php esc_html_e( 'Copiar prompt', 'velocita-builder' ); ?></button></p>
 				<?php if ( '' === $password ) : ?>
@@ -329,14 +356,19 @@ function velocita_builder_render_mcp_page() {
 
 		<div class="vb-card">
 			<div class="vb-card-header">
-				<h2><?php esc_html_e( 'Tools MCP', 'velocita-builder' ); ?></h2>
-				<p><?php esc_html_e( 'Las 10 abilities de Velocita con su nombre MCP y modo de acceso.', 'velocita-builder' ); ?></p>
+				<span class="vb-card-icon dashicons dashicons-list-view" aria-hidden="true"></span>
+				<div class="vb-card-heading">
+					<h2><?php esc_html_e( 'Tools MCP', 'velocita-builder' ); ?></h2>
+					<p><?php esc_html_e( 'Las 15 abilities de Velocita con su nombre MCP y modo de acceso.', 'velocita-builder' ); ?></p>
+				</div>
 			</div>
 			<div class="vb-card-body">
 				<?php if ( empty( $tools ) ) : ?>
 					<p class="vb-muted"><?php esc_html_e( 'No se encontraron abilities de Velocita. Comprueba que WordPress 6.9+ esté activo.', 'velocita-builder' ); ?></p>
 				<?php else : ?>
+					<div class="vb-table-wrap">
 					<table class="widefat striped">
+						<caption class="screen-reader-text">Tools MCP de Velocita</caption>
 						<thead><tr>
 							<th scope="col"><?php esc_html_e( 'Tool MCP', 'velocita-builder' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Descripción', 'velocita-builder' ); ?></th>
@@ -347,11 +379,12 @@ function velocita_builder_render_mcp_page() {
 								<tr>
 									<td><code><?php echo esc_html( $tool['mcp_name'] ); ?></code></td>
 									<td><?php echo esc_html( $tool['description'] ); ?></td>
-									<td><?php echo $tool['readonly'] ? esc_html__( 'Lectura', 'velocita-builder' ) : esc_html__( 'Escritura', 'velocita-builder' ); ?></td>
+									<td><span class="vb-badge <?php echo $tool['readonly'] ? 'is-neutral' : 'is-accent'; ?>"><?php echo $tool['readonly'] ? esc_html__( 'Lectura', 'velocita-builder' ) : esc_html__( 'Escritura', 'velocita-builder' ); ?></span></td>
 								</tr>
 							<?php endforeach; ?>
 						</tbody>
 					</table>
+					</div>
 				<?php endif; ?>
 			</div>
 		</div>

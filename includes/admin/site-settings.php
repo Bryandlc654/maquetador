@@ -174,167 +174,238 @@ function velocita_builder_render_site_settings_page() {
 			<input type="hidden" name="velocita_site_settings" value="1" />
 			<div class="vb-card">
 				<div class="vb-card-header">
-					<h2>Identidad y tipografía</h2>
-					<p>Logo, favicon, ancho de contenido, fuente base y breakpoints del tema.</p>
+					<span class="vb-card-icon dashicons dashicons-format-image" aria-hidden="true"></span>
+					<div class="vb-card-heading">
+						<h2>Identidad</h2>
+						<p>Logo, favicon y ancho del contenido principal.</p>
+					</div>
 				</div>
 				<div class="vb-card-body">
-					<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">Logo del sitio</th>
-					<td>
-						<input type="hidden" id="velocita-logo-id" name="site_logo_id" value="<?php echo esc_attr( $design['site']['logoId'] ); ?>" />
-						<button type="button" class="button" data-vb-media="logo">Seleccionar logo</button>
-						<button type="button" class="button-link button-link-delete" data-vb-clear="logo">Quitar</button>
-						<div><img id="velocita-logo-preview" class="vb-media-preview" src="<?php echo esc_url( $logo_url ); ?>" alt=""<?php echo $logo_url ? '' : ' style="display:none"'; ?> /></div>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">Favicon</th>
-					<td>
-						<input type="hidden" id="velocita-favicon-id" name="site_favicon_id" value="<?php echo esc_attr( $design['site']['faviconId'] ); ?>" />
-						<button type="button" class="button" data-vb-media="favicon">Seleccionar favicon</button>
-						<button type="button" class="button-link button-link-delete" data-vb-clear="favicon">Quitar</button>
-						<div><img id="velocita-favicon-preview" class="vb-media-preview is-favicon" src="<?php echo esc_url( $favicon_url ); ?>" alt=""<?php echo $favicon_url ? '' : ' style="display:none"'; ?> /></div>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="site-content-width">Ancho de contenido</label></th>
-					<td><input id="site-content-width" type="text" name="site_content_width" class="regular-text" value="<?php echo esc_attr( $design['site']['contentWidth'] ); ?>" placeholder="1200px" /></td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="site-body-font">Fuente base</label></th>
-					<td>
-						<select id="site-body-font" name="site_body_font">
-							<?php foreach ( $design['fontOptions'] as $font ) : ?>
-								<option value="<?php echo esc_attr( $font['key'] ); ?>" <?php selected( $body_font, $font['key'] ); ?>><?php echo esc_html( $font['label'] ); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">Tamaño y línea base</th>
-					<td>
-						<input type="text" name="site_body_size" value="<?php echo esc_attr( $design['themeStyle']['body']['fontSize'] ); ?>" class="small-text" aria-label="Tamaño de fuente base" />
-						<input type="text" name="site_body_line_height" value="<?php echo esc_attr( $design['themeStyle']['body']['lineHeight'] ); ?>" class="small-text" aria-label="Altura de línea base" />
-						<p class="description">Tamaño (16px) y altura de línea (1.6).</p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">Colores base</th>
-					<td>
-						<label class="vb-inline-field">Primario <input type="color" name="site_color_primary" value="<?php echo esc_attr( $primary ); ?>" /></label>
-						<label class="vb-inline-field">Texto <input type="color" name="site_color_text" value="<?php echo esc_attr( $text ); ?>" /></label>
-						<label class="vb-inline-field">Fondo <input type="color" name="site_color_background" value="<?php echo esc_attr( $background ); ?>" /></label>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">Breakpoints</th>
-					<td>
-						<label class="vb-inline-field">Tablet <input type="number" min="240" max="2000" name="site_tablet_bp" value="<?php echo esc_attr( $design['site']['tabletBreakpoint'] ); ?>" class="small-text" /> px</label>
-						<label class="vb-inline-field">Móvil <input type="number" min="240" max="2000" name="site_mobile_bp" value="<?php echo esc_attr( $design['site']['mobileBreakpoint'] ); ?>" class="small-text" /> px</label>
-						<p class="description">Se sincronizan con la opción de Breakpoints y el CSS generado.</p>
-					</td>
-					</tr>
-					</table>
+					<div class="vb-form-grid">
+						<div class="vb-field">
+							<label class="vb-label">Logo del sitio</label>
+							<input type="hidden" id="velocita-logo-id" name="site_logo_id" value="<?php echo esc_attr( $design['site']['logoId'] ); ?>" />
+							<div class="vb-media-row">
+								<button type="button" class="button" data-vb-media="logo">Seleccionar logo</button>
+								<button type="button" class="button vb-btn-ghost" data-vb-clear="logo">Quitar</button>
+							</div>
+							<img id="velocita-logo-preview" class="vb-media-preview" src="<?php echo esc_url( $logo_url ); ?>" alt=""<?php echo $logo_url ? '' : ' style="display:none"'; ?> />
+						</div>
+						<div class="vb-field">
+							<label class="vb-label">Favicon</label>
+							<input type="hidden" id="velocita-favicon-id" name="site_favicon_id" value="<?php echo esc_attr( $design['site']['faviconId'] ); ?>" />
+							<div class="vb-media-row">
+								<button type="button" class="button" data-vb-media="favicon">Seleccionar favicon</button>
+								<button type="button" class="button vb-btn-ghost" data-vb-clear="favicon">Quitar</button>
+							</div>
+							<img id="velocita-favicon-preview" class="vb-media-preview is-favicon" src="<?php echo esc_url( $favicon_url ); ?>" alt=""<?php echo $favicon_url ? '' : ' style="display:none"'; ?> />
+						</div>
+					</div>
+					<div class="vb-form-grid">
+						<div class="vb-field">
+							<label class="vb-label" for="site-content-width">Ancho de contenido</label>
+							<input id="site-content-width" type="text" name="site_content_width" class="regular-text" value="<?php echo esc_attr( $design['site']['contentWidth'] ); ?>" placeholder="1200px" />
+							<p class="vb-help">Ancho máximo del contenido en el frontend.</p>
+						</div>
+					</div>
 				</div>
 			</div>
 
 			<div class="vb-card">
 				<div class="vb-card-header">
-					<h2>Código global y transiciones</h2>
-					<p>CSS y JavaScript que se inyectan en el frontend, más las transiciones entre páginas.</p>
+					<span class="vb-card-icon dashicons dashicons-editor-textcolor" aria-hidden="true"></span>
+					<div class="vb-card-heading">
+						<h2>Tipografía</h2>
+						<p>Fuente base, tamaño y altura de línea del tema.</p>
+					</div>
 				</div>
 				<div class="vb-card-body">
-					<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row"><label for="site-global-css">CSS global</label></th>
-					<td>
-						<textarea id="site-global-css" name="site_global_css" rows="12" class="large-text code" spellcheck="false" placeholder=":root { --mi-token: #4f46e5; }"><?php echo esc_textarea( $design['site']['globalCss'] ); ?></textarea>
-						<p class="description">Se inyecta al final del CSS base del editor y del frontend. No incluyas etiquetas &lt;style&gt;.</p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="site-global-js-head">JavaScript global en &lt;head&gt;</label></th>
-					<td>
-						<textarea id="site-global-js-head" name="site_global_js_head" rows="8" class="large-text code" spellcheck="false" placeholder="window.miConfig = { modo: 'produccion' };"><?php echo esc_textarea( $design['site']['globalJsHead'] ?? '' ); ?></textarea>
-						<p class="description">Se imprime dentro de una etiqueta &lt;script&gt; en el &lt;head&gt; del frontend. No incluyas etiquetas &lt;script&gt;.</p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="site-global-js-body">JavaScript global antes de &lt;/body&gt;</label></th>
-					<td>
-						<textarea id="site-global-js-body" name="site_global_js_body" rows="8" class="large-text code" spellcheck="false" placeholder="document.addEventListener('DOMContentLoaded', function () { /* ... */ });"><?php echo esc_textarea( $design['site']['globalJsBody'] ?? '' ); ?></textarea>
-						<p class="description">Se imprime antes de &lt;/body&gt;. Solo los usuarios con permiso de edición de tema pueden modificarlo; se ejecuta para todos los visitantes.</p>
-					</td>
-				</tr>
-				<?php $transition = isset( $design['site']['pageTransition'] ) ? $design['site']['pageTransition'] : array( 'enabled' => false, 'style' => 'fade', 'duration' => 500, 'entry' => true, 'exit' => true ); ?>
-				<tr>
-					<th scope="row">Transiciones de página</th>
-					<td>
-						<p><label class="vb-check"><input type="checkbox" name="site_transition_enabled" value="1" <?php checked( ! empty( $transition['enabled'] ) ); ?> /> Activar transiciones entre páginas</label></p>
-						<p>
-							<label class="vb-inline-field">Estilo
-								<select name="site_transition_style">
+					<div class="vb-form-grid">
+						<div class="vb-field">
+							<label class="vb-label" for="site-body-font">Fuente base</label>
+							<select id="site-body-font" name="site_body_font">
+								<?php foreach ( $design['fontOptions'] as $font ) : ?>
+									<option value="<?php echo esc_attr( $font['key'] ); ?>" <?php selected( $body_font, $font['key'] ); ?>><?php echo esc_html( $font['label'] ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+						<div class="vb-field">
+							<label class="vb-label" for="site-body-size">Tamaño y línea base</label>
+							<div class="vb-inline-fields">
+								<label class="vb-inline-field" for="site-body-size">Tamaño
+									<input id="site-body-size" type="text" name="site_body_size" value="<?php echo esc_attr( $design['themeStyle']['body']['fontSize'] ); ?>" class="small-text" aria-label="Tamaño de fuente base" />
+								</label>
+								<label class="vb-inline-field" for="site-body-line-height">Línea
+									<input id="site-body-line-height" type="text" name="site_body_line_height" value="<?php echo esc_attr( $design['themeStyle']['body']['lineHeight'] ); ?>" class="small-text" aria-label="Altura de línea base" />
+								</label>
+							</div>
+							<p class="vb-help">Ejemplo: 16px de tamaño y 1.6 de altura de línea.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="vb-card">
+				<div class="vb-card-header">
+					<span class="vb-card-icon dashicons dashicons-art" aria-hidden="true"></span>
+					<div class="vb-card-heading">
+						<h2>Colores</h2>
+						<p>Paleta base que alimenta variables y componentes.</p>
+					</div>
+				</div>
+				<div class="vb-card-body">
+					<div class="vb-swatches">
+						<label class="vb-swatch" for="site-color-primary"><span>Primario</span><input id="site-color-primary" type="color" name="site_color_primary" value="<?php echo esc_attr( $primary ); ?>" /></label>
+						<label class="vb-swatch" for="site-color-text"><span>Texto</span><input id="site-color-text" type="color" name="site_color_text" value="<?php echo esc_attr( $text ); ?>" /></label>
+						<label class="vb-swatch" for="site-color-background"><span>Fondo</span><input id="site-color-background" type="color" name="site_color_background" value="<?php echo esc_attr( $background ); ?>" /></label>
+					</div>
+				</div>
+			</div>
+
+			<div class="vb-card">
+				<div class="vb-card-header">
+					<span class="vb-card-icon dashicons dashicons-desktop" aria-hidden="true"></span>
+					<div class="vb-card-heading">
+						<h2>Breakpoints</h2>
+						<p>Puntos de ruptura para tablet y móvil.</p>
+					</div>
+				</div>
+				<div class="vb-card-body">
+					<div class="vb-form-grid">
+						<div class="vb-field">
+							<label class="vb-label" for="site-tablet-bp">Tablet</label>
+							<div class="vb-input-unit">
+								<input id="site-tablet-bp" type="number" min="240" max="2000" name="site_tablet_bp" value="<?php echo esc_attr( $design['site']['tabletBreakpoint'] ); ?>" class="small-text" />
+								<span>px</span>
+							</div>
+						</div>
+						<div class="vb-field">
+							<label class="vb-label" for="site-mobile-bp">Móvil</label>
+							<div class="vb-input-unit">
+								<input id="site-mobile-bp" type="number" min="240" max="2000" name="site_mobile_bp" value="<?php echo esc_attr( $design['site']['mobileBreakpoint'] ); ?>" class="small-text" />
+								<span>px</span>
+							</div>
+						</div>
+					</div>
+					<p class="vb-help">Se sincronizan con la opción de Breakpoints y el CSS generado.</p>
+				</div>
+			</div>
+
+<div class="vb-card">
+				<div class="vb-card-header">
+					<span class="vb-card-icon dashicons dashicons-editor-code" aria-hidden="true"></span>
+					<div class="vb-card-heading">
+						<h2>Código global y transiciones</h2>
+						<p>CSS y JavaScript que se inyectan en el frontend, más las transiciones entre páginas.</p>
+					</div>
+				</div>
+				<div class="vb-card-body">
+					<div class="vb-field">
+						<label class="vb-label" for="site-global-css">CSS global</label>
+						<textarea id="site-global-css" name="site_global_css" rows="12" class="large-text code vb-code-area" spellcheck="false" placeholder=":root { --mi-token: #4f46e5; }"><?php echo esc_textarea( $design['site']['globalCss'] ); ?></textarea>
+						<p class="vb-help">Se inyecta al final del CSS base del editor y del frontend. No incluyas etiquetas &lt;style&gt;.</p>
+					</div>
+					<div class="vb-form-grid">
+						<div class="vb-field">
+							<label class="vb-label" for="site-global-js-head">JavaScript global en &lt;head&gt;</label>
+							<textarea id="site-global-js-head" name="site_global_js_head" rows="8" class="large-text code vb-code-area" spellcheck="false" placeholder="window.miConfig = { modo: 'produccion' };"><?php echo esc_textarea( $design['site']['globalJsHead'] ?? '' ); ?></textarea>
+							<p class="vb-help">Se imprime dentro de una etiqueta &lt;script&gt; en el &lt;head&gt;. No incluyas etiquetas &lt;script&gt;.</p>
+						</div>
+						<div class="vb-field">
+							<label class="vb-label" for="site-global-js-body">JavaScript global antes de &lt;/body&gt;</label>
+							<textarea id="site-global-js-body" name="site_global_js_body" rows="8" class="large-text code vb-code-area" spellcheck="false" placeholder="document.addEventListener('DOMContentLoaded', function () { /* ... */ });"><?php echo esc_textarea( $design['site']['globalJsBody'] ?? '' ); ?></textarea>
+							<p class="vb-help">Se imprime antes de &lt;/body&gt;. Solo los usuarios con permiso de edición de tema pueden modificarlo; se ejecuta para todos los visitantes.</p>
+						</div>
+					</div>
+
+					<?php $transition = isset( $design['site']['pageTransition'] ) ? $design['site']['pageTransition'] : array( 'enabled' => false, 'style' => 'fade', 'duration' => 500, 'entry' => true, 'exit' => true ); ?>
+					<fieldset class="vb-fieldset">
+						<legend>Transiciones de página</legend>
+						<label class="vb-switch">
+							<input type="checkbox" name="site_transition_enabled" value="1" <?php checked( ! empty( $transition['enabled'] ) ); ?> />
+							<span class="vb-switch-track" aria-hidden="true"></span>
+							<span class="vb-switch-text">Activar transiciones entre páginas</span>
+						</label>
+						<div class="vb-form-grid">
+							<div class="vb-field">
+								<label class="vb-label" for="site-transition-style">Estilo</label>
+								<select id="site-transition-style" name="site_transition_style">
 									<?php foreach ( array( 'fade' => 'Fundido', 'slide' => 'Deslizar', 'scale' => 'Escalar', 'blur' => 'Desenfoque', 'wipe' => 'Barrido' ) as $style_value => $style_label ) : ?>
 										<option value="<?php echo esc_attr( $style_value ); ?>" <?php selected( $transition['style'] ?? 'fade', $style_value ); ?>><?php echo esc_html( $style_label ); ?></option>
 									<?php endforeach; ?>
 								</select>
-							</label>
-							<label class="vb-inline-field">Duración
-								<input type="number" min="100" max="3000" step="50" name="site_transition_duration" value="<?php echo esc_attr( $transition['duration'] ?? 500 ); ?>" class="small-text" /> ms
-							</label>
-						</p>
-						<p>
+							</div>
+							<div class="vb-field">
+								<label class="vb-label" for="site-transition-duration">Duración</label>
+								<div class="vb-input-unit">
+									<input id="site-transition-duration" type="number" min="100" max="3000" step="50" name="site_transition_duration" value="<?php echo esc_attr( $transition['duration'] ?? 500 ); ?>" class="small-text" />
+									<span>ms</span>
+								</div>
+							</div>
+						</div>
+						<div class="vb-check-row">
 							<label class="vb-check"><input type="checkbox" name="site_transition_entry" value="1" <?php checked( ! isset( $transition['entry'] ) || ! empty( $transition['entry'] ) ); ?> /> Entrada</label>
 							<label class="vb-check"><input type="checkbox" name="site_transition_exit" value="1" <?php checked( ! isset( $transition['exit'] ) || ! empty( $transition['exit'] ) ); ?> /> Salida</label>
-						</p>
-						<p class="description">Se aplica al navegar entre páginas del sitio. Respeta la preferencia de movimiento reducido del usuario.</p>
-					</td>
-					</tr>
-					</table>
+						</div>
+						<p class="vb-help">Se aplica al navegar entre páginas. Respeta la preferencia de movimiento reducido.</p>
+					</fieldset>
 				</div>
 			</div>
 
 			<div class="vb-card">
 				<div class="vb-card-header">
-					<h2>Mantenimiento y cookies</h2>
-					<p>Modo mantenimiento o próximamente y banner de consentimiento de cookies.</p>
+					<span class="vb-card-icon dashicons dashicons-shield" aria-hidden="true"></span>
+					<div class="vb-card-heading">
+						<h2>Mantenimiento y cookies</h2>
+						<p>Modo mantenimiento o próximamente y banner de consentimiento.</p>
+					</div>
 				</div>
 				<div class="vb-card-body">
-					<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">Mantenimiento / Próximamente</th>
-					<td>
-						<p><label class="vb-check"><input type="checkbox" name="site_maintenance_enabled" value="1" <?php checked( ! empty( $maintenance['enabled'] ) ); ?> /> Activar página de mantenimiento o próximamente</label></p>
-						<p>
-							<label class="vb-inline-field">Modo
-								<select name="site_maintenance_mode">
+					<fieldset class="vb-fieldset">
+						<legend>Mantenimiento / Próximamente</legend>
+						<label class="vb-switch">
+							<input type="checkbox" name="site_maintenance_enabled" value="1" <?php checked( ! empty( $maintenance['enabled'] ) ); ?> />
+							<span class="vb-switch-track" aria-hidden="true"></span>
+							<span class="vb-switch-text">Activar página de mantenimiento o próximamente</span>
+						</label>
+						<div class="vb-form-grid">
+							<div class="vb-field">
+								<label class="vb-label" for="site-maintenance-mode">Modo</label>
+								<select id="site-maintenance-mode" name="site_maintenance_mode">
 									<option value="maintenance" <?php selected( $maintenance['mode'] ?? 'maintenance', 'maintenance' ); ?>>Mantenimiento (503)</option>
 									<option value="coming_soon" <?php selected( $maintenance['mode'] ?? 'maintenance', 'coming_soon' ); ?>>Próximamente (200)</option>
 								</select>
-							</label>
-							<label class="vb-inline-field">Página
-								<select name="site_maintenance_page">
+							</div>
+							<div class="vb-field">
+								<label class="vb-label" for="site-maintenance-page">Página</label>
+								<select id="site-maintenance-page" name="site_maintenance_page">
 									<option value="0">Contenido por defecto</option>
 									<?php foreach ( $maintenance_pages as $maintenance_page ) : ?>
 										<option value="<?php echo esc_attr( $maintenance_page->ID ); ?>" <?php selected( (int) ( $maintenance['pageId'] ?? 0 ), (int) $maintenance_page->ID ); ?>><?php echo esc_html( get_the_title( $maintenance_page ) ); ?></option>
 									<?php endforeach; ?>
 								</select>
-							</label>
-						</p>
-						<p><label class="vb-check"><input type="checkbox" name="site_maintenance_exclude_admins" value="1" <?php checked( ! isset( $maintenance['excludeAdmins'] ) || ! empty( $maintenance['excludeAdmins'] ) ); ?> /> Excluir administradores</label></p>
-						<p class="description">Los visitantes verán la página seleccionada. Los administradores seguirán viendo el sitio normal si la exclusión está activa.</p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">Cookies</th>
-					<td>
-						<p><label class="vb-check"><input type="checkbox" name="site_cookie_enabled" value="1" <?php checked( ! empty( $cookie['enabled'] ) ); ?> /> Activar banner de consentimiento</label></p>
+							</div>
+						</div>
+						<label class="vb-switch">
+							<input type="checkbox" name="site_maintenance_exclude_admins" value="1" <?php checked( ! isset( $maintenance['excludeAdmins'] ) || ! empty( $maintenance['excludeAdmins'] ) ); ?> />
+							<span class="vb-switch-track" aria-hidden="true"></span>
+							<span class="vb-switch-text">Excluir administradores</span>
+						</label>
+						<p class="vb-help">Los visitantes verán la página seleccionada. Los administradores seguirán viendo el sitio normal si la exclusión está activa.</p>
+					</fieldset>
+
+					<fieldset class="vb-fieldset">
+						<legend>Cookies</legend>
+						<label class="vb-switch">
+							<input type="checkbox" name="site_cookie_enabled" value="1" <?php checked( ! empty( $cookie['enabled'] ) ); ?> />
+							<span class="vb-switch-track" aria-hidden="true"></span>
+							<span class="vb-switch-text">Activar banner de consentimiento</span>
+						</label>
 						<div class="vb-field">
 							<label class="vb-label" for="site-cookie-message">Mensaje</label>
 							<textarea id="site-cookie-message" name="site_cookie_message" rows="3" class="large-text" maxlength="300"><?php echo esc_textarea( $cookie['message'] ); ?></textarea>
 						</div>
-						<div class="vb-grid">
+						<div class="vb-form-grid">
 							<div class="vb-field">
 								<label class="vb-label" for="site-cookie-accept">Botón aceptar</label>
 								<input id="site-cookie-accept" type="text" name="site_cookie_accept" value="<?php echo esc_attr( $cookie['acceptLabel'] ); ?>" maxlength="60" class="regular-text" />
@@ -344,7 +415,7 @@ function velocita_builder_render_site_settings_page() {
 								<input id="site-cookie-reject" type="text" name="site_cookie_reject" value="<?php echo esc_attr( $cookie['rejectLabel'] ); ?>" maxlength="60" class="regular-text" />
 							</div>
 						</div>
-						<div class="vb-grid">
+						<div class="vb-form-grid">
 							<div class="vb-field">
 								<label class="vb-label" for="site-cookie-policy-label">Texto del enlace</label>
 								<input id="site-cookie-policy-label" type="text" name="site_cookie_policy_label" value="<?php echo esc_attr( $cookie['policyLabel'] ); ?>" maxlength="80" class="regular-text" />
@@ -354,27 +425,32 @@ function velocita_builder_render_site_settings_page() {
 								<input id="site-cookie-policy-url" type="text" name="site_cookie_policy_url" value="<?php echo esc_attr( $cookie['policyUrl'] ); ?>" class="regular-text" placeholder="/politica-de-cookies" />
 							</div>
 						</div>
-						<p>
-							<label class="vb-inline-field">Posición
-								<select name="site_cookie_position">
+						<div class="vb-form-grid">
+							<div class="vb-field">
+								<label class="vb-label" for="site-cookie-position">Posición</label>
+								<select id="site-cookie-position" name="site_cookie_position">
 									<option value="bottom" <?php selected( $cookie['position'] ?? 'bottom', 'bottom' ); ?>>Abajo</option>
 									<option value="top" <?php selected( $cookie['position'] ?? 'bottom', 'top' ); ?>>Arriba</option>
 								</select>
-							</label>
-							<label class="vb-inline-field">Duración <input type="number" min="30" max="365" name="site_cookie_expiry" value="<?php echo esc_attr( $cookie['expiryDays'] ?? 180 ); ?>" class="small-text" /> días</label>
-						</p>
-						<p>
+							</div>
+							<div class="vb-field">
+								<label class="vb-label" for="site-cookie-expiry">Duración</label>
+								<div class="vb-input-unit">
+									<input id="site-cookie-expiry" type="number" min="30" max="365" name="site_cookie_expiry" value="<?php echo esc_attr( $cookie['expiryDays'] ?? 180 ); ?>" class="small-text" />
+									<span>días</span>
+								</div>
+							</div>
+						</div>
+						<div class="vb-check-row">
 							<label class="vb-check"><input type="checkbox" name="site_cookie_analytics" value="1" <?php checked( ! empty( $cookie['categories']['analytics'] ) ); ?> /> Analítica</label>
 							<label class="vb-check"><input type="checkbox" name="site_cookie_marketing" value="1" <?php checked( ! empty( $cookie['categories']['marketing'] ) ); ?> /> Marketing</label>
-						</p>
-						<p class="description">
-							Guarda la elección en la cookie <code>velocita_consent</code> (path=/, SameSite=Lax). Solo activa scripts con <code>type="text/plain"</code> y <code>data-vb-consent</code>; no es un CMP certificado ni bloquea scripts no marcados. URL http(s) o ruta del sitio; vacía oculta el enlace.
-						</p>
-					</td>
-				</tr>
-					</table>
+						</div>
+						<p class="vb-help">Guarda la elección en la cookie <code>velocita_consent</code> (path=/, SameSite=Lax). Solo activa scripts con <code>type="text/plain"</code> y <code>data-vb-consent</code>; no es un CMP certificado ni bloquea scripts no marcados.</p>
+					</fieldset>
 				</div>
 			</div>
+
+
 
 			<div class="vb-actions">
 				<?php submit_button( 'Guardar ajustes del sitio', 'primary', 'submit', false ); ?>

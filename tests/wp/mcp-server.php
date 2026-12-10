@@ -105,7 +105,7 @@ try {
 	$list = vb_ms_request( 'POST', array( 'jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/list' ) );
 	$data = vb_ms_data( $list );
 	$tools = isset( $data['result']['tools'] ) && is_array( $data['result']['tools'] ) ? $data['result']['tools'] : array();
-	vb_ms_t( 'tools/list devuelve 13', 13 === count( $tools ), (string) count( $tools ) );
+	vb_ms_t( 'tools/list devuelve 15', 15 === count( $tools ), (string) count( $tools ) );
 	$found = null;
 	foreach ( $tools as $tool ) {
 		if ( isset( $tool['name'] ) && 'velocita-get-site-info' === $tool['name'] ) {

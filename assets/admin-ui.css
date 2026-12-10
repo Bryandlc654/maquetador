@@ -1062,3 +1062,721 @@
 :root[dir="rtl"] .velocita-admin .vb-sub-values {
 	text-align: start;
 }
+
+/* =========================================================================
+ * Admin UI refresh — sistema visual moderno
+ * ========================================================================= */
+
+.velocita-admin-screen .update-nag {
+	display: none !important;
+}
+
+.velocita-admin {
+	max-width: 1280px;
+}
+
+.velocita-admin h1 {
+	font-size: 20px;
+	font-weight: 700;
+	letter-spacing: -0.005em;
+}
+
+.velocita-admin h2 {
+	font-size: 16px;
+}
+
+.velocita-admin h3 {
+	font-size: 13px;
+}
+
+.velocita-admin p {
+	font-size: 13px;
+}
+
+.velocita-admin .vb-page-header {
+	display: flex;
+	flex-direction: column;
+	gap: var(--vb-space-1);
+	margin-bottom: var(--vb-space-5);
+	padding-bottom: var(--vb-space-4);
+}
+
+.velocita-admin .vb-page-desc {
+	font-size: 12px;
+}
+
+.velocita-admin .vb-hero .vb-badge {
+	color: #a7f3d0;
+	background: rgba(16, 185, 129, 0.16);
+	border-color: rgba(110, 231, 183, 0.35);
+}
+
+.velocita-admin .vb-hero > div:last-child {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--vb-space-2);
+}
+
+.velocita-admin > .notice {
+	margin: 0 0 var(--vb-space-4);
+	border-radius: 10px;
+}
+
+.velocita-admin .vb-help,
+.velocita-admin .description {
+	margin: var(--vb-space-2) 0 0;
+	color: var(--vb-slate-500);
+	font-size: 11px;
+	line-height: 1.5;
+}
+
+.velocita-admin .vb-card {
+	border-radius: 14px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.velocita-admin .vb-card-header {
+	padding: var(--vb-space-4) var(--vb-space-5);
+	background: #fff;
+	border-bottom: var(--vb-border);
+}
+
+.velocita-admin .vb-card-header:has(.vb-card-icon) {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--vb-space-3);
+}
+
+.velocita-admin .vb-card-heading {
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.velocita-admin .vb-card-heading h2 {
+	margin: 0 0 2px;
+}
+
+.velocita-admin .vb-card-heading p {
+	margin: 0;
+	color: var(--vb-slate-500);
+	font-size: 11px;
+	line-height: 1.5;
+}
+
+.velocita-admin .vb-card-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	flex: 0 0 34px;
+	color: var(--vb-indigo-700);
+	background: var(--vb-indigo-50);
+	border: 1px solid var(--vb-indigo-100);
+	border-radius: 10px;
+	font-size: 16px;
+}
+
+.velocita-admin .vb-card-icon::before {
+	line-height: 1;
+}
+
+.velocita-admin .vb-card-body {
+	padding: var(--vb-space-5);
+}
+
+.velocita-admin .vb-card-header > .vb-badge {
+	margin: 0;
+	flex: 0 0 auto;
+}
+
+/* Formularios ---------------------------------------------------------- */
+
+.velocita-admin .vb-form-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--vb-space-4) var(--vb-space-5);
+	margin: 0 0 var(--vb-space-4);
+}
+
+.velocita-admin .vb-form-grid--3 {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.velocita-admin .vb-field {
+	display: block;
+	min-width: 0;
+	margin: 0 0 var(--vb-space-4);
+}
+
+.velocita-admin .vb-form-grid .vb-field {
+	margin-bottom: 0;
+}
+
+.velocita-admin .vb-field > label,
+.velocita-admin .vb-label {
+	display: block;
+	margin: 0 0 6px;
+	color: var(--vb-slate-700);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0;
+	line-height: 1.35;
+	text-transform: none;
+}
+
+.velocita-admin .vb-fieldset {
+	margin: 0 0 var(--vb-space-5);
+	padding: var(--vb-space-4);
+	border: 1px solid var(--vb-slate-200);
+	border-radius: 10px;
+	background: var(--vb-slate-50);
+}
+
+.velocita-admin .vb-fieldset:last-child {
+	margin-bottom: 0;
+}
+
+.velocita-admin .vb-fieldset legend {
+	padding: 0 6px;
+	color: var(--vb-slate-800);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.velocita-admin .vb-field > input[type="text"],
+.velocita-admin .vb-field > input[type="url"],
+.velocita-admin .vb-field > input[type="email"],
+.velocita-admin .vb-field > input[type="number"],
+.velocita-admin .vb-field > input[type="search"],
+.velocita-admin .vb-field > input[type="password"],
+.velocita-admin .vb-field > select,
+.velocita-admin .vb-field > textarea {
+	width: 100%;
+}
+
+.velocita-admin .vb-inline-fields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--vb-space-3);
+}
+
+.velocita-admin .vb-inline-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	color: var(--vb-slate-600);
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+
+.velocita-admin .vb-input-unit {
+	display: flex;
+	align-items: center;
+	gap: var(--vb-space-2);
+}
+
+.velocita-admin .vb-input-unit > span {
+	color: var(--vb-slate-500);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.velocita-admin .vb-check-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--vb-space-2) var(--vb-space-4);
+	margin: var(--vb-space-2) 0;
+}
+
+.velocita-admin .vb-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 24px;
+	margin: 0 var(--vb-space-4) 0 0;
+	color: var(--vb-slate-700);
+	font-size: 12px;
+}
+
+.velocita-admin .vb-media-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--vb-space-2);
+	margin-bottom: var(--vb-space-2);
+}
+
+.velocita-admin .vb-media-preview {
+	display: block;
+	width: 132px;
+	height: 78px;
+	padding: 6px;
+	object-fit: contain;
+	background: #fff;
+	border: 1px dashed var(--vb-slate-300);
+	border-radius: 10px;
+}
+
+.velocita-admin .vb-media-preview.is-favicon {
+	width: 64px;
+	height: 64px;
+}
+
+.velocita-admin .vb-swatches {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--vb-space-3);
+}
+
+.velocita-admin .vb-swatch {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	color: var(--vb-slate-700);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.velocita-admin .vb-swatch input[type="color"] {
+	width: 100%;
+	height: 44px;
+	padding: 4px;
+	border: var(--vb-border);
+	border-radius: 8px;
+	background: #fff;
+	cursor: pointer;
+}
+
+/* Switch accesible ----------------------------------------------------- */
+
+.velocita-admin .vb-switch {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 32px;
+	margin: 0 0 var(--vb-space-3);
+	cursor: pointer;
+}
+
+.velocita-admin .vb-switch input[type="checkbox"] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.velocita-admin .vb-switch-track {
+	position: relative;
+	display: inline-block;
+	width: 40px;
+	height: 24px;
+	flex: 0 0 40px;
+	background: var(--vb-slate-300);
+	border-radius: 999px;
+	transition: background-color 0.15s ease;
+}
+
+.velocita-admin .vb-switch-track::after {
+	content: "";
+	position: absolute;
+	inset-inline-start: 3px;
+	top: 3px;
+	width: 18px;
+	height: 18px;
+	background: #fff;
+	border-radius: 50%;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+	transition: inset-inline-start 0.15s ease;
+}
+
+.velocita-admin .vb-switch input:checked + .vb-switch-track {
+	background: var(--vb-indigo-600);
+}
+
+.velocita-admin .vb-switch input:checked + .vb-switch-track::after {
+	inset-inline-start: calc(100% - 21px);
+}
+
+.velocita-admin .vb-switch input:focus-visible + .vb-switch-track {
+	outline: var(--vb-focus);
+	outline-offset: 3px;
+}
+
+.velocita-admin .vb-switch-text {
+	color: var(--vb-slate-700);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+/* Controles ------------------------------------------------------------ */
+
+.velocita-admin input[type="text"],
+.velocita-admin input[type="url"],
+.velocita-admin input[type="email"],
+.velocita-admin input[type="number"],
+.velocita-admin input[type="search"],
+.velocita-admin input[type="password"],
+.velocita-admin select {
+	height: 36px;
+	min-height: 36px;
+	padding: 0 12px;
+	color: var(--vb-slate-800);
+	background: #fff;
+	border: var(--vb-border);
+	border-radius: 8px;
+	box-shadow: none;
+	font-size: 13px;
+	line-height: 34px;
+}
+
+.velocita-admin textarea {
+	min-height: 96px;
+	padding: 10px 12px;
+	color: var(--vb-slate-800);
+	background: #fff;
+	border: var(--vb-border);
+	border-radius: 8px;
+	box-shadow: none;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.velocita-admin input[type="text"]:focus,
+.velocita-admin input[type="url"]:focus,
+.velocita-admin input[type="email"]:focus,
+.velocita-admin input[type="number"]:focus,
+.velocita-admin input[type="search"]:focus,
+.velocita-admin input[type="password"]:focus,
+.velocita-admin select:focus,
+.velocita-admin textarea:focus {
+	border-color: var(--vb-indigo-500);
+	box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+	outline: none;
+}
+
+.velocita-admin input[type="checkbox"] {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	border-color: var(--vb-slate-300);
+	border-radius: 4px;
+}
+
+.velocita-admin input[type="checkbox"]:focus-visible {
+	outline: var(--vb-focus);
+	outline-offset: 2px;
+}
+
+.velocita-admin .vb-code-area {
+	min-height: 140px;
+	font-family: var(--vb-mono);
+	font-size: 11px;
+	line-height: 1.65;
+	color: #e2e8f0;
+	background: #0f172a;
+	border-color: #334155;
+}
+
+.velocita-admin .vb-code-block {
+	padding: var(--vb-space-3);
+	overflow: auto;
+	color: #e2e8f0;
+	background: #0f172a;
+	border: 1px solid #334155;
+	border-radius: 10px;
+}
+
+.velocita-admin .vb-code-block pre,
+.velocita-admin .vb-code-block code {
+	margin: 0;
+	color: inherit;
+	background: transparent;
+	font-family: var(--vb-mono);
+	font-size: 11px;
+	line-height: 1.65;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.velocita-admin .vb-code-area:focus {
+	border-color: var(--vb-indigo-500);
+	box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+}
+
+/* Botones y toolbar ---------------------------------------------------- */
+
+.velocita-admin .vb-btn,
+.velocita-admin .button {
+	min-height: 36px;
+	padding: 0 14px;
+	border-radius: 8px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 34px;
+}
+
+.velocita-admin .vb-btn-ghost,
+.velocita-admin .button.vb-btn-ghost {
+	color: var(--vb-slate-600);
+	background: transparent;
+	border: 1px solid var(--vb-slate-200);
+}
+
+.velocita-admin .vb-btn-ghost:hover,
+.velocita-admin .button.vb-btn-ghost:hover {
+	color: var(--vb-slate-900);
+	background: var(--vb-slate-50);
+	border-color: var(--vb-slate-300);
+}
+
+.velocita-admin .vb-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--vb-space-2);
+	padding: var(--vb-space-3) var(--vb-space-4);
+	background: var(--vb-slate-50);
+	border-bottom: var(--vb-border);
+}
+
+.velocita-admin .vb-card-body > .vb-toolbar:first-child {
+	margin: calc(var(--vb-space-5) * -1) calc(var(--vb-space-5) * -1) var(--vb-space-4);
+}
+
+.velocita-admin .vb-toolbar .vb-filter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--vb-space-2);
+	margin: 0;
+}
+
+.velocita-admin .vb-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--vb-space-2);
+	margin: var(--vb-space-2) 0 var(--vb-space-5);
+}
+
+/* Badges --------------------------------------------------------------- */
+
+.velocita-admin .vb-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+	padding: 4px 10px;
+	color: var(--vb-slate-700);
+	background: var(--vb-slate-100);
+	border: 1px solid var(--vb-slate-200);
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.velocita-admin .vb-badge.is-neutral {
+	color: var(--vb-slate-700);
+	background: var(--vb-slate-100);
+	border-color: var(--vb-slate-200);
+}
+
+.velocita-admin .vb-badge.is-success {
+	color: #065f46;
+	background: #ecfdf5;
+	border-color: #a7f3d0;
+}
+
+.velocita-admin .vb-badge.is-danger {
+	color: #991b1b;
+	background: #fef2f2;
+	border-color: #fecaca;
+}
+
+.velocita-admin .vb-badge.is-warning {
+	color: #92400e;
+	background: #fffbeb;
+	border-color: #fde68a;
+}
+
+.velocita-admin .vb-badge.is-accent {
+	color: #3730a3;
+	background: #eef2ff;
+	border-color: #c7d2fe;
+}
+
+/* Tablas --------------------------------------------------------------- */
+
+.velocita-admin .vb-table-wrap {
+	overflow-x: auto;
+	border: var(--vb-border);
+	border-radius: 10px;
+	background: #fff;
+}
+
+.velocita-admin table.widefat,
+.velocita-admin table.vb-sub-table,
+.velocita-admin table.vb-bp-table {
+	width: 100%;
+	margin: 0;
+	background: #fff;
+	border: 0;
+	border-collapse: separate;
+	border-spacing: 0;
+	box-shadow: none;
+}
+
+.velocita-admin table thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 10px 12px;
+	color: var(--vb-slate-500);
+	background: var(--vb-slate-50);
+	border-bottom: var(--vb-border);
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	line-height: 1.4;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.velocita-admin table tbody td {
+	padding: 13px 12px;
+	color: var(--vb-slate-700);
+	border-bottom: 1px solid var(--vb-slate-100);
+	font-size: 12px;
+	line-height: 1.5;
+	vertical-align: middle;
+}
+
+.velocita-admin table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.velocita-admin table tbody tr:hover {
+	background: var(--vb-slate-50);
+}
+
+.velocita-admin table tbody td input[type="checkbox"] {
+	display: block;
+	width: 24px;
+	height: 24px;
+	margin: 0 auto;
+}
+
+.velocita-admin table .vb-mono {
+	font-size: 11px;
+}
+
+.velocita-admin .vb-roles-table td:first-child,
+.velocita-admin .vb-roles-table th:first-child {
+	position: sticky;
+	inset-inline-start: 0;
+	z-index: 2;
+	background: #fff;
+	min-width: 180px;
+}
+
+.velocita-admin .vb-roles-table tbody td {
+	padding-top: 10px;
+	padding-bottom: 10px;
+}
+
+.velocita-admin .vb-roles-table tbody tr:hover td:first-child {
+	background: var(--vb-slate-50);
+}
+
+.velocita-admin .vb-bp-table tbody td {
+	padding: 8px 10px;
+}
+
+.velocita-admin .vb-bp-table .button-small {
+	min-width: 28px;
+	min-height: 28px;
+	color: var(--vb-red-700);
+	background: transparent;
+	border: 1px solid var(--vb-red-50);
+	border-radius: 6px;
+}
+
+/* Estados vacíos y stats ---------------------------------------------- */
+
+.velocita-admin .vb-empty {
+	border-radius: 14px;
+}
+
+.velocita-admin .vb-stats {
+	border-radius: 14px;
+}
+
+.velocita-admin .vb-stat .vb-lbl {
+	color: var(--vb-slate-500);
+	font-size: 10px;
+}
+
+@media (max-width: 1280px) {
+	.velocita-admin {
+		margin-inline-end: var(--vb-space-4);
+	}
+}
+
+@media (max-width: 960px) {
+	.velocita-admin .vb-form-grid,
+	.velocita-admin .vb-form-grid--3,
+	.velocita-admin .vb-swatches {
+		grid-template-columns: 1fr;
+	}
+
+	.velocita-admin .vb-stats {
+		grid-template-columns: 1fr;
+	}
+
+	.velocita-admin .vb-stat {
+		border-inline-end: 0;
+		border-bottom: 1px solid var(--vb-slate-100);
+	}
+
+	.velocita-admin .vb-stat:last-child {
+		border-bottom: 0;
+	}
+}
+
+@media (max-width: 782px) {
+	.velocita-admin {
+		margin-top: var(--vb-space-4);
+		margin-inline-end: var(--vb-space-3);
+	}
+
+	.velocita-admin .vb-card-header,
+	.velocita-admin .vb-card-body {
+		padding: var(--vb-space-4);
+	}
+
+	.velocita-admin .vb-card-body > .vb-toolbar:first-child {
+		margin: calc(var(--vb-space-4) * -1) calc(var(--vb-space-4) * -1) var(--vb-space-4);
+	}
+
+	.velocita-admin .vb-page-desc {
+		max-width: none;
+	}
+
+	.velocita-admin .vb-toolbar {
+		padding: var(--vb-space-3);
+	}
+}
+
+
+/* Code inline dentro de ayudas: contraste AA sobre el fondo tintado. */
+.velocita-admin :is(.vb-help, .vb-page-desc, .vb-card p, .vb-card li) code {
+	color: var(--vb-slate-700);
+	background: var(--vb-slate-100);
+	padding: 1px 5px;
+	border-radius: 4px;
+}

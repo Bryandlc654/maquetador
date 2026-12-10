@@ -139,12 +139,12 @@ function velocita_builder_render_audit_page() {
 
 	echo '<main class="wrap velocita-admin">';
 	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Auditoría</h1><p class="vb-page-desc">Acciones relevantes del builder (guardados, plantillas, diseño global, restauraciones...). Se conservan ' . intval( velocita_builder_audit_retention_days() ) . ' días.</p></header>';
-	echo '<div class="vb-card"><div class="vb-card-body">';
-	echo '<form method="get" class="vb-filter"><input type="hidden" name="page" value="velocita-audit"><label class="screen-reader-text" for="velocita-audit-action">Filtrar por acción</label><select id="velocita-audit-action" name="audit_action"><option value="">Todas las acciones</option>';
+	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-list-view" aria-hidden="true"></span><div class="vb-card-heading"><h2>Registro de actividad</h2><p>Acciones relevantes del builder y su contexto.</p></div><span class="vb-badge is-neutral">' . esc_html( $total ) . '</span></div><div class="vb-card-body">';
+	echo '<div class="vb-toolbar"><form method="get" class="vb-filter"><input type="hidden" name="page" value="velocita-audit"><label class="screen-reader-text" for="velocita-audit-action">Filtrar por acción</label><select id="velocita-audit-action" name="audit_action"><option value="">Todas las acciones</option>';
 	foreach ( $actions as $a ) {
 		echo '<option value="' . esc_attr( $a ) . '"' . selected( $action, $a, false ) . '>' . esc_html( $a ) . '</option>';
 	}
-	echo '</select> <button class="button">Filtrar</button></form>';
+	echo '</select> <button class="button">Filtrar</button></form></div>';
 
 	if ( ! $rows ) {
 		echo '<div class="vb-empty"><span class="vb-empty-icon" aria-hidden="true">&#128203;</span><h2>No hay entradas</h2><p>Todavía no se ha registrado actividad del builder para este filtro.</p></div></div></div></main>';

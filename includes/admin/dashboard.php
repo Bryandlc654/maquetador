@@ -22,6 +22,67 @@ function velocita_builder_add_dashboard_page() {
 
 add_action( 'admin_menu', 'velocita_builder_add_dashboard_page', 20 );
 
+/**
+ * Ordena el submenu de Velocita sin tocar slugs ni capacidades.
+ */
+function velocita_builder_reorder_admin_submenu() {
+	global $submenu;
+	if ( empty( $submenu['velocita-builder'] ) || ! is_array( $submenu['velocita-builder'] ) ) {
+		return;
+	}
+
+	$order = array(
+		'velocita-home',
+		'velocita-form-submissions',
+		'velocita-crm-settings',
+		'velocita-site-settings',
+		'velocita-roles',
+		'velocita-breakpoints',
+		'velocita-mcp',
+		'velocita-audit',
+	);
+	$known = array();
+	$other = array();
+	foreach ( $submenu['velocita-builder'] as $item ) {
+		$slug = isset( $item[2] ) ? (string) $item[2] : '';
+		// El menú principal duplica el editor en el primer submenú; el enlace
+		// superior sigue disponible y así la lista respeta el orden acordado.
+		if ( 'velocita-builder' === $slug ) {
+			continue;
+		}
+		if ( in_array( $slug, $order, true ) ) {
+			$known[ $slug ] = $item;
+		} else {
+			$other[] = $item;
+		}
+	}
+
+	$sorted = array();
+	foreach ( $order as $slug ) {
+		if ( isset( $known[ $slug ] ) ) {
+			$sorted[] = $known[ $slug ];
+		}
+	}
+	$submenu['velocita-builder'] = array_merge( $sorted, $other );
+}
+
+add_action( 'admin_menu', 'velocita_builder_reorder_admin_submenu', 999 );
+
+/**
+ * Marca las pantallas de Velocita para ocultar solo el update-nag de WordPress.
+ */
+function velocita_builder_admin_body_class( $classes ) {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	$id     = $screen && isset( $screen->id ) ? (string) $screen->id : '';
+	$page   = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+	if ( false !== strpos( $id, 'velocita' ) || 'velocita-forms' === $page || 'settings_page_velocita-forms' === $id ) {
+		$classes .= ' velocita-admin-screen';
+	}
+	return $classes;
+}
+
+add_filter( 'admin_body_class', 'velocita_builder_admin_body_class' );
+
 function velocita_builder_render_home() {
 	$total_pages = count( get_posts( array( 'post_type' => array( 'page', 'post' ), 'posts_per_page' => -1, 'meta_key' => '_velocita_elements_json', 'post_status' => 'any' ) ) );
 	$widget_count = isset( $GLOBALS['velocita_widget_registry'] ) && is_array( $GLOBALS['velocita_widget_registry'] )

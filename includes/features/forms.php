@@ -598,9 +598,9 @@ function velocita_builder_mailchimp_settings() {
 		echo '<main class="wrap velocita-admin">';
 		echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Velocita Forms</h1><p class="vb-page-desc">Clave de Mailchimp usada por los formularios. Para el resto de integraciones, usa Integraciones CRM.</p></header>';
 		echo $notice;
-		echo '<form method="post"><div class="vb-card"><div class="vb-card-body"><table class="form-table" role="presentation">';
-		echo '<tr><th scope="row"><label for="vb-forms-mailchimp">Mailchimp API Key</label></th><td><input id="vb-forms-mailchimp" type="text" name="velocita_mailchimp_api_key" value="' . esc_attr( $api_key ) . '" class="regular-text" placeholder="xxxxxxxx-usXX" autocomplete="off" /></td></tr>';
-		echo '</table></div></div>';
+		echo '<form method="post"><div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-email-alt" aria-hidden="true"></span><div class="vb-card-heading"><h2>Mailchimp</h2><p>Clave de API para la integración de formularios.</p></div></div><div class="vb-card-body">';
+		echo '<div class="vb-form-grid"><div class="vb-field"><label class="vb-label" for="vb-forms-mailchimp">Mailchimp API Key</label><input id="vb-forms-mailchimp" type="text" name="velocita_mailchimp_api_key" value="' . esc_attr( $api_key ) . '" class="regular-text" placeholder="xxxxxxxx-usXX" autocomplete="off" /><p class="vb-help">Se usa para sincronizar los envíos con Mailchimp.</p></div></div>';
+		echo '</div></div>';
 		wp_nonce_field( 'velocita_forms_save' );
 		echo '<div class="vb-actions"><input type="submit" class="button button-primary" value="Guardar"></div></form></main>';
 	} );
@@ -959,7 +959,7 @@ function velocita_builder_render_submissions_page() {
 		return;
 	}
 
-	echo '<div class="vb-card"><div class="vb-card-body"><div class="vb-table-wrap"><table class="vb-sub-table widefat striped"><caption class="screen-reader-text">Envíos de formularios</caption><thead><tr><th scope="col">#</th><th scope="col">Formulario</th><th scope="col">Página</th><th scope="col">Email</th><th scope="col">Fecha</th><th scope="col">Detalle</th></tr></thead><tbody>';
+	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-feedback" aria-hidden="true"></span><div class="vb-card-heading"><h2>Últimos envíos</h2><p>Registro de los últimos 200 envíos recibidos.</p></div><span class="vb-badge is-neutral">' . esc_html( count( $rows ) ) . '</span></div><div class="vb-card-body"><div class="vb-table-wrap"><table class="vb-sub-table widefat striped"><caption class="screen-reader-text">Envíos de formularios</caption><thead><tr><th scope="col">#</th><th scope="col">Formulario</th><th scope="col">Página</th><th scope="col">Email</th><th scope="col">Fecha</th><th scope="col">Detalle</th></tr></thead><tbody>';
 	foreach ( $rows as $row ) {
 		$data = json_decode( $row->data, true );
 		$values = isset( $data['values'] ) && is_array( $data['values'] ) ? $data['values'] : array();
@@ -992,7 +992,8 @@ function velocita_builder_render_submissions_page() {
 	echo '</tbody></table></div></div></div></main>';
 }
 
-function velocita_builder_crm_settings_menu() {	add_submenu_page(
+function velocita_builder_crm_settings_menu() {
+	add_submenu_page(
 		'velocita-builder',
 		__( 'Integraciones CRM', 'velocita-builder' ),
 		__( 'Integraciones CRM', 'velocita-builder' ),
@@ -1033,21 +1034,24 @@ function velocita_builder_crm_settings_page() {
 	echo '<form method="post" action="">';
 	wp_nonce_field( 'velocita_crm_settings_nonce' );
 
-	echo '<div class="vb-card"><div class="vb-card-header"><h2>Email marketing</h2><p>Claves de Mailchimp, ConvertKit y Brevo.</p></div><div class="vb-card-body"><table class="form-table" role="presentation">';
-	echo '<tr><th scope="row"><label for="vb-mailchimp-key">Mailchimp API Key</label></th><td><input id="vb-mailchimp-key" type="text" name="velocita_mailchimp_api_key" value="' . esc_attr( $mc_key ) . '" class="regular-text" autocomplete="off"></td></tr>';
-	echo '<tr><th scope="row"><label for="vb-convertkit-key">ConvertKit API Key</label></th><td><input id="vb-convertkit-key" type="text" name="velocita_convertkit_api_key" value="' . esc_attr( $ck_key ) . '" class="regular-text" autocomplete="off"></td></tr>';
-	echo '<tr><th scope="row"><label for="vb-brevo-key">Brevo (Sendinblue) API Key</label></th><td><input id="vb-brevo-key" type="text" name="velocita_brevo_api_key" value="' . esc_attr( $brevo_key ) . '" class="regular-text" autocomplete="off"></td></tr>';
-	echo '</table></div></div>';
+	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-email" aria-hidden="true"></span><div class="vb-card-heading"><h2>Email marketing</h2><p>Claves de Mailchimp, ConvertKit y Brevo.</p></div></div><div class="vb-card-body">';
+	echo '<div class="vb-form-grid">';
+	echo '<div class="vb-field"><label class="vb-label" for="vb-mailchimp-key">Mailchimp API Key</label><input id="vb-mailchimp-key" type="text" name="velocita_mailchimp_api_key" value="' . esc_attr( $mc_key ) . '" class="regular-text" autocomplete="off"></div>';
+	echo '<div class="vb-field"><label class="vb-label" for="vb-convertkit-key">ConvertKit API Key</label><input id="vb-convertkit-key" type="text" name="velocita_convertkit_api_key" value="' . esc_attr( $ck_key ) . '" class="regular-text" autocomplete="off"></div>';
+	echo '<div class="vb-field"><label class="vb-label" for="vb-brevo-key">Brevo (Sendinblue) API Key</label><input id="vb-brevo-key" type="text" name="velocita_brevo_api_key" value="' . esc_attr( $brevo_key ) . '" class="regular-text" autocomplete="off"></div>';
+	echo '</div></div></div>';
 
-	echo '<div class="vb-card"><div class="vb-card-header"><h2>ActiveCampaign</h2><p>URL de la cuenta y clave de API.</p></div><div class="vb-card-body"><table class="form-table" role="presentation">';
-	echo '<tr><th scope="row"><label for="vb-ac-url">ActiveCampaign API URL</label></th><td><input id="vb-ac-url" type="url" name="velocita_ac_api_url" value="' . esc_attr( $ac_url ) . '" class="regular-text" placeholder="https://cuenta.api-us1.com"></td></tr>';
-	echo '<tr><th scope="row"><label for="vb-ac-key">ActiveCampaign API Key</label></th><td><input id="vb-ac-key" type="text" name="velocita_ac_api_key" value="' . esc_attr( $ac_key ) . '" class="regular-text" autocomplete="off"></td></tr>';
-	echo '</table></div></div>';
+	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-networking" aria-hidden="true"></span><div class="vb-card-heading"><h2>ActiveCampaign</h2><p>URL de la cuenta y clave de API.</p></div></div><div class="vb-card-body">';
+	echo '<div class="vb-form-grid">';
+	echo '<div class="vb-field"><label class="vb-label" for="vb-ac-url">ActiveCampaign API URL</label><input id="vb-ac-url" type="url" name="velocita_ac_api_url" value="' . esc_attr( $ac_url ) . '" class="regular-text" placeholder="https://cuenta.api-us1.com"></div>';
+	echo '<div class="vb-field"><label class="vb-label" for="vb-ac-key">ActiveCampaign API Key</label><input id="vb-ac-key" type="text" name="velocita_ac_api_key" value="' . esc_attr( $ac_key ) . '" class="regular-text" autocomplete="off"></div>';
+	echo '</div></div></div>';
 
-	echo '<div class="vb-card"><div class="vb-card-header"><h2>reCAPTCHA v3</h2><p>Protección de los formularios con reCAPTCHA activado.</p></div><div class="vb-card-body"><table class="form-table" role="presentation">';
-	echo '<tr><th scope="row"><label for="vb-recaptcha-site">Site Key</label></th><td><input id="vb-recaptcha-site" type="text" name="velocita_recaptcha_site_key" value="' . esc_attr( $rc_site ) . '" class="regular-text" placeholder="6Le..." autocomplete="off"><p class="description">Se usa en los formularios con reCAPTCHA activado.</p></td></tr>';
-	echo '<tr><th scope="row"><label for="vb-recaptcha-secret">Secret Key</label></th><td><input id="vb-recaptcha-secret" type="text" name="velocita_recaptcha_secret_key" value="' . esc_attr( $rc_secret ) . '" class="regular-text" placeholder="6Le..." autocomplete="off"><p class="description">Verificación server-side en cada envío.</p></td></tr>';
-	echo '</table></div></div>';
+	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-shield-alt" aria-hidden="true"></span><div class="vb-card-heading"><h2>reCAPTCHA v3</h2><p>Protección de los formularios con reCAPTCHA activado.</p></div></div><div class="vb-card-body">';
+	echo '<div class="vb-form-grid">';
+	echo '<div class="vb-field"><label class="vb-label" for="vb-recaptcha-site">Site Key</label><input id="vb-recaptcha-site" type="text" name="velocita_recaptcha_site_key" value="' . esc_attr( $rc_site ) . '" class="regular-text" placeholder="6Le..." autocomplete="off"><p class="vb-help">Se usa en los formularios con reCAPTCHA activado.</p></div>';
+	echo '<div class="vb-field"><label class="vb-label" for="vb-recaptcha-secret">Secret Key</label><input id="vb-recaptcha-secret" type="text" name="velocita_recaptcha_secret_key" value="' . esc_attr( $rc_secret ) . '" class="regular-text" placeholder="6Le..." autocomplete="off"><p class="vb-help">Verificación server-side en cada envío.</p></div>';
+	echo '</div></div></div>';
 
 	echo '<div class="vb-actions"><input type="submit" name="velocita_save_crm" class="button button-primary" value="Guardar ajustes CRM"></div>';
 	echo '</form></main>';

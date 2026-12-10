@@ -78,7 +78,8 @@ versionan.
 | `a11y.spec.ts` | axe con etiquetas WCAG 2.0/2.1/2.2 A y AA sobre el dashboard (`#velocita-dashboard`), el chrome del editor (`#app-root` sin `#canvas-inner`) y las seis pantallas de administración (`.velocita-admin`): Ajustes, Roles, Breakpoints, Envíos, CRM y Auditoría. Valida el empty state de Envíos/Auditoría cuando no hay filas. Imprime el resumen y falla ante cualquier impacto `serious` o `critical`; sin baseline. |
 | `dark-mode.spec.ts` | Activa Tema oscuro desde Más, comprueba `data-vbe-theme="dark"`, el fondo oscuro del shell y la persistencia en `localStorage` tras recargar; termina volviendo a claro. |
 | `mobile.spec.ts` | Viewport 360×800: shell/cabecera/sidebar/canvas visibles, sin overflow horizontal, sidebar con búsqueda y pestañas usables, botones del chrome ≥24 px, command palette que cabe y cierra con Escape y Page Manager por encima de la barra de WordPress. No guarda contenido. |
-| `mcp.spec.ts` | Pantalla `Velocita > MCP`: endpoint propio visible, 10 tools con nombre `velocita-*`, modo read-only y generador de Application Password. Solo lectura. |
+| `mcp.spec.ts` | Pantalla `Velocita > MCP`: endpoint propio visible, 15 tools con nombre `velocita-*`, maestro apagado, modo read-only y generador de Application Password. Solo lectura; se omite si el sitio aún expone 13 tools (esquemas 1.9 sin desplegar). |
+| `starter-kits.spec.ts` | Página local vacía: 4 tarjetas `[data-vb-kit]`, cada kit inserta >10 nodos y Ctrl+Z vuelve al estado vacío sin guardar, y comprobación claro/oscuro a 360×800. Se omite si los kits aún no están desplegados. |
 
 ## Páginas de prueba
 

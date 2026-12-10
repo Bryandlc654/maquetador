@@ -168,12 +168,15 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 			<input type="hidden" name="velocita_role_permissions" value="1" />
 			<div class="vb-card">
 				<div class="vb-card-header">
-					<h2>Matriz de permisos</h2>
-					<p>Marca los permisos que concede cada rol. La columna del administrador no es editable.</p>
+					<span class="vb-card-icon dashicons dashicons-groups" aria-hidden="true"></span>
+					<div class="vb-card-heading">
+						<h2>Matriz de permisos</h2>
+						<p>Marca los permisos que concede cada rol. La columna del administrador no es editable.</p>
+					</div>
 				</div>
 				<div class="vb-card-body">
 					<div class="vb-table-wrap">
-						<table class="widefat striped">
+						<table class="widefat striped vb-roles-table">
 							<caption class="screen-reader-text">Permisos por rol</caption>
 							<thead>
 								<tr>
@@ -186,7 +189,7 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 							<tbody>
 								<?php foreach ( $roles as $role_slug => $role_data ) : ?>
 									<tr>
-										<td><strong><?php echo esc_html( $role_data['name'] ); ?></strong><br><code><?php echo esc_html( $role_slug ); ?></code></td>
+										<td><span class="vb-badge is-neutral"><?php echo esc_html( $role_data['name'] ); ?></span><br><code><?php echo esc_html( $role_slug ); ?></code></td>
 										<?php foreach ( $labels as $key => $label ) : ?>
 											<td>
 												<input

@@ -1,6 +1,18 @@
-# Velocita Builder 1.8.0
+# Velocita Builder 1.9.0
 
 Fecha: 2026-12-10 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 1.9.0 — Arranque y esquemas MCP
+
+- **4 kits de arranque** insertables en un clic desde la página vacía: SaaS,
+  Corporativo, Blog y Tienda. Con undo, sin publicación, claro/oscuro/RTL/móvil.
+- **Catálogo de 93 widgets** con `schemaVersion` y `defaultContent`.
+- **15 tools MCP**: se añaden `list-widget-schemas` y `get-widget-schema` para que
+  un agente descubra tipos, grupos y contenido por defecto.
+- `schemaVersion`, `catalog:widgets` y `catalog:check`; CI detecta cualquier
+  desincronización entre el registro TS y el catálogo MCP.
+- Verificación: 93/93 esquemas, defaults de `heading`, 404 de tipo inválido,
+  4 kits × 18/23/16/17 nodos y undo.
 
 ## Novedades 1.8.0 — MCP endurecido
 

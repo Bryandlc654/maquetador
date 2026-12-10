@@ -56,12 +56,15 @@ function velocita_render_breakpoints_page() {
 			<?php wp_nonce_field( 'velocita_bp_save' ); ?>
 			<div class="vb-card">
 				<div class="vb-card-header">
-					<h2>Puntos de ruptura</h2>
-					<p>El nombre es el slug que se usa en el editor; la etiqueta es el texto visible.</p>
+					<span class="vb-card-icon dashicons dashicons-desktop" aria-hidden="true"></span>
+					<div class="vb-card-heading">
+						<h2>Puntos de ruptura</h2>
+						<p>El nombre es el slug que se usa en el editor; la etiqueta es el texto visible.</p>
+					</div>
 				</div>
 				<div class="vb-card-body">
 					<div class="vb-table-wrap">
-						<table class="form-table vb-bp-table" id="bp-table">
+						<table class="widefat vb-bp-table" id="bp-table">
 							<caption class="screen-reader-text">Breakpoints personalizados</caption>
 							<thead><tr><th scope="col">Nombre (slug)</th><th scope="col">Etiqueta</th><th scope="col">Ancho (px)</th><th scope="col"><span class="screen-reader-text">Acciones</span></th></tr></thead>
 							<tbody></tbody>

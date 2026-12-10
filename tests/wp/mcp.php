@@ -83,6 +83,13 @@ try {
 	$widgets = vb_mcp_exec( 'velocita/list-widgets' );
 	vb_mcp_t( 'list-widgets devuelve tipos', ! is_wp_error( $widgets ) && ! empty( $widgets['types'] ) && $widgets['count'] >= 90 );
 
+	$schemas = vb_mcp_exec( 'velocita/list-widget-schemas' );
+	vb_mcp_t( 'list-widget-schemas 93', ! is_wp_error( $schemas ) && 93 === (int) $schemas['count'] && 93 === count( $schemas['widgets'] ) );
+	$heading_schema = vb_mcp_exec( 'velocita/get-widget-schema', array( 'type' => 'heading' ) );
+	vb_mcp_t( 'get-widget-schema heading defaultContent', ! is_wp_error( $heading_schema ) && 'heading' === $heading_schema['type'] && isset( $heading_schema['defaultContent']['text'] ) && 'Titulo' === $heading_schema['defaultContent']['text'] );
+	$bad_schema = vb_mcp_exec( 'velocita/get-widget-schema', array( 'type' => 'no_existe' ) );
+	vb_mcp_t( 'get-widget-schema invalido 404', is_wp_error( $bad_schema ) && 404 === vb_mcp_status( $bad_schema ) );
+
 	$design = vb_mcp_exec( 'velocita/get-design-system' );
 	vb_mcp_t( 'get-design-system', ! is_wp_error( $design ) && isset( $design['design_system'], $design['breakpoints'] ) );
 

@@ -16,6 +16,7 @@ import { UpdateElementCommand } from "./core/commands/UpdateElementCommand";
 import { appendChildrenRecursive, cloneWithNewIds, collectAllIds, collectTopLevelSelected, deleteElementsRecursive, duplicateElementsRecursive, isNestableElement, moveElementsRecursive, normalizeImportedElements, reparentElement } from "./utils/elementTree";
 import { convertHtmlToVelocity } from "./utils/htmlToVelocity";
 import { getTemplate, type TemplateName } from "./templates";
+import { getStarterKit, type StarterKitId } from "./templates/starterKits";
 import { expandComponentInstance, useComponentsStore } from "./store/componentsStore";
 import { useGlobalsStore } from "./store/globalsStore";
 import { usePagesStore } from "./store/pagesStore";
@@ -30,6 +31,7 @@ import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import { sanitizePageCss } from "./utils/customAttributes";
 import { registerPublishedPage, removeStoredElements, stableStringify } from "./utils/autosave";
+import { StarterKits } from "./components/StarterKits";
 import Canvas from "./components/Canvas";
 import StructurePanel from "./components/StructurePanel";
 import { Finder } from "./components/Finder";
@@ -966,6 +968,23 @@ function AppInner() {
     setElementsForActivePage((prev) => [...prev, ...cloned]);
     if (cloned[0]) setActiveElement(cloned[0]);
   }, [pushHistory, setElementsForActivePage, setActiveElement]);
+
+  /** Inserta un kit de arranque reemplazando el contenido vacío (undo + dirty). */
+  const handleUseStarterKit = useCallback((kitId: StarterKitId) => {
+    const kit = getStarterKit(kitId);
+    if (!kit || kit.elements.length === 0) return;
+    const cloned = kit.elements.map((element) => cloneWithNewIds(element));
+    pushHistory();
+    setElementsForActivePage(cloned);
+    const first = cloned[0] || null;
+    setSelectedIds(first ? [first.id] : [], first);
+    editorDispatch({ type: "SET_DIRTY", dirty: true });
+    editorDispatch({
+      type: "SET_SAVE_STATUS",
+      status: `${__("Kit insertado")}: ${kit.name}`,
+    });
+    window.setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 2600);
+  }, [pushHistory, setElementsForActivePage, setSelectedIds, editorDispatch]);
 
   const handleGenerateAIBlock = useCallback((_prompt: string, _type: string) => {
     editorDispatch({
@@ -2032,6 +2051,7 @@ function AppInner() {
             onPasteStyle={handlePasteStyle}
             hasCopiedStyle={copiedStyleRef.current !== null}
             onReparent={handleReparentSelection}
+            starterKits={activeElements.length === 0 ? <StarterKits onUseKit={handleUseStarterKit} /> : undefined}
           />
           {showStructure && (
             <StructurePanel

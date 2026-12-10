@@ -1,7 +1,7 @@
 {
   "name": "velocita-builder",
   "private": true,
-  "version": "1.8.0",
+  "version": "1.9.0",
   "type": "module",
   "scripts": {
     "build:wp": "vite build --config vite.wp.config.ts",
@@ -9,12 +9,14 @@
     "lint": "tsc --noEmit",
     "test:php": "php tests/php/unit.php",
     "verify:principles": "node scripts/verify-principles.mjs",
-    "verify": "npm run lint && npm run test:php && npm run verify:principles",
+    "verify": "npm run lint && npm run test:php && npm run verify:principles && npm run catalog:check",
     "package:wp": "npm run build:wp && node scripts/package-wp.mjs",
     "test": "npm run verify",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "test:e2e:list": "playwright test --config tests/e2e/playwright.config.ts --list",
-    "i18n:pot": "node scripts/make-pot.mjs"
+    "i18n:pot": "node scripts/make-pot.mjs",
+    "catalog:widgets": "node scripts/export-widget-catalog.mjs",
+    "catalog:check": "node scripts/export-widget-catalog.mjs --check"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",

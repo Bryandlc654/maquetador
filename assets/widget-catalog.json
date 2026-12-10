@@ -1,0 +1,1170 @@
+[
+  {
+    "schemaVersion": 1,
+    "type": "accordion",
+    "name": "Acordeon",
+    "label": "Acordeon",
+    "description": "FAQ plegable",
+    "group": "Texto",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "add_to_cart",
+    "name": "Botón Carrito",
+    "label": "Botón Carrito",
+    "description": "Boton simple",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "alert",
+    "name": "Alerta",
+    "label": "Alerta",
+    "description": "Mensaje informativo",
+    "group": "Utilidades",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "animated_headline",
+    "name": "Titular animado",
+    "label": "Titular animado",
+    "description": "Texto con resaltado animado",
+    "group": "Texto",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "archive_posts",
+    "name": "Posts de archivo",
+    "label": "Archive Posts",
+    "description": "Listado del archivo",
+    "group": "Tema",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "audio",
+    "name": "Audio",
+    "label": "Audio",
+    "description": "Reproductor de audio",
+    "group": "Medios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "author_box",
+    "name": "Autor",
+    "label": "Author Box",
+    "description": "Biografia del autor",
+    "group": "Tema",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "blockquote",
+    "name": "Cita",
+    "label": "Cita",
+    "description": "Cita destacada",
+    "group": "Texto",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "breadcrumbs",
+    "name": "Breadcrumbs",
+    "label": "Breadcrumbs",
+    "description": "Ruta",
+    "group": "Navegacion",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "button",
+    "name": "Boton",
+    "label": "Boton",
+    "description": "Boton de accion",
+    "group": "Texto",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "carousel",
+    "name": "Carrusel",
+    "label": "Carrusel",
+    "description": "Slider con diapositivas",
+    "group": "Estructura",
+    "requires": "",
+    "defaultContent": {},
+    "structural": true
+  },
+  {
+    "schemaVersion": 1,
+    "type": "container",
+    "name": "Container",
+    "label": "Container",
+    "description": "Flex/Grid puro",
+    "group": "Estructura",
+    "requires": "",
+    "defaultContent": {},
+    "structural": true
+  },
+  {
+    "schemaVersion": 1,
+    "type": "countdown",
+    "name": "Cuenta Regresiva",
+    "label": "Cuenta Regresiva",
+    "description": "Countdown",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "counter",
+    "name": "Contador",
+    "label": "Contador",
+    "description": "Contador numerico",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {
+      "statValue": "1500"
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "cta",
+    "name": "Call to Action",
+    "label": "Call to Action",
+    "description": "Llamado a la accion",
+    "group": "Texto",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "divider",
+    "name": "Separador",
+    "label": "Separador",
+    "description": "Linea divisoria",
+    "group": "Estructura",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "flip_box",
+    "name": "Flip Box",
+    "label": "Flip Box",
+    "description": "Efecto hover 3D",
+    "group": "Medios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "form",
+    "name": "Formulario",
+    "label": "Formulario",
+    "description": "Formulario de contacto",
+    "group": "Formularios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "gallery",
+    "name": "Galeria",
+    "label": "Galeria",
+    "description": "Cuadricula de imagenes",
+    "group": "Medios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "google_maps",
+    "name": "Google Maps",
+    "label": "Google Maps",
+    "description": "Mapa interactivo",
+    "group": "Utilidades",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "heading",
+    "name": "Titulo",
+    "label": "Titulo",
+    "description": "Encabezado H1-H6",
+    "group": "Texto",
+    "requires": "",
+    "defaultContent": {
+      "text": "Titulo"
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "hotspot",
+    "name": "Imagen con hotspots",
+    "label": "Imagen con hotspots",
+    "description": "Puntos interactivos sobre una imagen",
+    "group": "Medios",
+    "requires": "",
+    "defaultContent": {
+      "imageUrl": "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1200&q=80",
+      "imageAlt": "Espacio de trabajo",
+      "items": [
+        {
+          "x": 25,
+          "y": 30,
+          "label": "Wi-Fi",
+          "text": "Red de alta velocidad incluida."
+        },
+        {
+          "x": 60,
+          "y": 45,
+          "label": "Cafeteria",
+          "text": "Bebidas y snacks durante todo el dia."
+        },
+        {
+          "x": 75,
+          "y": 70,
+          "label": "Terraza",
+          "text": "Zona exterior para reuniones informales."
+        }
+      ]
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "html_block",
+    "name": "HTML",
+    "label": "HTML",
+    "description": "Bloque HTML personalizado",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "icon_box",
+    "name": "Icono + Texto",
+    "label": "Icono + Texto",
+    "description": "Icono con titulo",
+    "group": "Texto",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "icon_list",
+    "name": "Lista de iconos",
+    "label": "Lista de iconos",
+    "description": "Lista con icono y texto",
+    "group": "Texto",
+    "requires": "",
+    "defaultContent": {
+      "items": [
+        {
+          "icon": "check",
+          "text": "Primer beneficio destacado"
+        },
+        {
+          "icon": "check",
+          "text": "Segundo beneficio destacado"
+        },
+        {
+          "icon": "check",
+          "text": "Tercer beneficio destacado"
+        }
+      ]
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "image",
+    "name": "Imagen",
+    "label": "Imagen",
+    "description": "Imagen con enlace",
+    "group": "Medios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "image_box",
+    "name": "Image Box",
+    "label": "Image Box",
+    "description": "Imagen, título y descripción",
+    "group": "Medios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "image_slider",
+    "name": "Slider Imagenes",
+    "label": "Slider Imagenes",
+    "description": "Carrusel de imagenes",
+    "group": "Medios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "login",
+    "name": "Login",
+    "label": "Login",
+    "description": "Formulario de acceso",
+    "group": "Formularios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "loop_grid",
+    "name": "Loop Grid",
+    "label": "Loop Grid",
+    "description": "Rejilla dinamica",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "menu",
+    "name": "Menu",
+    "label": "Menu",
+    "description": "Navegacion WordPress",
+    "group": "Navegacion",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "menu_anchor",
+    "name": "Menu Anchor",
+    "label": "Menu Anchor",
+    "description": "Ancla de navegacion",
+    "group": "Estructura",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "newsletter",
+    "name": "Newsletter",
+    "label": "Newsletter",
+    "description": "Formulario de suscripcion",
+    "group": "Formularios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "paragraph",
+    "name": "Parrafo",
+    "label": "Parrafo",
+    "description": "Texto de parrafo",
+    "group": "Texto",
+    "requires": "",
+    "defaultContent": {
+      "text": "Texto de parrafo"
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "popup",
+    "name": "Popup",
+    "label": "Popup",
+    "description": "Ventana emergente",
+    "group": "Popups",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "portfolio",
+    "name": "Portfolio",
+    "label": "Portfolio",
+    "description": "Rejilla de proyectos",
+    "group": "Tema",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "post_comments",
+    "name": "Comentarios",
+    "label": "Comentarios",
+    "description": "Comentarios del post",
+    "group": "Tema",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "post_content",
+    "name": "Contenido de entrada",
+    "label": "Contenido",
+    "description": "Contenido del post",
+    "group": "Tema",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "post_excerpt",
+    "name": "Extracto",
+    "label": "Extracto",
+    "description": "Extracto del post",
+    "group": "Tema",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "post_featured_image",
+    "name": "Imagen destacada",
+    "label": "Imagen destacada",
+    "description": "Thumbnail del post",
+    "group": "Tema",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "post_info",
+    "name": "Info de entrada",
+    "label": "Info",
+    "description": "Fecha, autor y categorias",
+    "group": "Tema",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "post_list",
+    "name": "Lista de Posts",
+    "label": "Lista de Posts",
+    "description": "Listado dinamico",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "post_navigation",
+    "name": "Navegacion de entradas",
+    "label": "Navegacion",
+    "description": "Anterior / siguiente",
+    "group": "Tema",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "post_title",
+    "name": "Titulo de entrada",
+    "label": "Titulo",
+    "description": "Titulo del post actual",
+    "group": "Tema",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "price_list",
+    "name": "Lista de precios",
+    "label": "Lista de precios",
+    "description": "Menu o servicios con precio y etiqueta",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {
+      "showDividers": true,
+      "items": [
+        {
+          "name": "Cafe de especialidad",
+          "description": "Grano de origen, tueste medio",
+          "price": "$4.50",
+          "badge": "Popular"
+        },
+        {
+          "name": "Prensa francesa",
+          "description": "Para dos personas",
+          "price": "$6.00",
+          "badge": ""
+        },
+        {
+          "name": "Postre del dia",
+          "description": "Consulta disponibilidad",
+          "price": "$5.50",
+          "badge": ""
+        }
+      ]
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "price_table",
+    "name": "Tabla de Precios",
+    "label": "Tabla de Precios",
+    "description": "Plan con precio",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "product_grid",
+    "name": "Productos Grid",
+    "label": "Productos",
+    "description": "Rejilla WC",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "progress_bar",
+    "name": "Barra Progreso",
+    "label": "Barra Progreso",
+    "description": "Porcentaje",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {
+      "statValue": "75"
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "progress_tracker",
+    "name": "Pasos de progreso",
+    "label": "Pasos de progreso",
+    "description": "Progreso por pasos con estado activo",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {
+      "activeStep": 2,
+      "orientation": "horizontal",
+      "steps": [
+        {
+          "label": "Descubre",
+          "description": "Explora el catalogo"
+        },
+        {
+          "label": "Configura",
+          "description": "Elige las opciones"
+        },
+        {
+          "label": "Publica",
+          "description": "Lanza tu sitio"
+        }
+      ]
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "scroll_top",
+    "name": "ScrollTop",
+    "label": "ScrollTop",
+    "description": "Arriba",
+    "group": "Navegacion",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "search",
+    "name": "Busqueda",
+    "label": "Busqueda",
+    "description": "Buscador global",
+    "group": "Formularios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "section",
+    "name": "Seccion",
+    "label": "Seccion",
+    "description": "Contenedor flexible",
+    "group": "Estructura",
+    "requires": "",
+    "defaultContent": {},
+    "structural": true
+  },
+  {
+    "schemaVersion": 1,
+    "type": "sharing_buttons",
+    "name": "Botones Compartir",
+    "label": "Botones Compartir",
+    "description": "Compartir en redes",
+    "group": "Utilidades",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "shortcode",
+    "name": "Shortcode",
+    "label": "Shortcode",
+    "description": "Shortcode de WordPress (requiere permiso code)",
+    "group": "Utilidades",
+    "requires": "code",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "site_logo",
+    "name": "Site Logo",
+    "label": "Site Logo",
+    "description": "Logo del sitio",
+    "group": "Medios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "site_title",
+    "name": "Titulo del sitio",
+    "label": "Titulo del sitio",
+    "description": "Nombre del sitio con enlace opcional",
+    "group": "Texto",
+    "requires": "",
+    "defaultContent": {
+      "level": "h2",
+      "linkHome": true
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "sitemap",
+    "name": "Mapa del sitio",
+    "label": "Mapa del sitio",
+    "description": "Lista jerarquica de paginas y entradas",
+    "group": "Navegacion",
+    "requires": "",
+    "defaultContent": {
+      "postType": "page",
+      "showPosts": false,
+      "orderBy": "title",
+      "depth": 0
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "social_icons",
+    "name": "Redes Sociales",
+    "label": "Redes Sociales",
+    "description": "Iconos sociales",
+    "group": "Utilidades",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "soundcloud",
+    "name": "SoundCloud",
+    "label": "SoundCloud",
+    "description": "Reproductor embed de SoundCloud",
+    "group": "Medios",
+    "requires": "",
+    "defaultContent": {
+      "url": "",
+      "height": 166,
+      "color": ""
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "spacer",
+    "name": "Espaciador",
+    "label": "Espaciador",
+    "description": "Espacio vertical",
+    "group": "Estructura",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "star_rating",
+    "name": "Rating",
+    "label": "Rating",
+    "description": "Estrellas valoracion",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {
+      "statValue": "5"
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "stat_card",
+    "name": "Estadistica",
+    "label": "Estadistica",
+    "description": "Metrica destacada",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {
+      "statValue": "100"
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "table_of_contents",
+    "name": "Tabla de contenidos",
+    "label": "Tabla de contenidos",
+    "description": "Anclas con jerarquía simple",
+    "group": "Utilidades",
+    "requires": "",
+    "defaultContent": {
+      "items": [
+        {
+          "text": "Introducción",
+          "linkUrl": "#introduccion",
+          "level": 1
+        },
+        {
+          "text": "Primera sección",
+          "linkUrl": "#primera-seccion",
+          "level": 2
+        },
+        {
+          "text": "Segunda sección",
+          "linkUrl": "#segunda-seccion",
+          "level": 2
+        }
+      ]
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "table_widget",
+    "name": "Tabla",
+    "label": "Tabla",
+    "description": "Datos tabulares",
+    "group": "Formularios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "tabs",
+    "name": "Pestanas",
+    "label": "Pestanas",
+    "description": "Contenido por tabs",
+    "group": "Texto",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "team_member",
+    "name": "Miembro Equipo",
+    "label": "Miembro Equipo",
+    "description": "Foto y cargo",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "template",
+    "name": "Plantilla enlazada",
+    "label": "Plantilla enlazada",
+    "description": "Template widget",
+    "group": "Estructura",
+    "requires": "",
+    "defaultContent": {},
+    "structural": true
+  },
+  {
+    "schemaVersion": 1,
+    "type": "testimonial",
+    "name": "Testimonio",
+    "label": "Testimonio",
+    "description": "Cita de cliente",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "testimonial_carousel",
+    "name": "Carrusel de testimonios",
+    "label": "Carrusel de testimonios",
+    "description": "Testimonios con estrellas y navegacion",
+    "group": "Dinamicos",
+    "requires": "",
+    "defaultContent": {
+      "autoplay": false,
+      "showDots": true,
+      "items": [
+        {
+          "text": "Excelente servicio, transformo completamente nuestro sitio web.",
+          "author": "Maria Garcia",
+          "role": "CEO, Estudio Norte",
+          "rating": 5,
+          "imageUrl": ""
+        },
+        {
+          "text": "La velocidad de carga mejoro desde el primer dia.",
+          "author": "Carlos Ruiz",
+          "role": "Fundador, Cafe Central",
+          "rating": 5,
+          "imageUrl": ""
+        },
+        {
+          "text": "El editor es claro y el soporte respondio muy rapido.",
+          "author": "Ana Torres",
+          "role": "Marketing, Tienda Lunar",
+          "rating": 4,
+          "imageUrl": ""
+        }
+      ]
+    },
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "video",
+    "name": "Video",
+    "label": "Video",
+    "description": "Video responsive",
+    "group": "Medios",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_account_page",
+    "name": "Mi Cuenta",
+    "label": "Mi Cuenta",
+    "description": "Área de cliente",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_breadcrumbs",
+    "name": "Breadcrumbs WC",
+    "label": "Breadcrumbs WC",
+    "description": "Ruta",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_cart_page",
+    "name": "Página Carrito",
+    "label": "Página Carrito",
+    "description": "Cart Page",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_checkout_page",
+    "name": "Página Checkout",
+    "label": "Página Checkout",
+    "description": "Pago Page",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_cross_sells",
+    "name": "Cross-sells",
+    "label": "Cross-sells",
+    "description": "Productos complementarios",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_menu_cart",
+    "name": "Carrito de Menú",
+    "label": "Carrito de Menú",
+    "description": "Icono de carrito para navegación",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_mini_cart",
+    "name": "Carrito Flotante",
+    "label": "Carrito Flotante",
+    "description": "Mini-Cart Drawer",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_notices",
+    "name": "Avisos Woo",
+    "label": "Avisos Woo",
+    "description": "Notices de WooCommerce",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_product_add_to_cart",
+    "name": "Form Add to Cart",
+    "label": "Form Add to Cart",
+    "description": "Formulario de compra",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_product_additional_info",
+    "name": "Información Adicional",
+    "label": "Información Adicional",
+    "description": "Atributos del producto",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_product_categories",
+    "name": "Categorías de Producto",
+    "label": "Categorías de Producto",
+    "description": "Listado de categorías WC",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_product_description",
+    "name": "Descripción WC",
+    "label": "Descripción WC",
+    "description": "Descripcion",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_product_gallery",
+    "name": "Galería Producto",
+    "label": "Galería Producto",
+    "description": "Imagenes",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_product_meta",
+    "name": "Meta Producto",
+    "label": "Meta Producto",
+    "description": "SKU / Categorias",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_product_price",
+    "name": "Precio Producto",
+    "label": "Precio Producto",
+    "description": "Precio",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_product_rating",
+    "name": "Rating Producto",
+    "label": "Rating Producto",
+    "description": "Valoracion",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_product_stock",
+    "name": "Stock Producto",
+    "label": "Stock Producto",
+    "description": "Disponibilidad y unidades",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_product_tabs",
+    "name": "Pestañas WC",
+    "label": "Pestañas WC",
+    "description": "Pestanas",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_product_title",
+    "name": "Título Producto",
+    "label": "Título Producto",
+    "description": "Titulo",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_purchase_summary",
+    "name": "Resumen de Compra",
+    "label": "Resumen de Compra",
+    "description": "Totales de carrito o checkout",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_related_products",
+    "name": "Relacionados",
+    "label": "Relacionados",
+    "description": "Relacionados",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "wc_upsells",
+    "name": "Upsells",
+    "label": "Upsells",
+    "description": "Productos recomendados",
+    "group": "WooCommerce",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  },
+  {
+    "schemaVersion": 1,
+    "type": "whatsapp",
+    "name": "WhatsApp",
+    "label": "WhatsApp",
+    "description": "Chat",
+    "group": "Navegacion",
+    "requires": "",
+    "defaultContent": {},
+    "structural": false
+  }
+]

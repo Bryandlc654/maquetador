@@ -3,6 +3,26 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.9.0] — 2026-12-10
+
+### Kits de arranque y onboarding
+
+- Cuatro kits insertables desde el lienzo vacío: **SaaS Landing**, **Corporativo**,
+  **Blog editorial** y **Tienda** (16–23 nodos cada uno).
+- Tarjetas con badge, descripción y preview; “Usar kit” reemplaza la página
+  vacía, selecciona el primer elemento, marca dirty y muestra toast.
+- `Ctrl+Z` devuelve la página vacía y los kits reaparecen.
+- Claro/oscuro, RTL y responsive; sin imágenes externas ni publicación.
+
+### MCP · esquemas de widgets
+
+- Catálogo generado desde el registro real: **93 widgets** con `schemaVersion`,
+  `label`, grupo, `requires`, `structural` y `defaultContent`.
+- Nuevas tools: `list-widget-schemas` y `get-widget-schema`; total **15**.
+- `npm run catalog:widgets` y `catalog:check`; `npm test` falla si el JSON se
+  desincroniza de `src/utils/initWidgets.ts`.
+- Tests de 93 esquemas, defaults de `heading` y 404 para tipo inválido.
+
 ## [1.8.0] — 2026-12-10
 
 ### MCP · seguridad y nuevas tools

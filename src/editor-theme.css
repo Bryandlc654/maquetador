@@ -1454,6 +1454,136 @@
   }
 }
 
+/* 10. Kits de arranque (canvas vacío) -------------------------------------- */
+.vbe-starter-kits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vbe-s3);
+  padding: 24px 24px 8px;
+  color: var(--velocita-text, var(--vbe-text));
+}
+.vbe-starter-kits__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vbe-starter-kits__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--velocita-text, var(--vbe-text));
+}
+.vbe-starter-kits__title svg {
+  color: var(--velocita-primary, var(--vbe-accent));
+  flex: none;
+}
+.vbe-starter-kits__text {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--velocita-muted, var(--vbe-muted));
+}
+.vbe-starter-kits__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.vbe-kit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--velocita-background, var(--vbe-surface));
+  border: 1px solid var(--velocita-border, var(--vbe-border));
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.vbe-kit-card:hover {
+  border-color: color-mix(in oklab, var(--velocita-primary, var(--vbe-accent)) 45%, var(--velocita-border, var(--vbe-border)));
+  box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.18);
+}
+.vbe-kit-preview {
+  height: 56px;
+  border-radius: 10px;
+  background: var(--velocita-surface, var(--vbe-surface-2));
+}
+[data-vb-kit="saas"] .vbe-kit-preview {
+  background: linear-gradient(135deg, var(--velocita-primary, var(--vbe-accent)) 0%, var(--velocita-surface, var(--vbe-surface-2)) 100%);
+}
+[data-vb-kit="corporate"] .vbe-kit-preview {
+  background: linear-gradient(135deg, var(--velocita-text, var(--vbe-text)) 0%, var(--velocita-surface, var(--vbe-surface-2)) 100%);
+}
+[data-vb-kit="blog"] .vbe-kit-preview {
+  background: linear-gradient(135deg, var(--velocita-secondary, var(--vbe-danger)) 0%, var(--velocita-surface, var(--vbe-surface-2)) 100%);
+}
+[data-vb-kit="store"] .vbe-kit-preview {
+  background: linear-gradient(135deg, var(--velocita-accent, var(--vbe-success)) 0%, var(--velocita-surface, var(--vbe-surface-2)) 100%);
+}
+.vbe-kit-card__top {
+  display: flex;
+}
+.vbe-kit-badge {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: color-mix(in oklab, var(--velocita-primary, var(--vbe-accent)) 12%, var(--velocita-background, var(--vbe-surface)));
+  color: var(--velocita-primary, var(--vbe-accent));
+}
+.vbe-kit-card__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--velocita-text, var(--vbe-text));
+}
+.vbe-kit-card__text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--velocita-muted, var(--vbe-muted));
+}
+.vbe-kit-card__cta {
+  margin-top: auto;
+  min-height: 28px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--velocita-primary, var(--vbe-accent));
+  color: var(--velocita-on-primary, var(--vbe-on-accent));
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.vbe-kit-card__cta:hover {
+  filter: brightness(1.06);
+}
+.vbe-kit-card__cta:focus-visible {
+  outline: 2px solid var(--vbe-focus);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .vbe-starter-kits {
+    padding: 16px 12px 4px;
+  }
+  .vbe-starter-kits__grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+}
+
 /* 8. RTL del shell --------------------------------------------------------- *//* `dir="rtl"` en #app-root ya voltea flex/grid y los márgenes lógicos de
    Tailwind v4 (space-x usa margin-inline). Aquí solo se corrigen propiedades
    físicas que quedan en el chrome y se reflejan iconos direccionales.
