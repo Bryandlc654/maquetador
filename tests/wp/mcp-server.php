@@ -70,6 +70,9 @@ try {
 	delete_transient( 'velocita_mcp_rl_' . $admin_id . '_' . (int) floor( time() / 60 ) );
 	update_option( 'velocita_mcp_enabled', '1', false );
 	update_option( 'velocita_mcp_read_only', '1', false );
+	update_option( 'velocita_mcp_allow_publish', '0', false );
+	$_SERVER['HTTP_AUTHORIZATION'] = 'Basic ' . base64_encode( 'admin:dummy' );
+	add_filter( 'velocita_mcp_require_https', '__return_true' );
 
 	do_action( 'wp_abilities_api_categories_init' );
 	do_action( 'wp_abilities_api_init' );
@@ -102,7 +105,7 @@ try {
 	$list = vb_ms_request( 'POST', array( 'jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/list' ) );
 	$data = vb_ms_data( $list );
 	$tools = isset( $data['result']['tools'] ) && is_array( $data['result']['tools'] ) ? $data['result']['tools'] : array();
-	vb_ms_t( 'tools/list devuelve 10', 10 === count( $tools ), (string) count( $tools ) );
+	vb_ms_t( 'tools/list devuelve 13', 13 === count( $tools ), (string) count( $tools ) );
 	$found = null;
 	foreach ( $tools as $tool ) {
 		if ( isset( $tool['name'] ) && 'velocita-get-site-info' === $tool['name'] ) {
@@ -181,6 +184,9 @@ try {
 } finally {
 	update_option( 'velocita_mcp_enabled', '0', false );
 	update_option( 'velocita_mcp_read_only', '1', false );
+	update_option( 'velocita_mcp_allow_publish', '0', false );
+	remove_filter( 'velocita_mcp_require_https', '__return_true' );
+	unset( $_SERVER['HTTP_AUTHORIZATION'] );
 	delete_transient( 'velocita_mcp_rl_' . $admin_id . '_' . (int) floor( time() / 60 ) );
 	delete_transient( 'velocita_mcp_app_password_' . $admin_id );
 	wp_set_current_user( $admin_id );

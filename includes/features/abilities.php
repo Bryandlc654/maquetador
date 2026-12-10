@@ -27,6 +27,10 @@ function velocita_mcp_read_only() {
 	return (bool) get_option( 'velocita_mcp_read_only', 1 );
 }
 
+function velocita_mcp_allow_publish() {
+	return (bool) get_option( 'velocita_mcp_allow_publish', 0 );
+}
+
 function velocita_mcp_plugin_version() {
 	if ( defined( 'VELOCITA_BUILDER_VERSION' ) ) {
 		return (string) VELOCITA_BUILDER_VERSION;
@@ -87,8 +91,71 @@ function velocita_mcp_allowed_document_type( $type, $can_pages, $can_posts, $can
 	if ( 'post' === $type ) {
 		return (bool) $can_posts;
 	}
-	if ( 'velocita_popup' === $type ) {
+	if ( in_array( $type, array( 'velocita_layout', 'velocita_loop_item', 'velocita_popup' ), true ) ) {
 		return (bool) $can_templates;
+	}
+	return false;
+}
+
+/** Tipos de documento admitidos por MCP (sin revisions, autosaves, attachments ni productos). */
+function velocita_mcp_allowed_post_types() {
+	return array( 'page', 'post', 'velocita_layout', 'velocita_loop_item', 'velocita_popup' );
+}
+
+function velocita_mcp_allowed_post_type( $type ) {
+	return in_array( sanitize_key( (string) $type ), velocita_mcp_allowed_post_types(), true );
+}
+
+/** Confirma operaciones destructivas: solo true/1. */
+function velocita_mcp_confirm_ok( $value ) {
+	return true === $value || 1 === $value || '1' === (string) $value;
+}
+
+/** Devuelve true si el arbol contiene html_block o shortcode. */
+function velocita_mcp_elements_contain_code( $elements ) {
+	if ( ! is_array( $elements ) ) {
+		return false;
+	}
+	foreach ( $elements as $el ) {
+		if ( ! is_array( $el ) ) {
+			continue;
+		}
+		$type = isset( $el['type'] ) ? sanitize_key( (string) $el['type'] ) : '';
+		if ( in_array( $type, array( 'html_block', 'shortcode' ), true ) ) {
+			return true;
+		}
+		if ( ! empty( $el['children'] ) && velocita_mcp_elements_contain_code( $el['children'] ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/** Elimina vbTrusted de toda la entrada para que el servidor lo recalcule. */
+function velocita_mcp_strip_trusted( $elements ) {
+	if ( ! is_array( $elements ) ) {
+		return $elements;
+	}
+	foreach ( $elements as $key => $el ) {
+		if ( ! is_array( $el ) ) {
+			continue;
+		}
+		unset( $elements[ $key ]['vbTrusted'] );
+		if ( ! empty( $el['children'] ) && is_array( $el['children'] ) ) {
+			$elements[ $key ]['children'] = velocita_mcp_strip_trusted( $el['children'] );
+		}
+	}
+	return $elements;
+}
+
+function velocita_mcp_design_system_contains_code( $design ) {
+	if ( ! is_array( $design ) || empty( $design['site'] ) || ! is_array( $design['site'] ) ) {
+		return false;
+	}
+	foreach ( array( 'globalCss', 'globalJsHead', 'globalJsBody' ) as $key ) {
+		if ( isset( $design['site'][ $key ] ) && '' !== trim( (string) $design['site'][ $key ] ) ) {
+			return true;
+		}
 	}
 	return false;
 }
@@ -426,7 +493,7 @@ function velocita_mcp_validate_element_tree( $elements, $allowed_types = array()
    Permisos, rate limit y auditoria
    ------------------------------------------------------------------------- */
 
-function velocita_mcp_permission_read( $input = null ) {
+function velocita_mcp_permission_base() {
 	if ( ! velocita_mcp_enabled() ) {
 		return velocita_mcp_error( 'velocita_mcp_disabled', 'MCP is disabled for this site.', 403 );
 	}
@@ -440,34 +507,82 @@ function velocita_mcp_permission_read( $input = null ) {
 	return true;
 }
 
-function velocita_mcp_permission_write( $input = null ) {
-	$read = velocita_mcp_permission_read( $input );
-	if ( is_wp_error( $read ) ) {
-		return $read;
+function velocita_mcp_permission_read( $input = null ) {
+	$base = velocita_mcp_permission_base();
+	if ( is_wp_error( $base ) ) {
+		return $base;
 	}
-	if ( velocita_mcp_read_only() ) {
-		return velocita_mcp_error( 'velocita_mcp_read_only', 'MCP is read-only; writes are disabled.', 403 );
-	}
-	$rate = velocita_mcp_rate_limit();
-	if ( is_wp_error( $rate ) ) {
-		return $rate;
+	if ( ! apply_filters( 'velocita_mcp_skip_rate_limit', false ) ) {
+		$rate = velocita_mcp_rate_limit_consume( 'read' );
+		if ( is_wp_error( $rate ) ) {
+			return $rate;
+		}
 	}
 	return true;
 }
 
-/** Limite simple por usuario: 60 escrituras por minuto. */
-function velocita_mcp_rate_limit() {
+function velocita_mcp_permission_write( $input = null ) {
+	$base = velocita_mcp_permission_base();
+	if ( is_wp_error( $base ) ) {
+		return $base;
+	}
+	if ( velocita_mcp_read_only() ) {
+		return velocita_mcp_error( 'velocita_mcp_read_only', 'MCP is read-only; writes are disabled.', 403 );
+	}
+	if ( ! apply_filters( 'velocita_mcp_skip_rate_limit', false ) ) {
+		$rate = velocita_mcp_rate_limit_consume( 'write' );
+		if ( is_wp_error( $rate ) ) {
+			return $rate;
+		}
+	}
+	return true;
+}
+
+/** Clave pura del rate limit: usuario + IP + tipo + ventana de 60 s. */
+function velocita_mcp_rate_limit_key( $kind, $user_id, $ip, $window ) {
+	$kind = 'write' === $kind ? 'write' : 'read';
+	return 'velocita_mcp_rl_' . $kind . '_' . (int) $user_id . '_' . md5( (string) $ip ) . '_' . (int) $window;
+}
+
+/**
+ * Consume una unidad del rate limit. Lectura 120/min, escritura 30/min.
+ * Los filtros permiten bajarlo en tests.
+ */
+function velocita_mcp_rate_limit_consume( $kind = 'read' ) {
+	$kind    = 'write' === $kind ? 'write' : 'read';
+	$default = 'write' === $kind ? 30 : 120;
+	$limit   = (int) apply_filters( 'velocita_mcp_rate_limit_' . $kind, $default );
+	$limit   = max( 1, $limit );
+
 	$user_id = get_current_user_id();
 	if ( $user_id <= 0 ) {
 		return velocita_mcp_error( 'velocita_mcp_auth', 'Authentication is required.', 401 );
 	}
-	$key   = 'velocita_mcp_rl_' . $user_id . '_' . (int) floor( time() / 60 );
-	$count = (int) get_transient( $key );
-	if ( $count >= 60 ) {
-		return velocita_mcp_error( 'velocita_mcp_rate_limited', 'Too many write operations. Try again in a minute.', 429 );
+	$ip     = function_exists( 'velocita_builder_client_ip' ) ? (string) velocita_builder_client_ip() : '';
+	$window = (int) floor( time() / 60 );
+	$key    = velocita_mcp_rate_limit_key( $kind, $user_id, $ip, $window );
+	$count  = (int) get_transient( $key );
+
+	if ( $count >= $limit ) {
+		$retry_after = 60 - ( time() % 60 );
+		if ( $retry_after <= 0 ) {
+			$retry_after = 60;
+		}
+		velocita_mcp_audit( 'denied', 0, 'rate_limit_' . $kind );
+		return new WP_Error(
+			'mcp_rate_limited',
+			'Rate limit exceeded.',
+			array( 'status' => 429, 'retry_after' => $retry_after )
+		);
 	}
+
 	set_transient( $key, $count + 1, 70 );
 	return true;
+}
+
+/** Compatibilidad con llamadas antiguas: escribe. */
+function velocita_mcp_rate_limit() {
+	return velocita_mcp_rate_limit_consume( 'write' );
 }
 
 function velocita_mcp_audit( $operation, $post_id = 0, $details = '' ) {
@@ -498,6 +613,10 @@ function velocita_mcp_require_document( $post_id ) {
 	if ( ! $post ) {
 		return velocita_mcp_error( 'velocita_mcp_not_found', 'Document not found.', 404 );
 	}
+	if ( ! velocita_mcp_allowed_post_type( $post->post_type ) ) {
+		velocita_mcp_audit( 'denied', $post_id, 'type_not_allowed' );
+		return velocita_mcp_error( 'velocita_mcp_type_not_allowed', 'This post type is not available through MCP.', 400 );
+	}
 	if ( ! velocita_mcp_can_edit_document( $post_id ) ) {
 		return velocita_mcp_error( 'velocita_mcp_forbidden_document', 'You cannot edit this document.', 403 );
 	}
@@ -514,7 +633,7 @@ function velocita_mcp_document_capabilities( $post_id ) {
 	);
 }
 
-function velocita_mcp_document_payload( $post_id ) {
+function velocita_mcp_document_payload( $post_id, $include_code = false ) {
 	$post = get_post( $post_id );
 	if ( ! $post ) {
 		return velocita_mcp_error( 'velocita_mcp_not_found', 'Document not found.', 404 );
@@ -523,11 +642,28 @@ function velocita_mcp_document_payload( $post_id ) {
 	if ( ! $data ) {
 		return velocita_mcp_error( 'velocita_mcp_not_found', 'Document not found.', 404 );
 	}
-	$data['modified']     = velocita_builder_get_post_modified_iso( $post );
-	$data['edit_url']     = admin_url( 'admin.php?page=velocita-builder&velocita_post_id=' . (int) $post_id . '&velocita_fullscreen=1' );
-	$data['preview_url']  = (string) get_preview_post_link( $post_id );
-	$data['permalink']    = (string) get_permalink( $post_id );
-	$data['capabilities'] = velocita_mcp_document_capabilities( $post_id );
+
+	$has_custom_css = isset( $data['customCss'] ) && '' !== trim( (string) $data['customCss'] );
+	$has_custom_js  = ( isset( $data['customJsHead'] ) && '' !== trim( (string) $data['customJsHead'] ) )
+		|| ( isset( $data['customJsBody'] ) && '' !== trim( (string) $data['customJsBody'] ) );
+
+	if ( $include_code ) {
+		if ( ! velocita_builder_user_can( 'code', $post_id ) ) {
+			velocita_mcp_audit( 'denied', $post_id, 'code_required' );
+			return velocita_mcp_error( 'mcp_code_required', 'The code capability is required to read custom CSS/JS.', 403 );
+		}
+	} else {
+		unset( $data['customCss'], $data['customJsHead'], $data['customJsBody'] );
+	}
+
+	$data['hasCustomCss']  = $has_custom_css;
+	$data['hasCustomJs']   = $has_custom_js;
+	$data['include_code']  = (bool) $include_code;
+	$data['modified']      = velocita_builder_get_post_modified_iso( $post );
+	$data['edit_url']      = admin_url( 'admin.php?page=velocita-builder&velocita_post_id=' . (int) $post_id . '&velocita_fullscreen=1' );
+	$data['preview_url']   = (string) get_preview_post_link( $post_id );
+	$data['permalink']     = (string) get_permalink( $post_id );
+	$data['capabilities']  = velocita_mcp_document_capabilities( $post_id );
 	return $data;
 }
 
@@ -551,15 +687,21 @@ function velocita_mcp_validate_elements_for_ability( $elements ) {
 	if ( null === $decoded ) {
 		return velocita_mcp_error( 'velocita_mcp_invalid_elements', 'Elements must be a JSON array.', 400 );
 	}
+	$decoded = velocita_mcp_strip_trusted( $decoded );
 	$allowed = velocita_builder_registered_widget_types();
 	$check   = velocita_mcp_validate_element_tree( $decoded, $allowed );
 	if ( true !== $check ) {
 		return velocita_mcp_error( 'velocita_mcp_invalid_elements', 'Invalid elements: ' . $check . '.', 400 );
 	}
+	if ( velocita_mcp_elements_contain_code( $decoded ) && ! velocita_builder_user_can( 'code' ) ) {
+		velocita_mcp_audit( 'denied', 0, 'code_required' );
+		return velocita_mcp_error( 'mcp_code_required', 'html_block and shortcode require the code capability.', 403 );
+	}
 	return $decoded;
 }
 
 function velocita_mcp_save_elements( $post_id, $elements ) {
+	$elements  = velocita_mcp_strip_trusted( $elements );
 	$sanitized = velocita_builder_sanitize_elements( $elements );
 	update_post_meta( $post_id, '_velocita_elements_json', wp_slash( wp_json_encode( $sanitized ) ) );
 	update_post_meta( $post_id, '_velocita_element_count', velocita_builder_count_elements( $sanitized ) );
@@ -583,8 +725,9 @@ function velocita_mcp_execute_get_site_info( $input = null ) {
 		'widget_count'   => count( velocita_builder_registered_widget_types() ),
 		'post_types'     => $post_types,
 		'mcp'            => array(
-			'enabled'   => velocita_mcp_enabled(),
-			'read_only' => velocita_mcp_read_only(),
+			'enabled'       => velocita_mcp_enabled(),
+			'read_only'     => velocita_mcp_read_only(),
+			'allow_publish' => velocita_mcp_allow_publish(),
 		),
 		'capabilities'   => array(
 			'manage_options' => current_user_can( 'manage_options' ),
@@ -602,6 +745,9 @@ function velocita_mcp_execute_get_site_info( $input = null ) {
 function velocita_mcp_execute_list_documents( $input ) {
 	$input    = is_array( $input ) ? $input : array();
 	$type     = isset( $input['type'] ) ? sanitize_key( $input['type'] ) : '';
+	if ( '' !== $type && ! velocita_mcp_allowed_post_type( $type ) ) {
+		return velocita_mcp_error( 'velocita_mcp_type_not_allowed', 'This post type is not available through MCP.', 400 );
+	}
 	$status   = isset( $input['status'] ) ? sanitize_key( $input['status'] ) : '';
 	$search   = isset( $input['search'] ) ? sanitize_text_field( $input['search'] ) : '';
 	$page     = isset( $input['page'] ) ? max( 1, (int) $input['page'] ) : 1;
@@ -610,6 +756,9 @@ function velocita_mcp_execute_list_documents( $input ) {
 	$all = array();
 	foreach ( velocita_builder_get_saved_pages_summary() as $summary ) {
 		if ( ! is_array( $summary ) || ! isset( $summary['id'] ) || ! ctype_digit( (string) $summary['id'] ) ) {
+			continue;
+		}
+		if ( ! isset( $summary['type'] ) || ! velocita_mcp_allowed_post_type( $summary['type'] ) ) {
 			continue;
 		}
 		if ( '' !== $type && ( ! isset( $summary['type'] ) || $summary['type'] !== $type ) ) {
@@ -642,7 +791,7 @@ function velocita_mcp_execute_get_document( $input ) {
 	if ( is_wp_error( $post ) ) {
 		return $post;
 	}
-	return velocita_mcp_document_payload( $post->ID );
+	return velocita_mcp_document_payload( $post->ID, ! empty( $input['include_code'] ) );
 }
 
 function velocita_mcp_execute_create_document( $input ) {
@@ -653,14 +802,16 @@ function velocita_mcp_execute_create_document( $input ) {
 	}
 
 	$type = isset( $input['type'] ) ? sanitize_key( $input['type'] ) : 'page';
-	if ( ! velocita_mcp_allowed_document_type( $type, current_user_can( 'edit_pages' ), current_user_can( 'edit_posts' ), velocita_builder_user_can( 'templates' ) ) ) {
+	if ( ! velocita_mcp_allowed_post_type( $type ) || ! velocita_mcp_allowed_document_type( $type, current_user_can( 'edit_pages' ), current_user_can( 'edit_posts' ), velocita_builder_user_can( 'templates' ) ) ) {
+		velocita_mcp_audit( 'denied', 0, 'type_not_allowed' );
 		return velocita_mcp_error( 'velocita_mcp_forbidden_type', 'You cannot create documents of this type.', 403 );
 	}
 
-	$can_publish = current_user_can( velocita_mcp_publish_cap( $type ) );
+	$can_publish = current_user_can( velocita_mcp_publish_cap( $type ) ) && velocita_mcp_allow_publish();
 	$status      = velocita_mcp_normalize_status( isset( $input['status'] ) ? $input['status'] : 'draft', $can_publish );
 	if ( false === $status ) {
-		return velocita_mcp_error( 'velocita_mcp_forbidden_status', 'You cannot set this status.', 403 );
+		velocita_mcp_audit( 'denied', 0, 'publish_not_allowed' );
+		return velocita_mcp_error( 'velocita_mcp_forbidden_status', 'Publishing is not allowed or you cannot set this status.', 403 );
 	}
 
 	$post_id = wp_insert_post(
@@ -740,9 +891,11 @@ function velocita_mcp_execute_update_document( $input ) {
 		$post_data['post_name'] = sanitize_title( $input['slug'] );
 	}
 	if ( isset( $input['status'] ) ) {
-		$status = velocita_mcp_normalize_status( $input['status'], current_user_can( velocita_mcp_publish_cap( $post->post_type ) ) );
+		$can_publish = current_user_can( velocita_mcp_publish_cap( $post->post_type ) ) && velocita_mcp_allow_publish();
+		$status      = velocita_mcp_normalize_status( $input['status'], $can_publish );
 		if ( false === $status ) {
-			return velocita_mcp_error( 'velocita_mcp_forbidden_status', 'You cannot set this status.', 403 );
+			velocita_mcp_audit( 'denied', $post->ID, 'publish_not_allowed' );
+			return velocita_mcp_error( 'velocita_mcp_forbidden_status', 'Publishing is not allowed or you cannot set this status.', 403 );
 		}
 		$post_data['post_status'] = $status;
 	}
@@ -879,6 +1032,10 @@ function velocita_mcp_execute_manage_elements( $input ) {
 			break;
 
 		case 'replace':
+			if ( empty( $input['confirm'] ) || ! velocita_mcp_confirm_ok( $input['confirm'] ) ) {
+				velocita_mcp_audit( 'denied', $post->ID, 'confirm_required' );
+				return velocita_mcp_error( 'velocita_mcp_confirm_required', 'replace requires confirm=true.', 400 );
+			}
 			if ( ! isset( $input['elements'] ) ) {
 				return velocita_mcp_error( 'velocita_mcp_invalid_elements', 'elements is required.', 400 );
 			}
@@ -911,11 +1068,29 @@ function velocita_mcp_execute_manage_elements( $input ) {
 }
 
 function velocita_mcp_execute_get_design_system( $input = null ) {
+	$include_code = is_array( $input ) && ! empty( $input['include_code'] );
+	$design       = velocita_builder_get_design_system();
+	$has_css      = isset( $design['site']['globalCss'] ) && '' !== trim( (string) $design['site']['globalCss'] );
+	$has_js       = ( isset( $design['site']['globalJsHead'] ) && '' !== trim( (string) $design['site']['globalJsHead'] ) )
+		|| ( isset( $design['site']['globalJsBody'] ) && '' !== trim( (string) $design['site']['globalJsBody'] ) );
+
+	if ( $include_code ) {
+		if ( ! velocita_builder_user_can( 'code' ) ) {
+			velocita_mcp_audit( 'denied', 0, 'code_required' );
+			return velocita_mcp_error( 'mcp_code_required', 'The code capability is required to read custom CSS/JS.', 403 );
+		}
+	} else {
+		unset( $design['site']['globalCss'], $design['site']['globalJsHead'], $design['site']['globalJsBody'] );
+	}
+
 	return array(
-		'design_system'  => velocita_builder_get_design_system(),
+		'design_system'  => $design,
 		'global_classes' => velocita_builder_get_global_classes(),
 		'variables'      => velocita_builder_get_variables(),
 		'breakpoints'    => velocita_get_breakpoints(),
+		'hasGlobalCss'   => $has_css,
+		'hasGlobalJs'    => $has_js,
+		'include_code'   => (bool) $include_code,
 	);
 }
 
@@ -949,8 +1124,11 @@ function velocita_mcp_execute_publish_document( $input ) {
 	if ( ! in_array( $status, array( 'publish', 'private', 'draft' ), true ) ) {
 		return velocita_mcp_error( 'velocita_mcp_invalid_status', 'Status must be publish, private or draft.', 400 );
 	}
-	if ( ! current_user_can( velocita_mcp_publish_cap( $post->post_type ) ) ) {
-		return velocita_mcp_error( 'velocita_mcp_forbidden_publish', 'You cannot publish this document.', 403 );
+	if ( in_array( $status, array( 'publish', 'private' ), true ) ) {
+		if ( ! velocita_mcp_allow_publish() || ! current_user_can( velocita_mcp_publish_cap( $post->post_type ) ) ) {
+			velocita_mcp_audit( 'denied', $post->ID, 'publish_not_allowed' );
+			return velocita_mcp_error( 'velocita_mcp_forbidden_publish', 'Publishing is disabled or you cannot publish this document.', 403 );
+		}
 	}
 	$updated = wp_update_post( array( 'ID' => $post->ID, 'post_status' => $status ), true );
 	if ( is_wp_error( $updated ) ) {
@@ -964,9 +1142,157 @@ function velocita_mcp_execute_publish_document( $input ) {
 	);
 }
 
-/* -------------------------------------------------------------------------
-   Registro de categoria y abilities
-   ------------------------------------------------------------------------- */
+function velocita_mcp_execute_update_design_system( $input ) {
+	$input = is_array( $input ) ? $input : array();
+	if ( ! velocita_builder_user_can( 'design' ) ) {
+		velocita_mcp_audit( 'denied', 0, 'design_forbidden' );
+		return velocita_mcp_error( 'velocita_mcp_forbidden_design', 'You cannot edit the design system.', 403 );
+	}
+	if ( ! isset( $input['design_system'] ) && ! isset( $input['global_classes'] ) && ! isset( $input['variables'] ) ) {
+		return velocita_mcp_error( 'velocita_mcp_invalid_design', 'At least one design section is required.', 400 );
+	}
+
+	$updated = array();
+	if ( isset( $input['design_system'] ) ) {
+		if ( ! is_array( $input['design_system'] ) ) {
+			return velocita_mcp_error( 'velocita_mcp_invalid_design', 'design_system must be an object.', 400 );
+		}
+		if ( velocita_mcp_design_system_contains_code( $input['design_system'] ) && ! velocita_builder_user_can( 'code' ) ) {
+			velocita_mcp_audit( 'denied', 0, 'code_required' );
+			return velocita_mcp_error( 'mcp_code_required', 'The code capability is required to set global CSS/JS.', 403 );
+		}
+		$current = velocita_builder_get_design_system();
+		$clean   = velocita_builder_sanitize_design_system( $input['design_system'], $current );
+		update_option( 'velocita_design_system', wp_json_encode( $clean ), false );
+		velocita_builder_reset_design_system_cache();
+		$updated['design_system'] = true;
+	}
+	if ( isset( $input['global_classes'] ) ) {
+		if ( ! is_array( $input['global_classes'] ) ) {
+			return velocita_mcp_error( 'velocita_mcp_invalid_design', 'global_classes must be an array.', 400 );
+		}
+		$clean = velocita_builder_sanitize_global_classes( $input['global_classes'] );
+		update_option( 'velocita_global_classes', wp_json_encode( $clean ), false );
+		unset( $GLOBALS['velocita_global_classes_cache'], $GLOBALS['velocita_global_classes_css_cache'] );
+		$updated['global_classes'] = true;
+	}
+	if ( isset( $input['variables'] ) ) {
+		if ( ! is_array( $input['variables'] ) ) {
+			return velocita_mcp_error( 'velocita_mcp_invalid_design', 'variables must be an array.', 400 );
+		}
+		$clean = velocita_builder_sanitize_variables( $input['variables'] );
+		update_option( 'velocita_variables', wp_json_encode( $clean ), false );
+		unset( $GLOBALS['velocita_variables_cache'] );
+		$updated['variables'] = true;
+	}
+
+	velocita_builder_regenerate_all_css();
+	velocita_mcp_audit( 'update_design_system', 0, implode( ',', array_keys( $updated ) ) );
+	return array(
+		'updated' => $updated,
+		'keys'    => array_keys( $updated ),
+	);
+}
+
+function velocita_mcp_execute_delete_document( $input ) {
+	$input = is_array( $input ) ? $input : array();
+	$post  = velocita_mcp_require_document( isset( $input['id'] ) ? (int) $input['id'] : 0 );
+	if ( is_wp_error( $post ) ) {
+		return $post;
+	}
+	if ( ! current_user_can( 'delete_post', $post->ID ) ) {
+		return velocita_mcp_error( 'velocita_mcp_forbidden_delete', 'You cannot delete this document.', 403 );
+	}
+	$force = ! empty( $input['force'] );
+	if ( $force && ! velocita_mcp_confirm_ok( isset( $input['confirm'] ) ? $input['confirm'] : false ) ) {
+		velocita_mcp_audit( 'denied', $post->ID, 'confirm_required' );
+		return velocita_mcp_error( 'velocita_mcp_confirm_required', 'force delete requires confirm=true.', 400 );
+	}
+
+	$result = $force ? wp_delete_post( $post->ID, true ) : wp_trash_post( $post->ID );
+	if ( ! $result ) {
+		return velocita_mcp_error( 'velocita_mcp_delete_failed', 'The document could not be deleted.', 500 );
+	}
+	velocita_mcp_audit( 'delete_document', $post->ID, $force ? 'force' : 'trash' );
+	return array(
+		'id'      => (int) $post->ID,
+		'deleted' => (bool) $result,
+		'trashed' => ! $force,
+	);
+}
+
+function velocita_mcp_execute_duplicate_document( $input ) {
+	$input = is_array( $input ) ? $input : array();
+	$post  = velocita_mcp_require_document( isset( $input['id'] ) ? (int) $input['id'] : 0 );
+	if ( is_wp_error( $post ) ) {
+		return $post;
+	}
+
+	$type = $post->post_type;
+	if ( ! velocita_mcp_allowed_post_type( $type ) ) {
+		return velocita_mcp_error( 'velocita_mcp_type_not_allowed', 'This post type is not available through MCP.', 400 );
+	}
+	$create_cap = 'page' === $type ? 'edit_pages' : 'edit_posts';
+	if ( ! current_user_can( $create_cap ) ) {
+		return velocita_mcp_error( 'velocita_mcp_forbidden_duplicate', 'You cannot duplicate this document.', 403 );
+	}
+	if ( in_array( $type, array( 'velocita_layout', 'velocita_loop_item', 'velocita_popup' ), true ) && ! velocita_builder_user_can( 'templates' ) ) {
+		return velocita_mcp_error( 'velocita_mcp_forbidden_duplicate', 'You cannot duplicate this document.', 403 );
+	}
+
+	$title = isset( $input['title'] ) ? sanitize_text_field( $input['title'] ) : '';
+	if ( '' === $title ) {
+		$title = trim( $post->post_title ) !== '' ? $post->post_title . ' (copia)' : 'Copia';
+	}
+	$new_id = wp_insert_post(
+		array(
+			'post_type'    => $type,
+			'post_status'  => 'draft',
+			'post_title'   => $title,
+			'post_name'    => sanitize_title( $title ),
+			'post_content' => '',
+		),
+		true
+	);
+	if ( is_wp_error( $new_id ) ) {
+		return $new_id;
+	}
+
+	$elements = velocita_mcp_get_elements( $post->ID );
+	if ( ! empty( $elements ) ) {
+		if ( velocita_mcp_elements_contain_code( $elements ) && ! velocita_builder_user_can( 'code' ) ) {
+			velocita_mcp_audit( 'denied', $post->ID, 'code_required' );
+			wp_delete_post( $new_id, true );
+			return velocita_mcp_error( 'mcp_code_required', 'The code capability is required to duplicate this document.', 403 );
+		}
+		$sanitized = velocita_builder_sanitize_elements( $elements );
+		update_post_meta( $new_id, '_velocita_elements_json', wp_slash( wp_json_encode( $sanitized ) ) );
+		update_post_meta( $new_id, '_velocita_element_count', velocita_builder_count_elements( $sanitized ) );
+		velocita_builder_save_css_file( $new_id, $sanitized );
+	}
+
+	// Settings y SEO: nunca CSS/JS personalizado ni experimentos A/B.
+	$copy_keys = array(
+		'_velocita_page_layout',
+		'_wp_page_template',
+		'_velocita_hide_title',
+		'_velocita_popup_enabled',
+		'_velocita_seo_title',
+		'_velocita_seo_description',
+		'_velocita_seo_canonical',
+		'_velocita_seo_image',
+		'_velocita_seo_noindex',
+	);
+	foreach ( $copy_keys as $key ) {
+		$value = get_post_meta( $post->ID, $key, true );
+		if ( '' !== $value && null !== $value ) {
+			update_post_meta( $new_id, $key, wp_slash( $value ) );
+		}
+	}
+
+	velocita_mcp_audit( 'duplicate_document', $new_id, 'source=' . (int) $post->ID );
+	return velocita_mcp_document_payload( $new_id );
+}
 
 function velocita_builder_register_ability_category() {
 	static $done = false;
@@ -1061,7 +1387,8 @@ function velocita_builder_register_abilities() {
 			'input_schema'        => array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'id' => array( 'type' => 'integer', 'minimum' => 1, 'description' => 'Document ID.' ),
+					'id'           => array( 'type' => 'integer', 'minimum' => 1, 'description' => 'Document ID.' ),
+					'include_code' => array( 'type' => 'boolean', 'default' => false, 'description' => 'Include custom CSS/JS when the user has the code capability.' ),
 				),
 				'required'             => array( 'id' ),
 				'additionalProperties' => false,
@@ -1084,7 +1411,7 @@ function velocita_builder_register_abilities() {
 				'properties'           => array(
 					'title'    => array( 'type' => 'string', 'minLength' => 1, 'description' => 'Document title.' ),
 					'slug'     => array( 'type' => 'string', 'description' => 'Optional slug.' ),
-					'type'     => array( 'type' => 'string', 'enum' => array( 'page', 'post', 'velocita_popup' ), 'default' => 'page' ),
+					'type'     => array( 'type' => 'string', 'enum' => array( 'page', 'post', 'velocita_layout', 'velocita_loop_item', 'velocita_popup' ), 'default' => 'page' ),
 					'layout'   => array( 'type' => 'string', 'enum' => array( 'default', 'canvas', 'full_width' ) ),
 					'template' => array( 'type' => 'string', 'description' => 'Optional theme page template file.' ),
 					'elements' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ), 'description' => 'Optional element tree.' ),
@@ -1146,6 +1473,7 @@ function velocita_builder_register_abilities() {
 					'index'             => array( 'type' => 'integer', 'minimum' => 0 ),
 					'element'           => array( 'type' => 'object' ),
 					'elements'          => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+					'confirm'           => array( 'type' => 'boolean', 'description' => 'Required true for operation=replace.' ),
 				),
 				'required'             => array( 'document_id', 'operation' ),
 				'additionalProperties' => false,
@@ -1161,8 +1489,15 @@ function velocita_builder_register_abilities() {
 		'velocita/get-design-system',
 		array(
 			'label'               => 'Get design system',
-			'description'         => 'Returns the Velocita design system, global classes, CSS variables and breakpoints.',
+			'description'         => 'Returns the Velocita design system, global classes, CSS variables and breakpoints. Custom CSS/JS is only included with include_code and the code capability.',
 			'category'            => 'velocita',
+			'input_schema'        => array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'include_code' => array( 'type' => 'boolean', 'default' => false ),
+				),
+				'additionalProperties' => false,
+			),
 			'output_schema'       => array( 'type' => 'object' ),
 			'execute_callback'    => 'velocita_mcp_execute_get_design_system',
 			'permission_callback' => 'velocita_mcp_permission_read',
@@ -1206,7 +1541,7 @@ function velocita_builder_register_abilities() {
 		'velocita/publish-document',
 		array(
 			'label'               => 'Publish document',
-			'description'         => 'Changes a document status to publish, private or draft. Publishing or private requires the matching publish capability.',
+			'description'         => 'Changes a document status to publish, private or draft. Publishing or private requires allow_publish and the matching publish capability.',
 			'category'            => 'velocita',
 			'input_schema'        => array(
 				'type'                 => 'object',
@@ -1219,6 +1554,73 @@ function velocita_builder_register_abilities() {
 			),
 			'output_schema'       => array( 'type' => 'object' ),
 			'execute_callback'    => 'velocita_mcp_execute_publish_document',
+			'permission_callback' => 'velocita_mcp_permission_write',
+			'meta'                => $write_meta,
+		)
+	);
+
+	wp_register_ability(
+		'velocita/update-design-system',
+		array(
+			'label'               => 'Update design system',
+			'description'         => 'Updates design system, global classes and/or CSS variables, then regenerates global CSS. Global CSS/JS requires the code capability.',
+			'category'            => 'velocita',
+			'input_schema'        => array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'design_system'  => array( 'type' => 'object' ),
+					'global_classes' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+					'variables'      => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+				),
+				'additionalProperties' => false,
+			),
+			'output_schema'       => array( 'type' => 'object' ),
+			'execute_callback'    => 'velocita_mcp_execute_update_design_system',
+			'permission_callback' => 'velocita_mcp_permission_write',
+			'meta'                => $write_meta,
+		)
+	);
+
+	wp_register_ability(
+		'velocita/delete-document',
+		array(
+			'label'               => 'Delete document',
+			'description'         => 'Moves a document to trash, or permanently deletes it with force=true and confirm=true.',
+			'category'            => 'velocita',
+			'input_schema'        => array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'id'      => array( 'type' => 'integer', 'minimum' => 1 ),
+					'force'   => array( 'type' => 'boolean', 'default' => false ),
+					'confirm' => array( 'type' => 'boolean', 'default' => false, 'description' => 'Required true when force is true.' ),
+				),
+				'required'             => array( 'id' ),
+				'additionalProperties' => false,
+			),
+			'output_schema'       => array( 'type' => 'object' ),
+			'execute_callback'    => 'velocita_mcp_execute_delete_document',
+			'permission_callback' => 'velocita_mcp_permission_write',
+			'meta'                => $destructive_meta,
+		)
+	);
+
+	wp_register_ability(
+		'velocita/duplicate-document',
+		array(
+			'label'               => 'Duplicate document',
+			'description'         => 'Creates a draft copy with elements, settings and SEO. Custom CSS/JS and A/B experiments are not copied.',
+			'category'            => 'velocita',
+			'input_schema'        => array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'id'    => array( 'type' => 'integer', 'minimum' => 1 ),
+					'title' => array( 'type' => 'string' ),
+				),
+				'required'             => array( 'id' ),
+				'additionalProperties' => false,
+			),
+			'output_schema'       => array( 'type' => 'object' ),
+			'execute_callback'    => 'velocita_mcp_execute_duplicate_document',
 			'permission_callback' => 'velocita_mcp_permission_write',
 			'meta'                => $write_meta,
 		)

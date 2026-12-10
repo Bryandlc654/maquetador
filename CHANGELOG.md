@@ -3,6 +3,30 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.8.0] — 2026-12-10
+
+### MCP · seguridad y nuevas tools
+
+- **Solo Application Password/Basic**: se rechaza autenticación por cookies
+  (CSRF) y se exige HTTPS salvo local/development.
+- Rate limit global por usuario+IP (120 lecturas/30 escrituras por minuto),
+  payload máximo 2 MB y profundidad JSON 32.
+- Tipos permitidos: page, post, layout, loop item y popup; se rechazan
+  revisiones, autosaves, attachments y productos.
+- `html_block`/`shortcode` exigen capability `code`; se elimina `vbTrusted` de
+  la entrada y nunca se aceptan CSS/JS custom.
+- Nueva opción `velocita_mcp_allow_publish` (off): publicar/private exigen
+  read-only off + allow_publish + capacidad.
+- `get-document`/`get-design-system` ocultan CSS/JS salvo `include_code` con
+  capability `code`.
+- Confirmación obligatoria en `manage-elements replace` y
+  `delete-document force`.
+- **3 tools nuevas**: `update-design-system`, `delete-document` y
+  `duplicate-document`; total **13**.
+- Auditoría `mcp_denied`, cabeceras `nosniff`/`no-referrer` y panel de
+  seguridad con revocación de application passwords del plugin.
+- Tests: 81 PHP, 21 abilities + 22 servidor + 19 seguridad MCP y E2E.
+
 ## [1.7.1] — 2026-11-29
 
 ### Corrección MCP

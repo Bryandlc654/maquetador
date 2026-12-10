@@ -1,8 +1,27 @@
-# Velocita Builder 1.7.1
+# Velocita Builder 1.8.0
 
-Fecha: 2026-11-29 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+Fecha: 2026-12-10 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
 
-## Corrección 1.7.1
+## Novedades 1.8.0 — MCP endurecido
+
+- **Autenticación solo por Application Password** (Basic/HTTPS). Las cookies
+  de WordPress ya no autentican el endpoint MCP, cerrando CSRF.
+- Rate limit global lectura/escritura, límite de payload 2 MB y profundidad 32.
+- Tipos de documento permitidos; se rechazan revisiones, autosaves,
+  attachments y productos. Código HTML/shortcode exige capability `code`.
+- **Publicar desactivado por defecto** (`velocita_mcp_allow_publish` = 0),
+  además del modo read-only.
+- `include_code` para leer CSS/JS solo con permiso; confirmaciones para
+  reemplazar el árbol y borrar definitivamente.
+- **13 tools**: se añaden `update-design-system`, `delete-document` y
+  `duplicate-document`.
+- Panel de seguridad en `Velocita > MCP` con HTTPS, app passwords, toggles y
+  revocación de credenciales del plugin.
+- Verificado por HTTP: 401 sin auth, 13 tools, publicación bloqueada/activada,
+  duplicado, borrado con confirmación y payload 413.
+- Tests: 81 PHP, 21 abilities + 22 servidor + 19 seguridad y E2E.
+
+## Novedades 1.7.1 — Fix Basic auth
 
 - El prompt de conexión MCP usaba la Application Password en claro en
   `Authorization: Basic ...`; ahora usa **base64 de `usuario:contraseña`**, que

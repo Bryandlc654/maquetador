@@ -57,7 +57,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 | CSS por pagina | Cacheado en `/uploads/velocita/css/` |
 | Tiempo de renderizado PHP | O(n) donde n = numero de elementos |
 | Historial de cambios | 50 niveles (undo/redo) |
-| Tests | 76 PHP unit + smoke WP (28) + widgets (465 renders) |
+| Tests | 81 PHP unit + smoke WP (28) + widgets (465 renders) |
 | CI | GitHub Actions: tests + build + ZIP |
 
 ### Principios de Diseno
@@ -1730,21 +1730,29 @@ Fase 2 del MCP de Velocita Builder. Incluye un **servidor MCP propio** sobre las
 | `velocita/get-design-system` | lectura |
 | `velocita/create-preview-link` | lectura |
 | `velocita/list-widgets` | lectura |
-| `velocita/publish-document` | escritura, exige `publish_pages`/`publish_posts` |
+| `velocita/publish-document` | escritura, exige `publish_pages`/`publish_posts` + `allow_publish` |
+| `velocita/update-design-system` | escritura, design system/global classes/variables |
+| `velocita/delete-document` | escritura, trash o force+confirm |
+| `velocita/duplicate-document` | escritura, copia draft sin código/A-B |
 
 Categoría `velocita`. Registro en `wp_abilities_api_init` y `abilities_api_init` (compatibilidad), con guard anti-doble. Cada ability declara `meta.mcp.public = true`, `meta.mcp.type = tool` y anotaciones `readonly/destructive/idempotent`.
 
 ### 24.2 Permisos y seguridad
 
+- Solo Application Password (Basic) sobre HTTPS; las cookies no se aceptan. Sin header Basic → 401 y `WWW-Authenticate`. HTTPS se exige salvo `local`/`development`.
 - Lectura: `velocita_mcp_enabled` + usuario autenticado + (`builder` o `manage_options`) + `edit_posts`.
-- Escritura: lectura + `velocita_mcp_read_only` desactivado + `edit_post`/`edit_pages` + builder. Publicar/private exige `publish_pages`/`publish_posts`.
-- Rate limit de escrituras: 60 por usuario/minuto vía transient; devuelve `WP_Error` 429.
-- `manage-elements` valida tipos registrados, IDs únicos, profundidad máxima 10 y total máximo 2000; sanea con `velocita_builder_sanitize_elements()`.
-- No acepta CSS/JS personalizado ni meta arbitraria. Los writes se auditan como `mcp_<operation>`.
+- Escritura: lectura + `velocita_mcp_read_only` desactivado + `edit_post`/`edit_pages` + builder. Publicar/private exige además `velocita_mcp_allow_publish` y `publish_pages`/`publish_posts`.
+- Rate limit por usuario+IP: 120 lecturas/min y 30 escrituras/min (transient). Devuelve `mcp_rate_limited` con `retry_after`.
+- Payload máximo 2 MB y profundidad JSON limitada. Cabeceras `X-Content-Type-Options: nosniff` y `Referrer-Policy: no-referrer`.
+- Solo se aceptan `page`, `post`, `velocita_layout`, `velocita_loop_item` y `velocita_popup`; revisiones, autosaves, attachments y productos quedan fuera.
+- `html_block`/`shortcode` exigen `velocita_builder_user_can('code')`; se elimina `vbTrusted` de la entrada y no se aceptan `customCss`/`customJs*`.
+- `get-document`/`get-design-system` ocultan CSS/JS salvo `include_code=true` con capability `code`.
+- `manage-elements operation=replace` y `delete-document force=true` exigen `confirm=true`.
+- Los writes y denegaciones se auditan como `mcp_<operation>`/`mcp_denied`.
 
 ### 24.3 Pantalla Velocita > MCP
 
-Requiere `manage_options`. Muestra el **Servidor MCP de Velocita** activo en `rest_url('velocita/v1/mcp')`, estado, versión de WordPress, toggles `velocita_mcp_enabled` / `velocita_mcp_read_only` (nonce + `admin_post`), prompt copiable con configuración JSON y `claude mcp add`, tabla de las 10 tools con nombre MCP y modo, y un bloque avanzado para generar una Application Password (se muestra una vez, caduca a los 5 minutos y nunca se guarda en options). Si hay password en el transient, el prompt incluye el header Basic ya codificado en base64 (`usuario:contraseña`); si no, deja `<BASE64_DE_USUARIO:APP_PASSWORD>`.
+Requiere `manage_options`. Muestra el **Servidor MCP de Velocita** activo en `rest_url('velocita/v1/mcp')`, estado, versión de WordPress, toggles `velocita_mcp_enabled` / `velocita_mcp_read_only` / `velocita_mcp_allow_publish` (nonce + `admin_post`), panel de seguridad (HTTPS, Application Passwords, read-only, allow_publish, revoke de passwords de Velocita), prompt copiable con configuración JSON base64 y `claude mcp add`, tabla de las 13 tools con nombre MCP y modo, y un bloque avanzado para generar una Application Password (se muestra una vez, caduca a los 5 minutos y nunca se guarda en options). Si hay password en el transient, el prompt incluye el header Basic ya codificado en base64; si no, deja `<APP_PASSWORD_BASE64>`.
 
 Ejemplo de configuración:
 
@@ -1754,7 +1762,7 @@ Ejemplo de configuración:
     "velocita-builder": {
       "type": "http",
       "url": "https://sitio.com/wp-json/velocita/v1/mcp",
-      "headers": { "Authorization": "Basic <BASE64_USUARIO:APP_PASSWORD>" }
+      "headers": { "Authorization": "Basic <APP_PASSWORD_BASE64>" }
     }
   }
 }
@@ -1770,8 +1778,8 @@ Endpoint: `/wp-json/velocita/v1/mcp` (Streamable HTTP, POST JSON-RPC 2.0).
 - `tools/call` ejecuta `wp_get_ability(...)->execute($args)` y devuelve `content`, `structuredContent` e `isError`.
 - `ping` devuelve `{}`. Método desconocido `-32601`, JSON inválido `-32700`, params inválidos `-32602`.
 - GET/HEAD devuelven 405; no hay SSE en v1. Una petición por llamada (sin batch).
-- Autenticación: Application Password de WordPress (Basic) sobre HTTPS. Sin sesión → 401 con `WWW-Authenticate: Basic realm="Velocita Builder MCP"`. Si `velocita_mcp_enabled` está off → 403 `mcp_disabled`. No hay tokens ni OAuth propios.
-- Las abilities siguen validando permisos, read-only, rate limit, conflicto y capacidad de publicar.
+- Autenticación: solo Application Password de WordPress (Basic) sobre HTTPS; se rechazan cookies. Sin header Basic o sin sesión → 401 con `WWW-Authenticate`. Si `velocita_mcp_enabled` está off → 403 `mcp_disabled`; sin HTTPS → 403 `https_required`. No hay tokens ni OAuth propios.
+- Las abilities siguen validando permisos, read-only, allow_publish, rate limit, conflicto, tipos, código y confirmaciones.
 
 ### 24.5 Adaptadores externos
 
@@ -1784,11 +1792,12 @@ Pruebas de integración:
 ```bash
 wp eval-file tests/wp/mcp.php --user=<id-admin>
 wp eval-file tests/wp/mcp-server.php --user=<id-admin>
+wp eval-file tests/wp/mcp-security.php --user=<id-admin>
 ```
 
-Los helpers puros (status, merge, IDs, conflicto, límites, mapeo de nombres y JSON-RPC) se prueban en `tests/php/unit.php`.
+Los helpers puros (status, merge, IDs, conflicto, límites, tipos permitidos, código, rate key, payload, confirmación, mapeo de nombres y JSON-RPC) se prueban en `tests/php/unit.php`.
 
-Límites v1: solo POST JSON-RPC (sin SSE), una petición por llamada, sin batch, sin catálogo de labels de widgets, sin edición de CSS/JS y sin UI específica para multisite. Las escrituras están en read-only por defecto y `create-document` crea draft salvo que se pida publish con capacidad.
+Límites v1: solo POST JSON-RPC (sin SSE), una petición por llamada, sin batch, sin catálogo de labels de widgets y sin UI específica para multisite. Las escrituras están en read-only por defecto, `allow_publish` está apagado por defecto y `create-document` crea draft salvo que se pida publish con capacidad y allow_publish.
 
 ---
 

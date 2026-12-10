@@ -834,6 +834,49 @@ vb_test( 'mcp server: respuesta y error JSON-RPC', function () {
 	$with_data = velocita_mcp_server_jsonrpc_error( 'x', -32002, 'Disabled', array( 'code' => 'mcp_disabled' ) );
 	vb_eq( array( 'code' => 'mcp_disabled' ), $with_data['error']['data'] );
 } );
+vb_test( 'mcp security: tipos permitidos', function () {
+	foreach ( array( 'page', 'post', 'velocita_layout', 'velocita_loop_item', 'velocita_popup' ) as $type ) {
+		vb_true( velocita_mcp_allowed_post_type( $type ), $type );
+	}
+	foreach ( array( 'revision', 'attachment', 'product', 'auto-draft', '' ) as $type ) {
+		vb_eq( false, velocita_mcp_allowed_post_type( $type ), $type );
+	}
+	vb_true( velocita_mcp_allowed_document_type( 'velocita_layout', false, false, true ) );
+	vb_true( velocita_mcp_allowed_document_type( 'velocita_loop_item', false, false, true ) );
+	vb_eq( false, velocita_mcp_allowed_document_type( 'attachment', true, true, true ) );
+} );
+vb_test( 'mcp security: deteccion de codigo y vbTrusted', function () {
+	$elements = array(
+		array( 'id' => 'a', 'type' => 'section', 'children' => array(
+			array( 'id' => 'b', 'type' => 'html_block', 'vbTrusted' => true, 'content' => array( 'html' => '<b>x</b>' ) ),
+		) ),
+	);
+	vb_eq( true, velocita_mcp_elements_contain_code( $elements ) );
+	$stripped = velocita_mcp_strip_trusted( $elements );
+	vb_true( ! isset( $stripped[0]['children'][0]['vbTrusted'] ) );
+	vb_eq( false, velocita_mcp_elements_contain_code( array( array( 'id' => 'x', 'type' => 'heading' ) ) ) );
+	vb_eq( true, velocita_mcp_design_system_contains_code( array( 'site' => array( 'globalCss' => 'body{}' ) ) ) );
+	vb_eq( false, velocita_mcp_design_system_contains_code( array( 'site' => array( 'globalCss' => '' ) ) ) );
+} );
+vb_test( 'mcp security: confirmacion, rate key y payload', function () {
+	vb_eq( true, velocita_mcp_confirm_ok( true ) );
+	vb_eq( true, velocita_mcp_confirm_ok( 1 ) );
+	vb_eq( true, velocita_mcp_confirm_ok( '1' ) );
+	vb_eq( false, velocita_mcp_confirm_ok( false ) );
+	vb_eq( false, velocita_mcp_confirm_ok( 'true' ) );
+	$key1 = velocita_mcp_rate_limit_key( 'read', 7, '127.0.0.1', 100 );
+	$key2 = velocita_mcp_rate_limit_key( 'write', 7, '127.0.0.1', 100 );
+	$key3 = velocita_mcp_rate_limit_key( 'read', 7, '10.0.0.1', 100 );
+	vb_true( $key1 !== $key2 && $key1 !== $key3 );
+	vb_eq( true, velocita_mcp_server_payload_too_large( str_repeat( 'x', 11 ), 10 ) );
+	vb_eq( false, velocita_mcp_server_payload_too_large( '1234567890', 10 ) );
+} );
+vb_test( 'mcp server: Basic obligatorio', function () {
+	vb_eq( false, velocita_mcp_server_has_basic_auth( array() ) );
+	vb_eq( false, velocita_mcp_server_has_basic_auth( array( 'HTTP_AUTHORIZATION' => 'Bearer abc' ) ) );
+	vb_eq( true, velocita_mcp_server_has_basic_auth( array( 'HTTP_AUTHORIZATION' => 'Basic YWRtaW46eA==' ) ) );
+	vb_eq( true, velocita_mcp_server_has_basic_auth( array( 'REDIRECT_HTTP_AUTHORIZATION' => 'basic abc' ) ) );
+} );
 $r = $GLOBALS['vb_test_results'];
 foreach ( $r['fail'] as $f ) {
 	echo "FAIL  $f\n";

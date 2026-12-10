@@ -29,6 +29,7 @@ ninguna copia del plugin.
 | Tipos + PHP unit + principios | `npm test` | Node + PHP |
 | Integración WordPress | `wp eval-file tests/wp/smoke.php --user=<id>` | WP-CLI + staging |
 | Widgets en WordPress | `wp eval-file tests/wp/widgets.php --user=<id>` | WP-CLI + staging |
+| MCP | `wp eval-file tests/wp/mcp-server.php --user=<id>` + `tests/wp/mcp-security.php` | WP-CLI + staging |
 
 Más detalle en [`tests/README.md`](tests/README.md).
 
@@ -59,9 +60,10 @@ scripts/                   Verificación y empaquetado
 ## MCP
 
 El plugin expone un servidor MCP propio en `POST /wp-json/velocita/v1/mcp`
-(JSON-RPC 2.0, Streamable HTTP) con 10 tools para leer y editar documentos,
-elementos, design system y previews. Se activa en **Velocita > MCP**, usa una
-**Application Password** y es **read-only por defecto**.
+(JSON-RPC 2.0, Streamable HTTP) con 13 tools para leer y editar documentos,
+elementos, design system y previews. Se activa en **Velocita > MCP**, usa
+**Application Password (Basic) sobre HTTPS** —nunca cookies— y es **read-only
+por defecto**; publicar exige además `allow_publish`.
 
 ```json
 {
@@ -69,14 +71,17 @@ elementos, design system y previews. Se activa en **Velocita > MCP**, usa una
     "velocita-builder": {
       "type": "http",
       "url": "https://sitio.com/wp-json/velocita/v1/mcp",
-      "headers": { "Authorization": "Basic <BASE64_USUARIO:APP_PASSWORD>" }
+      "headers": { "Authorization": "Basic <APP_PASSWORD_BASE64>" }
     }
   }
 }
 ```
 
 Requiere WordPress 6.9+ (Abilities API). Límites v1: solo POST, sin SSE ni
-batch, sin OAuth propio y publicación únicamente con capacidad.
+batch, sin OAuth propio, payload máximo 2 MB, rate limit 120 lecturas/30
+escrituras por minuto, solo tipos de documento de Velocita, `html_block` /
+`shortcode` requieren permiso `code` y las operaciones destructivas exigen
+`confirm=true`.
 
 ## Documentación
 

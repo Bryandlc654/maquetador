@@ -367,6 +367,15 @@ conserva conteos antiguos.
   enviaba la contraseña en claro).
 - Helper y test unitario con contraseña con espacios; docs actualizadas.
 
+## Release 1.8.0 — MCP endurecido (2026-12-10)
+
+- Auth solo Basic/HTTPS, rate limit global, payload 2 MB y tipos permitidos.
+- Código exige `code`; publicación off por defecto (`velocita_mcp_allow_publish`).
+- `include_code`, confirmaciones destructivas y auditoría de denegaciones.
+- 13 tools con `update-design-system`, `delete-document` y `duplicate-document`.
+- Panel de seguridad y revocación de application passwords del plugin.
+- Tests: 81 PHP + 21/22/19 MCP + E2E; verificación HTTP real.
+
 ## Plan 1.7.0 — Consolidación (abierto)
 
 **Objetivo:** convertir 1.6.2 en una base distribuible y medible sin añadir
@@ -464,7 +473,7 @@ runs de CI (1.0.0 a 1.6.2); la secuencia de 1.7 se añade como H9–H11.
 
 ## Supuestos de trabajo
 
-- Versión publicada: **1.7.1**; siguiente: **1.8.0** (sin fecha asignada).
+- Versión publicada: **1.8.0**; siguiente: **1.8.1** (sin fecha asignada).
   Licencia **GPLv2 or later** coherente en `package.json`, cabecera y `readme.txt`.
 - El WordPress de pruebas es staging (`darkblue-flamingo-706734`), con backup
   previo verificado; el E2E nunca publica páginas reales.

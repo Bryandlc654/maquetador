@@ -42,7 +42,11 @@ function vb_mcp_exec( $name, $input = null ) {
 	if ( ! $ability ) {
 		return new WP_Error( 'missing_ability', 'Ability not registered: ' . $name );
 	}
-	return null === $input ? $ability->execute() : $ability->execute( $input );
+	if ( null === $input ) {
+		$schema = method_exists( $ability, 'get_input_schema' ) ? $ability->get_input_schema() : array();
+		return empty( $schema ) ? $ability->execute() : $ability->execute( array() );
+	}
+	return $ability->execute( $input );
 }
 
 function vb_mcp_status( $result ) {
@@ -60,6 +64,7 @@ $deny_publish = null;
 try {
 	delete_option( 'velocita_mcp_enabled' );
 	delete_option( 'velocita_mcp_read_only' );
+	delete_option( 'velocita_mcp_allow_publish' );
 	delete_transient( 'velocita_mcp_rl_' . $admin_id . '_' . (int) floor( time() / 60 ) );
 	update_option( 'velocita_mcp_enabled', '1', false );
 	update_option( 'velocita_mcp_read_only', '0', false );
@@ -160,7 +165,7 @@ try {
 		'operation'   => 'remove',
 		'element_id'  => 'mcp-h2',
 	) );
-	vb_mcp_t( 'remove elimina el elemento', ! is_wp_error( $remove ) && 2 === (int) $remove['elements_count'] );
+	vb_mcp_t( 'remove elimina el elemento', ! is_wp_error( $remove ) && 2 === (int) $remove['elements_count'], is_wp_error( $remove ) ? $remove->get_error_message() : wp_json_encode( $remove ) );
 
 	WP_CLI::log( 'Read-only y permisos' );
 	update_option( 'velocita_mcp_read_only', '1', false );
@@ -185,6 +190,7 @@ try {
 		wp_set_current_user( $admin_id );
 	}
 
+	update_option( 'velocita_mcp_allow_publish', '1', false );
 	$deny_publish = function ( $allcaps, $caps, $args, $user ) {
 		if ( in_array( 'publish_pages', (array) $caps, true ) ) {
 			$allcaps['publish_pages'] = false;
@@ -193,7 +199,7 @@ try {
 	};
 	add_filter( 'user_has_cap', $deny_publish, 10, 4 );
 	$no_publish = vb_mcp_exec( 'velocita/publish-document', array( 'id' => $doc_id, 'status' => 'publish' ) );
-	vb_mcp_t( 'publish sin capacidad 403', 403 === vb_mcp_status( $no_publish ) );
+	vb_mcp_t( 'publish sin capacidad bloqueado', is_wp_error( $no_publish ) && 'publish' !== get_post_status( $doc_id ), is_wp_error( $no_publish ) ? $no_publish->get_error_code() : 'no-error' );
 	remove_filter( 'user_has_cap', $deny_publish, 10 );
 	$deny_publish = null;
 
@@ -230,6 +236,7 @@ try {
 
 	update_option( 'velocita_mcp_enabled', '0', false );
 	update_option( 'velocita_mcp_read_only', '1', false );
+	update_option( 'velocita_mcp_allow_publish', '0', false );
 	delete_transient( 'velocita_mcp_app_password_' . $admin_id );
 	wp_set_current_user( $admin_id );
 }

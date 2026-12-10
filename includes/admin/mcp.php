@@ -88,9 +88,11 @@ function velocita_builder_mcp_handle_settings() {
 
 	$enabled   = isset( $_POST['velocita_mcp_enabled'] ) ? '1' : '0';
 	$read_only = isset( $_POST['velocita_mcp_read_only'] ) ? '1' : '0';
+	$allow_publish = isset( $_POST['velocita_mcp_allow_publish'] ) ? '1' : '0';
 	update_option( 'velocita_mcp_enabled', $enabled, false );
 	update_option( 'velocita_mcp_read_only', $read_only, false );
-	velocita_builder_log_audit( 'mcp_settings', 0, 'enabled=' . $enabled . ' read_only=' . $read_only );
+	update_option( 'velocita_mcp_allow_publish', $allow_publish, false );
+	velocita_builder_log_audit( 'mcp_settings', 0, 'enabled=' . $enabled . ' read_only=' . $read_only . ' allow_publish=' . $allow_publish );
 
 	wp_safe_redirect( add_query_arg( array( 'page' => 'velocita-mcp', 'mcp_notice' => 'saved' ), admin_url( 'admin.php' ) ) );
 	exit;
@@ -126,6 +128,41 @@ function velocita_builder_mcp_handle_app_password() {
 
 add_action( 'admin_post_velocita_mcp_app_password', 'velocita_builder_mcp_handle_app_password' );
 
+/** Application passwords creadas por este plugin. */
+function velocita_mcp_application_passwords() {
+	if ( ! class_exists( 'WP_Application_Passwords' ) ) {
+		return array();
+	}
+	$items = WP_Application_Passwords::get_user_application_passwords( get_current_user_id() );
+	if ( ! is_array( $items ) ) {
+		return array();
+	}
+	return array_values( array_filter( $items, function ( $item ) {
+		return isset( $item['name'] ) && 0 === stripos( (string) $item['name'], 'Velocita MCP' );
+	} ) );
+}
+
+function velocita_builder_mcp_handle_revoke_passwords() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'No tienes permiso para revocar contraseñas de aplicación.', 'velocita-builder' ) );
+	}
+	check_admin_referer( 'velocita_mcp_revoke_passwords' );
+
+	$count = 0;
+	if ( class_exists( 'WP_Application_Passwords' ) ) {
+		foreach ( velocita_mcp_application_passwords() as $item ) {
+			if ( ! empty( $item['uuid'] ) && true === WP_Application_Passwords::delete_application_password( get_current_user_id(), $item['uuid'] ) ) {
+				$count++;
+			}
+		}
+	}
+	velocita_builder_log_audit( 'mcp_revoke_passwords', 0, 'count=' . $count );
+	wp_safe_redirect( add_query_arg( array( 'page' => 'velocita-mcp', 'mcp_notice' => 'revoked', 'revoked' => $count ), admin_url( 'admin.php' ) ) );
+	exit;
+}
+
+add_action( 'admin_post_velocita_mcp_revoke_passwords', 'velocita_builder_mcp_handle_revoke_passwords' );
+
 function velocita_builder_render_mcp_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
@@ -155,7 +192,10 @@ function velocita_builder_render_mcp_page() {
 	// que WordPress genera). No se envía la contraseña en claro en el header.
 	$auth_value = '' !== $password
 		? velocita_mcp_basic_auth_value( $user_login, $password )
-		: '<BASE64_DE_USUARIO:APP_PASSWORD>';
+		: '<APP_PASSWORD_BASE64>';
+	$https_ok      = velocita_mcp_server_https_ok();
+	$app_passwords = function_exists( 'wp_is_application_passwords_available' ) ? (bool) wp_is_application_passwords_available() : class_exists( 'WP_Application_Passwords' );
+	$app_count     = count( velocita_mcp_application_passwords() );
 	$config     = array(
 		'mcpServers' => array(
 			'velocita-builder' => array(
@@ -189,6 +229,8 @@ function velocita_builder_render_mcp_page() {
 				<p><strong><?php esc_html_e( 'Contraseña de aplicación generada. Se muestra una sola vez; guárdala ahora.', 'velocita-builder' ); ?></strong></p>
 				<p><code style="user-select:all;font-size:14px;padding:6px 8px;display:inline-block"><?php echo esc_html( $password ); ?></code></p>
 			</div>
+		<?php elseif ( 'revoked' === $notice ) : ?>
+			<div class="notice notice-success is-dismissible"><p><?php echo esc_html( sprintf( __( 'Contraseñas de Velocita MCP revocadas: %d.', 'velocita-builder' ), isset( $_GET['revoked'] ) ? absint( $_GET['revoked'] ) : 0 ) ); ?></p></div>
 		<?php endif; ?>
 
 		<div class="vb-card">
@@ -207,7 +249,29 @@ function velocita_builder_render_mcp_page() {
 					<?php wp_nonce_field( 'velocita_mcp_settings' ); ?>
 					<label class="vb-check"><input type="checkbox" name="velocita_mcp_enabled" value="1" <?php checked( $enabled ); ?>> <?php esc_html_e( 'Habilitar MCP', 'velocita-builder' ); ?></label>
 					<label class="vb-check"><input type="checkbox" name="velocita_mcp_read_only" value="1" <?php checked( $read_only ); ?>> <?php esc_html_e( 'Solo lectura (bloquea escrituras)', 'velocita-builder' ); ?></label>
+					<label class="vb-check"><input type="checkbox" name="velocita_mcp_allow_publish" value="1" <?php checked( velocita_mcp_allow_publish() ); ?>> <?php esc_html_e( 'Permitir publicar (publish/private)', 'velocita-builder' ); ?></label>
 					<p><button type="submit" class="vb-btn vb-btn-primary"><?php esc_html_e( 'Guardar cambios', 'velocita-builder' ); ?></button></p>
+				</form>
+			</div>
+		</div>
+
+		<div class="vb-card">
+			<div class="vb-card-header">
+				<h2><?php esc_html_e( 'Seguridad', 'velocita-builder' ); ?></h2>
+				<p><?php esc_html_e( 'El endpoint solo acepta Application Password (Basic); nunca cookies. HTTPS obligatorio salvo local/development.', 'velocita-builder' ); ?></p>
+			</div>
+			<div class="vb-card-body">
+				<p>
+					<span class="vb-badge"><?php echo $https_ok ? esc_html__( 'HTTPS OK', 'velocita-builder' ) : esc_html__( 'HTTPS requerido', 'velocita-builder' ); ?></span>
+					<span class="vb-badge"><?php echo $app_passwords ? esc_html__( 'Application Passwords disponibles', 'velocita-builder' ) : esc_html__( 'Application Passwords no disponibles', 'velocita-builder' ); ?></span>
+					<span class="vb-badge"><?php echo $read_only ? esc_html__( 'Read-only ON', 'velocita-builder' ) : esc_html__( 'Read-only OFF', 'velocita-builder' ); ?></span>
+					<span class="vb-badge"><?php echo velocita_mcp_allow_publish() ? esc_html__( 'Publish ON', 'velocita-builder' ) : esc_html__( 'Publish OFF', 'velocita-builder' ); ?></span>
+				</p>
+				<p class="vb-help"><?php esc_html_e( 'Rate limit: 120 lecturas/min y 30 escrituras/min por usuario e IP. Las operaciones destructivas exigen confirm=true.', 'velocita-builder' ); ?></p>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="velocita_mcp_revoke_passwords">
+					<?php wp_nonce_field( 'velocita_mcp_revoke_passwords' ); ?>
+					<button type="submit" class="vb-btn" <?php disabled( $app_count, 0 ); ?>><?php echo esc_html( sprintf( __( 'Revocar application passwords de Velocita (%d)', 'velocita-builder' ), $app_count ) ); ?></button>
 				</form>
 			</div>
 		</div>
@@ -257,7 +321,7 @@ function velocita_builder_render_mcp_page() {
 				</div>
 				<p><button type="button" id="vb-mcp-copy" class="vb-btn"><?php esc_html_e( 'Copiar prompt', 'velocita-builder' ); ?></button></p>
 				<?php if ( '' === $password ) : ?>
-					<p class="vb-help"><?php esc_html_e( 'Sustituye <APP_PASSWORD> generando una Application Password en el bloque avanzado de abajo.', 'velocita-builder' ); ?></p>
+					<p class="vb-help"><?php esc_html_e( 'El placeholder <APP_PASSWORD_BASE64> es base64 de "usuario:application-password". Genera una Application Password abajo para rellenarlo automáticamente.', 'velocita-builder' ); ?></p>
 				<?php endif; ?>
 				<p class="vb-help"><?php esc_html_e( 'El cliente hereda los permisos del usuario que autentica. Las escrituras están en read-only por defecto; desactívalo solo tras revisar las tools.', 'velocita-builder' ); ?></p>
 			</div>
@@ -295,7 +359,7 @@ function velocita_builder_render_mcp_page() {
 		<details class="vb-card">
 			<summary style="cursor:pointer;padding:16px 18px;font-weight:700"><?php esc_html_e( 'Avanzado: Application Password', 'velocita-builder' ); ?></summary>
 			<div class="vb-card-body">
-				<p class="vb-help"><?php esc_html_e( 'El servidor propio usa Application Password (Basic) sobre HTTPS. La contraseña se muestra una vez y caduca en 5 minutos en esta pantalla; no se guarda en options.', 'velocita-builder' ); ?></p>
+				<p class="vb-help"><?php esc_html_e( 'El servidor propio usa Application Password (Basic) sobre HTTPS. La contraseña se muestra una vez y caduca en 5 minutos en esta pantalla; el prompt la convierte a base64. No se guarda en options.', 'velocita-builder' ); ?></p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="velocita_mcp_app_password">
 					<?php wp_nonce_field( 'velocita_mcp_app_password' ); ?>

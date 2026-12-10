@@ -67,10 +67,33 @@ function velocita_mcp_server_response( $payload, $status = 200, $headers = array
 	$response = new WP_REST_Response( $payload, (int) $status );
 	$response->header( 'Content-Type', 'application/json; charset=utf-8' );
 	$response->header( 'Cache-Control', 'no-store' );
+	$response->header( 'X-Content-Type-Options', 'nosniff' );
+	$response->header( 'Referrer-Policy', 'no-referrer' );
 	foreach ( (array) $headers as $name => $value ) {
 		$response->header( $name, $value );
 	}
 	return $response;
+}
+
+function velocita_mcp_server_payload_too_large( $body, $limit = 2097152 ) {
+	return strlen( (string) $body ) > (int) $limit;
+}
+
+/** La peticion debe traer Authorization: Basic; nunca se acepta cookie auth. */
+function velocita_mcp_server_has_basic_auth( $server = null ) {
+	$server = is_array( $server ) ? $server : $_SERVER;
+	$auth   = '';
+	if ( isset( $server['HTTP_AUTHORIZATION'] ) ) {
+		$auth = (string) $server['HTTP_AUTHORIZATION'];
+	} elseif ( isset( $server['REDIRECT_HTTP_AUTHORIZATION'] ) ) {
+		$auth = (string) $server['REDIRECT_HTTP_AUTHORIZATION'];
+	}
+	return 1 === preg_match( '/^\s*Basic\s+\S+/i', $auth );
+}
+
+function velocita_mcp_server_https_ok() {
+	$ok = is_ssl() || in_array( wp_get_environment_type(), array( 'local', 'development' ), true );
+	return (bool) apply_filters( 'velocita_mcp_require_https', $ok );
 }
 
 function velocita_mcp_server_response_error( $id, $code, $message, $status = 200, $data = null, $headers = array() ) {
@@ -183,8 +206,19 @@ function velocita_mcp_server_call_tool( $params ) {
 		return velocita_mcp_server_tool_error( 'unknown_tool', 'Tool not found.', 404 );
 	}
 
+	$kind = ! empty( $meta['annotations']['readonly'] ) ? 'read' : 'write';
+	$rate = velocita_mcp_rate_limit_consume( $kind );
+	if ( is_wp_error( $rate ) ) {
+		return $rate;
+	}
+
 	$schema = method_exists( $ability, 'get_input_schema' ) ? $ability->get_input_schema() : null;
-	$result = ( null === $schema || array() === $schema ) ? $ability->execute() : $ability->execute( $args );
+	add_filter( 'velocita_mcp_skip_rate_limit', '__return_true' );
+	try {
+		$result = ( null === $schema || array() === $schema ) ? $ability->execute() : $ability->execute( $args );
+	} finally {
+		remove_filter( 'velocita_mcp_skip_rate_limit', '__return_true' );
+	}
 	if ( is_wp_error( $result ) ) {
 		$data   = $result->get_error_data();
 		$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 500;
@@ -222,6 +256,23 @@ function velocita_mcp_server_handle( $request ) {
 		return velocita_mcp_server_response_error( null, -32600, 'Method Not Allowed', 405, null, array( 'Allow' => 'POST' ) );
 	}
 
+	if ( ! velocita_mcp_server_https_ok() ) {
+		velocita_mcp_audit( 'denied', 0, 'https_required' );
+		return velocita_mcp_server_response_error( null, -32003, 'HTTPS is required.', 403, array( 'code' => 'https_required' ) );
+	}
+
+	if ( ! velocita_mcp_server_has_basic_auth() ) {
+		velocita_mcp_audit( 'denied', 0, 'basic_auth_required' );
+		return velocita_mcp_server_response_error(
+			null,
+			-32001,
+			'Authentication required. Use a WordPress Application Password over HTTPS.',
+			401,
+			array( 'code' => 'unauthorized' ),
+			array( 'WWW-Authenticate' => 'Basic realm="Velocita Builder MCP"' )
+		);
+	}
+
 	if ( ! is_user_logged_in() ) {
 		return velocita_mcp_server_response_error(
 			null,
@@ -244,8 +295,14 @@ function velocita_mcp_server_handle( $request ) {
 	}
 
 	$body = (string) $request->get_body();
-	$data = json_decode( $body, true );
+	if ( velocita_mcp_server_payload_too_large( $body ) ) {
+		return velocita_mcp_server_response_error( null, -32600, 'Payload too large.', 413, array( 'code' => 'mcp_payload_too_large' ) );
+	}
+	$data = json_decode( $body, true, 32 );
 	if ( JSON_ERROR_NONE !== json_last_error() ) {
+		if ( JSON_ERROR_DEPTH === json_last_error() ) {
+			return velocita_mcp_server_response_error( null, -32600, 'Payload nesting is too deep.', 400, array( 'code' => 'mcp_payload_invalid_depth' ) );
+		}
 		return velocita_mcp_server_response_error( null, -32700, 'Parse error', 200 );
 	}
 	if ( ! is_array( $data ) || ( isset( $data[0] ) && is_array( $data[0] ) ) ) {
@@ -292,7 +349,23 @@ function velocita_mcp_server_handle( $request ) {
 			if ( isset( $params['arguments'] ) && ! is_array( $params['arguments'] ) ) {
 				return velocita_mcp_server_response_error( $id, -32602, 'Invalid params: arguments must be an object', 200 );
 			}
-			return velocita_mcp_server_response( velocita_mcp_server_jsonrpc_result( $id, velocita_mcp_server_call_tool( $params ) ) );
+			$call = velocita_mcp_server_call_tool( $params );
+			if ( is_wp_error( $call ) ) {
+				$error_data = $call->get_error_data();
+				$retry      = is_array( $error_data ) && isset( $error_data['retry_after'] ) ? (int) $error_data['retry_after'] : 0;
+				return velocita_mcp_server_response_error(
+					$id,
+					'mcp_rate_limited' === $call->get_error_code() ? -32029 : -32000,
+					$call->get_error_message(),
+					200,
+					array(
+						'code'        => $call->get_error_code(),
+						'status'      => is_array( $error_data ) && isset( $error_data['status'] ) ? (int) $error_data['status'] : 500,
+						'retry_after' => $retry,
+					)
+				);
+			}
+			return velocita_mcp_server_response( velocita_mcp_server_jsonrpc_result( $id, $call ) );
 
 		case 'ping':
 			return velocita_mcp_server_response( velocita_mcp_server_jsonrpc_result( $id, new stdClass() ) );
@@ -328,12 +401,46 @@ function velocita_mcp_server_pre_dispatch( $result, $server, $request ) {
 	if ( 'POST' !== $method ) {
 		return velocita_mcp_server_response_error( null, -32600, 'Method Not Allowed', 405, null, array( 'Allow' => 'POST' ) );
 	}
+	if ( ! velocita_mcp_server_https_ok() ) {
+		velocita_mcp_audit( 'denied', 0, 'https_required' );
+		return velocita_mcp_server_response_error( null, -32003, 'HTTPS is required.', 403, array( 'code' => 'https_required' ) );
+	}
+	if ( ! velocita_mcp_server_has_basic_auth() ) {
+		velocita_mcp_audit( 'denied', 0, 'basic_auth_required' );
+		return velocita_mcp_server_response_error(
+			null,
+			-32001,
+			'Authentication required. Use a WordPress Application Password over HTTPS.',
+			401,
+			array( 'code' => 'unauthorized' ),
+			array( 'WWW-Authenticate' => 'Basic realm="Velocita Builder MCP"' )
+		);
+	}
+	if ( ! is_user_logged_in() ) {
+		return velocita_mcp_server_response_error(
+			null,
+			-32001,
+			'Authentication required. Use a WordPress Application Password over HTTPS.',
+			401,
+			array( 'code' => 'unauthorized' ),
+			array( 'WWW-Authenticate' => 'Basic realm="Velocita Builder MCP"' )
+		);
+	}
+	if ( ! velocita_mcp_enabled() ) {
+		return velocita_mcp_server_response_error( null, -32002, 'MCP is disabled for this site.', 403, array( 'code' => 'mcp_disabled' ) );
+	}
 	$body = (string) $request->get_body();
+	if ( velocita_mcp_server_payload_too_large( $body ) ) {
+		return velocita_mcp_server_response_error( null, -32600, 'Payload too large.', 413, array( 'code' => 'mcp_payload_too_large' ) );
+	}
 	if ( '' === trim( $body ) ) {
 		return $result;
 	}
-	json_decode( $body, true );
+	json_decode( $body, true, 32 );
 	if ( JSON_ERROR_NONE !== json_last_error() ) {
+		if ( JSON_ERROR_DEPTH === json_last_error() ) {
+			return velocita_mcp_server_response_error( null, -32600, 'Payload nesting is too deep.', 400, array( 'code' => 'mcp_payload_invalid_depth' ) );
+		}
 		return velocita_mcp_server_response_error( null, -32700, 'Parse error', 200 );
 	}
 	return $result;
@@ -347,6 +454,8 @@ function velocita_mcp_server_post_dispatch( $response, $server, $request ) {
 	}
 	$response->header( 'Content-Type', 'application/json; charset=utf-8' );
 	$response->header( 'Cache-Control', 'no-store' );
+	$response->header( 'X-Content-Type-Options', 'nosniff' );
+	$response->header( 'Referrer-Policy', 'no-referrer' );
 	return $response;
 }
 
@@ -362,6 +471,8 @@ function velocita_mcp_server_pre_serve( $served, $result, $request, $server ) {
 		status_header( (int) $result->get_status() );
 		header( 'Content-Type: application/json; charset=utf-8' );
 		header( 'Cache-Control: no-store' );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'Referrer-Policy: no-referrer' );
 		return true;
 	}
 	return $served;
