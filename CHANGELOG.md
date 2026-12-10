@@ -23,6 +23,15 @@ versionado del plugin.
   desincroniza de `src/utils/initWidgets.ts`.
 - Tests de 93 esquemas, defaults de `heading` y 404 para tipo inválido.
 
+### Admin UI 2.0
+
+- Menú de Velocita reordenado y sin entradas duplicadas.
+- Sistema visual nuevo en `assets/admin-ui.css`: cards, `vb-form-grid`,
+  switches, badges AA, toolbars, código copiable y tablas con cabecera fija.
+- Ajustes del sitio en seis cards; MCP con switches, badges y tabla de 15 tools.
+- Responsive 1280/960/782, foco visible, targets ≥24 px y solo se oculta el
+  aviso de actualización de WordPress en pantallas del plugin.
+
 ## [1.8.0] — 2026-12-10
 
 ### MCP · seguridad y nuevas tools

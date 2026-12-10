@@ -14,6 +14,17 @@ Fecha: 2026-12-10 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
 - Verificación: 93/93 esquemas, defaults de `heading`, 404 de tipo inválido,
   4 kits × 18/23/16/17 nodos y undo.
 
+## Admin UI 2.0 — pantallas de administración
+
+- Menú ordenado: Inicio, Formularios, Integraciones CRM, Ajustes del sitio,
+  Roles, Breakpoints, MCP y Auditoría; sin duplicados.
+- Sistema visual único: cards, `vb-form-grid`, switches accesibles, badges AA,
+  toolbars, código copiable y tablas con cabecera fija.
+- Ajustes del sitio reorganizado en seis cards (identidad, tipografía, colores,
+  breakpoints, código y mantenimiento) sin cambiar campos ni guardado.
+- Responsive 1280/960/782, foco visible y targets ≥24 px; se oculta solo el
+  aviso de actualización de WordPress en las pantallas del plugin.
+
 ## Novedades 1.8.0 — MCP endurecido
 
 - **Autenticación solo por Application Password** (Basic/HTTPS). Las cookies

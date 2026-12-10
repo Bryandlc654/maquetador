@@ -414,6 +414,8 @@ como el plan de consolidación. Qué pasó con cada workstream:
 - Catálogo de 93 widgets con `schemaVersion` y `defaultContent`.
 - MCP a 15 tools con `list-widget-schemas`/`get-widget-schema`.
 - `catalog:check` en `npm test` para evitar desincronización TS↔MCP.
+- Admin UI 2.0: menú ordenado, cards/form-grid, switches y badges AA; MCP y
+  ajustes rediseñados sin cambios de lógica ni datos.
 - W3 (paginación) y W4 (i18n/Woo) siguen abiertos en el plan 1.9.
 
 ## Plan 1.9.0 — Adopción (abierto)
