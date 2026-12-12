@@ -1,6 +1,15 @@
-# Velocita Builder 1.10.0
+# Velocita Builder 1.10.1
 
 Fecha: 2026-12-12 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Corrección 1.10.1 — contraste de formularios
+
+- Botón de envío y “Siguiente” de formularios con `#4338ca`: contraste AA.
+- axe sobre un formulario publicado: **0 violaciones**.
+- QA de seguridad: MCP sin Basic/cookie 401, 15 tools, payload 413, GET 405,
+  read-only bloqueado, formularios con nonce/honeypot/rate-limit y archivos
+  privados 403.
+- E2E completo: **43/43**.
 
 ## Novedades 1.10.0 — Medios, privacidad y escala
 

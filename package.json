@@ -1,7 +1,7 @@
 {
   "name": "velocita-builder",
   "private": true,
-  "version": "1.10.0",
+  "version": "1.10.1",
   "type": "module",
   "scripts": {
     "build:wp": "vite build --config vite.wp.config.ts",
@@ -36,4 +36,5 @@
     "vite": "^6.2.3"
   }
 }
+
 

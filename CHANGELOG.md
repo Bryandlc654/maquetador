@@ -3,6 +3,15 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.10.1] — 2026-12-12
+
+- Contraste AA del botón de envío de formularios (`#4338ca`): axe pasa de una
+  violación grave `color-contrast` a **0** en el formulario renderizado.
+- QA de seguridad: MCP 401 sin Basic/cookie, 15 tools, 413 payload, 405 GET,
+  read-only bloqueado, formularios con nonce/honeypot/rate-limit y archivos
+  privados 403.
+- E2E completo: **43/43** (incluido formulario publicado y axe).
+
 ## [1.10.0] — 2026-12-12
 
 ### Medios y rendimiento

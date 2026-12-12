@@ -1147,13 +1147,13 @@ function velocita_builder_render_form_widget( $el, $children_html, $base_class, 
 				$html .= '<button type="button" class="vb-form-prev" style="padding:9px 16px;background:#e2e8f0;color:#334155;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Anterior</button>';
 			}
 			if ( $step < $step_count ) {
-				$html .= '<button type="button" class="vb-form-next" style="margin-inline-start:auto;padding:9px 16px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Siguiente</button>';
+				$html .= '<button type="button" class="vb-form-next" style="margin-inline-start:auto;padding:9px 16px;background:#4338ca;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Siguiente</button>';
 			}
 			$html .= '</div>';
 		}
 
 		if ( $step === $step_count ) {
-			$html .= '<button type="submit" class="vb-form-submit" style="width:100%;margin-top:14px;padding:11px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">' . esc_html( $submit_label ) . '</button>';
+			$html .= '<button type="submit" class="vb-form-submit" style="width:100%;margin-top:14px;padding:11px;background:#4338ca;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">' . esc_html( $submit_label ) . '</button>';
 			$html .= '<div id="' . esc_attr( $form_id ) . '-message" class="vb-form-message" role="status" aria-live="polite" aria-atomic="true" style="margin-top:10px;font-size:12px"></div>';
 		}
 		$html .= '</div>';
