@@ -79,23 +79,32 @@ jobs:
       - name: Start WordPress test environment
         run: npx --yes @wordpress/env@10.0.0 start
 
+      - name: Detect plugin slug
+        run: |
+          SLUG=$(npx --yes @wordpress/env@10.0.0 run cli wp plugin list --field=name | grep -E '^(maquetador|velocita-builder)$' | head -n1 | tr -d '\r')
+          if [ -z "$SLUG" ]; then
+            echo "No se encontro el plugin montado en wp-env" >&2
+            exit 1
+          fi
+          echo "PLUGIN_SLUG=$SLUG" >> "$GITHUB_ENV"
+
       - name: Activate plugin
-        run: npx --yes @wordpress/env@10.0.0 run cli wp plugin activate velocita-builder
+        run: npx --yes @wordpress/env@10.0.0 run cli wp plugin activate "$PLUGIN_SLUG"
 
       - name: Run WordPress integration tests
         run: |
           set -e
           for file in smoke pages-lazy widgets landing seo shortcode-preserve design-kit element-manager cookies ab-testing backend-hardening; do
             echo "=== $file ==="
-            npx --yes @wordpress/env@10.0.0 run cli wp --user=1 eval-file "wp-content/plugins/velocita-builder/tests/wp/$file.php"
+            npx --yes @wordpress/env@10.0.0 run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/$file.php"
           done
           if npx --yes @wordpress/env@10.0.0 run cli wp eval 'echo function_exists("wp_get_abilities") ? "1" : "0";' | grep -q 1; then
             for file in mcp mcp-server mcp-security; do
               echo "=== $file ==="
-              npx --yes @wordpress/env@10.0.0 run cli wp --user=1 eval-file "wp-content/plugins/velocita-builder/tests/wp/$file.php"
+              npx --yes @wordpress/env@10.0.0 run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/$file.php"
             done
           else
-            echo "Abilities API no disponible en esta versiÃ³n de WordPress; se omiten los tests MCP."
+            echo "Abilities API no disponible; se omiten los tests MCP."
           fi
 
       - name: Stop WordPress
