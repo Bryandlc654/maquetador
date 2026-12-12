@@ -1,7 +1,9 @@
 import { ComponentRegistry } from "../core/registry/ComponentRegistry";
 import { ElementType } from "../types";
 
-export function initWidgetRegistry() {
+export function initWidgetRegistry(options: { woocommerce?: boolean } = {}) {
+  // Default true para el script de catalogo MCP; el runtime pasa el flag real.
+  const woocommerce = options.woocommerce !== false;
   // Basicos / texto
   ComponentRegistry.register({ type: ElementType.HEADING, name: "Titulo", label: "Titulo", desc: "Encabezado H1-H6", group: "Texto", icon: "Type", defaultContent: { text: "Titulo" } });
   ComponentRegistry.register({ type: ElementType.PARAGRAPH, name: "Parrafo", label: "Parrafo", desc: "Texto de parrafo", group: "Texto", icon: "Type", defaultContent: { text: "Texto de parrafo" } });
@@ -72,31 +74,33 @@ export function initWidgetRegistry() {
   // Popups
   ComponentRegistry.register({ type: ElementType.POPUP, name: "Popup", label: "Popup", desc: "Ventana emergente", group: "Popups", icon: "Layers", defaultContent: {} });
   
-  // WooCommerce
-  ComponentRegistry.register({ type: ElementType.PRODUCT_GRID, name: "Productos Grid", label: "Productos", desc: "Rejilla WC", group: "WooCommerce", icon: "LayoutGrid", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_TITLE, name: "Título Producto", label: "Título Producto", desc: "Titulo", group: "WooCommerce", icon: "Type", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_PRICE, name: "Precio Producto", label: "Precio Producto", desc: "Precio", group: "WooCommerce", icon: "Tag", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_RATING, name: "Rating Producto", label: "Rating Producto", desc: "Valoracion", group: "WooCommerce", icon: "Star", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_DESCRIPTION, name: "Descripción WC", label: "Descripción WC", desc: "Descripcion", group: "WooCommerce", icon: "Type", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_GALLERY, name: "Galería Producto", label: "Galería Producto", desc: "Imagenes", group: "WooCommerce", icon: "ImageIcon", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_ADD_TO_CART, name: "Form Add to Cart", label: "Form Add to Cart", desc: "Formulario de compra", group: "WooCommerce", icon: "ShoppingCart", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.ADD_TO_CART, name: "Botón Carrito", label: "Botón Carrito", desc: "Boton simple", group: "WooCommerce", icon: "ShoppingCart", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_META, name: "Meta Producto", label: "Meta Producto", desc: "SKU / Categorias", group: "WooCommerce", icon: "Tag", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_TABS, name: "Pestañas WC", label: "Pestañas WC", desc: "Pestanas", group: "WooCommerce", icon: "Layers", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_RELATED_PRODUCTS, name: "Relacionados", label: "Relacionados", desc: "Relacionados", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_BREADCRUMBS, name: "Breadcrumbs WC", label: "Breadcrumbs WC", desc: "Ruta", group: "WooCommerce", icon: "Type", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_CART_PAGE, name: "Página Carrito", label: "Página Carrito", desc: "Cart Page", group: "WooCommerce", icon: "ShoppingCart", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_CHECKOUT_PAGE, name: "Página Checkout", label: "Página Checkout", desc: "Pago Page", group: "WooCommerce", icon: "CreditCard", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_MINI_CART, name: "Carrito Flotante", label: "Carrito Flotante", desc: "Mini-Cart Drawer", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_NOTICES, name: "Avisos Woo", label: "Avisos Woo", desc: "Notices de WooCommerce", group: "WooCommerce", icon: "Zap", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_ACCOUNT_PAGE, name: "Mi Cuenta", label: "Mi Cuenta", desc: "Área de cliente", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_STOCK, name: "Stock Producto", label: "Stock Producto", desc: "Disponibilidad y unidades", group: "WooCommerce", icon: "Hash", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_ADDITIONAL_INFO, name: "Información Adicional", label: "Información Adicional", desc: "Atributos del producto", group: "WooCommerce", icon: "List", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PURCHASE_SUMMARY, name: "Resumen de Compra", label: "Resumen de Compra", desc: "Totales de carrito o checkout", group: "WooCommerce", icon: "CreditCard", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_MENU_CART, name: "Carrito de Menú", label: "Carrito de Menú", desc: "Icono de carrito para navegación", group: "WooCommerce", icon: "ShoppingCart", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_PRODUCT_CATEGORIES, name: "Categorías de Producto", label: "Categorías de Producto", desc: "Listado de categorías WC", group: "WooCommerce", icon: "LayoutGrid", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_CROSS_SELLS, name: "Cross-sells", label: "Cross-sells", desc: "Productos complementarios", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
-  ComponentRegistry.register({ type: ElementType.WC_UPSELLS, name: "Upsells", label: "Upsells", desc: "Productos recomendados", group: "WooCommerce", icon: "ShoppingBag", defaultContent: {} });
+  // WooCommerce (solo si el plugin esta activo; `requires` lo expone al catalogo)
+  if (woocommerce) {
+    ComponentRegistry.register({ type: ElementType.PRODUCT_GRID, name: "Productos Grid", label: "Productos", desc: "Rejilla WC", group: "WooCommerce", icon: "LayoutGrid", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PRODUCT_TITLE, name: "Título Producto", label: "Título Producto", desc: "Titulo", group: "WooCommerce", icon: "Type", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PRODUCT_PRICE, name: "Precio Producto", label: "Precio Producto", desc: "Precio", group: "WooCommerce", icon: "Tag", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PRODUCT_RATING, name: "Rating Producto", label: "Rating Producto", desc: "Valoracion", group: "WooCommerce", icon: "Star", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PRODUCT_DESCRIPTION, name: "Descripción WC", label: "Descripción WC", desc: "Descripcion", group: "WooCommerce", icon: "Type", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PRODUCT_GALLERY, name: "Galería Producto", label: "Galería Producto", desc: "Imagenes", group: "WooCommerce", icon: "ImageIcon", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PRODUCT_ADD_TO_CART, name: "Form Add to Cart", label: "Form Add to Cart", desc: "Formulario de compra", group: "WooCommerce", icon: "ShoppingCart", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.ADD_TO_CART, name: "Botón Carrito", label: "Botón Carrito", desc: "Boton simple", group: "WooCommerce", icon: "ShoppingCart", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PRODUCT_META, name: "Meta Producto", label: "Meta Producto", desc: "SKU / Categorias", group: "WooCommerce", icon: "Tag", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PRODUCT_TABS, name: "Pestañas WC", label: "Pestañas WC", desc: "Pestanas", group: "WooCommerce", icon: "Layers", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_RELATED_PRODUCTS, name: "Relacionados", label: "Relacionados", desc: "Relacionados", group: "WooCommerce", icon: "ShoppingBag", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_BREADCRUMBS, name: "Breadcrumbs WC", label: "Breadcrumbs WC", desc: "Ruta", group: "WooCommerce", icon: "Type", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_CART_PAGE, name: "Página Carrito", label: "Página Carrito", desc: "Cart Page", group: "WooCommerce", icon: "ShoppingCart", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_CHECKOUT_PAGE, name: "Página Checkout", label: "Página Checkout", desc: "Pago Page", group: "WooCommerce", icon: "CreditCard", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_MINI_CART, name: "Carrito Flotante", label: "Carrito Flotante", desc: "Mini-Cart Drawer", group: "WooCommerce", icon: "ShoppingBag", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_NOTICES, name: "Avisos Woo", label: "Avisos Woo", desc: "Notices de WooCommerce", group: "WooCommerce", icon: "Zap", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_ACCOUNT_PAGE, name: "Mi Cuenta", label: "Mi Cuenta", desc: "Área de cliente", group: "WooCommerce", icon: "ShoppingBag", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PRODUCT_STOCK, name: "Stock Producto", label: "Stock Producto", desc: "Disponibilidad y unidades", group: "WooCommerce", icon: "Hash", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PRODUCT_ADDITIONAL_INFO, name: "Información Adicional", label: "Información Adicional", desc: "Atributos del producto", group: "WooCommerce", icon: "List", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PURCHASE_SUMMARY, name: "Resumen de Compra", label: "Resumen de Compra", desc: "Totales de carrito o checkout", group: "WooCommerce", icon: "CreditCard", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_MENU_CART, name: "Carrito de Menú", label: "Carrito de Menú", desc: "Icono de carrito para navegación", group: "WooCommerce", icon: "ShoppingCart", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_PRODUCT_CATEGORIES, name: "Categorías de Producto", label: "Categorías de Producto", desc: "Listado de categorías WC", group: "WooCommerce", icon: "LayoutGrid", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_CROSS_SELLS, name: "Cross-sells", label: "Cross-sells", desc: "Productos complementarios", group: "WooCommerce", icon: "ShoppingBag", requires: "woocommerce", defaultContent: {} });
+    ComponentRegistry.register({ type: ElementType.WC_UPSELLS, name: "Upsells", label: "Upsells", desc: "Productos recomendados", group: "WooCommerce", icon: "ShoppingBag", requires: "woocommerce", defaultContent: {} });
+  }
 
   // Etapa 2D: widgets nativos
   ComponentRegistry.register({ type: ElementType.ICON_LIST, name: "Lista de iconos", label: "Lista de iconos", desc: "Lista con icono y texto", group: "Texto", icon: "List", defaultContent: { items: [

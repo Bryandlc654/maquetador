@@ -1624,3 +1624,115 @@
 
 /* Scrollbars: no son direccionales; solo se mantiene el ancho. */
 
+
+/* Notificaciones no bloqueantes (utils/notify.ts) ------------------------- */
+.vbe-toast-host {
+  position: fixed;
+  z-index: 100000;
+  inset-block-start: calc(var(--wp-admin--admin-bar--height, 0px) + 12px);
+  inset-inline-end: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(380px, calc(100vw - 24px));
+  pointer-events: none;
+}
+.vbe-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--vbe-border, #e2e8f0);
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  pointer-events: auto;
+}
+.vbe-toast--success { border-inline-start: 4px solid #16a34a; }
+.vbe-toast--info { border-inline-start: 4px solid #4f46e5; }
+.vbe-toast--warning { border-inline-start: 4px solid #d97706; }
+.vbe-toast--error { border-inline-start: 4px solid #dc2626; }
+.vbe-toast__text { flex: 1 1 auto; }
+.vbe-toast__close {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.6;
+}
+.vbe-toast__close:hover { opacity: 1; }
+
+/* Pantalla de recuperacion del ErrorBoundary ----------------------------- */
+.vbe-errorboundary {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #f8fafc;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.vbe-errorboundary__card {
+  width: min(640px, 100%);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+.vbe-errorboundary__badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.vbe-errorboundary__card h1 { margin: 0 0 10px; font-size: 22px; }
+.vbe-errorboundary__card p { margin: 0 0 14px; font-size: 13px; line-height: 1.6; color: #475569; }
+.vbe-errorboundary__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.vbe-errorboundary__primary,
+.vbe-errorboundary__secondary {
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.vbe-errorboundary__primary { border: 1px solid #0f172a; background: #0f172a; color: #ffffff; }
+.vbe-errorboundary__secondary { border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; }
+.vbe-errorboundary__hint { font-size: 11px !important; color: #92400e !important; }
+.vbe-errorboundary__details { margin-top: 8px; font-size: 12px; color: #475569; }
+.vbe-errorboundary__details summary { cursor: pointer; font-weight: 600; }
+.vbe-errorboundary__details pre {
+  margin-top: 8px;
+  max-height: 260px;
+  overflow: auto;
+  padding: 10px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 782px) {
+  .vbe-toast-host {
+    inset-block-start: calc(var(--wp-admin--admin-bar--height, 46px) + 8px);
+    inset-inline-end: 8px;
+    inset-inline-start: 8px;
+    width: auto;
+  }
+}

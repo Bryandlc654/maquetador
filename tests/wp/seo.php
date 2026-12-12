@@ -164,7 +164,7 @@ try {
 	vb_seo_t( 'get_page_data expone seoImageUrl', 'https://cdn.example.test/og-precios.jpg' === ( $page_data['seoImageUrl'] ?? '' ) );
 	vb_seo_t( 'get_page_data expone seoNoindex booleano', true === ( $page_data['seoNoindex'] ?? null ) );
 
-	$saved_pages = velocita_builder_get_saved_pages_data();
+	$saved_pages = velocita_builder_get_saved_pages_data( true );
 	$found       = null;
 	foreach ( $saved_pages as $saved_page ) {
 		if ( (string) ( $saved_page['id'] ?? '' ) === (string) $pid ) {

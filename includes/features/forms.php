@@ -209,6 +209,257 @@ function velocita_builder_download_submission_file() {
 
 add_action( 'admin_post_velocita_submission_file', 'velocita_builder_download_submission_file' );
 
+/* -------------------------------------------------------------------------
+   Privacidad de envios: borrado individual, retencion y migracion de archivos
+   ------------------------------------------------------------------------- */
+
+/**
+ * Ruta absoluta de un archivo publico antiguo (URL en uploads). Devuelve ''
+ * si la URL no esta dentro de uploads o intenta salir de esa carpeta.
+ */
+function velocita_builder_public_submission_file_abspath( $file ) {
+	if ( ! is_string( $file ) || '' === $file ) {
+		return '';
+	}
+	$uploads      = wp_upload_dir( null, false );
+	$basedir      = trailingslashit( $uploads['basedir'] );
+	$baseurl_path = (string) wp_parse_url( trailingslashit( $uploads['baseurl'] ), PHP_URL_PATH );
+	$url_path     = (string) wp_parse_url( $file, PHP_URL_PATH );
+	if ( '' === $url_path || '' === $baseurl_path || 0 !== strpos( $url_path, $baseurl_path ) ) {
+		return '';
+	}
+	$relative = ltrim( substr( $url_path, strlen( $baseurl_path ) ), '/' );
+	if ( '' === $relative ) {
+		return '';
+	}
+	$real_base = realpath( $basedir );
+	$real      = realpath( $basedir . $relative );
+	if ( ! $real || ! $real_base || ! is_file( $real ) ) {
+		return '';
+	}
+	$real_base_norm = trailingslashit( wp_normalize_path( $real_base ) );
+	if ( 0 !== strpos( wp_normalize_path( $real ), $real_base_norm ) ) {
+		return '';
+	}
+	return $real;
+}
+
+/**
+ * Borra los archivos asociados a un envio. Acepta archivos privados (array con
+ * path) y URLs publicas antiguas (string) siempre que esten dentro de uploads.
+ */
+function velocita_builder_delete_submission_files( $files ) {
+	if ( is_string( $files ) ) {
+		$files = json_decode( $files, true );
+	}
+	if ( ! is_array( $files ) ) {
+		return 0;
+	}
+	$deleted = 0;
+	foreach ( $files as $file ) {
+		$abs = '';
+		if ( is_array( $file ) ) {
+			$abs = velocita_builder_submission_file_abspath( $file );
+		} elseif ( is_string( $file ) ) {
+			// Envios antiguos: URL publica dentro de uploads.
+			$abs = velocita_builder_public_submission_file_abspath( $file );
+		}
+		if ( '' !== $abs && is_file( $abs ) ) {
+			if ( @unlink( $abs ) ) {
+				$deleted++;
+			}
+		}
+	}
+	return $deleted;
+}
+
+/**
+ * Borra un envio (fila + archivos privados). No borra nada si el id no existe.
+ */
+function velocita_builder_delete_submission( $submission_id ) {
+	global $wpdb;
+	$submission_id = intval( $submission_id );
+	if ( $submission_id <= 0 ) {
+		return false;
+	}
+	$table = velocita_builder_submissions_table();
+	$row   = $wpdb->get_row( $wpdb->prepare( "SELECT id, files FROM {$table} WHERE id = %d", $submission_id ) );
+	if ( ! $row ) {
+		return false;
+	}
+	velocita_builder_delete_submission_files( $row->files );
+	$wpdb->delete( $table, array( 'id' => $submission_id ), array( '%d' ) );
+	return true;
+}
+
+/**
+ * admin-post: borrado individual desde la pantalla de envios.
+ */
+function velocita_builder_handle_delete_submission() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Permisos insuficientes.', 'velocita-builder' ), 403 );
+	}
+	$submission_id = isset( $_GET['sub'] ) ? intval( $_GET['sub'] ) : 0;
+	check_admin_referer( 'velocita_delete_submission_' . $submission_id );
+
+	$deleted = velocita_builder_delete_submission( $submission_id );
+	if ( $deleted ) {
+		velocita_builder_log_audit( 'delete_form_submission', 0, 'Envio #' . $submission_id );
+	}
+	wp_safe_redirect( add_query_arg(
+		array(
+			'page'         => 'velocita-form-submissions',
+			'vb_notice'    => $deleted ? 'deleted' : 'not_found',
+		),
+		admin_url( 'admin.php' )
+	) );
+	exit;
+}
+add_action( 'admin_post_velocita_delete_submission', 'velocita_builder_handle_delete_submission' );
+
+/**
+ * Dias de retencion de envios. Filtro/opcion, por defecto 365.
+ */
+function velocita_builder_forms_retention_days() {
+	$days = (int) apply_filters( 'velocita_forms_retention_days', get_option( 'velocita_forms_retention_days', 365 ) );
+	return max( 1, min( 3650, $days ) );
+}
+
+function velocita_builder_schedule_forms_purge() {
+	if ( ! wp_next_scheduled( 'velocita_builder_forms_purge' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'velocita_builder_forms_purge' );
+	}
+}
+add_action( 'init', 'velocita_builder_schedule_forms_purge', 6 );
+
+/**
+ * Purga diaria de envios antiguos. Se hace por lotes para no bloquear cron ni
+ * cargar todos los envios en memoria.
+ */
+function velocita_builder_run_forms_purge() {
+	global $wpdb;
+	$table = velocita_builder_submissions_table();
+	$cutoff = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - velocita_builder_forms_retention_days() * DAY_IN_SECONDS );
+	$total  = 0;
+
+	do {
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT id, files FROM {$table} WHERE created_at < %s ORDER BY id ASC LIMIT 200",
+			$cutoff
+		) );
+		if ( empty( $rows ) ) {
+			break;
+		}
+		foreach ( $rows as $row ) {
+			velocita_builder_delete_submission_files( $row->files );
+			if ( $wpdb->delete( $table, array( 'id' => intval( $row->id ) ), array( '%d' ) ) ) {
+				$total++;
+			}
+		}
+	} while ( count( $rows ) === 200 );
+
+	if ( $total > 0 ) {
+		velocita_builder_log_audit( 'purge_form_submissions', 0, $total . ' envios' );
+	}
+	return $total;
+}
+add_action( 'velocita_builder_forms_purge', 'velocita_builder_run_forms_purge' );
+
+/**
+ * Migra archivos de envios antiguos guardados como URL publica a la carpeta
+ * privada. No borra datos: solo mueve archivos existentes y actualiza el JSON.
+ * Los que ya no existen se contabilizan y quedan como estan.
+ */
+function velocita_builder_handle_migrate_submission_files() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Permisos insuficientes.', 'velocita-builder' ), 403 );
+	}
+	check_admin_referer( 'velocita_migrate_submission_files' );
+
+	global $wpdb;
+	$table   = velocita_builder_submissions_table();
+	$uploads = wp_upload_dir( null, false );
+	$basedir = trailingslashit( $uploads['basedir'] );
+	$baseurl = trailingslashit( $uploads['baseurl'] );
+	$baseurl_path = (string) wp_parse_url( $baseurl, PHP_URL_PATH );
+	$real_basedir = realpath( $basedir );
+	$moved = $missing = $skipped = 0;
+
+	$rows = $wpdb->get_results( "SELECT id, files FROM {$table} WHERE files LIKE '%http%' ORDER BY id ASC LIMIT 200" );
+	foreach ( (array) $rows as $row ) {
+		$files = json_decode( (string) $row->files, true );
+		if ( ! is_array( $files ) ) {
+			continue;
+		}
+		$changed = false;
+		foreach ( $files as $field_name => $file ) {
+			if ( ! is_string( $file ) || '' === $file ) {
+				continue;
+			}
+			$url_path = (string) wp_parse_url( $file, PHP_URL_PATH );
+			if ( '' === $url_path || '' === $baseurl_path || 0 !== strpos( $url_path, $baseurl_path ) ) {
+				$skipped++;
+				continue;
+			}
+			$relative = ltrim( substr( $url_path, strlen( $baseurl_path ) ), '/' );
+			$source   = $basedir . $relative;
+			$real     = realpath( $source );
+			$real_base_check = $real_basedir ? trailingslashit( wp_normalize_path( $real_basedir ) ) : '';
+			if ( ! $real || '' === $real_base_check || 0 !== strpos( wp_normalize_path( $real ), $real_base_check ) || ! is_file( $real ) ) {
+				$missing++;
+				continue;
+			}
+			$target_dir = $basedir . 'velocita-private/forms/' . gmdate( 'Y/m', (int) filemtime( $real ) );
+			if ( ! wp_mkdir_p( $target_dir ) ) {
+				$skipped++;
+				continue;
+			}
+			$filename = wp_unique_filename( $target_dir, sanitize_file_name( basename( $real ) ) );
+			$target   = trailingslashit( $target_dir ) . $filename;
+			$ok       = @rename( $real, $target );
+			if ( ! $ok ) {
+				$ok = @copy( $real, $target );
+				if ( $ok ) {
+					@unlink( $real );
+				}
+			}
+			if ( ! $ok ) {
+				$skipped++;
+				continue;
+			}
+			$files[ $field_name ] = array(
+				'path' => ltrim( str_replace( wp_normalize_path( $basedir ), '', wp_normalize_path( $target ) ), '/' ),
+				'name' => sanitize_file_name( basename( $relative ) ),
+			);
+			$moved++;
+			$changed = true;
+		}
+		if ( $changed ) {
+			$wpdb->update( $table, array( 'files' => wp_json_encode( $files ) ), array( 'id' => intval( $row->id ) ), array( '%s' ), array( '%d' ) );
+		}
+	}
+
+	update_option( 'velocita_forms_last_migration', array(
+		'time'    => current_time( 'mysql' ),
+		'moved'   => $moved,
+		'missing' => $missing,
+		'skipped' => $skipped,
+	), false );
+	velocita_builder_log_audit( 'migrate_form_files', 0, $moved . ' archivos movidos, ' . $missing . ' no encontrados' );
+
+	wp_safe_redirect( add_query_arg(
+		array(
+			'page'      => 'velocita-form-submissions',
+			'vb_notice' => 'migrated',
+			'moved'     => $moved,
+			'missing'   => $missing,
+		),
+		admin_url( 'admin.php' )
+	) );
+	exit;
+}
+add_action( 'admin_post_velocita_migrate_submission_files', 'velocita_builder_handle_migrate_submission_files' );
+
 // AJAX: Process form submission
 function velocita_builder_submit_form() {
 	check_ajax_referer( 'velocita_form_action', 'vb_form_nonce' );
@@ -609,6 +860,26 @@ function velocita_builder_mailchimp_settings() {
 add_action( 'admin_menu', 'velocita_builder_mailchimp_settings' );
 
 // Localize AJAX URL + nonce for frontend forms
+function velocita_builder_refresh_nonce() {
+	$ip  = velocita_builder_client_ip();
+	$key = 'velocita_refresh_nonce_rl_' . md5( $ip );
+	$rl  = get_transient( $key );
+	$rl  = is_array( $rl ) ? $rl : array( 'count' => 0, 'start' => time() );
+	if ( (int) $rl['count'] >= 60 ) {
+		wp_send_json_error( array( 'message' => __( 'Demasiadas solicitudes. Espera un minuto.', 'velocita-builder' ) ), 429 );
+	}
+	set_transient( $key, array( 'count' => (int) $rl['count'] + 1, 'start' => (int) $rl['start'] ), max( 1, 60 - ( time() - (int) $rl['start'] ) ) );
+
+	wp_send_json_success( array(
+		'nonces' => array(
+			'velocita_form_action' => wp_create_nonce( 'velocita_form_action' ),
+			'velocita_load_more'   => wp_create_nonce( 'velocita_load_more' ),
+		),
+	) );
+}
+add_action( 'wp_ajax_velocita_refresh_nonce', 'velocita_builder_refresh_nonce' );
+add_action( 'wp_ajax_nopriv_velocita_refresh_nonce', 'velocita_builder_refresh_nonce' );
+
 function velocita_builder_form_script() {
 	if ( is_admin() ) return;
 	// Only load the form handler when a Form widget can actually render.
@@ -719,28 +990,67 @@ function velocita_builder_form_script() {
 				var original=button?button.textContent:"Enviar";
 				if(button){button.disabled=true;button.textContent="Enviando...";}
 				setMessage(form,"","");
-				function send(extra){
+				var refreshing=null;
+				function refreshNonces(){
+					if(refreshing)return refreshing;
+					var data=new FormData();
+					data.append("action","velocita_refresh_nonce");
+					refreshing=fetch(ajax,{method:"POST",body:data,credentials:"same-origin"})
+						.then(function(response){return response.text();})
+						.then(function(text){
+							var body=null;
+							try{body=JSON.parse(text);}catch(e){}
+							if(body&&body.success&&body.data&&body.data.nonces){
+								var nonce=body.data.nonces.velocita_form_action||"";
+								var input=form.querySelector("input[name=\"vb_form_nonce\"]");
+								if(nonce&&input)input.value=nonce;
+								return true;
+							}
+							return false;
+						})
+						.catch(function(){return false;})
+						.then(function(ok){refreshing=null;return ok;});
+					return refreshing;
+				}
+				function send(extra,retried){
 					var data=new FormData(form);
 					data.append("action","velocita_submit_form");
 					if(extra)data.append("vb_recaptcha",extra);
-					fetch(ajax,{method:"POST",body:data,credentials:"same-origin"})
-						.then(function(response){return response.json().then(function(body){return {status:response.status,body:body};});})
+					return fetch(ajax,{method:"POST",body:data,credentials:"same-origin"})
+						.then(function(response){
+							return response.text().then(function(text){
+								var body=null;
+								try{body=JSON.parse(text);}catch(e){}
+								return {status:response.status,body:body};
+							});
+						})
 						.then(function(result){
 							var body=result.body||{};
+							var nonceFailed=!result.body||result.status===403;
+							if(!retried&&nonceFailed){
+								return refreshNonces().then(function(ok){
+									if(ok)return send(extra,true);
+									return result;
+								});
+							}
 							if(!body.success){
 								setMessage(form,(body.data&&body.data.message)||"No se pudo enviar el formulario.","error");
-								return;
+								return result;
 							}
 							var payload=body.data||{};
 							form.reset();
 							showStep(form,0);
-							if(payload.redirect){window.location.href=payload.redirect;return;}
+							if(payload.redirect){window.location.href=payload.redirect;return result;}
 							var popup=null;
 							try{popup=JSON.parse(form.getAttribute("data-popup")||"null");}catch(e){}
 							if(!openPopup(popup,payload.message)){
 								setMessage(form,payload.message||"Formulario enviado correctamente.","success");
 							}
-						})
+							return result;
+						});
+				}
+				function dispatch(extra){
+					return refreshNonces().then(function(){return send(extra,false);})
 						.catch(function(){setMessage(form,"Error de conexion. Intenta de nuevo.","error");})
 						.finally(function(){if(button){button.disabled=false;button.textContent=original;}});
 				}
@@ -749,11 +1059,11 @@ function velocita_builder_form_script() {
 					var key=form.getAttribute("data-sitekey");
 					try{
 						grecaptcha.ready(function(){
-							grecaptcha.execute(key,{action:"velocita_form"}).then(send).catch(function(){send("");});
+							grecaptcha.execute(key,{action:"velocita_form"}).then(function(token){dispatch(token);}).catch(function(){dispatch("");});
 						});
-					}catch(e){send("");}
+					}catch(e){dispatch("");}
 				}else{
-					send("");
+					dispatch("");
 				}
 			},true);
 		})();
@@ -806,7 +1116,7 @@ function velocita_builder_render_form_widget( $el, $children_html, $base_class, 
 		$html .= '<p style="font-size:13px;color:#64748b;margin:0 0 16px 0">' . $desc . '</p>';
 	}
 
-	$html .= '<form id="' . esc_attr( $form_id ) . '" class="vb-form" method="post" enctype="multipart/form-data" data-vb-form data-current-step="0" data-steps="' . $step_count . '" data-success="' . esc_attr( $success ) . '" data-redirect="' . esc_attr( $redirect ) . '" data-popup="' . esc_attr( wp_json_encode( $popup ) ) . '"' . ( $recaptcha ? ' data-recaptcha="1" data-sitekey="' . esc_attr( $site_key ) . '"' : '' ) . '>';
+	$html .= '<form id="' . esc_attr( $form_id ) . '" class="vb-form" method="post" enctype="multipart/form-data" data-vb-form data-current-step="0" data-steps="' . $step_count . '" data-success="' . esc_attr( $success ) . '" data-redirect="' . esc_attr( $redirect ) . '" data-popup="' . esc_attr( wp_json_encode( $popup ) ) . '" aria-describedby="' . esc_attr( $form_id ) . '-message"' . ( $recaptcha ? ' data-recaptcha="1" data-sitekey="' . esc_attr( $site_key ) . '"' : '' ) . '>';
 	$html .= '<input type="hidden" name="action" value="velocita_submit_form">';
 	$html .= '<input type="hidden" name="vb_element_id" value="' . esc_attr( $el_id ) . '">';
 	$html .= '<input type="hidden" name="vb_post_id" value="' . intval( $post_id ) . '">';
@@ -844,13 +1154,26 @@ function velocita_builder_render_form_widget( $el, $children_html, $base_class, 
 
 		if ( $step === $step_count ) {
 			$html .= '<button type="submit" class="vb-form-submit" style="width:100%;margin-top:14px;padding:11px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">' . esc_html( $submit_label ) . '</button>';
-			$html .= '<div class="vb-form-message" role="status" aria-live="polite" style="margin-top:10px;font-size:12px"></div>';
+			$html .= '<div id="' . esc_attr( $form_id ) . '-message" class="vb-form-message" role="status" aria-live="polite" aria-atomic="true" style="margin-top:10px;font-size:12px"></div>';
 		}
 		$html .= '</div>';
 	}
 
 	$html .= '</form></div>';
 	return $html;
+}
+
+/**
+ * Id DOM estable y unico para un campo de formulario (sin cambiar el name).
+ */
+function velocita_builder_form_field_dom_id( $name, $field_key = '' ) {
+	// Preferimos el id estable del campo (f-nombre) para no duplicar ids si
+	// hay dos formularios con el mismo nombre en la misma pagina.
+	$slug = sanitize_html_class( '' !== (string) $field_key ? (string) $field_key : (string) $name );
+	if ( '' === $slug ) {
+		$slug = 'campo';
+	}
+	return 'vb-field-' . $slug;
 }
 
 function velocita_builder_render_form_field( $field ) {
@@ -868,54 +1191,68 @@ function velocita_builder_render_form_field( $field ) {
 	$accept      = isset( $field['accept'] ) ? $field['accept'] : '';
 	$req         = $required ? ' required' : '';
 	$req_mark    = $required ? '<span style="color:#ef4444"> *</span>' : '';
+	$field_id    = velocita_builder_form_field_dom_id( $name, isset( $field['id'] ) ? $field['id'] : '' );
+	$help_id     = $field_id . '-help';
+	$help_attr   = $help !== '' ? ' aria-describedby="' . esc_attr( $help_id ) . '"' : '';
+	$help_html   = $help !== '' ? '<p id="' . esc_attr( $help_id ) . '" style="font-size:10px;color:#94a3b8;margin:4px 0 0">' . esc_html( $help ) . '</p>' : '';
 	$input_style = 'width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;box-sizing:border-box;background:#fff;color:#0f172a';
 	$label_style = 'font-size:12px;font-weight:600;display:block;margin-bottom:4px;color:#475569';
 
 	$html = '<div class="vb-form-field" data-field="' . esc_attr( $name ) . '" data-type="' . esc_attr( $type ) . '" style="grid-column:span ' . $span . '">';
 
 	if ( 'hidden' === $type ) {
-		$html .= '<input type="hidden" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( $default ) . '">';
+		$html .= '<input type="hidden" id="' . esc_attr( $field_id ) . '" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( $default ) . '">';
 		$html .= '</div>';
 		return $html;
 	}
 
 	if ( 'checkbox' === $type ) {
-		$html .= '<label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#334155;padding-top:4px">';
-		$html .= '<input type="checkbox" name="' . esc_attr( $input_name ) . '" value="1"' . ( $required ? ' required' : '' ) . ' style="margin-top:2px">';
+		$html .= '<label for="' . esc_attr( $field_id ) . '" style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#334155;padding-top:4px">';
+		$html .= '<input type="checkbox" id="' . esc_attr( $field_id ) . '" name="' . esc_attr( $input_name ) . '" value="1"' . ( $required ? ' required' : '' ) . $help_attr . ' style="margin-top:2px">';
 		$html .= '<span>' . esc_html( $label ) . $req_mark . '</span></label>';
 		if ( $help ) {
-			$html .= '<p style="font-size:10px;color:#94a3b8;margin:4px 0 0">' . esc_html( $help ) . '</p>';
+			$html .= $help_html;
 		}
 		$html .= '</div>';
 		return $html;
 	}
 
-	$html .= '<label style="' . esc_attr( $label_style ) . '">' . esc_html( $label ) . $req_mark . '</label>';
+	if ( 'radio' === $type ) {
+		$html .= '<fieldset class="vb-form-options" style="border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:12px"';
+		$html .= $help_attr . '>';
+		$html .= '<legend style="' . esc_attr( $label_style ) . 'padding:0">' . esc_html( $label ) . $req_mark . '</legend>';
+		foreach ( $options as $option_index => $option ) {
+			$option_id = $field_id . '-' . ( intval( $option_index ) + 1 );
+			$html .= '<label for="' . esc_attr( $option_id ) . '" style="display:flex;align-items:center;gap:5px;font-size:12px;color:#334155"><input type="radio" id="' . esc_attr( $option_id ) . '" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( $option ) . '"' . ( $default === $option ? ' checked' : '' ) . $req . '> ' . esc_html( $option ) . '</label>';
+		}
+		$html .= '</fieldset>';
+		if ( $help ) {
+			$html .= $help_html;
+		}
+		$html .= '</div>';
+		return $html;
+	}
+
+	$html .= '<label for="' . esc_attr( $field_id ) . '" style="' . esc_attr( $label_style ) . '">' . esc_html( $label ) . $req_mark . '</label>';
 
 	if ( 'textarea' === $type ) {
-		$html .= '<textarea name="' . esc_attr( $input_name ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $req . ' style="' . esc_attr( $input_style ) . ';min-height:90px;resize:vertical">' . esc_textarea( $default ) . '</textarea>';
+		$html .= '<textarea id="' . esc_attr( $field_id ) . '" name="' . esc_attr( $input_name ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $req . $help_attr . ' style="' . esc_attr( $input_style ) . ';min-height:90px;resize:vertical">' . esc_textarea( $default ) . '</textarea>';
 	} elseif ( 'select' === $type ) {
-		$html .= '<select name="' . esc_attr( $input_name ) . '"' . $req . ' style="' . esc_attr( $input_style ) . '">';
+		$html .= '<select id="' . esc_attr( $field_id ) . '" name="' . esc_attr( $input_name ) . '"' . $req . $help_attr . ' style="' . esc_attr( $input_style ) . '">';
 		$html .= '<option value="">' . esc_html( $placeholder !== '' ? $placeholder : 'Selecciona...' ) . '</option>';
 		foreach ( $options as $option ) {
 			$html .= '<option value="' . esc_attr( $option ) . '"' . selected( $default, $option, false ) . '>' . esc_html( $option ) . '</option>';
 		}
 		$html .= '</select>';
-	} elseif ( 'radio' === $type ) {
-		$html .= '<div class="vb-form-options" style="display:flex;flex-wrap:wrap;gap:12px;padding:2px 0">';
-		foreach ( $options as $option ) {
-			$html .= '<label style="display:flex;align-items:center;gap:5px;font-size:12px;color:#334155"><input type="radio" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( $option ) . '"' . ( $default === $option ? ' checked' : '' ) . $req . '> ' . esc_html( $option ) . '</label>';
-		}
-		$html .= '</div>';
 	} elseif ( 'file' === $type ) {
-		$html .= '<input type="file" name="' . esc_attr( $input_name ) . '"' . ( $accept !== '' ? ' accept="' . esc_attr( $accept ) . '"' : '' ) . $req . ' style="' . esc_attr( $input_style ) . ';padding:7px">';
+		$html .= '<input type="file" id="' . esc_attr( $field_id ) . '" name="' . esc_attr( $input_name ) . '"' . ( $accept !== '' ? ' accept="' . esc_attr( $accept ) . '"' : '' ) . $req . $help_attr . ' style="' . esc_attr( $input_style ) . ';padding:7px">';
 	} else {
 		$input_type = in_array( $type, array( 'email', 'tel', 'date', 'number' ), true ) ? $type : 'text';
-		$html .= '<input type="' . esc_attr( $input_type ) . '" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( $default ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $req . ' style="' . esc_attr( $input_style ) . '">';
+		$html .= '<input type="' . esc_attr( $input_type ) . '" id="' . esc_attr( $field_id ) . '" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( $default ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $req . $help_attr . ' style="' . esc_attr( $input_style ) . '">';
 	}
 
 	if ( $help ) {
-		$html .= '<p style="font-size:10px;color:#94a3b8;margin:4px 0 0">' . esc_html( $help ) . '</p>';
+		$html .= $help_html;
 	}
 	$html .= '</div>';
 	return $html;
@@ -949,21 +1286,55 @@ function velocita_builder_render_submissions_page() {
 		return;
 	}
 	global $wpdb;
-	$table = velocita_builder_submissions_table();
-	$rows  = $wpdb->get_results( "SELECT * FROM {$table} ORDER BY id DESC LIMIT 200" );
+	$table    = velocita_builder_submissions_table();
+	$per_page = 30;
+	$total    = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+	$pages    = max( 1, (int) ceil( $total / $per_page ) );
+	$paged    = isset( $_GET['paged'] ) ? intval( $_GET['paged'] ) : 1;
+	$paged    = max( 1, min( $pages, $paged ) );
+	$offset   = ( $paged - 1 ) * $per_page;
+	$rows     = $wpdb->get_results( $wpdb->prepare(
+		"SELECT * FROM {$table} ORDER BY id DESC LIMIT %d OFFSET %d",
+		$per_page,
+		$offset
+	) );
+
+	$notice = '';
+	if ( isset( $_GET['vb_notice'] ) ) {
+		$type = sanitize_key( wp_unslash( $_GET['vb_notice'] ) );
+		if ( 'deleted' === $type ) {
+			$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Envío eliminado junto con sus archivos privados.</p></div>';
+		} elseif ( 'not_found' === $type ) {
+			$notice = '<div class="notice notice-warning is-dismissible" role="status" aria-live="polite"><p>El envío ya no existe.</p></div>';
+		} elseif ( 'migrated' === $type ) {
+			$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Migración completada: ' . intval( $_GET['moved'] ?? 0 ) . ' archivos movidos, ' . intval( $_GET['missing'] ?? 0 ) . ' no encontrados.</p></div>';
+		}
+	}
+
+	$migrate_url = wp_nonce_url(
+		admin_url( 'admin-post.php?action=velocita_migrate_submission_files' ),
+		'velocita_migrate_submission_files'
+	);
 
 	echo '<main class="wrap velocita-admin">';
-	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Envíos de formularios</h1><p class="vb-page-desc">Registro de los últimos 200 envíos. Los datos se guardan en la base de datos de WordPress.</p></header>';
+	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Envíos de formularios</h1><p class="vb-page-desc">Registro de envíos guardados en la base de datos de WordPress. Retención: ' . intval( velocita_builder_forms_retention_days() ) . ' días.</p></header>';
+	echo $notice;
+	echo '<div class="vb-actions" style="margin-bottom:12px"><a class="button" href="' . esc_url( $migrate_url ) . '" onclick="return confirm(\'¿Mover los archivos públicos antiguos a la carpeta privada? No se borrará ningún envío.\');">Migrar archivos públicos antiguos</a></div>';
+
 	if ( empty( $rows ) ) {
 		echo '<div class="vb-empty"><span class="vb-empty-icon" aria-hidden="true">&#9993;</span><h2>Aún no hay envíos registrados</h2><p>Cuando un formulario reciba su primer envío aparecerá aquí con sus campos, archivos y datos de contacto.</p></div></main>';
 		return;
 	}
 
-	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-feedback" aria-hidden="true"></span><div class="vb-card-heading"><h2>Últimos envíos</h2><p>Registro de los últimos 200 envíos recibidos.</p></div><span class="vb-badge is-neutral">' . esc_html( count( $rows ) ) . '</span></div><div class="vb-card-body"><div class="vb-table-wrap"><table class="vb-sub-table widefat striped"><caption class="screen-reader-text">Envíos de formularios</caption><thead><tr><th scope="col">#</th><th scope="col">Formulario</th><th scope="col">Página</th><th scope="col">Email</th><th scope="col">Fecha</th><th scope="col">Detalle</th></tr></thead><tbody>';
+	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-feedback" aria-hidden="true"></span><div class="vb-card-heading"><h2>Envíos recibidos</h2><p>Página ' . intval( $paged ) . ' de ' . intval( $pages ) . '. Total: ' . intval( $total ) . '.</p></div><span class="vb-badge is-neutral">' . esc_html( $total ) . '</span></div><div class="vb-card-body"><div class="vb-table-wrap"><table class="vb-sub-table widefat striped"><caption class="screen-reader-text">Envíos de formularios</caption><thead><tr><th scope="col">#</th><th scope="col">Formulario</th><th scope="col">Página</th><th scope="col">Email</th><th scope="col">Fecha</th><th scope="col">Detalle</th></tr></thead><tbody>';
 	foreach ( $rows as $row ) {
 		$data = json_decode( $row->data, true );
 		$values = isset( $data['values'] ) && is_array( $data['values'] ) ? $data['values'] : array();
 		$files  = json_decode( $row->files, true );
+		$delete_url = wp_nonce_url(
+			admin_url( 'admin-post.php?action=velocita_delete_submission&sub=' . intval( $row->id ) ),
+			'velocita_delete_submission_' . intval( $row->id )
+		);
 		echo '<tr>';
 		echo '<td>' . intval( $row->id ) . '</td>';
 		echo '<td>' . esc_html( $row->form_name ? $row->form_name : $row->form_id ) . '</td>';
@@ -986,10 +1357,35 @@ function velocita_builder_render_submissions_page() {
 				}
 			}
 		}
-		echo '</dl><p class="vb-sub-meta">IP: ' . esc_html( $row->ip ) . ' · ' . esc_html( $row->user_agent ) . '</p></details></td>';
+		echo '</dl><p class="vb-sub-meta">IP: ' . esc_html( $row->ip ) . ' · ' . esc_html( $row->user_agent ) . '</p>';
+		echo '<p><a class="button button-link-delete" href="' . esc_url( $delete_url ) . '" onclick="return confirm(\'¿Eliminar este envío y sus archivos privados? Esta acción no se puede deshacer.\');">Eliminar envío</a></p>';
+		echo '</details></td>';
 		echo '</tr>';
 	}
-	echo '</tbody></table></div></div></div></main>';
+	echo '</tbody></table></div></div></div>';
+
+	if ( $pages > 1 ) {
+		$base = admin_url( 'admin.php?page=velocita-form-submissions' );
+		echo '<nav class="vb-actions" aria-label="Paginación de envíos" style="margin-top:14px">';
+		if ( $paged > 1 ) {
+			echo '<a class="button" href="' . esc_url( add_query_arg( 'paged', $paged - 1, $base ) ) . '">« Anterior</a> ';
+		}
+		$start = max( 1, $paged - 2 );
+		$end   = min( $pages, $paged + 2 );
+		for ( $i = $start; $i <= $end; $i++ ) {
+			if ( $i === $paged ) {
+				echo '<span class="button button-primary" aria-current="page">' . intval( $i ) . '</span> ';
+			} else {
+				echo '<a class="button" href="' . esc_url( add_query_arg( 'paged', $i, $base ) ) . '">' . intval( $i ) . '</a> ';
+			}
+		}
+		if ( $paged < $pages ) {
+			echo '<a class="button" href="' . esc_url( add_query_arg( 'paged', $paged + 1, $base ) ) . '">Siguiente »</a>';
+		}
+		echo '</nav>';
+	}
+
+	echo '</main>';
 }
 
 function velocita_builder_crm_settings_menu() {
@@ -1010,13 +1406,13 @@ function velocita_builder_crm_settings_page() {
 
 	$notice = '';
 	if ( isset( $_POST['velocita_save_crm'] ) && check_admin_referer( 'velocita_crm_settings_nonce' ) ) {
-		update_option( 'velocita_mailchimp_api_key', sanitize_text_field( $_POST['velocita_mailchimp_api_key'] ) );
-		update_option( 'velocita_convertkit_api_key', sanitize_text_field( $_POST['velocita_convertkit_api_key'] ) );
-		update_option( 'velocita_ac_api_url', esc_url_raw( $_POST['velocita_ac_api_url'] ) );
-		update_option( 'velocita_ac_api_key', sanitize_text_field( $_POST['velocita_ac_api_key'] ) );
-		update_option( 'velocita_brevo_api_key', sanitize_text_field( $_POST['velocita_brevo_api_key'] ) );
-		update_option( 'velocita_recaptcha_site_key', sanitize_text_field( wp_unslash( $_POST['velocita_recaptcha_site_key'] ?? '' ) ) );
-		update_option( 'velocita_recaptcha_secret_key', sanitize_text_field( wp_unslash( $_POST['velocita_recaptcha_secret_key'] ?? '' ) ) );
+		update_option( 'velocita_mailchimp_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_mailchimp_api_key'] ?? '' ) ), false );
+		update_option( 'velocita_convertkit_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_convertkit_api_key'] ?? '' ) ), false );
+		update_option( 'velocita_ac_api_url', esc_url_raw( wp_unslash( $_POST['velocita_ac_api_url'] ?? '' ) ), false );
+		update_option( 'velocita_ac_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_ac_api_key'] ?? '' ) ), false );
+		update_option( 'velocita_brevo_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_brevo_api_key'] ?? '' ) ), false );
+		update_option( 'velocita_recaptcha_site_key', sanitize_text_field( wp_unslash( $_POST['velocita_recaptcha_site_key'] ?? '' ) ), false );
+		update_option( 'velocita_recaptcha_secret_key', sanitize_text_field( wp_unslash( $_POST['velocita_recaptcha_secret_key'] ?? '' ) ), false );
 		$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Claves API de CRM guardadas correctamente.</p></div>';
 	}
 

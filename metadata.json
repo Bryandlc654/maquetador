@@ -1,6 +1,0 @@
-{
-  "name": "Velocita Builder",
-  "description": "Un maquetador de sitios web para WordPress ultra-rápido, ligero y accesible basado en bloques nativos, con simulación de rendimiento y generador IA.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

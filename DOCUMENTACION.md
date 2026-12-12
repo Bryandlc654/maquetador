@@ -1730,8 +1730,8 @@ Fase 2 del MCP de Velocita Builder. Incluye un **servidor MCP propio** sobre las
 | `velocita/get-design-system` | lectura |
 | `velocita/create-preview-link` | lectura |
 | `velocita/list-widgets` | lectura |
-| `velocita/list-widget-schemas` | lectura, 93 widgets sin defaults |
-| `velocita/get-widget-schema` | lectura, esquema/defaults por tipo |
+| `velocita/list-widget-schemas` | lectura, 93 widgets con `schemaVersion`/`requires` y sin defaults |
+| `velocita/get-widget-schema` | lectura, `contentSchema`/defaults/`requires` por tipo; 404 si no existe |
 | `velocita/publish-document` | escritura, exige `publish_pages`/`publish_posts` + `allow_publish` |
 | `velocita/update-design-system` | escritura, design system/global classes/variables |
 | `velocita/delete-document` | escritura, trash o force+confirm |
@@ -1739,7 +1739,12 @@ Fase 2 del MCP de Velocita Builder. Incluye un **servidor MCP propio** sobre las
 
 Categoría `velocita`. Registro en `wp_abilities_api_init` y `abilities_api_init` (compatibilidad), con guard anti-doble. Cada ability declara `meta.mcp.public = true`, `meta.mcp.type = tool` y anotaciones `readonly/destructive/idempotent`.
 
-`assets/widget-catalog.json` contiene los 93 widgets con `type`, `label`, `group`, `requires`, `defaultContent` y `structural`; se genera con `npm run catalog:widgets` y alimenta `list-widget-schemas`/`get-widget-schema`.
+`assets/widget-catalog.json` usa `schemaVersion: 2` y contiene los 93 widgets con `type`, `label`, `group`, `requires`, `defaultContent`, `contentSchema` y `structural`; se genera con `npm run catalog:widgets` y alimenta `list-widget-schemas`/`get-widget-schema`.
+
+- `contentSchema` es un JSON Schema inferido de `defaultContent`: objeto con `properties` por clave (string/number/boolean/array/object/null), `items` en arrays, `additionalProperties: true` y enums/formato cuando el valor por defecto lo permite. Los widgets sin `defaultContent` usan `{type:"object", properties:{}, additionalProperties:true}`. No se inventan campos `required`.
+- `requires` indica dependencias opcionales. Los 24 widgets de WooCommerce se publican con `requires: "woocommerce"`; el resto usa cadena vacía o `code` para `shortcode`. Así el catálogo sigue teniendo 93 widgets aunque WooCommerce no esté activo.
+- `list-widget-schemas` devuelve `schemaVersion`, `count` y, por widget, `schemaVersion`/`type`/`label`/`group`/`requires`/`structural` (sin defaults). `get-widget-schema` devuelve el objeto completo con `contentSchema`, `requires`, `structural`, `defaultContent` y `schemaVersion`; un tipo desconocido responde 404 `velocita_mcp_widget_not_found`.
+- Si falta el JSON, el fallback PHP mantiene `schemaVersion: 2` y `contentSchema` vacío para no romper clientes.
 
 ### 24.2 Permisos y seguridad
 
@@ -1802,9 +1807,9 @@ wp eval-file tests/wp/mcp-security.php --user=<id-admin>
 
 Los helpers puros (status, merge, IDs, conflicto, límites, tipos permitidos, código, rate key, payload, confirmación, mapeo de nombres y JSON-RPC) se prueban en `tests/php/unit.php`.
 
-`npm run catalog:widgets` genera `assets/widget-catalog.json` desde `src/utils/initWidgets.ts` con esbuild; el JSON se versiona y es la fuente de `list-widget-schemas`/`get-widget-schema` (fallback al registro PHP si falta).
+`npm run catalog:widgets` genera `assets/widget-catalog.json` (schemaVersion 2, `contentSchema` y `requires`) desde `src/utils/initWidgets.ts` con esbuild y `initWidgetRegistry({ woocommerce: true })`; el JSON se versiona y es la fuente de `list-widget-schemas`/`get-widget-schema` (fallback al registro PHP si falta). `npm run catalog:check` verifica que el JSON esté sincronizado.
 
-Límites v1: solo POST JSON-RPC (sin SSE), una petición por llamada, sin batch, sin catálogo de labels de widgets y sin UI específica para multisite. Las escrituras están en read-only por defecto, `allow_publish` está apagado por defecto y `create-document` crea draft salvo que se pida publish con capacidad y allow_publish.
+Límites v1: solo POST JSON-RPC (sin SSE), una petición por llamada, sin batch y sin UI específica para multisite. Las escrituras están en read-only por defecto, `allow_publish` está apagado por defecto y `create-document` crea draft salvo que se pida publish con capacidad y allow_publish.
 
 ---
 

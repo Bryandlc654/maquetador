@@ -384,7 +384,17 @@ function velocita_builder_sanitize_url_value( $value ) {
 	if ( preg_match( '/^([a-z][a-z0-9+.\-]*):/', $check, $m ) ) {
 		$scheme = $m[1];
 		if ( 'data' === $scheme ) {
-			return preg_match( '#^data:image/(png|jpe?g|gif|webp|avif);#', $check ) ? $value : '';
+			if ( ! preg_match( '#^data:image/(png|jpe?g|gif|webp|avif);#', $check ) ) {
+				return '';
+			}
+			// Las imagenes deben vivir en la biblioteca de medios. Se toleran
+			// data URI pequenos (previsualizaciones/legado), nunca archivos de
+			// varios MB que inflan el HTML, el meta y localStorage.
+			$max_bytes = (int) apply_filters( 'velocita_max_data_uri_bytes', 65536 );
+			if ( strlen( $value ) > max( 1024, $max_bytes ) ) {
+				return '';
+			}
+			return $value;
 		}
 		if ( ! in_array( $scheme, wp_allowed_protocols(), true ) ) {
 			return '';

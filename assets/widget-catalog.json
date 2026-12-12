@@ -1,6 +1,6 @@
 [
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "accordion",
     "name": "Acordeon",
     "label": "Acordeon",
@@ -8,21 +8,31 @@
     "group": "Texto",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "add_to_cart",
     "name": "Botón Carrito",
     "label": "Botón Carrito",
     "description": "Boton simple",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "alert",
     "name": "Alerta",
     "label": "Alerta",
@@ -30,10 +40,15 @@
     "group": "Utilidades",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "animated_headline",
     "name": "Titular animado",
     "label": "Titular animado",
@@ -41,10 +56,15 @@
     "group": "Texto",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "archive_posts",
     "name": "Posts de archivo",
     "label": "Archive Posts",
@@ -52,10 +72,15 @@
     "group": "Tema",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "audio",
     "name": "Audio",
     "label": "Audio",
@@ -63,10 +88,15 @@
     "group": "Medios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "author_box",
     "name": "Autor",
     "label": "Author Box",
@@ -74,10 +104,15 @@
     "group": "Tema",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "blockquote",
     "name": "Cita",
     "label": "Cita",
@@ -85,10 +120,15 @@
     "group": "Texto",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "breadcrumbs",
     "name": "Breadcrumbs",
     "label": "Breadcrumbs",
@@ -96,10 +136,15 @@
     "group": "Navegacion",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "button",
     "name": "Boton",
     "label": "Boton",
@@ -107,10 +152,15 @@
     "group": "Texto",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "carousel",
     "name": "Carrusel",
     "label": "Carrusel",
@@ -118,10 +168,15 @@
     "group": "Estructura",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": true
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "container",
     "name": "Container",
     "label": "Container",
@@ -129,10 +184,15 @@
     "group": "Estructura",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": true
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "countdown",
     "name": "Cuenta Regresiva",
     "label": "Cuenta Regresiva",
@@ -140,10 +200,15 @@
     "group": "Dinamicos",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "counter",
     "name": "Contador",
     "label": "Contador",
@@ -153,10 +218,19 @@
     "defaultContent": {
       "statValue": "1500"
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "statValue": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "cta",
     "name": "Call to Action",
     "label": "Call to Action",
@@ -164,10 +238,15 @@
     "group": "Texto",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "divider",
     "name": "Separador",
     "label": "Separador",
@@ -175,10 +254,15 @@
     "group": "Estructura",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "flip_box",
     "name": "Flip Box",
     "label": "Flip Box",
@@ -186,10 +270,15 @@
     "group": "Medios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "form",
     "name": "Formulario",
     "label": "Formulario",
@@ -197,10 +286,15 @@
     "group": "Formularios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "gallery",
     "name": "Galeria",
     "label": "Galeria",
@@ -208,10 +302,15 @@
     "group": "Medios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "google_maps",
     "name": "Google Maps",
     "label": "Google Maps",
@@ -219,10 +318,15 @@
     "group": "Utilidades",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "heading",
     "name": "Titulo",
     "label": "Titulo",
@@ -232,10 +336,19 @@
     "defaultContent": {
       "text": "Titulo"
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "hotspot",
     "name": "Imagen con hotspots",
     "label": "Imagen con hotspots",
@@ -266,10 +379,44 @@
         }
       ]
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "imageAlt": {
+          "type": "string"
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "html_block",
     "name": "HTML",
     "label": "HTML",
@@ -277,10 +424,15 @@
     "group": "Dinamicos",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "icon_box",
     "name": "Icono + Texto",
     "label": "Icono + Texto",
@@ -288,10 +440,15 @@
     "group": "Texto",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "icon_list",
     "name": "Lista de iconos",
     "label": "Lista de iconos",
@@ -314,10 +471,31 @@
         }
       ]
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "icon": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "image",
     "name": "Imagen",
     "label": "Imagen",
@@ -325,10 +503,15 @@
     "group": "Medios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "image_box",
     "name": "Image Box",
     "label": "Image Box",
@@ -336,10 +519,15 @@
     "group": "Medios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "image_slider",
     "name": "Slider Imagenes",
     "label": "Slider Imagenes",
@@ -347,10 +535,15 @@
     "group": "Medios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "login",
     "name": "Login",
     "label": "Login",
@@ -358,10 +551,15 @@
     "group": "Formularios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "loop_grid",
     "name": "Loop Grid",
     "label": "Loop Grid",
@@ -369,10 +567,15 @@
     "group": "Dinamicos",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "menu",
     "name": "Menu",
     "label": "Menu",
@@ -380,10 +583,15 @@
     "group": "Navegacion",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "menu_anchor",
     "name": "Menu Anchor",
     "label": "Menu Anchor",
@@ -391,10 +599,15 @@
     "group": "Estructura",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "newsletter",
     "name": "Newsletter",
     "label": "Newsletter",
@@ -402,10 +615,15 @@
     "group": "Formularios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "paragraph",
     "name": "Parrafo",
     "label": "Parrafo",
@@ -415,10 +633,19 @@
     "defaultContent": {
       "text": "Texto de parrafo"
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "popup",
     "name": "Popup",
     "label": "Popup",
@@ -426,10 +653,15 @@
     "group": "Popups",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "portfolio",
     "name": "Portfolio",
     "label": "Portfolio",
@@ -437,10 +669,15 @@
     "group": "Tema",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "post_comments",
     "name": "Comentarios",
     "label": "Comentarios",
@@ -448,10 +685,15 @@
     "group": "Tema",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "post_content",
     "name": "Contenido de entrada",
     "label": "Contenido",
@@ -459,10 +701,15 @@
     "group": "Tema",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "post_excerpt",
     "name": "Extracto",
     "label": "Extracto",
@@ -470,10 +717,15 @@
     "group": "Tema",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "post_featured_image",
     "name": "Imagen destacada",
     "label": "Imagen destacada",
@@ -481,10 +733,15 @@
     "group": "Tema",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "post_info",
     "name": "Info de entrada",
     "label": "Info",
@@ -492,10 +749,15 @@
     "group": "Tema",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "post_list",
     "name": "Lista de Posts",
     "label": "Lista de Posts",
@@ -503,10 +765,15 @@
     "group": "Dinamicos",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "post_navigation",
     "name": "Navegacion de entradas",
     "label": "Navegacion",
@@ -514,10 +781,15 @@
     "group": "Tema",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "post_title",
     "name": "Titulo de entrada",
     "label": "Titulo",
@@ -525,10 +797,15 @@
     "group": "Tema",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "price_list",
     "name": "Lista de precios",
     "label": "Lista de precios",
@@ -558,10 +835,40 @@
         }
       ]
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "badge": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "showDividers": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "price_table",
     "name": "Tabla de Precios",
     "label": "Tabla de Precios",
@@ -569,21 +876,31 @@
     "group": "Dinamicos",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "product_grid",
     "name": "Productos Grid",
     "label": "Productos",
     "description": "Rejilla WC",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "progress_bar",
     "name": "Barra Progreso",
     "label": "Barra Progreso",
@@ -593,10 +910,19 @@
     "defaultContent": {
       "statValue": "75"
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "statValue": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "progress_tracker",
     "name": "Pasos de progreso",
     "label": "Pasos de progreso",
@@ -621,10 +947,41 @@
         }
       ]
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "activeStep": {
+          "type": "number"
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "scroll_top",
     "name": "ScrollTop",
     "label": "ScrollTop",
@@ -632,10 +989,15 @@
     "group": "Navegacion",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "search",
     "name": "Busqueda",
     "label": "Busqueda",
@@ -643,10 +1005,15 @@
     "group": "Formularios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "section",
     "name": "Seccion",
     "label": "Seccion",
@@ -654,10 +1021,15 @@
     "group": "Estructura",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": true
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "sharing_buttons",
     "name": "Botones Compartir",
     "label": "Botones Compartir",
@@ -665,10 +1037,15 @@
     "group": "Utilidades",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "shortcode",
     "name": "Shortcode",
     "label": "Shortcode",
@@ -676,10 +1053,15 @@
     "group": "Utilidades",
     "requires": "code",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "site_logo",
     "name": "Site Logo",
     "label": "Site Logo",
@@ -687,10 +1069,15 @@
     "group": "Medios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "site_title",
     "name": "Titulo del sitio",
     "label": "Titulo del sitio",
@@ -701,10 +1088,30 @@
       "level": "h2",
       "linkHome": true
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ]
+        },
+        "linkHome": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "sitemap",
     "name": "Mapa del sitio",
     "label": "Mapa del sitio",
@@ -717,10 +1124,36 @@
       "orderBy": "title",
       "depth": 0
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "depth": {
+          "type": "number"
+        },
+        "orderBy": {
+          "type": "string",
+          "enum": [
+            "menu_order",
+            "title"
+          ]
+        },
+        "postType": {
+          "type": "string",
+          "enum": [
+            "page",
+            "post"
+          ]
+        },
+        "showPosts": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "social_icons",
     "name": "Redes Sociales",
     "label": "Redes Sociales",
@@ -728,10 +1161,15 @@
     "group": "Utilidades",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "soundcloud",
     "name": "SoundCloud",
     "label": "SoundCloud",
@@ -743,10 +1181,25 @@
       "height": 166,
       "color": ""
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "type": "string"
+        },
+        "height": {
+          "type": "number"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "spacer",
     "name": "Espaciador",
     "label": "Espaciador",
@@ -754,10 +1207,15 @@
     "group": "Estructura",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "star_rating",
     "name": "Rating",
     "label": "Rating",
@@ -767,10 +1225,19 @@
     "defaultContent": {
       "statValue": "5"
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "statValue": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "stat_card",
     "name": "Estadistica",
     "label": "Estadistica",
@@ -780,10 +1247,19 @@
     "defaultContent": {
       "statValue": "100"
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "statValue": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "table_of_contents",
     "name": "Tabla de contenidos",
     "label": "Tabla de contenidos",
@@ -809,10 +1285,40 @@
         }
       ]
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "number",
+                "enum": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              "linkUrl": {
+                "type": "string",
+                "format": "uri-reference"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "table_widget",
     "name": "Tabla",
     "label": "Tabla",
@@ -820,10 +1326,15 @@
     "group": "Formularios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "tabs",
     "name": "Pestanas",
     "label": "Pestanas",
@@ -831,10 +1342,15 @@
     "group": "Texto",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "team_member",
     "name": "Miembro Equipo",
     "label": "Miembro Equipo",
@@ -842,10 +1358,15 @@
     "group": "Dinamicos",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "template",
     "name": "Plantilla enlazada",
     "label": "Plantilla enlazada",
@@ -853,10 +1374,15 @@
     "group": "Estructura",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": true
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "testimonial",
     "name": "Testimonio",
     "label": "Testimonio",
@@ -864,10 +1390,15 @@
     "group": "Dinamicos",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "testimonial_carousel",
     "name": "Carrusel de testimonios",
     "label": "Carrusel de testimonios",
@@ -901,10 +1432,46 @@
         }
       ]
     },
+    "contentSchema": {
+      "type": "object",
+      "properties": {
+        "autoplay": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "author": {
+                "type": "string"
+              },
+              "imageUrl": {
+                "type": "string"
+              },
+              "rating": {
+                "type": "number"
+              },
+              "role": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "showDots": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "video",
     "name": "Video",
     "label": "Video",
@@ -912,252 +1479,367 @@
     "group": "Medios",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_account_page",
     "name": "Mi Cuenta",
     "label": "Mi Cuenta",
     "description": "Área de cliente",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_breadcrumbs",
     "name": "Breadcrumbs WC",
     "label": "Breadcrumbs WC",
     "description": "Ruta",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_cart_page",
     "name": "Página Carrito",
     "label": "Página Carrito",
     "description": "Cart Page",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_checkout_page",
     "name": "Página Checkout",
     "label": "Página Checkout",
     "description": "Pago Page",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_cross_sells",
     "name": "Cross-sells",
     "label": "Cross-sells",
     "description": "Productos complementarios",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_menu_cart",
     "name": "Carrito de Menú",
     "label": "Carrito de Menú",
     "description": "Icono de carrito para navegación",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_mini_cart",
     "name": "Carrito Flotante",
     "label": "Carrito Flotante",
     "description": "Mini-Cart Drawer",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_notices",
     "name": "Avisos Woo",
     "label": "Avisos Woo",
     "description": "Notices de WooCommerce",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_product_add_to_cart",
     "name": "Form Add to Cart",
     "label": "Form Add to Cart",
     "description": "Formulario de compra",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_product_additional_info",
     "name": "Información Adicional",
     "label": "Información Adicional",
     "description": "Atributos del producto",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_product_categories",
     "name": "Categorías de Producto",
     "label": "Categorías de Producto",
     "description": "Listado de categorías WC",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_product_description",
     "name": "Descripción WC",
     "label": "Descripción WC",
     "description": "Descripcion",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_product_gallery",
     "name": "Galería Producto",
     "label": "Galería Producto",
     "description": "Imagenes",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_product_meta",
     "name": "Meta Producto",
     "label": "Meta Producto",
     "description": "SKU / Categorias",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_product_price",
     "name": "Precio Producto",
     "label": "Precio Producto",
     "description": "Precio",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_product_rating",
     "name": "Rating Producto",
     "label": "Rating Producto",
     "description": "Valoracion",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_product_stock",
     "name": "Stock Producto",
     "label": "Stock Producto",
     "description": "Disponibilidad y unidades",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_product_tabs",
     "name": "Pestañas WC",
     "label": "Pestañas WC",
     "description": "Pestanas",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_product_title",
     "name": "Título Producto",
     "label": "Título Producto",
     "description": "Titulo",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_purchase_summary",
     "name": "Resumen de Compra",
     "label": "Resumen de Compra",
     "description": "Totales de carrito o checkout",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_related_products",
     "name": "Relacionados",
     "label": "Relacionados",
     "description": "Relacionados",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "wc_upsells",
     "name": "Upsells",
     "label": "Upsells",
     "description": "Productos recomendados",
     "group": "WooCommerce",
-    "requires": "",
+    "requires": "woocommerce",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "type": "whatsapp",
     "name": "WhatsApp",
     "label": "WhatsApp",
@@ -1165,6 +1847,11 @@
     "group": "Navegacion",
     "requires": "",
     "defaultContent": {},
+    "contentSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
     "structural": false
   }
 ]

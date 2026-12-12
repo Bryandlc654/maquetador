@@ -28,7 +28,7 @@ function velocita_builder_element_index_sources() {
 		'velocita_template'      => '_velocita_elements_json',
 		'velocita_loop_item'     => '_velocita_elements_json',
 		'velocita_component'     => '_velocita_elements_json',
-		'velocita_global_widget' => '_velocita_global_element',
+		'velocita_global'        => '_velocita_global_element',
 	);
 }
 

@@ -323,11 +323,14 @@ function velocita_builder_render_mcp_page() {
 				<?php if ( empty( $other_endpoints ) ) : ?>
 					<p class="vb-muted"><?php esc_html_e( 'No se detectaron otros adaptadores MCP.', 'velocita-builder' ); ?></p>
 				<?php else : ?>
-					<ul>
-						<?php foreach ( $other_endpoints as $item ) : ?>
-							<li><code><?php echo esc_html( $item['url'] ); ?></code> <?php echo $item['oauth'] ? '<span class="vb-badge is-accent">OAuth</span>' : ''; ?></li>
-						<?php endforeach; ?>
-					</ul>
+					<details class="vb-details">
+						<summary><?php echo esc_html( sprintf( __( 'Ver %d endpoint(s) detectado(s)', 'velocita-builder' ), count( $other_endpoints ) ) ); ?></summary>
+						<ul>
+							<?php foreach ( $other_endpoints as $item ) : ?>
+								<li><code><?php echo esc_html( $item['url'] ); ?></code> <?php echo $item['oauth'] ? '<span class="vb-badge is-accent">OAuth</span>' : ''; ?></li>
+							<?php endforeach; ?>
+						</ul>
+					</details>
 				<?php endif; ?>
 				<p class="vb-help"><a href="https://wordpress.org/plugins/mcp-adapter/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Adaptador MCP oficial', 'velocita-builder' ); ?></a></p>
 			</div>

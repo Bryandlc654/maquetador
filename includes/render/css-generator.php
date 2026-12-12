@@ -10,31 +10,62 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Regenera el CSS cacheado de las paginas que tengan elementos, para que el
- * filtrado por clases (prioridad) quede consistente tras editar clases.
+ * Regenera el CSS cacheado de TODAS las paginas que tengan elementos, por
+ * lotes, para no cargar todo el sitio en memoria ni detenerse en las primeras
+ * 200. Devuelve el numero real de hojas regeneradas.
+ *
+ * Limite de seguridad: 50 lotes x 200 = 10.000 posts por ejecucion.
  */
 function velocita_builder_regenerate_all_css() {
-	$ids = get_posts(
-		array(
-			'post_type'        => array( 'page', 'post', 'velocita_layout' ),
-			'post_status'      => 'any',
-			'numberposts'      => 200,
-			'fields'           => 'ids',
-			'meta_key'         => '_velocita_elements_json',
-			'suppress_filters' => true,
-		)
-	);
+	$batch_size  = 200;
+	$max_batches = 50;
+	$paged       = 1;
+	$regenerated = 0;
+	$seen        = array();
 
-	foreach ( $ids as $post_id ) {
-		$elements_json = get_post_meta( $post_id, '_velocita_elements_json', true );
-		if ( empty( $elements_json ) ) {
-			continue;
+	do {
+		$ids = get_posts(
+			array(
+				'post_type'        => array( 'page', 'post', 'velocita_layout' ),
+				'post_status'      => 'any',
+				'posts_per_page'   => $batch_size,
+				'paged'            => $paged,
+				'fields'           => 'ids',
+				'meta_key'         => '_velocita_elements_json',
+				'suppress_filters' => true,
+				'no_found_rows'    => true,
+				'orderby'          => 'ID',
+				'order'            => 'ASC',
+			)
+		);
+
+		if ( empty( $ids ) ) {
+			break;
 		}
-		$elements = velocita_builder_decode_json_value( $elements_json );
-		if ( is_array( $elements ) && ! empty( $elements ) ) {
-			velocita_builder_save_css_file( $post_id, $elements );
+
+		foreach ( $ids as $post_id ) {
+			$post_id = intval( $post_id );
+			// Por si el orden cambiara entre lotes: no repetir trabajo.
+			if ( $post_id <= 0 || isset( $seen[ $post_id ] ) ) {
+				continue;
+			}
+			$seen[ $post_id ] = true;
+
+			$elements_json = get_post_meta( $post_id, '_velocita_elements_json', true );
+			if ( empty( $elements_json ) ) {
+				continue;
+			}
+			$elements = velocita_builder_decode_json_value( $elements_json );
+			if ( is_array( $elements ) && ! empty( $elements ) ) {
+				velocita_builder_save_css_file( $post_id, $elements );
+				$regenerated++;
+			}
 		}
-	}
+
+		$paged++;
+	} while ( count( $ids ) === $batch_size && $paged <= $max_batches );
+
+	return $regenerated;
 }
 
 // CSS file cleanup on page delete

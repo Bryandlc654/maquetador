@@ -1,6 +1,22 @@
-# Velocita Builder 1.9.0
+# Velocita Builder 1.10.0
 
-Fecha: 2026-12-10 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+Fecha: 2026-12-12 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 1.10.0 — Medios, privacidad y escala
+
+- **Imágenes correctas**: el editor usa la biblioteca de medios; no se guardan
+  base64. La home de staging baja de 1,96 MB a ~66 KB.
+- **Plantillas privadas**: `velocita_layout` fuera de REST, sitemap y URL
+  pública; preview solo para editores.
+- **Formularios**: borrado, retención 365 días, purga diaria, paginación y
+  migración de archivos públicos antiguos. Labels asociados (WCAG).
+- **Conflictos**: guardado optimista 409 en AJAX/REST; el editor avisa y no
+  sobrescribe.
+- **Escala**: CSS por lotes, CPT de widgets globales corregido, WooCommerce
+  opcional real y tablas admin usables a 360 px.
+- **MCP schema v2**: `contentSchema`, `requires` y `schemaVersion` por widget;
+  siguen 15 tools.
+- **Calidad**: CI con lint PHP, tests WordPress y E2E; 89 PHP y 43 E2E.
 
 ## Novedades 1.9.0 — Arranque y esquemas MCP
 

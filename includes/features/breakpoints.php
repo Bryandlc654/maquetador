@@ -23,6 +23,58 @@ function velocita_get_breakpoints() {
 	return $default;
 }
 
+/**
+ * Sanea y normaliza la lista de breakpoints antes de guardarla.
+ * - name: slug estable (clave usada por el CSS y el editor).
+ * - label: texto visible sin HTML.
+ * - width: entero entre 240 y 3840 px.
+ * Devuelve la lista ordenada de mayor a menor ancho.
+ */
+function velocita_builder_sanitize_breakpoints( $parsed ) {
+	if ( ! is_array( $parsed ) ) {
+		return array();
+	}
+
+	$clean = array();
+	foreach ( $parsed as $index => $breakpoint ) {
+		if ( ! is_array( $breakpoint ) ) {
+			continue;
+		}
+
+		$name = isset( $breakpoint['name'] ) ? sanitize_key( $breakpoint['name'] ) : '';
+		if ( '' === $name ) {
+			$name = 'custom-' . ( $index + 1 );
+		}
+
+		$label = isset( $breakpoint['label'] ) ? sanitize_text_field( $breakpoint['label'] ) : '';
+		if ( '' === $label ) {
+			$label = ucfirst( $name );
+		}
+
+		$width = isset( $breakpoint['width'] ) ? intval( $breakpoint['width'] ) : 0;
+		if ( $width <= 0 ) {
+			$width = 1024;
+		}
+		$width = max( 240, min( 3840, $width ) );
+
+		$item = array(
+			'name'  => $name,
+			'label' => $label,
+			'width' => $width,
+		);
+		if ( ! empty( $breakpoint['icon'] ) ) {
+			$item['icon'] = sanitize_key( $breakpoint['icon'] );
+		}
+		$clean[] = $item;
+	}
+
+	usort( $clean, function ( $a, $b ) {
+		return intval( $b['width'] ) <=> intval( $a['width'] );
+	} );
+
+	return $clean;
+}
+
 // Settings page: Velocita > Breakpoints
 function velocita_breakpoints_settings_page() {
 	add_submenu_page( 'velocita-builder', __( 'Breakpoints', 'velocita-builder' ), __( 'Breakpoints', 'velocita-builder' ), 'manage_options', 'velocita-breakpoints', 'velocita_render_breakpoints_page' );
@@ -36,9 +88,8 @@ function velocita_render_breakpoints_page() {
 		$raw = wp_unslash( $_POST['velocita_breakpoints'] );
 		$parsed = json_decode( $raw, true );
 		if ( is_array( $parsed ) ) {
-			// Sort by width descending
-			usort( $parsed, function( $a, $b ) { return intval( $b['width'] ) - intval( $a['width'] ); } );
-			update_option( 'velocita_breakpoints', wp_json_encode( $parsed ) );
+			$parsed = velocita_builder_sanitize_breakpoints( $parsed );
+			update_option( 'velocita_breakpoints', wp_json_encode( $parsed ), false );
 			$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Breakpoints guardados.</p></div>';
 		}
 	}
@@ -81,18 +132,62 @@ function velocita_render_breakpoints_page() {
 			</div>
 		</form>
 		<script>
-			var bps = <?php echo $json; ?>;
+			var bps = <?php echo wp_json_encode( $bps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+			function makeInput(value, index, field, type, ariaLabel) {
+				var input = document.createElement("input");
+				input.type = type;
+				input.value = value == null ? "" : String(value);
+				input.className = type === "number" ? "small-text" : "regular-text";
+				input.setAttribute("data-i", String(index));
+				input.setAttribute("data-f", field);
+				input.setAttribute("aria-label", ariaLabel);
+				if (type === "number") {
+					input.min = "240";
+					input.max = "3840";
+				}
+				return input;
+			}
+			function textCell(input) {
+				var td = document.createElement("td");
+				td.appendChild(input);
+				return td;
+			}
 			function render() {
-				var t = document.getElementById("bp-table").querySelector("tbody");
-				t.innerHTML = "";
+				var tbody = document.getElementById("bp-table").querySelector("tbody");
+				tbody.textContent = "";
 				bps.forEach(function(b, i) {
-					t.innerHTML += '<tr><td><input type="text" value="' + b.name + '" data-i="' + i + '" data-f="name" class="regular-text" aria-label="Nombre del breakpoint ' + (i + 1) + '"></td><td><input type="text" value="' + (b.label||"") + '" data-i="' + i + '" data-f="label" class="regular-text" aria-label="Etiqueta del breakpoint ' + (i + 1) + '"></td><td><input type="number" value="' + b.width + '" data-i="' + i + '" data-f="width" class="small-text" aria-label="Ancho en píxeles del breakpoint ' + (i + 1) + '"> px</td><td><button type="button" class="button button-small" aria-label="Eliminar breakpoint ' + (i + 1) + '" title="Eliminar breakpoint" onclick="bps.splice(' + i + ',1);render()">X</button></td></tr>';
+					var tr = document.createElement("tr");
+					tr.appendChild(textCell(makeInput(b.name, i, "name", "text", "Nombre del breakpoint " + (i + 1))));
+					tr.appendChild(textCell(makeInput(b.label || "", i, "label", "text", "Etiqueta del breakpoint " + (i + 1))));
+					var widthTd = document.createElement("td");
+					widthTd.appendChild(makeInput(b.width, i, "width", "number", "Ancho en píxeles del breakpoint " + (i + 1)));
+					widthTd.appendChild(document.createTextNode(" px"));
+					tr.appendChild(widthTd);
+					var actionTd = document.createElement("td");
+					var remove = document.createElement("button");
+					remove.type = "button";
+					remove.className = "button button-small";
+					remove.title = "Eliminar breakpoint";
+					remove.setAttribute("aria-label", "Eliminar breakpoint " + (i + 1));
+					remove.textContent = "X";
+					remove.addEventListener("click", function() {
+						bps.splice(i, 1);
+						render();
+					});
+					actionTd.appendChild(remove);
+					tr.appendChild(actionTd);
+					tbody.appendChild(tr);
 				});
 				document.getElementById("bp-json").value = JSON.stringify(bps);
 			}
 			document.getElementById("bp-add").onclick = function() { bps.push({name:"custom-"+(bps.length+1),label:"Custom",width:1024}); render(); };
 			document.getElementById("bp-table").addEventListener("change", function(e) {
-				if (e.target.dataset.i && e.target.dataset.f) { bps[e.target.dataset.i][e.target.dataset.f] = e.target.value; document.getElementById("bp-json").value = JSON.stringify(bps); }
+				var target = e.target;
+				if (target.dataset.i === undefined || !target.dataset.f) return;
+				var index = parseInt(target.dataset.i, 10);
+				if (isNaN(index) || !bps[index]) return;
+				bps[index][target.dataset.f] = target.value;
+				document.getElementById("bp-json").value = JSON.stringify(bps);
 			});
 			render();
 		</script>

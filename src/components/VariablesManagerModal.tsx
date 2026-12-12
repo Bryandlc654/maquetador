@@ -28,6 +28,7 @@ import ColorPicker from "./inspector/ColorPicker";
 import FontSelector from "./inspector/FontSelector";
 import { __ } from "../i18n";
 import { useModalA11y } from "./ui/useModalA11y";
+import { notifyError } from "../utils/notify";
 
 const RADIUS_PRESETS = ["0px", "0.125rem", "0.25rem", "0.375rem", "0.5rem", "0.75rem", "1rem", "9999px"];
 
@@ -148,7 +149,7 @@ export function VariablesManagerModal({
       if (!Array.isArray(incoming)) throw new Error("Formato invalido");
       replaceVariables(incoming);
     } catch {
-      window.alert("No se pudo importar el archivo de variables.");
+      notifyError("No se pudo importar el archivo de variables.");
     }
   };
 

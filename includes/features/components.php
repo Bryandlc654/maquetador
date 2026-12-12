@@ -91,7 +91,7 @@ function velocita_builder_get_global_widgets_map() {
 
 	$posts = get_posts(
 		array(
-			'post_type'        => 'velocita_global_widget',
+			'post_type'        => 'velocita_global',
 			'post_status'      => 'publish',
 			'numberposts'      => 300,
 			'suppress_filters' => true,

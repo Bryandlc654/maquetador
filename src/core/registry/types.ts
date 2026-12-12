@@ -24,7 +24,10 @@ export interface WidgetDefinition {
   properties?: PropertySchema[];
   defaultContent?: Partial<PageElement["content"]>;
   defaultStyle?: Partial<PageElement["style"]>;
-  /** Capacidad adicional exigida para insertar el widget (p. ej. `code`). */
-  requires?: "code";
+  /**
+   * Requisito adicional para insertar el widget: capacidad `code` o plugin
+   * WooCommerce activo (`woocommerce`).
+   */
+  requires?: "code" | "woocommerce";
   render?: React.FC<WidgetRenderProps>;
 }

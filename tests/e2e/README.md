@@ -80,6 +80,7 @@ versionan.
 | `mobile.spec.ts` | Viewport 360×800: shell/cabecera/sidebar/canvas visibles, sin overflow horizontal, sidebar con búsqueda y pestañas usables, botones del chrome ≥24 px, command palette que cabe y cierra con Escape y Page Manager por encima de la barra de WordPress. No guarda contenido. |
 | `mcp.spec.ts` | Pantalla `Velocita > MCP`: endpoint propio visible, 15 tools con nombre `velocita-*`, maestro apagado, modo read-only y generador de Application Password. Solo lectura; se omite si el sitio aún expone 13 tools (esquemas 1.9 sin desplegar). |
 | `starter-kits.spec.ts` | Página local vacía: 4 tarjetas `[data-vb-kit]`, cada kit inserta >10 nodos y Ctrl+Z vuelve al estado vacío sin guardar, y comprobación claro/oscuro a 360×800. Se omite si los kits aún no están desplegados. |
+| `regressions.spec.ts` | Regresiones de hardening 1.10: plantillas privadas sin sesión (REST 401/403/404, `?post_type=velocita_layout` y `wp-sitemap.xml` sin exponerlas), home < 500 KB y sin base64 > 100 KB, `wp.media` disponible en el editor, plugin demo ausente y etiquetas de `form.vb-form` en una página publicada existente. Los tests públicos solo requieren `VB_E2E_BASE_URL`; si no hay página con formulario se omiten sin crear contenido. Los 15 tools MCP siguen cubiertos por `mcp.spec.ts`. |
 
 ## Páginas de prueba
 

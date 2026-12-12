@@ -33,6 +33,19 @@ ninguna copia del plugin.
 
 Más detalle en [`tests/README.md`](tests/README.md).
 
+## Medios
+
+Las imagenes se guardan en la biblioteca de medios; el editor no persiste
+`data:` base64. Si una instalacion heredada tiene imagenes embebidas:
+
+```bash
+wp velocita migrate-media --dry-run
+wp velocita migrate-media
+```
+
+El comando las sube a medios, actualiza el JSON y regenera el CSS. El limite
+de seguridad para data URI es 64 KB.
+
 ## Estructura
 
 ```

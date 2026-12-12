@@ -53,7 +53,7 @@ for (const file of [path.join(root, "velocita-builder.php"), ...walk(path.join(r
 const editorStrings = new Set();
 const jsRe = /\b(?:__|sprintf)\(\s*("(?:[^"\\]|\\.)*")/g;
 for (const file of walk(path.join(root, "src"), [".ts", ".tsx"])) {
-  if (rel(file).endsWith("src/i18n.ts") || rel(file).endsWith("ExportModal.tsx")) continue;
+  if (rel(file).endsWith("src/i18n.ts")) continue;
   const text = fs.readFileSync(file, "utf8");
   for (const m of text.matchAll(jsRe)) {
     let msgid;

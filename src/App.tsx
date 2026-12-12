@@ -31,6 +31,7 @@ import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import { sanitizePageCss } from "./utils/customAttributes";
 import { registerPublishedPage, removeStoredElements, stableStringify } from "./utils/autosave";
+import { notify, notifyError, notifyWarning } from "./utils/notify";
 import { StarterKits } from "./components/StarterKits";
 import Canvas from "./components/Canvas";
 import StructurePanel from "./components/StructurePanel";
@@ -53,7 +54,13 @@ const PageManagerModal = lazy(() => import("./components/PageManagerModal").then
 const ElementManagerModal = lazy(() => import("./components/ElementManagerModal").then((m) => ({ default: m.ElementManagerModal })));
 const DesignKitModal = lazy(() => import("./components/DesignKitModal").then((m) => ({ default: m.DesignKitModal })));
 
-initWidgetRegistry();
+// El catalogo se construye una vez en el arranque con el estado real del
+// plugin WooCommerce (el script de catalogo lo llama sin opciones => true).
+initWidgetRegistry({
+  woocommerce: typeof window !== "undefined"
+    ? (window as any).velocita_wp_config?.woocommerce_active !== false
+    : true,
+});
 
 function AppInner() {
   const editorDirection = useEditorDirection();
@@ -107,6 +114,14 @@ function AppInner() {
 
   const isWP = useMemo(
     () => typeof window !== "undefined" && (window as any).velocita_wp_config !== undefined,
+    []
+  );
+
+  // Sitios sin WooCommerce no deben ver ni insertar widgets/kits de tienda.
+  const woocommerceActive = useMemo(
+    () => (typeof window !== "undefined"
+      ? (window as any).velocita_wp_config?.woocommerce_active !== false
+      : true),
     []
   );
 
@@ -177,6 +192,11 @@ function AppInner() {
     formData.append("nonce", wpConfig.nonce);
     formData.append("post_id", isNewPage ? "" : localPageId);
     formData.append("post_type", activePage.type || "page");
+    // Control de concurrencia optimista: el backend devuelve 409 si la pagina
+    // cambio en otra sesion desde la marca que tenemos.
+    if (!isNewPage && activePage.modified) {
+      formData.append("expected_modified", activePage.modified);
+    }
     formData.append("title", activePage.title);
     formData.append("slug", activePage.slug);
     formData.append("elements", JSON.stringify(activePage.elements));
@@ -209,13 +229,41 @@ function AppInner() {
       formData.append("popup_enabled", activePage.popup_enabled === false ? "0" : "1");
     }
 
+    // Aviso no bloqueante y sin tocar `isDirty`: el trabajo sigue en memoria.
+    const reportConflict = () => {
+      useUIStore.getState().setAutoSaveState("error", Date.now());
+      editorDispatch({
+        type: "SET_SAVE_STATUS",
+        status: "La página cambió en otra sesión. Recarga antes de guardar.",
+      });
+      notifyWarning(
+        "La página se modificó en otra sesión. No se sobrescribió nada: recarga el editor antes de volver a guardar.",
+        10000,
+      );
+      window.setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 9000);
+    };
+
     try {
       const res = await fetch(wpConfig.ajax_url, { method: "POST", body: formData });
+      if (res.status === 409) {
+        reportConflict();
+        return;
+      }
       if (!res.ok) throw new Error(`El servidor respondio ${res.status}`);
       const data = await res.json();
+      if (
+        data?.code === "velocita_conflict" ||
+        data?.data?.code === "velocita_conflict"
+      ) {
+        reportConflict();
+        return;
+      }
       if (!data?.success || !data.data?.post_id) {
         throw new Error(data?.data?.message || "Error al guardar la pagina");
       }
+      // El backend devuelve la nueva marca de modificacion; las respuestas
+      // antiguas no la incluyen y conservan la que ya teniamos.
+      const serverModified = data?.data?.modified ?? data?.modified;
       // La copia local solo se elimina cuando WordPress confirmo el guardado.
       if (isNewPage) registerPublishedPage(localPageId, data.data.post_id);
       removeStoredElements(localPageId);
@@ -231,6 +279,9 @@ function AppInner() {
             ? data.data.status
             : activePage.status,
           type: data.data.type || activePage.type,
+          ...(typeof serverModified === "string" && serverModified
+            ? { modified: serverModified }
+            : {}),
         },
       });
       pagesDispatch({ type: "SET_ACTIVE_PAGE", pageId: data.data.post_id });
@@ -243,7 +294,7 @@ function AppInner() {
     } catch (err: any) {
       console.error(err);
       useUIStore.getState().setAutoSaveState("error", Date.now());
-      alert("Error al publicar en WordPress: " + err.message);
+      notifyError("Error al publicar en WordPress: " + (err?.message || "Error desconocido"));
     } finally {
       editorDispatch({ type: "SET_SAVING", saving: false });
     }
@@ -742,8 +793,12 @@ function AppInner() {
     try {
       const res = await fetch(wpConfig.ajax_url, { method: "POST", body: formData });
       const data = await res.json();
-      if (data.success) alert("CSS regenerado: " + data.data.deleted + " archivos eliminados, " + data.data.regenerated + " regenerados.");
-    } catch { alert("Error al regenerar CSS."); }
+      if (data.success) {
+        notify("CSS regenerado: " + data.data.deleted + " archivos eliminados, " + data.data.regenerated + " regenerados.", "success");
+      } else {
+        notifyError("No se pudo regenerar el CSS.");
+      }
+    } catch { notifyError("Error al regenerar CSS."); }
   }, [editorDispatch]);
 
   const handleRestoreBackup = useCallback(() => {
@@ -755,12 +810,12 @@ function AppInner() {
         if (Array.isArray(elements) && elements.length > 0) {
           pushHistory(activeElements);
           setElementsForActivePage(elements);
-          alert("Backup restaurado con " + elements.length + " elementos.");
+          notify("Backup restaurado con " + elements.length + " elementos.", "success");
           return;
         }
       }
-      alert("No hay backup disponible.");
-    } catch { alert("Error al restaurar backup."); }
+      notifyWarning("No hay backup disponible.");
+    } catch { notifyError("Error al restaurar backup."); }
   }, [activeElements, pushHistory, setElementsForActivePage, capabilities.import]);
 
   const handleImportJson = useCallback(() => {
@@ -771,10 +826,10 @@ function AppInner() {
       let elements: any[];
       if (raw.trim().startsWith("<")) {
         elements = convertHtmlToVelocity(raw);
-        if (!elements.length) { alert("No se encontraron elementos HTML validos."); return; }
+        if (!elements.length) { notifyWarning("No se encontraron elementos HTML validos."); return; }
       } else {
         elements = JSON.parse(raw);
-        if (!Array.isArray(elements)) { alert("El JSON debe ser un array de elementos."); return; }
+        if (!Array.isArray(elements)) { notifyWarning("El JSON debe ser un array de elementos."); return; }
       }
       function mergeDefaults(el: any) {
         el.style = { ...getDefaultStyle(), ...(el.style || {}) };
@@ -788,7 +843,7 @@ function AppInner() {
       setElementsForActivePage(cleaned);
       // Force ensure first element is selected so user sees the structure
       if (cleaned.length > 0) editorDispatch({ type: "SELECT_ELEMENT", element: cleaned[0] });
-    } catch { alert("Formato invalido. Pega JSON o HTML."); }
+    } catch { notifyError("Formato invalido. Pega JSON o HTML."); }
   }, [activeElements, pushHistory, setElementsForActivePage, capabilities.import]);
 
   const handleCopyStyle = useCallback(() => {
@@ -971,6 +1026,10 @@ function AppInner() {
 
   /** Inserta un kit de arranque reemplazando el contenido vacío (undo + dirty). */
   const handleUseStarterKit = useCallback((kitId: StarterKitId) => {
+    if (kitId === "store" && !woocommerceActive) {
+      notifyWarning("El kit Tienda necesita WooCommerce activo para insertar sus widgets de producto.");
+      return;
+    }
     const kit = getStarterKit(kitId);
     if (!kit || kit.elements.length === 0) return;
     const cloned = kit.elements.map((element) => cloneWithNewIds(element));
@@ -984,7 +1043,7 @@ function AppInner() {
       status: `${__("Kit insertado")}: ${kit.name}`,
     });
     window.setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 2600);
-  }, [pushHistory, setElementsForActivePage, setSelectedIds, editorDispatch]);
+  }, [pushHistory, setElementsForActivePage, setSelectedIds, editorDispatch, woocommerceActive]);
 
   const handleGenerateAIBlock = useCallback((_prompt: string, _type: string) => {
     editorDispatch({
@@ -1157,7 +1216,7 @@ function AppInner() {
       elements: useCanvasStore.getState().elements,
     });
     if (!ok) {
-      window.alert("No se pudo guardar el componente. Revisa tus permisos o la conexion.");
+      notifyError("No se pudo guardar el componente. Revisa tus permisos o la conexion.");
       return;
     }
     finishComponentEdit();
@@ -1217,7 +1276,7 @@ function AppInner() {
       elements: useCanvasStore.getState().elements,
     });
     if (!ok) {
-      window.alert("No se pudo guardar la plantilla. Revisa tus permisos o la conexion.");
+      notifyError("No se pudo guardar la plantilla. Revisa tus permisos o la conexion.");
       return;
     }
     finishTemplateEdit();
@@ -1284,7 +1343,7 @@ function AppInner() {
     try {
       const parsed = JSON.parse(await file.text());
       if (!parsed || parsed.format !== "velocita-kit") {
-        window.alert("El archivo no es un kit de Velocita valido.");
+        notifyWarning("El archivo no es un kit de Velocita valido.");
         return;
       }
       const wp = (window as any).velocita_wp_config;
@@ -1296,7 +1355,7 @@ function AppInner() {
         const response = await fetch(wp.ajax_url, { method: "POST", body: formData });
         const data = await response.json();
         if (!data?.success) {
-          window.alert(data?.data?.message || "No se pudo importar el kit.");
+          notifyError(data?.data?.message || "No se pudo importar el kit.");
           return;
         }
         if (data.data.design_system) useThemeStore.getState().replaceDesignSystem(data.data.design_system);
@@ -1337,7 +1396,7 @@ function AppInner() {
           pagesDispatch({ type: "SET_ACTIVE_PAGE", pageId: importedPages[0].id });
           syncEditorPageUrl(importedPages[0].id);
         }
-        window.alert(`Kit importado: ${importedPages.length} página(s), ${data.data.templates?.length || 0} plantilla(s).`);
+        notify(`Kit importado: ${importedPages.length} página(s), ${data.data.templates?.length || 0} plantilla(s).`, "success");
         return;
       }
 
@@ -1379,9 +1438,9 @@ function AppInner() {
         // aunque el usuario no las edite inmediatamente.
         persistPages();
       }
-      window.alert(`Kit importado: ${importedPages.length} página(s).`);
+      notify(`Kit importado: ${importedPages.length} página(s).`, "success");
     } catch {
-      window.alert("No se pudo importar el kit. Revisa el archivo JSON.");
+      notifyError("No se pudo importar el kit. Revisa el archivo JSON.");
     }
   }, [pagesDispatch, capabilities.import, persistPages]);
 
@@ -1556,6 +1615,7 @@ function AppInner() {
     ComponentRegistry.getAll().forEach((widget) => {
       if (!isWidgetVisibleForPalette(String(widget.type), disabledWidgets, hiddenWidgetRoles, currentWidgetRoles)) return;
       if (widget.requires === "code" && !capabilities.code) return;
+      if (widget.requires === "woocommerce" && !woocommerceActive) return;
       const title = widget.name || widget.label || String(widget.type);
       commands.push({
         id: `widget:${widget.type}`,
@@ -1790,6 +1850,7 @@ function AppInner() {
     hiddenWidgetRoles,
     currentWidgetRoles,
     widgetVisibilityConfigured,
+    woocommerceActive,
   ]);
 
   useEffect(() => {
@@ -2051,7 +2112,9 @@ function AppInner() {
             onPasteStyle={handlePasteStyle}
             hasCopiedStyle={copiedStyleRef.current !== null}
             onReparent={handleReparentSelection}
-            starterKits={activeElements.length === 0 ? <StarterKits onUseKit={handleUseStarterKit} /> : undefined}
+            starterKits={activeElements.length === 0 ? (
+              <StarterKits onUseKit={handleUseStarterKit} woocommerceActive={woocommerceActive} />
+            ) : undefined}
           />
           {showStructure && (
             <StructurePanel

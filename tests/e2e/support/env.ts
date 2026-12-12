@@ -37,10 +37,21 @@ export const effectiveStorageStatePath = storageStateExists
     ? generatedStorageStatePath
     : "";
 
+/**
+ * Motivo para los specs que solo necesitan una URL pública (sin sesión).
+ * Cadena vacía cuando `VB_E2E_BASE_URL` está definida.
+ */
+export function baseUrlSkipReason(): string {
+  if (!baseURL) {
+    return "E2E omitido: define VB_E2E_BASE_URL con la URL del WordPress de pruebas.";
+  }
+  return "";
+}
+
 /** Motivo por el que el arnés no puede ejecutarse; cadena vacía si está listo. */
 export function skipReason(): string {
   if (!baseURL) {
-    return "E2E omitido: define VB_E2E_BASE_URL con la URL del WordPress de pruebas.";
+    return baseUrlSkipReason();
   }
   if (rawStorageState && !storageStateExists) {
     return `E2E omitido: VB_E2E_STORAGE_STATE apunta a un archivo que no existe (${storageStatePath}).`;

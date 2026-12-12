@@ -1,16 +1,16 @@
-import{u as y,b as C,h as b,A as p,E as v,G as T,H as k,I as L,J as j,K as x,L as E,M as O,N as P,e as w,O as G}from"./app-5be7xvzT.js";import"./vendor-BBoNCyKz.js";class d{static cssPropertiesToString(t){return Object.entries(t).map(([s,a])=>{const o=s.replace(/([A-Z])/g,"-$1").toLowerCase();return typeof a=="string"&&a.startsWith("var(")?`${o}: ${a};`:`${o}: ${a};`}).join(" ")}static generateGlobalCSS(t){return`:root {
+import{u as y,b as C,h as b,E as p,G as v,H as T,I as k,J as L,K as P,L as j,M as x,N as E,O,e as w,P as G}from"./app-Di8EGpVJ.js";import"./vendor-BBoNCyKz.js";class d{static cssPropertiesToString(t){return Object.entries(t).map(([s,a])=>{const o=s.replace(/([A-Z])/g,"-$1").toLowerCase();return typeof a=="string"&&a.startsWith("var(")?`${o}: ${a};`:`${o}: ${a};`}).join(" ")}static generateGlobalCSS(t){return`:root {
   ${Object.entries(t).map(([a,o])=>`--velocita-${a}: ${o};`).join(`
   `)}
 }
 `}static generatePageCSS(t,s){const a=y.getState().design,o=C.getState().classes,h=b.getState().variables;let n=`${p(a,v(h))}
 ${T()}
 `;s&&Object.keys(s).length>0&&(n+=this.generateGlobalCSS(s));const c=k(o);c&&(n+=`${c}
-`);const r=new Set;function l(g){for(const e of g){if(e.style){const $=O(e.style,o),m=d.cssPropertiesToString($);if(m&&(n+=`.${e.id} { ${m} }
-`),e.style.localClass&&!r.has(e.id)){r.add(e.id);const i=P(e.id,e.style.localClass);i&&(n+=`${i}
+`);const r=new Set;function l(g){for(const e of g){if(e.style){const $=E(e.style,o),m=d.cssPropertiesToString($);if(m&&(n+=`.${e.id} { ${m} }
+`),e.style.localClass&&!r.has(e.id)){r.add(e.id);const i=O(e.id,e.style.localClass);i&&(n+=`${i}
 `)}for(const i of["hover","active","focus","visited","checked"]){const S=e.style[i];if(!S||Object.keys(S).length===0)continue;const f=d.cssPropertiesToString(w(S));if(!f)continue;const u=G(`.${e.id}`,i);n+=`${u.join(",")} { ${f} }
 `}if(e.style.hoverBackgroundColor||e.style.hoverTextColor){let i="";e.style.hoverBackgroundColor&&(i+=`background-color: ${e.style.hoverBackgroundColor} !important; `),e.style.hoverTextColor&&(i+=`color: ${e.style.hoverTextColor} !important; `),n+=`.${e.id}:hover { ${i} }
 `}}e.children&&l(e.children)}}return l(t),n+=`
-${L(a)}`,n}static elementClassList(t){var a;const s=[t.id];for(const o of j(t.style))s.push(x(o));return(a=t.style)!=null&&a.localClass&&s.push(E(t.id)),s}}class B{static toJSON(t){return JSON.stringify(t,null,2)}static toHTML(t,s){const a=d.generatePageCSS(t,s),o=this.generateElementsHTML(t);return`
+${L(a)}`,n}static elementClassList(t){var a;const s=[t.id];for(const o of P(t.style))s.push(j(o));return(a=t.style)!=null&&a.localClass&&s.push(x(t.id)),s}}class B{static toJSON(t){return JSON.stringify(t,null,2)}static toHTML(t,s){const a=d.generatePageCSS(t,s),o=this.generateElementsHTML(t);return`
 <!DOCTYPE html>
 <html lang="es">
 <head>

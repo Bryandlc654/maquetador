@@ -20,17 +20,8 @@ function velocita_builder_ajax_regenerate_css() {
 		$files = glob( $css_dir . '/post-*.css' );
 		foreach ( $files as $file ) { @unlink( $file ); $count++; }
 	}
-	// Regenerate for all pages with Velocita elements
-	$posts = get_posts( array( 'post_type' => array( 'page', 'post' ), 'posts_per_page' => -1, 'meta_key' => '_velocita_elements_json', 'post_status' => 'any' ) );
-	$regen = 0;
-	foreach ( $posts as $p ) {
-		$elements_meta = get_post_meta( $p->ID, '_velocita_elements_json', true );
-		if ( empty( $elements_meta ) ) continue;
-		$elements = velocita_builder_decode_json_value( $elements_meta );
-		if ( ! is_array( $elements ) ) continue;
-		velocita_builder_save_css_file( $p->ID, $elements );
-		$regen++;
-	}
+	// Regenerate for all pages with Velocita elements (por lotes, sin tope 200).
+	$regen = velocita_builder_regenerate_all_css();
 	wp_send_json_success( array( 'deleted' => $count, 'regenerated' => $regen ) );
 }
 

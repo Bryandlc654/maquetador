@@ -112,6 +112,7 @@ function velocita_builder_loop_script() {
 	wp_enqueue_script( 'velocita-loop' );
 	wp_add_inline_script( 'velocita-loop', '
 		(function() {
+			var ajax = "' . esc_js( admin_url( 'admin-ajax.php' ) ) . '";
 			function collectFilters() {
 				var out = {};
 				try {
@@ -166,18 +167,57 @@ function velocita_builder_loop_script() {
 				var originalText = btn.textContent;
 				btn.textContent = "Cargando...";
 
-				var formData = new FormData();
-				formData.append("action", "velocita_load_more_posts");
-				formData.append("nonce", nonce);
-				formData.append("page", nextPage);
-				formData.append("post_id", postId);
-				formData.append("loop_id", btn.getAttribute("data-loop-id") || "");
-				formData.append("index", btn.getAttribute("data-index") || "0");
-				formData.append("filters", JSON.stringify(collectFilters()));
-
-				fetch("' . admin_url( 'admin-ajax.php' ) . '", { method: "POST", body: formData })
-				.then(function(r) { return r.json(); })
-				.then(function(res) {
+				var nonceValue = nonce;
+				function makeFormData() {
+					var fd = new FormData();
+					fd.append("action", "velocita_load_more_posts");
+					fd.append("nonce", nonceValue);
+					fd.append("page", nextPage);
+					fd.append("post_id", postId);
+					fd.append("loop_id", btn.getAttribute("data-loop-id") || "");
+					fd.append("index", btn.getAttribute("data-index") || "0");
+					fd.append("filters", JSON.stringify(collectFilters()));
+					return fd;
+				}
+				function refreshNonce() {
+					var fd = new FormData();
+					fd.append("action", "velocita_refresh_nonce");
+					return fetch(ajax, { method: "POST", body: fd, credentials: "same-origin" })
+					.then(function(r) { return r.text(); })
+					.then(function(text) {
+						var body = null;
+						try { body = JSON.parse(text); } catch (e) {}
+						if (body && body.success && body.data && body.data.nonces && body.data.nonces.velocita_load_more) {
+							nonceValue = body.data.nonces.velocita_load_more;
+							btn.setAttribute("data-nonce", nonceValue);
+							return true;
+						}
+						return false;
+					})
+					.catch(function() { return false; });
+				}
+				function attempt(retried) {
+					return fetch(ajax, { method: "POST", body: makeFormData(), credentials: "same-origin" })
+					.then(function(r) {
+						return r.text().then(function(text) {
+							var body = null;
+							try { body = JSON.parse(text); } catch (e) {}
+							return { status: r.status, body: body };
+						});
+					})
+					.then(function(result) {
+						if (!retried && (!result.body || result.status === 403)) {
+							return refreshNonce().then(function(ok) {
+								if (ok) return attempt(true);
+								return result;
+							});
+						}
+						return result;
+					});
+				}
+				refreshNonce().then(function() { return attempt(false); })
+				.then(function(result) {
+					var res = result.body || {};
 					if (res.success && res.data && parseInt(res.data.count || "0", 10) > 0 && res.data.html) {
 						var wrapper = btn.closest(".vb-loop-grid-wrapper");
 						var itemsContainer = wrapper ? wrapper.querySelector(".vb-loop-grid-items") : null;

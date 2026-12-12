@@ -113,6 +113,9 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 		return;
 	}
 
+	// Necesario para que `window.wp.media` exista en el editor React.
+	wp_enqueue_media();
+
 	$plugin_url = VELOCITA_BUILDER_URL;
 	$js_path    = VELOCITA_BUILDER_DIR . 'dist-wp/velocita-builder.js';
 	$css_path   = VELOCITA_BUILDER_DIR . 'dist-wp/velocita-builder.css';
@@ -144,6 +147,8 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 		array(
 			'is_wp'       => true,
 			'is_rtl'      => is_rtl(),
+			'woocommerce_active' => class_exists( 'WooCommerce' ),
+			'media_can_upload' => current_user_can( 'upload_files' ),
 			'ajax_url'    => admin_url( 'admin-ajax.php' ),
 			'rest_url'    => esc_url_raw( rest_url( 'velocita/v1/page/' ) ),
 			'nonce'       => wp_create_nonce( 'velocita_builder_action' ),
@@ -341,6 +346,7 @@ function velocita_builder_get_page_data( $p ) {
 		'type'      => $p->post_type,
 		'elements'  => $elements,
 		'permalink' => get_permalink( $p->ID ),
+		'modified'  => velocita_builder_get_post_modified_iso( $p ),
 		'layout'    => get_post_meta( $p->ID, '_velocita_page_layout', true ) ?: 'default',
 		'hideTitle' => get_post_meta( $p->ID, '_velocita_hide_title', true ) === '1',
 		'pageTemplate' => get_post_meta( $p->ID, '_wp_page_template', true ) ?: 'default',

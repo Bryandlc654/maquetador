@@ -19,6 +19,7 @@ import {
   writeStoredElements,
 } from "../utils/autosave";
 
+import { notifyError, notifyWarning } from "../utils/notify";
 import { useSelectionStore } from "../store/selectionStore";
 import { useCanvasStore } from "../store/canvasStore";
 import { useHistoryStore } from "../store/historyStore";
@@ -122,7 +123,9 @@ function mergePageDetail(base: Page, detail: WPPageData): Page {
     ...full,
     id: base.id,
     elementCount: base.elementCount,
-    modified: base.modified,
+    // El detalle es la version que se esta editando: su marca manda sobre la
+    // del summary inicial para el control de concurrencia.
+    modified: detail.modified || base.modified,
     elements: migrateElements(Array.isArray(detail.elements) ? detail.elements : []),
     loaded: true,
   };
@@ -399,7 +402,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const elementsStored = writeStoredElements(pageId, page.elements);
         const pagesStored = writeCurrentPagesState();
         if (!elementsStored || !pagesStored) {
-          throw new Error("localStorage no pudo persistir la pagina");
+          // El estado sigue en memoria: no se pierde nada, solo la copia local.
+          failedSnapshotsRef.current.set(pageId, snapshot);
+          useUIStore.getState().setAutoSaveState("error", Date.now());
+          notifyError(
+            "El navegador no tiene espacio para guardar la copia local. Guarda y recarga la página para liberar almacenamiento.",
+            10000,
+          );
+          return;
         }
         savedSnapshotsRef.current.set(pageId, snapshot);
         failedSnapshotsRef.current.delete(pageId);
@@ -407,6 +417,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         failedSnapshotsRef.current.set(pageId, snapshot);
         useUIStore.getState().setAutoSaveState("error", Date.now());
+        notifyError("No se pudo guardar la copia local del editor.");
         console.warn("[Velocita] No se pudo guardar la copia local:", error);
       }
       return;
@@ -435,16 +446,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
     inFlightPagesRef.current.add(pageId);
     useUIStore.getState().setAutoSaveState("saving");
 
+    // La pagina cambio en otra sesion: no se sobrescribe y se conserva el
+    // trabajo en memoria/local para que el usuario recargue y decida.
+    const reportConflict = () => {
+      failedSnapshotsRef.current.set(pageId, snapshot);
+      useUIStore.getState().setAutoSaveState("error", Date.now());
+      notifyWarning(
+        "La página se modificó en otra sesión. El autoguardado se detuvo para no sobrescribir cambios: recarga antes de seguir editando.",
+        12000,
+      );
+      try {
+        writeStoredElements(pageId, page.elements);
+        writeCurrentPagesState();
+      } catch {
+        /* la copia local es best-effort */
+      }
+    };
+
     try {
       const elements = JSON.stringify(page.elements);
+      // Marca de concurrencia optimista: solo si el summary/detalle la trajo.
+      const expectedModified = page.modified;
       let data: any = null;
 
       if (wpConfig.rest_url) {
+        const body: Record<string, unknown> = { elements };
+        if (expectedModified) body.expected_modified = expectedModified;
         const response = await fetch(wpConfig.rest_url + encodeURIComponent(pageId), {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-WP-Nonce": wpConfig.rest_nonce },
-          body: JSON.stringify({ elements }),
+          body: JSON.stringify(body),
         });
+        if (response.status === 409) {
+          reportConflict();
+          return;
+        }
         if (!response.ok) throw new Error(`El servidor respondio ${response.status}`);
         data = await response.json();
       } else {
@@ -453,15 +489,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
         formData.append("nonce", wpConfig.nonce);
         formData.append("post_id", pageId);
         formData.append("elements", elements);
+        if (expectedModified) formData.append("expected_modified", expectedModified);
         const response = await fetch(wpConfig.ajax_url, { method: "POST", body: formData });
+        if (response.status === 409) {
+          reportConflict();
+          return;
+        }
         if (!response.ok) throw new Error(`El servidor respondio ${response.status}`);
         data = await response.json();
+      }
+
+      if (data?.code === "velocita_conflict" || data?.data?.code === "velocita_conflict") {
+        reportConflict();
+        return;
       }
 
       // Solo un 2xx con `success: true` confirma el guardado real. Un JSON
       // invalido, un 403 o un 500 dejan el estado en error y dirty intacto.
       if (!data || data.success !== true) {
         throw new Error(data?.data?.message || data?.message || "El servidor no confirmo el guardado");
+      }
+
+      // El backend devuelve la nueva marca; respuestas antiguas no la traen.
+      const serverModified = data?.modified
+        || data?.data?.modified
+        || data?.page?.modified
+        || data?.data?.page?.modified;
+      if (typeof serverModified === "string" && serverModified) {
+        usePagesStore.getState().updatePage(pageId, { modified: serverModified });
       }
 
       // Ya hay confirmacion del servidor: la copia local de rescate sobra.
@@ -667,6 +722,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
           if (elementsStored && pagesStored) {
             savedSnapshotsRef.current.set(pageToAdd.id, createPageSnapshot(pageToAdd));
             failedSnapshotsRef.current.delete(pageToAdd.id);
+          } else {
+            // La pagina sigue viva en memoria; solo fallo la copia local.
+            notifyError(
+              "El navegador no tiene espacio para guardar esta página localmente. Guarda y recarga para liberar almacenamiento.",
+              10000,
+            );
           }
         }
         break;
@@ -873,7 +934,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [clearAutosaveTimer]);
 
   const persistPages = useCallback(() => {
-    writeCurrentPagesState();
+    const ok = writeCurrentPagesState();
+    if (!ok) {
+      notifyError(
+        "El navegador no tiene espacio. Guarda y recarga la página para liberar almacenamiento; el estado sigue en memoria.",
+        10000,
+      );
+    }
+    return ok;
   }, [writeCurrentPagesState]);
 
   const value: AppContextValue = useMemo(

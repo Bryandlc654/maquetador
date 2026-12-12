@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { PageElement, SavedTemplate, TemplateKind } from "../types";
 import { buildInlineStyle } from "../utils/styleBuilder";
+import { notifyError } from "../utils/notify";
 import {
   resolveTemplateElements,
   useTemplatesStore,
@@ -216,7 +217,7 @@ export function SavedTemplatesPanel({
         });
       }
     } catch {
-      window.alert("No se pudo importar el archivo de plantillas.");
+      notifyError("No se pudo importar el archivo de plantillas.");
     }
   };
 

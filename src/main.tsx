@@ -1,6 +1,8 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { NotifyHost } from './utils/notify';
 import './index.css';
 import './editor-theme.css';
 import { initEditorTheme } from './hooks/useEditorTheme';
@@ -8,9 +10,8 @@ import { initEditorTheme } from './hooks/useEditorTheme';
 // El registro de componentes queda reservado a plugins de terceros. Los
 // widgets nativos se renderizan en Canvas (un unico sistema).
 
-// Initialize Plugin API and test plugin
+// API de plugins para terceros. El plugin demo no se carga en produccion.
 import './core/plugins/PluginManager';
-import './plugins/demoPlugin';
 import { hydrateThemeFromConfig } from './store/themeStore';
 import { hydrateClassesFromConfig } from './store/classesStore';
 import { hydrateVariablesFromConfig } from './store/variablesStore';
@@ -39,6 +40,9 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+    <NotifyHost />
   </StrictMode>,
 );

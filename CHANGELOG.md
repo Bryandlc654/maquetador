@@ -3,6 +3,58 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [1.10.0] — 2026-12-12
+
+### Medios y rendimiento
+
+- `wp_enqueue_media()` en el editor: las imágenes se guardan como adjuntos y
+  URL pública, nunca como `data:` base64.
+- Se elimina el fallback `FileReader` de `useWpMedia`; sin biblioteca de medios
+  se avisa y no se inserta nada.
+- Límite de 64 KB para data URI heredados y comando
+  `wp velocita migrate-media` para mover los existentes a la biblioteca.
+- La home de staging pasa de **1,96 MB a ~66 KB** tras migrar la imagen del
+  menú.
+
+### Privacidad y datos
+
+- `velocita_layout` deja de ser público: sin REST público, sin sitemap, sin
+  archivo y sin URL directa. La vista previa sigue disponible para editores.
+- Formularios: borrado individual, retención configurable (365 días), purga
+  diaria, paginación y migración de archivos públicos antiguos.
+- Breakpoints saneados en servidor y renderizados sin `innerHTML`.
+- Claves CRM con `wp_unslash` y sin autoload.
+
+### Escala y compatibilidad
+
+- Regeneración de CSS por lotes, sin el límite silencioso de 200.
+- CPT de widgets globales renombrado a `velocita_global` (límite de 20
+  caracteres de WordPress) con migración idempotente.
+- WooCommerce opcional de verdad: 24 widgets con `requires: "woocommerce"`,
+  render nulo sin Woo y kit Tienda oculto/bloqueado.
+- Tablas de admin utilizables a 360 px.
+
+### Robustez
+
+- Conflictos de guardado optimistas (409 `velocita_conflict`) en AJAX y REST.
+- Nonces refrescables para formularios y Loop Grid en páginas cacheadas.
+- `ErrorBoundary` con descarga de backup, toasts no bloqueantes y aviso de
+  cuota de localStorage.
+- Precedencia correcta de plantillas específicas frente a catch-all.
+
+### MCP
+
+- Catálogo `schemaVersion: 2` con `contentSchema` inferido, `requires` y
+  `schemaVersion` por widget.
+- `list-widget-schemas` y `get-widget-schema` mantienen 15 tools.
+- Documentación MCP actualizada.
+
+### Calidad
+
+- CI: lint PHP 8.0–8.3, tests de WordPress con `wp-env` y workflow E2E diario.
+- 89 tests PHP, suites WP (smoke, SEO, MCP, backend hardening…) y 43 E2E.
+- Eliminado código muerto, `bun.lock` obsoleto y el widget demo de producción.
+
 ## [1.9.0] — 2026-12-10
 
 ### Kits de arranque y onboarding

@@ -60,9 +60,50 @@ if ( ! function_exists( 'velocita_get_current_product' ) ) {
 	}
 }
 
+/**
+ * Tipos de widget que solo existen con WooCommerce activo.
+ */
+function velocita_builder_woo_widget_types() {
+	return array(
+		'product_grid',
+		'add_to_cart',
+		'wc_product_title',
+		'wc_product_price',
+		'wc_product_rating',
+		'wc_product_description',
+		'wc_product_gallery',
+		'wc_product_add_to_cart',
+		'wc_product_meta',
+		'wc_product_tabs',
+		'wc_related_products',
+		'wc_breadcrumbs',
+		'wc_cart_page',
+		'wc_checkout_page',
+		'wc_mini_cart',
+		'wc_notices',
+		'wc_account_page',
+		'wc_product_stock',
+		'wc_product_additional_info',
+		'wc_purchase_summary',
+		'wc_menu_cart',
+		'wc_product_categories',
+		'wc_cross_sells',
+		'wc_upsells',
+	);
+}
+
 // Register WooCommerce widgets only if WC is active
 function velocita_builder_register_woo_widgets() {
-	if ( ! class_exists( 'WooCommerce' ) ) return;
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		// Sin WooCommerce los tipos siguen existiendo en paginas guardadas.
+		// Registramos un render nulo para no imprimir "Elemento desconocido".
+		foreach ( velocita_builder_woo_widget_types() as $woo_type ) {
+			velocita_register_widget( $woo_type, function () {
+				return '<!-- velocita: WooCommerce no disponible -->';
+			} );
+		}
+		return;
+	}
 
 	// Product Grid / Product Archive
 	velocita_register_widget( 'product_grid', function( $el, $children_html, $base_class, $resolve_text, $post_id ) {

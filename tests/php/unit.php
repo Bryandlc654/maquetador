@@ -4,8 +4,18 @@
  * Cada bloque cubre un fallo real ya corregido para que no reaparezca.
  */
 require __DIR__ . '/bootstrap.php';
+if ( ! function_exists( 'sanitize_html_class' ) ) {
+	function sanitize_html_class( $class, $fallback = '' ) {
+		$class = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $class );
+		return '' !== $class ? $class : $fallback;
+	}
+}
 require VB_ROOT . '/includes/features/seo.php';
 require VB_ROOT . '/includes/features/ab-testing.php';
+require VB_ROOT . '/includes/features/breakpoints.php';
+require VB_ROOT . '/includes/features/forms.php';
+require VB_ROOT . '/includes/features/woocommerce.php';
+require VB_ROOT . '/includes/editor/ajax-pages.php';
 
 /* ---------- JSON guardado ---------- */
 vb_test( 'decode: JSON corrupto devuelve [] (antes: recursion infinita)', function () {
@@ -32,6 +42,12 @@ vb_test( 'url: valores legitimos intactos', function () {
 	foreach ( array( 'https://a.com/x?y=1', '{post_url}', '#contacto', '/tienda', 'tel:+51999', 'mailto:a@b.c', 'data:image/png;base64,xx' ) as $ok ) {
 		vb_eq( $ok, velocita_builder_sanitize_url_value( $ok ), $ok );
 	}
+} );
+vb_test( 'url: data URI gigante se descarta (evita HTML de MB)', function () {
+	$large = 'data:image/png;base64,' . str_repeat( 'A', 70000 );
+	vb_eq( '', velocita_builder_sanitize_url_value( $large ) );
+	$small = 'data:image/png;base64,' . str_repeat( 'A', 1000 );
+	vb_eq( $small, velocita_builder_sanitize_url_value( $small ) );
 } );
 
 /* ---------- Sanitizacion segun el autor (vbTrusted) ---------- */
@@ -886,10 +902,85 @@ vb_test( 'mcp widget catalog: normaliza y filtra', function () {
 	) );
 	vb_eq( 2, count( $out ) );
 	vb_eq( 'heading', $out[0]['type'] );
+	vb_eq( 2, $out[0]['schemaVersion'] );
 	vb_eq( 'Titulo', $out[0]['defaultContent']['text'] );
+	vb_eq( 'object', $out[0]['contentSchema']['type'] );
+	vb_true( $out[0]['contentSchema']['additionalProperties'] );
 	vb_eq( 'section', $out[1]['type'] );
 	vb_eq( true, $out[1]['structural'] );
+	vb_eq( array(), (array) $out[1]['contentSchema']['properties'] );
 } );
+vb_test( 'mcp widget catalog: contentSchema y requires', function () {
+	$schema = velocita_mcp_normalize_content_schema( array(
+		'type'                 => 'object',
+		'properties'           => array( 'text' => array( 'type' => 'string' ) ),
+		'additionalProperties' => false,
+		'required'             => array( 'text', '', 7 ),
+		'extra'                => 'se descarta',
+	) );
+	vb_eq( 'object', $schema['type'] );
+	vb_eq( 'string', $schema['properties']['text']['type'] );
+	vb_eq( false, $schema['additionalProperties'] );
+	vb_eq( array( 'text' ), $schema['required'] );
+	vb_true( ! isset( $schema['extra'] ) );
+	$default = velocita_mcp_normalize_content_schema( 'invalido' );
+	vb_eq( 'object', $default['type'] );
+	vb_eq( array(), (array) $default['properties'] );
+	vb_eq( true, $default['additionalProperties'] );
+	$out = velocita_mcp_normalize_widget_catalog( array(
+		array( 'type' => 'add_to_cart', 'requires' => 'woocommerce', 'contentSchema' => array( 'type' => 'array' ) ),
+	) );
+	vb_eq( 'woocommerce', $out[0]['requires'] );
+	vb_eq( 'object', $out[0]['contentSchema']['type'] );
+	vb_eq( array(), (array) $out[0]['contentSchema']['properties'] );
+} );
+/* ---------- 1.10: breakpoints, conflictos y helpers puros ---------- */
+vb_test( 'breakpoints: sanea name/label/width, ordena y recorta', function () {
+	$out = velocita_builder_sanitize_breakpoints( array(
+		array( 'name' => ' Tablet <script> ', 'label' => '<b>Tablet</b>', 'width' => '9999' ),
+		array( 'name' => '', 'label' => '', 'width' => 100 ),
+		array( 'name' => 'desktop', 'label' => 'Escritorio', 'width' => '1200', 'icon' => 'desktop' ),
+		'no-es-fila',
+	) );
+	vb_eq( 3, count( $out ) );
+	vb_eq( 'tabletscript', $out[0]['name'] );
+	vb_eq( 'Tablet', $out[0]['label'], 'label sin HTML' );
+	vb_eq( 3840, $out[0]['width'], 'tope superior' );
+	vb_eq( 'desktop', $out[1]['name'] );
+	vb_eq( 1200, $out[1]['width'] );
+	vb_eq( 'custom-2', $out[2]['name'], 'slug por defecto' );
+	vb_eq( 'Custom-2', $out[2]['label'], 'etiqueta por defecto' );
+	vb_eq( 240, $out[2]['width'], 'tope inferior' );
+} );
+vb_test( 'breakpoints: ancho invalido usa 1024 y conserva icono', function () {
+	$out = velocita_builder_sanitize_breakpoints( array(
+		array( 'name' => 'custom', 'label' => 'Custom', 'width' => 0, 'icon' => 'Tablet' ),
+	) );
+	vb_eq( 1024, $out[0]['width'] );
+	vb_eq( 'tablet', $out[0]['icon'] );
+	vb_eq( array(), velocita_builder_sanitize_breakpoints( 'no-array' ) );
+} );
+vb_test( 'form field: id DOM estable sin cambiar el name', function () {
+	vb_eq( 'vb-field-nombre', velocita_builder_form_field_dom_id( 'nombre' ) );
+	vb_eq( 'vb-field-campo', velocita_builder_form_field_dom_id( '' ) );
+	vb_eq( 'vb-field-datos_1', velocita_builder_form_field_dom_id( 'datos_1' ) );
+} );
+vb_test( 'conflicto optimista: vacio no bloquea y compara instantes', function () {
+	$current = '2026-01-01T00:00:00+00:00';
+	vb_eq( false, velocita_builder_has_modified_conflict( '', $current ) );
+	vb_eq( false, velocita_builder_has_modified_conflict( $current, $current ) );
+	vb_eq( false, velocita_builder_has_modified_conflict( '2025-12-31T19:00:00-05:00', $current ), 'mismo instante, distinta zona' );
+	vb_eq( true, velocita_builder_has_modified_conflict( '2026-01-02T00:00:00+00:00', $current ) );
+	vb_eq( true, velocita_builder_has_modified_conflict( 'no-es-fecha', $current ) );
+} );
+vb_test( 'woo: lista de tipos Woo sin duplicados', function () {
+	$types = velocita_builder_woo_widget_types();
+	vb_true( in_array( 'product_grid', $types, true ) );
+	vb_true( in_array( 'wc_product_title', $types, true ) );
+	vb_true( in_array( 'wc_menu_cart', $types, true ) );
+	vb_eq( count( $types ), count( array_unique( $types ) ) );
+} );
+
 $r = $GLOBALS['vb_test_results'];
 foreach ( $r['fail'] as $f ) {
 	echo "FAIL  $f\n";

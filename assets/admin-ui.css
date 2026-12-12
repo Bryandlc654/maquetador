@@ -1780,3 +1780,68 @@
 	padding: 1px 5px;
 	border-radius: 4px;
 }
+
+/* Movil: tablas de ajustes utilizables a 360 px sin romper la matriz. */
+@media (max-width: 782px) {
+	.velocita-admin .vb-table-wrap {
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.velocita-admin .vb-bp-table {
+		min-width: 0;
+		table-layout: fixed;
+	}
+
+	.velocita-admin .vb-bp-table th,
+	.velocita-admin .vb-bp-table td {
+		padding: 6px 4px;
+	}
+
+	.velocita-admin .vb-bp-table th:first-child,
+	.velocita-admin .vb-bp-table td:first-child {
+		width: 30%;
+	}
+
+	.velocita-admin .vb-bp-table th:nth-child(2),
+	.velocita-admin .vb-bp-table td:nth-child(2) {
+		width: 28%;
+	}
+
+	.velocita-admin .vb-bp-table th:nth-child(3),
+	.velocita-admin .vb-bp-table td:nth-child(3) {
+		width: 24%;
+	}
+
+	.velocita-admin .vb-bp-table th:nth-child(4),
+	.velocita-admin .vb-bp-table td:nth-child(4) {
+		width: 18%;
+	}
+
+	.velocita-admin .vb-bp-table input.regular-text,
+	.velocita-admin .vb-bp-table input.small-text {
+		width: 100%;
+		max-width: none;
+	}
+
+	.velocita-admin .vb-roles-table th:first-child,
+	.velocita-admin .vb-roles-table td:first-child {
+		position: sticky;
+		inset-inline-start: 0;
+		z-index: 2;
+		background: var(--vb-surface, #fff);
+		box-shadow: 1px 0 0 var(--vb-slate-200);
+	}
+
+	.velocita-admin .vb-roles-table tbody tr:nth-child(odd) td:first-child {
+		background: var(--vb-slate-50);
+	}
+}
+
+/* Fuerza la tabla de breakpoints al ancho del card en movil (WP aplica
+   min-width:560px a .widefat). */
+@media (max-width: 782px) {
+	.velocita-admin .vb-bp-table {
+		width: 100% !important;
+		min-width: 0 !important;
+	}
+}

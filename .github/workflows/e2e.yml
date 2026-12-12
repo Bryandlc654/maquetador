@@ -1,0 +1,37 @@
+name: E2E
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * *'
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E against staging
+        env:
+          VB_E2E_BASE_URL: ${{ secrets.VB_E2E_BASE_URL }}
+          VB_E2E_USER: ${{ secrets.VB_E2E_USER }}
+          VB_E2E_PASS: ${{ secrets.VB_E2E_PASS }}
+        run: |
+          if [ -z "$VB_E2E_BASE_URL" ]; then
+            echo "Faltan los secretos VB_E2E_*; se omite E2E."
+            exit 0
+          fi
+          npm run test:e2e

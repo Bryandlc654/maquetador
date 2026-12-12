@@ -1,32 +1,30 @@
 # Plan por etapas — Velocita Builder
 
-Actualizado: 10/12/2026. Basado en la Etapa 0 de los cinco roles (`agents/`),
-el estado del repositorio y la evidencia de cierre de 1.2–1.8.0.
+Actualizado: 12/12/2026. Basado en la auditoría de 1.9.0, el estado del
+repositorio y la evidencia de cierre de 1.2–1.10.0.
 
 ## Diagnóstico (estado real)
 
-- `npm test`: 46/46 principios, **81 tests PHP** y `tsc` en verde (verificado
-  el 10/12/2026 sobre `main`).
-- 93 widgets con paridad editor↔frontend; 465 renders, 0 warnings.
-- Smoke WP: **28 asserts, 0 fallos**; home, nosotros y shop en **200**.
-- E2E Playwright: **34 tests en 6 specs** en `v1.8.0` (`a11y`, `dark-mode`,
-  `editor`, `mcp`, `mobile`, `widgets`); axe 0 violaciones graves en admin y
-  editor.
-- **MCP propio**: 13 tools (`velocita/*`) en `/wp-json/velocita/v1/mcp`,
-  Application Password, read-only por defecto y publicación bloqueada.
-- CI GitHub Actions: **success** en 1.6.3, 1.7.0, 1.7.1 y 1.8.0 (último run
-  `48478860600`, commit `b31064c`); `main` sincronizada con `origin/main`.
-  La rama sigue **sin protección** (consultado el 10/12: 404).
-- Staging real usado por E2E: `https://darkblue-flamingo-706734.hostingersite.com`
-  (`qaadmin20`); el E2E nunca publica páginas reales. El E2E **no corre en CI**
-  (el workflow solo hace tests, build y ZIP).
-- Repositorio: fases **1.2 a 1.8.0 cerradas** con tag y notas propias; sin
-  regresión abierta de guardado, CI, payload ni MCP.
-- Riesgos vivos (detalle en `pm-risk-log.md`): privacidad de A/B/cachés,
-  hidratación bajo fallo REST, esquemas de widgets para MCP y kits de contenido.
+- `npm test`: 46/46 principios, **89 tests PHP** y `tsc` en verde (verificado
+  el 12/12/2026 sobre `main`).
+- 93 widgets con paridad editor↔frontend; 372 renders en el entorno WP de CI,
+  0 warnings. 69 sin WooCommerce (los 24 de Woo quedan con `requires`).
+- Smoke WP: **28 asserts, 0 fallos**; backend hardening **39 asserts**; MCP
+  30 + 24 + 19. Home de staging reducida de **1,96 MB a ~66 KB**.
+- E2E Playwright: **43 tests en 8 specs** (`a11y`, `dark-mode`, `editor`,
+  `mcp`, `mobile`, `regressions`, `starter-kits`, `widgets`); 42 pasan y 1 se
+  omite si no hay formulario publicado. axe 0 graves en admin/editor.
+- **MCP propio**: 15 tools (`velocita/*`) con catálogo `schemaVersion: 2`,
+  `contentSchema` y `requires`; Application Password, read-only por defecto.
+- CI GitHub Actions: lint PHP 8.0–8.3, `npm test`, tests WordPress con
+  `wp-env` y workflow E2E diario contra staging.
+- Staging real: `https://darkblue-flamingo-706734.hostingersite.com`
+  (`qaadmin26` temporal); el E2E no publica páginas reales.
+- Repositorio: fases **1.2 a 1.10.0 cerradas**; plantillas privadas, imágenes
+  migradas y sin base64.
 - Documentación: `DOCUMENTACION.md`, `readme.txt`, `CHANGELOG.md`, checklist y
-  cabecera coinciden en **1.8.0 / 93 widgets / 81 tests**; POT con ~1.500
-  `msgid`.
+  cabecera coinciden en **1.10.0 / 93 widgets / 89 tests**.
+
 
 ## Roadmap y dependencias
 
@@ -407,7 +405,21 @@ como el plan de consolidación. Qué pasó con cada workstream:
 | W5 Plantillas y kits | Sin round-trip verificado en sitio limpio | W1 de 1.9 |
 | W6 WooCommerce | Sin cambios; sigue condicionado | W4 de 1.9 (D9) |
 
-## Release 1.9.0 — Arranque y esquemas MCP (2026-12-10)
+## Release 1.10.0 - Medios, privacidad y escala (2026-12-12)
+
+- Imágenes: `wp_enqueue_media`, sin base64, límite de 64 KB y comando
+  `wp velocita migrate-media`; home de staging de 1,96 MB a ~66 KB.
+- Plantillas `velocita_layout` privadas (REST, sitemap y URL directa cerrados),
+  preview para editores.
+- Formularios: labels asociados, borrado, retención/purga, paginación y
+  migración de archivos públicos.
+- Conflictos 409, nonces refrescables, toasts/ErrorBoundary y aviso de cuota.
+- CSS por lotes, CPT global `velocita_global`, WooCommerce opcional y admin
+  móvil.
+- MCP schema v2 (`contentSchema`, `requires`, `schemaVersion`), 15 tools.
+- CI: lint PHP 8.0–8.3, tests WP con `wp-env` y E2E diario.
+
+## Release 1.9.0 - Arranque y esquemas MCP (2026-12-10)
 
 - 4 kits de arranque (SaaS, Corporativo, Blog, Tienda) insertables con undo,
   responsive/RTL y sin publicación.
@@ -520,8 +532,8 @@ runs de CI (1.0.0 a 1.8.0); la secuencia de 1.9 se añade como H12–H14.
 
 ## Supuestos de trabajo
 
-- Versión publicada: **1.9.0**; siguiente planificada: **1.9.1** (los parches
-  1.9.x se reservan a fixes, sin alcance nuevo).
+- Versión publicada: **1.10.0**; siguiente planificada: **1.10.1** (los parches
+  1.10.x se reservan a fixes, sin alcance nuevo).
   Licencia **GPLv2 or later** coherente en `package.json`, cabecera y `readme.txt`.
 - El WordPress de pruebas es staging (`darkblue-flamingo-706734`), con backup
   previo verificado; el E2E nunca publica páginas reales.

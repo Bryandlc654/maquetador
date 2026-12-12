@@ -65,7 +65,7 @@ export function WidgetsPanel({
 
   const isVisible = (type: string | ElementType) =>
     isWidgetVisibleForPalette(String(type), disabledWidgets, hiddenRoles, currentRoles);
-  const canInsert = (widget: { requires?: "code" }) =>
+  const canInsert = (widget: { requires?: "code" | "woocommerce" }) =>
     widget.requires !== "code" || canUseCodeWidgets();
   const visibleGroups = widgetGroups
     .map((group) => ({ ...group, items: group.items.filter((widget) => isVisible(widget.type) && canInsert(widget)) }))

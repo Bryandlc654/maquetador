@@ -85,10 +85,25 @@ try {
 
 	$schemas = vb_mcp_exec( 'velocita/list-widget-schemas' );
 	vb_mcp_t( 'list-widget-schemas 93', ! is_wp_error( $schemas ) && 93 === (int) $schemas['count'] && 93 === count( $schemas['widgets'] ) );
+	vb_mcp_t( 'list-widget-schemas schemaVersion 2', ! is_wp_error( $schemas ) && 2 === (int) $schemas['schemaVersion'] );
+	vb_mcp_t( 'list-widget-schemas entradas schemaVersion 2', ! is_wp_error( $schemas ) && ! empty( $schemas['widgets'] ) && 2 === (int) $schemas['widgets'][0]['schemaVersion'] );
+	$woo_requires = false;
+	if ( ! is_wp_error( $schemas ) ) {
+		foreach ( $schemas['widgets'] as $widget ) {
+			if ( isset( $widget['group'] ) && 'WooCommerce' === $widget['group'] && isset( $widget['requires'] ) && 'woocommerce' === $widget['requires'] ) {
+				$woo_requires = true;
+				break;
+			}
+		}
+	}
+	vb_mcp_t( 'list-widget-schemas requires woocommerce', $woo_requires );
 	$heading_schema = vb_mcp_exec( 'velocita/get-widget-schema', array( 'type' => 'heading' ) );
 	vb_mcp_t( 'get-widget-schema heading defaultContent', ! is_wp_error( $heading_schema ) && 'heading' === $heading_schema['type'] && isset( $heading_schema['defaultContent']['text'] ) && 'Titulo' === $heading_schema['defaultContent']['text'] );
+	vb_mcp_t( 'get-widget-schema heading schemaVersion 2', ! is_wp_error( $heading_schema ) && 2 === (int) $heading_schema['schemaVersion'] );
+	vb_mcp_t( 'get-widget-schema heading contentSchema text string', ! is_wp_error( $heading_schema ) && isset( $heading_schema['contentSchema']['properties']['text']['type'] ) && 'string' === $heading_schema['contentSchema']['properties']['text']['type'] );
+	vb_mcp_t( 'get-widget-schema heading requires', ! is_wp_error( $heading_schema ) && isset( $heading_schema['requires'] ) && '' === $heading_schema['requires'] );
 	$bad_schema = vb_mcp_exec( 'velocita/get-widget-schema', array( 'type' => 'no_existe' ) );
-	vb_mcp_t( 'get-widget-schema invalido 404', is_wp_error( $bad_schema ) && 404 === vb_mcp_status( $bad_schema ) );
+	vb_mcp_t( 'get-widget-schema invalido 404', is_wp_error( $bad_schema ) && 404 === vb_mcp_status( $bad_schema ) && 'velocita_mcp_widget_not_found' === $bad_schema->get_error_code() );
 
 	$design = vb_mcp_exec( 'velocita/get-design-system' );
 	vb_mcp_t( 'get-design-system', ! is_wp_error( $design ) && isset( $design['design_system'], $design['breakpoints'] ) );

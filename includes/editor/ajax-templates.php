@@ -478,7 +478,7 @@ function velocita_builder_ajax_make_global() {
 	$element = $element[0];
 	$global_id = 'gbl-' . wp_generate_uuid4();
 	$element['globalId'] = $global_id;
-	$post_id = wp_insert_post( array( 'post_type' => 'velocita_global_widget', 'post_title' => $element['type'] . ' - ' . $global_id, 'post_status' => 'publish' ) );
+	$post_id = wp_insert_post( array( 'post_type' => 'velocita_global', 'post_title' => $element['type'] . ' - ' . $global_id, 'post_status' => 'publish' ) );
 	if ( is_wp_error( $post_id ) ) { wp_send_json_error( array( 'message' => $post_id->get_error_message() ) ); }
 	update_post_meta( $post_id, '_velocita_global_element', wp_slash( wp_json_encode( $element ) ) );
 	wp_send_json_success( array( 'globalId' => $global_id ) );
@@ -490,7 +490,7 @@ add_action( 'wp_ajax_velocita_make_global', 'velocita_builder_ajax_make_global' 
 function velocita_builder_ajax_get_globals() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 	if ( ! velocita_builder_user_can( 'builder' ) ) { wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'velocita-builder' ) ) ); }
-	$posts = get_posts( array( 'post_type' => 'velocita_global_widget', 'posts_per_page' => 100, 'post_status' => 'publish' ) );
+	$posts = get_posts( array( 'post_type' => 'velocita_global', 'posts_per_page' => 100, 'post_status' => 'publish' ) );
 	$globals = array();
 	foreach ( $posts as $p ) {
 		$el_json = get_post_meta( $p->ID, '_velocita_global_element', true );

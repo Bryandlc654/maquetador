@@ -676,6 +676,56 @@ function velocita_mcp_summary_payload( $summary ) {
 	return $out;
 }
 
+/** contentSchema vacio para widgets sin defaultContent o catalogos antiguos. */
+function velocita_mcp_empty_content_schema() {
+	return array(
+		'type'                 => 'object',
+		'properties'           => new stdClass(),
+		'additionalProperties' => true,
+	);
+}
+
+/**
+ * Normaliza un contentSchema. Solo admite un objeto con properties y
+ * additionalProperties booleanos; descarta claves desconocidas.
+ */
+function velocita_mcp_normalize_content_schema( $schema ) {
+	$default = velocita_mcp_empty_content_schema();
+	if ( ! is_array( $schema ) ) {
+		return $default;
+	}
+
+	$type = isset( $schema['type'] ) && is_string( $schema['type'] ) ? $schema['type'] : 'object';
+	if ( 'object' !== $type ) {
+		$type = 'object';
+	}
+	$properties = isset( $schema['properties'] ) && is_array( $schema['properties'] ) ? $schema['properties'] : array();
+	if ( empty( $properties ) ) {
+		$properties = new stdClass();
+	}
+	$additional = array_key_exists( 'additionalProperties', $schema ) ? (bool) $schema['additionalProperties'] : true;
+
+	$out = array(
+		'type'                 => $type,
+		'properties'           => $properties,
+		'additionalProperties' => $additional,
+	);
+
+	if ( isset( $schema['required'] ) && is_array( $schema['required'] ) ) {
+		$required = array();
+		foreach ( $schema['required'] as $key ) {
+			if ( is_string( $key ) && '' !== $key ) {
+				$required[] = $key;
+			}
+		}
+		if ( ! empty( $required ) ) {
+			$out['required'] = array_values( array_unique( $required ) );
+		}
+	}
+
+	return $out;
+}
+
 /** Normaliza el catalogo de widgets y descarta entradas invalidas. */
 function velocita_mcp_normalize_widget_catalog( $entries ) {
 	if ( ! is_array( $entries ) ) {
@@ -691,7 +741,7 @@ function velocita_mcp_normalize_widget_catalog( $entries ) {
 			continue;
 		}
 		$out[] = array(
-			'schemaVersion'  => isset( $entry['schemaVersion'] ) ? max( 1, (int) $entry['schemaVersion'] ) : 1,
+			'schemaVersion'  => isset( $entry['schemaVersion'] ) ? max( 1, (int) $entry['schemaVersion'] ) : 2,
 			'type'           => $type,
 			'name'           => isset( $entry['name'] ) ? (string) $entry['name'] : $type,
 			'label'          => isset( $entry['label'] ) ? (string) $entry['label'] : $type,
@@ -699,6 +749,7 @@ function velocita_mcp_normalize_widget_catalog( $entries ) {
 			'group'          => isset( $entry['group'] ) ? (string) $entry['group'] : '',
 			'requires'       => isset( $entry['requires'] ) ? (string) $entry['requires'] : '',
 			'defaultContent' => isset( $entry['defaultContent'] ) && is_array( $entry['defaultContent'] ) ? $entry['defaultContent'] : array(),
+			'contentSchema'  => velocita_mcp_normalize_content_schema( isset( $entry['contentSchema'] ) ? $entry['contentSchema'] : null ),
 			'structural'     => ! empty( $entry['structural'] ),
 		);
 	}
@@ -710,7 +761,7 @@ function velocita_mcp_widget_catalog_fallback() {
 	$out        = array();
 	foreach ( velocita_builder_registered_widget_types() as $type ) {
 		$out[] = array(
-			'schemaVersion'  => 1,
+			'schemaVersion'  => 2,
 			'type'           => $type,
 			'name'           => $type,
 			'label'          => $type,
@@ -718,6 +769,7 @@ function velocita_mcp_widget_catalog_fallback() {
 			'group'          => '',
 			'requires'       => '',
 			'defaultContent' => array(),
+			'contentSchema'  => velocita_mcp_empty_content_schema(),
 			'structural'     => in_array( $type, $structural, true ),
 		);
 	}
@@ -730,13 +782,29 @@ function velocita_mcp_widget_catalog() {
 		return $catalog;
 	}
 	$path = VELOCITA_BUILDER_DIR . 'assets/widget-catalog.json';
-	$raw  = is_readable( $path ) ? file_get_contents( $path ) : '';
-	$data = is_string( $raw ) && '' !== $raw ? json_decode( $raw, true ) : null;
+	$data = null;
+	if ( is_readable( $path ) ) {
+		if ( function_exists( 'wp_json_file_decode' ) ) {
+			$data = wp_json_file_decode( $path, array( 'associative' => true ) );
+		} else {
+			$raw  = file_get_contents( $path );
+			$data = is_string( $raw ) && '' !== $raw ? json_decode( $raw, true ) : null;
+		}
+	}
 	$catalog = velocita_mcp_normalize_widget_catalog( $data );
 	if ( empty( $catalog ) ) {
 		$catalog = velocita_mcp_widget_catalog_fallback();
 	}
 	return $catalog;
+}
+
+/** Version del catalogo: la mayor de las entradas, con minimo 2. */
+function velocita_mcp_widget_catalog_version() {
+	$version = 2;
+	foreach ( velocita_mcp_widget_catalog() as $entry ) {
+		$version = max( $version, (int) $entry['schemaVersion'] );
+	}
+	return $version;
 }
 
 function velocita_mcp_find_widget_schema( $type ) {
@@ -1191,22 +1259,23 @@ function velocita_mcp_execute_list_widget_schemas( $input = null ) {
 	$widgets = array();
 	foreach ( velocita_mcp_widget_catalog() as $entry ) {
 		$widgets[] = array(
-			'type'       => $entry['type'],
-			'label'      => $entry['label'],
-			'group'      => $entry['group'],
-			'requires'   => $entry['requires'],
-			'structural' => (bool) $entry['structural'],
+			'schemaVersion' => (int) $entry['schemaVersion'],
+			'type'          => $entry['type'],
+			'label'         => $entry['label'],
+			'group'         => $entry['group'],
+			'requires'      => $entry['requires'],
+			'structural'    => (bool) $entry['structural'],
 		);
 	}
 	return array(
-		'schemaVersion' => 1,
+		'schemaVersion' => velocita_mcp_widget_catalog_version(),
 		'count'         => count( $widgets ),
 		'widgets'       => $widgets,
 	);
 }
 
 function velocita_mcp_execute_get_widget_schema( $input ) {
-	$type  = isset( $input['type'] ) ? sanitize_key( $input['type'] ) : '';
+	$type  = isset( $input['type'] ) && is_string( $input['type'] ) ? sanitize_key( $input['type'] ) : '';
 	$entry = velocita_mcp_find_widget_schema( $type );
 	if ( null === $entry ) {
 		return velocita_mcp_error( 'velocita_mcp_widget_not_found', 'Widget not found.', 404 );
@@ -1641,7 +1710,7 @@ function velocita_builder_register_abilities() {
 		'velocita/list-widget-schemas',
 		array(
 			'label'               => 'List widget schemas',
-			'description'         => 'Lists the 93 Velocita widgets with type, label, group, requires and structural flags. Does not include default content.',
+			'description'         => 'Lists the 93 Velocita widgets with schemaVersion, type, label, group, requires and structural flags. Does not include default content or contentSchema; use get-widget-schema for full schemas.',
 			'category'            => 'velocita',
 			'output_schema'       => array( 'type' => 'object' ),
 			'execute_callback'    => 'velocita_mcp_execute_list_widget_schemas',
@@ -1654,7 +1723,7 @@ function velocita_builder_register_abilities() {
 		'velocita/get-widget-schema',
 		array(
 			'label'               => 'Get widget schema',
-			'description'         => 'Returns the complete schema and defaultContent for a Velocita widget type.',
+			'description'         => 'Returns schemaVersion, contentSchema (JSON Schema), requires, structural and defaultContent for a Velocita widget type. Unknown types return 404 velocita_mcp_widget_not_found.',
 			'category'            => 'velocita',
 			'input_schema'        => array(
 				'type'                 => 'object',

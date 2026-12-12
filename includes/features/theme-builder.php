@@ -17,6 +17,28 @@ function velocita_builder_get_template_elements( $post_id ) {
 	return velocita_builder_decode_json_value( $elements_json );
 }
 
+/**
+ * Vista previa de una plantilla para editores.
+ *
+ * Con `publicly_queryable => false` el core ya no genera un enlace de preview
+ * para velocita_layout. Construimos uno propio que el frontend reconoce en
+ * `velocita_builder_override_template()`, y que solo se renderiza si el usuario
+ * actual puede editar la plantilla.
+ */
+function velocita_builder_layout_preview_link( $preview_link, $post ) {
+	if ( $post instanceof WP_Post && 'velocita_layout' === $post->post_type ) {
+		return add_query_arg(
+			array(
+				'preview'                 => 'true',
+				'velocita_preview_layout' => (int) $post->ID,
+			),
+			home_url( '/' )
+		);
+	}
+	return $preview_link;
+}
+add_filter( 'preview_post_link', 'velocita_builder_layout_preview_link', 10, 2 );
+
 /* -------------------------------------------------------------------------
    FRONTEND HOOKS - Template override via template_include
    ------------------------------------------------------------------------- */
@@ -97,6 +119,30 @@ function velocita_builder_setup_header_footer_globals() {
  * Reemplaza el template de WordPress segun Page Settings y Theme Builder.
  */
 function velocita_builder_override_template( $template ) {
+	// Vista previa de una plantilla privada (theme builder). Solo para usuarios
+	// con permiso de edicion; el enlace lo genera velocita_builder_layout_preview_link().
+	if ( isset( $_GET['velocita_preview_layout'] ) ) {
+		$preview_id = intval( $_GET['velocita_preview_layout'] );
+		$preview    = $preview_id > 0 ? get_post( $preview_id ) : null;
+		if (
+			$preview instanceof WP_Post
+			&& 'velocita_layout' === $preview->post_type
+			&& current_user_can( 'edit_post', $preview_id )
+		) {
+			velocita_builder_setup_header_footer_globals();
+			if ( velocita_builder_setup_template_globals( $preview, 'preview' ) ) {
+				$wrapper = VELOCITA_BUILDER_DIR . 'template-velocita-full.php';
+				if ( file_exists( $wrapper ) ) {
+					return $wrapper;
+				}
+				$canvas = VELOCITA_BUILDER_DIR . 'template-velocita.php';
+				if ( file_exists( $canvas ) ) {
+					return $canvas;
+				}
+			}
+		}
+	}
+
 	$requested_post = get_queried_object();
 	$page_layout    = 'default';
 	if ( $requested_post instanceof WP_Post ) {
@@ -686,7 +732,11 @@ function velocita_builder_match_rule( $rule ) {
 }
 
 /**
- * Busca la primera plantilla que coincida para un tipo dado.
+ * Busca la plantilla que debe aplicarse para un tipo dado.
+ *
+ * Precedencia: primero la primera plantilla (por fecha) cuyas condiciones
+ * coinciden; una plantilla sin condiciones solo actua como catch-all y se usa
+ * cuando ninguna plantilla con condiciones coincide.
  */
 function velocita_builder_find_matching_template( $type ) {
 	$posts = get_posts( array(
@@ -699,22 +749,27 @@ function velocita_builder_find_matching_template( $type ) {
 		'order'          => 'ASC',
 	) );
 
+	$fallback = null;
 	foreach ( $posts as $post ) {
 		$conditions_json = get_post_meta( $post->ID, '_velocita_template_conditions', true );
 		$conditions = json_decode( $conditions_json, true );
 		if ( ! is_array( $conditions ) || empty( $conditions ) ) {
-			// Sin condiciones = se muestra en todas partes
-			return $post;
+			// Sin condiciones = se muestra en todas partes, pero solo como
+			// ultimo recurso: una plantilla especifica tiene prioridad.
+			if ( null === $fallback ) {
+				$fallback = $post;
+			}
+			continue;
 		}
 		if ( velocita_builder_evaluate_template_conditions( $conditions ) ) {
 			return $post;
 		}
 	}
 
-	return null;
+	return $fallback;
 }
 
-// velocita_template y velocita_global_widget se registran en
+// velocita_template y velocita_global se registran en
 // includes/admin/menu.php (velocita_builder_register_cpt).
 
 // AJAX: Save Theme Builder layout conditions

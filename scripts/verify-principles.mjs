@@ -181,11 +181,21 @@ check("4. El CSS por página se cachea y versiona con filemtime", () => {
 
 check("5.1 Todos los handlers AJAX validan nonce", () => {
   const handlers = addActionMap(php);
+  const nonceExempt = new Set(["velocita_builder_refresh_nonce"]);
   const missing = [];
   for (const [fn, actions] of handlers) {
     const body = functionBody(php, fn);
     if (!body) {
       missing.push(`${fn}: no encontrada`);
+      continue;
+    }
+    if (nonceExempt.has(fn)) {
+      // Endpoint publico para recuperar un nonce caducado en paginas
+      // cacheadas: no puede exigir el nonce que viene a renovar, pero si
+      // limita por IP.
+      if (!/velocita_builder_client_ip\s*\(|get_transient\s*\(/.test(body)) {
+        missing.push(`${fn} (${actions.join(",")}): exento de nonce sin rate limit`);
+      }
       continue;
     }
     if (!/check_ajax_referer\s*\(/.test(body) && !/wp_verify_nonce\s*\(/.test(body)) {
@@ -200,6 +210,7 @@ check("5.2 Todos los handlers AJAX validan capability (salvo públicos)", () => 
   const publicHandlers = new Set([
     "velocita_builder_submit_form",
     "velocita_builder_ajax_load_more_posts",
+    "velocita_builder_refresh_nonce",
   ]);
   const handlers = addActionMap(php);
   const missing = [];
@@ -254,8 +265,8 @@ check("7. Los CPT de plantillas/globales están registrados", () => {
   if (!php.includes("register_post_type( 'velocita_template'")) {
     throw new Error("velocita_template no está registrado");
   }
-  if (!php.includes("register_post_type( 'velocita_global_widget'")) {
-    throw new Error("velocita_global_widget no está registrado");
+  if (!php.includes("register_post_type( 'velocita_global'")) {
+    throw new Error("velocita_global no está registrado");
   }
   return "CPT registrados";
 });

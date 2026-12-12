@@ -106,16 +106,21 @@ try {
 	$data = vb_ms_data( $list );
 	$tools = isset( $data['result']['tools'] ) && is_array( $data['result']['tools'] ) ? $data['result']['tools'] : array();
 	vb_ms_t( 'tools/list devuelve 15', 15 === count( $tools ), (string) count( $tools ) );
-	$found = null;
+	$found         = null;
+	$widget_schema = null;
 	foreach ( $tools as $tool ) {
 		if ( isset( $tool['name'] ) && 'velocita-get-site-info' === $tool['name'] ) {
 			$found = $tool;
-			break;
+		}
+		if ( isset( $tool['name'] ) && 'velocita-get-widget-schema' === $tool['name'] ) {
+			$widget_schema = $tool;
 		}
 	}
 	vb_ms_t( 'nombre MCP con guiones', null !== $found );
 	vb_ms_t( 'inputSchema presente', null !== $found && isset( $found['inputSchema'] ) && is_array( $found['inputSchema'] ) );
 	vb_ms_t( 'annotations presente', null !== $found && isset( $found['annotations']['readonly'] ) );
+	vb_ms_t( 'tools/list incluye get-widget-schema', null !== $widget_schema );
+	vb_ms_t( 'get-widget-schema MCP readonly', null !== $widget_schema && isset( $widget_schema['annotations']['readonly'] ) && true === $widget_schema['annotations']['readonly'] );
 
 	WP_CLI::log( 'tools/call' );
 	$call = vb_ms_request( 'POST', array(
