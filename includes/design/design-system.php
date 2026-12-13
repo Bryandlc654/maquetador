@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - design/design-system
+ * Velocity Builder - design/design-system
  *
  * Sistema de diseno global: tokens, valores CSS seguros y CSS del tema.
  */
@@ -12,18 +12,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function velocita_builder_design_system_defaults() {
 	return array(
 		'colors' => array(
-			array( 'key' => 'primary', 'label' => __( 'Primario', 'velocita-builder' ), 'value' => '#4f46e5' ),
-			array( 'key' => 'secondary', 'label' => __( 'Secundario', 'velocita-builder' ), 'value' => '#f43f5e' ),
-			array( 'key' => 'accent', 'label' => __( 'Acento', 'velocita-builder' ), 'value' => '#10b981' ),
-			array( 'key' => 'text', 'label' => __( 'Texto', 'velocita-builder' ), 'value' => '#0f172a' ),
-			array( 'key' => 'muted', 'label' => __( 'Texto suave', 'velocita-builder' ), 'value' => '#64748b' ),
-			array( 'key' => 'background', 'label' => __( 'Fondo', 'velocita-builder' ), 'value' => '#ffffff' ),
-			array( 'key' => 'surface', 'label' => __( 'Superficie', 'velocita-builder' ), 'value' => '#f8fafc' ),
-			array( 'key' => 'border', 'label' => __( 'Borde', 'velocita-builder' ), 'value' => '#e2e8f0' ),
-			array( 'key' => 'success', 'label' => __( 'Exito', 'velocita-builder' ), 'value' => '#10b981' ),
-			array( 'key' => 'warning', 'label' => __( 'Aviso', 'velocita-builder' ), 'value' => '#f59e0b' ),
-			array( 'key' => 'danger', 'label' => __( 'Peligro', 'velocita-builder' ), 'value' => '#ef4444' ),
-			array( 'key' => 'on-primary', 'label' => __( 'Sobre primario', 'velocita-builder' ), 'value' => '#ffffff' ),
+			array( 'key' => 'primary', 'label' => __( 'Primario', 'velocity-builder' ), 'value' => '#4f46e5' ),
+			array( 'key' => 'secondary', 'label' => __( 'Secundario', 'velocity-builder' ), 'value' => '#f43f5e' ),
+			array( 'key' => 'accent', 'label' => __( 'Acento', 'velocity-builder' ), 'value' => '#10b981' ),
+			array( 'key' => 'text', 'label' => __( 'Texto', 'velocity-builder' ), 'value' => '#0f172a' ),
+			array( 'key' => 'muted', 'label' => __( 'Texto suave', 'velocity-builder' ), 'value' => '#64748b' ),
+			array( 'key' => 'background', 'label' => __( 'Fondo', 'velocity-builder' ), 'value' => '#ffffff' ),
+			array( 'key' => 'surface', 'label' => __( 'Superficie', 'velocity-builder' ), 'value' => '#f8fafc' ),
+			array( 'key' => 'border', 'label' => __( 'Borde', 'velocity-builder' ), 'value' => '#e2e8f0' ),
+			array( 'key' => 'success', 'label' => __( 'Exito', 'velocity-builder' ), 'value' => '#10b981' ),
+			array( 'key' => 'warning', 'label' => __( 'Aviso', 'velocity-builder' ), 'value' => '#f59e0b' ),
+			array( 'key' => 'danger', 'label' => __( 'Peligro', 'velocity-builder' ), 'value' => '#ef4444' ),
+			array( 'key' => 'on-primary', 'label' => __( 'Sobre primario', 'velocity-builder' ), 'value' => '#ffffff' ),
 		),
 		'fontOptions' => array(
 			array( 'key' => 'system', 'label' => 'Sistema', 'value' => 'system-ui, -apple-system, sans-serif' ),
@@ -54,7 +54,7 @@ function velocita_builder_design_system_defaults() {
 			array( 'key' => 'md', 'label' => 'MD', 'value' => '0.375rem' ),
 			array( 'key' => 'lg', 'label' => 'LG', 'value' => '0.5rem' ),
 			array( 'key' => 'xl', 'label' => 'XL', 'value' => '0.75rem' ),
-			array( 'key' => 'full', 'label' => __( 'Full', 'velocita-builder' ), 'value' => '9999px' ),
+			array( 'key' => 'full', 'label' => __( 'Full', 'velocity-builder' ), 'value' => '9999px' ),
 		),
 		'shadows' => array(
 			array( 'key' => 'sm', 'label' => 'SM', 'value' => '0 1px 2px rgba(15,23,42,0.06)' ),
@@ -122,10 +122,10 @@ function velocita_builder_design_system_defaults() {
 			),
 			'cookieConsent' => array(
 				'enabled' => false,
-				'message' => __( 'Usamos cookies para analizar el tráfico y mejorar tu experiencia. Puedes aceptar todas o rechazar las no esenciales.', 'velocita-builder' ),
-				'acceptLabel' => __( 'Aceptar todo', 'velocita-builder' ),
-				'rejectLabel' => __( 'Rechazar no esenciales', 'velocita-builder' ),
-				'policyLabel' => __( 'Política de cookies', 'velocita-builder' ),
+				'message' => __( 'Usamos cookies para analizar el tráfico y mejorar tu experiencia. Puedes aceptar todas o rechazar las no esenciales.', 'velocity-builder' ),
+				'acceptLabel' => __( 'Aceptar todo', 'velocity-builder' ),
+				'rejectLabel' => __( 'Rechazar no esenciales', 'velocity-builder' ),
+				'policyLabel' => __( 'Política de cookies', 'velocity-builder' ),
 				'policyUrl' => '',
 				'position' => 'bottom',
 				'categories' => array(

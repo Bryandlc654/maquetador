@@ -32,7 +32,7 @@ test.describe("Tema oscuro del editor", () => {
   });
 
   test("persiste tras recargar y vuelve a claro", async ({ page }) => {
-    await page.goto("/wp-admin/admin.php?page=velocita-builder", { waitUntil: "domcontentloaded" });
+    await page.goto("/wp-admin/admin.php?page=velocity-builder", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#app-root.vbe-shell")).toBeVisible({ timeout: 60_000 });
 
     const root = page.locator("html");

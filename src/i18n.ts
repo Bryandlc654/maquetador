@@ -3,7 +3,7 @@
  *
  * Los textos se escriben en espanol (idioma de origen) y se envuelven en
  * __("texto"). PHP pasa en window.velocitaI18n el diccionario del idioma del
- * usuario (languages/velocita-builder-{locale}.json); si no hay traduccion
+ * usuario (languages/velocity-builder-{locale}.json); si no hay traduccion
  * se muestra el texto original. Para extraerlos: npm run i18n:pot.
  */
 type Dictionary = Record<string, string>;

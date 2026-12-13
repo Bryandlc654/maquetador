@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - features/forms
+ * Velocity Builder - features/forms
  *
  * Formularios: envio publico, archivos privados, integraciones y pantalla de envios.
  */
@@ -156,7 +156,7 @@ function velocita_builder_protect_private_dir( $base ) {
 		return;
 	}
 	if ( ! file_exists( $base . '/.htaccess' ) ) {
-		@file_put_contents( $base . '/.htaccess', "# Velocita: acceso directo bloqueado\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n" );
+		@file_put_contents( $base . '/.htaccess', "# Velocity: acceso directo bloqueado\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n" );
 	}
 	if ( ! file_exists( $base . '/index.php' ) ) {
 		@file_put_contents( $base . '/index.php', "<?php // Silence is golden.\n" );
@@ -183,7 +183,7 @@ function velocita_builder_submission_file_abspath( $file ) {
  */
 function velocita_builder_download_submission_file() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Permisos insuficientes.', 'velocita-builder' ), 403 );
+		wp_die( esc_html__( 'Permisos insuficientes.', 'velocity-builder' ), 403 );
 	}
 	$sub_id = isset( $_GET['sub'] ) ? intval( $_GET['sub'] ) : 0;
 	$field  = isset( $_GET['field'] ) ? sanitize_text_field( wp_unslash( $_GET['field'] ) ) : '';
@@ -195,7 +195,7 @@ function velocita_builder_download_submission_file() {
 	$file  = is_array( $files ) && isset( $files[ $field ] ) ? $files[ $field ] : null;
 	$abs   = velocita_builder_submission_file_abspath( $file );
 	if ( '' === $abs ) {
-		wp_die( esc_html__( 'Archivo no encontrado.', 'velocita-builder' ), 404 );
+		wp_die( esc_html__( 'Archivo no encontrado.', 'velocity-builder' ), 404 );
 	}
 	$type = wp_check_filetype( $abs );
 	nocache_headers();
@@ -297,7 +297,7 @@ function velocita_builder_delete_submission( $submission_id ) {
  */
 function velocita_builder_handle_delete_submission() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Permisos insuficientes.', 'velocita-builder' ), 403 );
+		wp_die( esc_html__( 'Permisos insuficientes.', 'velocity-builder' ), 403 );
 	}
 	$submission_id = isset( $_GET['sub'] ) ? intval( $_GET['sub'] ) : 0;
 	check_admin_referer( 'velocita_delete_submission_' . $submission_id );
@@ -308,7 +308,7 @@ function velocita_builder_handle_delete_submission() {
 	}
 	wp_safe_redirect( add_query_arg(
 		array(
-			'page'         => 'velocita-form-submissions',
+			'page'         => 'velocity-form-submissions',
 			'vb_notice'    => $deleted ? 'deleted' : 'not_found',
 		),
 		admin_url( 'admin.php' )
@@ -372,7 +372,7 @@ add_action( 'velocita_builder_forms_purge', 'velocita_builder_run_forms_purge' )
  */
 function velocita_builder_handle_migrate_submission_files() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Permisos insuficientes.', 'velocita-builder' ), 403 );
+		wp_die( esc_html__( 'Permisos insuficientes.', 'velocity-builder' ), 403 );
 	}
 	check_admin_referer( 'velocita_migrate_submission_files' );
 
@@ -449,7 +449,7 @@ function velocita_builder_handle_migrate_submission_files() {
 
 	wp_safe_redirect( add_query_arg(
 		array(
-			'page'      => 'velocita-form-submissions',
+			'page'      => 'velocity-form-submissions',
 			'vb_notice' => 'migrated',
 			'moved'     => $moved,
 			'missing'   => $missing,
@@ -467,7 +467,7 @@ function velocita_builder_submit_form() {
 	// 1. Anti-Spam Honeypot Check
 	if ( ! empty( $_POST['vb_hp_check'] ) ) {
 		// Trap silencioso para bots
-		wp_send_json_success( array( 'message' => __( 'Formulario enviado correctamente.', 'velocita-builder' ) ) );
+		wp_send_json_success( array( 'message' => __( 'Formulario enviado correctamente.', 'velocity-builder' ) ) );
 	}
 
 	// 2. IP Rate Limiting (Máx 5 envíos por minuto por IP)
@@ -479,7 +479,7 @@ function velocita_builder_submit_form() {
 	$rl       = is_array( $rl ) ? $rl : array( 'count' => 0, 'start' => time() );
 	$rl_count = (int) $rl['count'];
 	if ( $rl_count >= 5 ) {
-		wp_send_json_error( array( 'message' => __( 'Demasiados envíos desde tu IP. Por favor espera un minuto antes de reintentar.', 'velocita-builder' ) ), 429 );
+		wp_send_json_error( array( 'message' => __( 'Demasiados envíos desde tu IP. Por favor espera un minuto antes de reintentar.', 'velocity-builder' ) ), 429 );
 	}
 	set_transient( $rl_key, array( 'count' => $rl_count + 1, 'start' => (int) $rl['start'] ), max( 1, 60 - ( time() - (int) $rl['start'] ) ) );
 
@@ -490,7 +490,7 @@ function velocita_builder_submit_form() {
 	$config = velocita_builder_find_form_config( $element_id, $post_id );
 	if ( empty( $config ) ) {
 		// Formulario inexistente o no publicado: no guardar ni enviar emails.
-		wp_send_json_error( array( 'message' => __( 'Este formulario no está disponible.', 'velocita-builder' ) ), 404 );
+		wp_send_json_error( array( 'message' => __( 'Este formulario no está disponible.', 'velocity-builder' ) ), 404 );
 	}
 
 	$fields = velocita_builder_sanitize_form_fields( isset( $config['formFields'] ) ? $config['formFields'] : array() );
@@ -502,7 +502,7 @@ function velocita_builder_submit_form() {
 	if ( $recaptcha_enabled && $recaptcha_secret !== '' && $recaptcha_site !== '' ) {
 		$token = isset( $_POST['vb_recaptcha'] ) ? sanitize_text_field( wp_unslash( $_POST['vb_recaptcha'] ) ) : '';
 		if ( $token === '' ) {
-			wp_send_json_error( array( 'message' => __( 'No se pudo verificar el captcha. Recarga la pagina e intenta de nuevo.', 'velocita-builder' ) ) );
+			wp_send_json_error( array( 'message' => __( 'No se pudo verificar el captcha. Recarga la pagina e intenta de nuevo.', 'velocity-builder' ) ) );
 		}
 		$verify = wp_remote_post(
 			'https://www.google.com/recaptcha/api/siteverify',
@@ -518,15 +518,15 @@ function velocita_builder_submit_form() {
 		// Falla cerrado: si Google no responde (timeout, error HTTP, JSON
 		// invalido) el envio se rechaza en vez de saltarse la verificacion.
 		if ( is_wp_error( $verify ) || 200 !== (int) wp_remote_retrieve_response_code( $verify ) ) {
-			wp_send_json_error( array( 'message' => __( 'No se pudo verificar el captcha en este momento. Intenta de nuevo en unos segundos.', 'velocita-builder' ) ) );
+			wp_send_json_error( array( 'message' => __( 'No se pudo verificar el captcha en este momento. Intenta de nuevo en unos segundos.', 'velocity-builder' ) ) );
 		}
 		$verify_body = json_decode( wp_remote_retrieve_body( $verify ), true );
 		if ( ! is_array( $verify_body ) || empty( $verify_body['success'] ) || ( isset( $verify_body['score'] ) && floatval( $verify_body['score'] ) < 0.4 ) ) {
-			wp_send_json_error( array( 'message' => __( 'La verificacion anti-spam ha fallado. Intenta de nuevo.', 'velocita-builder' ) ) );
+			wp_send_json_error( array( 'message' => __( 'La verificacion anti-spam ha fallado. Intenta de nuevo.', 'velocity-builder' ) ) );
 		}
 		// El token debe ser de esta accion (evita reutilizar tokens de otros formularios/sitios).
 		if ( isset( $verify_body['action'] ) && 'velocita_form' !== $verify_body['action'] ) {
-			wp_send_json_error( array( 'message' => __( 'La verificacion anti-spam ha fallado. Intenta de nuevo.', 'velocita-builder' ) ) );
+			wp_send_json_error( array( 'message' => __( 'La verificacion anti-spam ha fallado. Intenta de nuevo.', 'velocity-builder' ) ) );
 		}
 	}
 
@@ -544,10 +544,10 @@ function velocita_builder_submit_form() {
 				continue;
 			}
 			if ( UPLOAD_ERR_OK !== $_FILES[ $key ]['error'] ) {
-				wp_send_json_error( array( 'message' => __( 'No se pudo subir el archivo. Intenta de nuevo.', 'velocita-builder' ) ) );
+				wp_send_json_error( array( 'message' => __( 'No se pudo subir el archivo. Intenta de nuevo.', 'velocity-builder' ) ) );
 			}
 			if ( $_FILES[ $key ]['size'] > $max_mb * 1024 * 1024 ) {
-				wp_send_json_error( array( 'message' => sprintf( /* translators: %d: tamano maximo en MB */ __( 'El archivo supera el limite de %d MB.', 'velocita-builder' ), $max_mb ) ) );
+				wp_send_json_error( array( 'message' => sprintf( /* translators: %d: tamano maximo en MB */ __( 'El archivo supera el limite de %d MB.', 'velocity-builder' ), $max_mb ) ) );
 			}
 			// Privacidad: los archivos de visitantes (CV, documentos...) van a una
 			// carpeta protegida con nombre aleatorio y solo se descargan desde el admin.
@@ -606,17 +606,17 @@ function velocita_builder_submit_form() {
 			}
 
 			if ( ! empty( $field['required'] ) && '' === $value && 'hidden' !== $field['type'] ) {
-				wp_send_json_error( array( 'message' => sprintf( /* translators: %s: nombre del campo */ __( 'El campo "%s" es obligatorio.', 'velocita-builder' ), $field['label'] ) ) );
+				wp_send_json_error( array( 'message' => sprintf( /* translators: %s: nombre del campo */ __( 'El campo "%s" es obligatorio.', 'velocity-builder' ), $field['label'] ) ) );
 			}
 			if ( $value !== '' ) {
 				if ( 'email' === $field['type'] && ! is_email( $value ) ) {
-					wp_send_json_error( array( 'message' => __( 'El email introducido no es valido.', 'velocita-builder' ) ) );
+					wp_send_json_error( array( 'message' => __( 'El email introducido no es valido.', 'velocity-builder' ) ) );
 				}
 				if ( 'tel' === $field['type'] && ! preg_match( '/^[0-9+()\-\s.]{6,30}$/', $value ) ) {
-					wp_send_json_error( array( 'message' => __( 'El telefono no es valido.', 'velocita-builder' ) ) );
+					wp_send_json_error( array( 'message' => __( 'El telefono no es valido.', 'velocity-builder' ) ) );
 				}
 				if ( 'number' === $field['type'] && ! is_numeric( $value ) ) {
-					wp_send_json_error( array( 'message' => sprintf( /* translators: %s: nombre del campo */ __( 'El campo "%s" debe ser numerico.', 'velocita-builder' ), $field['label'] ) ) );
+					wp_send_json_error( array( 'message' => sprintf( /* translators: %s: nombre del campo */ __( 'El campo "%s" debe ser numerico.', 'velocity-builder' ), $field['label'] ) ) );
 				}
 			}
 
@@ -633,7 +633,7 @@ function velocita_builder_submit_form() {
 	}
 
 	if ( empty( $form_data ) ) {
-		wp_send_json_error( array( 'message' => __( 'No hay datos del formulario.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'No hay datos del formulario.', 'velocity-builder' ) ) );
 	}
 
 	$form_email = '';
@@ -671,7 +671,7 @@ function velocita_builder_submit_form() {
 			}
 		}
 		if ( $attachments ) {
-			$body .= "\nLos archivos van adjuntos. Tambien puedes descargarlos en: " . admin_url( 'admin.php?page=velocita-submissions' ) . "\n";
+			$body .= "\nLos archivos van adjuntos. Tambien puedes descargarlos en: " . admin_url( 'admin.php?page=velocity-form-submissions' ) . "\n";
 		}
 		wp_mail( $email_to, $subject, $body, '', $attachments );
 	}
@@ -839,7 +839,7 @@ function velocita_builder_find_form_config( $element_id, $post_id ) {
 
 // Mailchimp settings page
 function velocita_builder_mailchimp_settings() {
-	add_options_page( __( 'Velocita Forms', 'velocita-builder' ), __( 'Velocita Forms', 'velocita-builder' ), 'manage_options', 'velocita-forms', function() {
+	add_options_page( __( 'Velocity Forms', 'velocity-builder' ), __( 'Velocity Forms', 'velocity-builder' ), 'manage_options', 'velocity-forms', function() {
 		$notice = '';
 		if ( isset( $_POST['velocita_mailchimp_api_key'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'velocita_forms_save' ) ) {
 			update_option( 'velocita_mailchimp_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_mailchimp_api_key'] ) ) );
@@ -847,7 +847,7 @@ function velocita_builder_mailchimp_settings() {
 		}
 		$api_key = get_option( 'velocita_mailchimp_api_key', '' );
 		echo '<main class="wrap velocita-admin">';
-		echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Velocita Forms</h1><p class="vb-page-desc">Clave de Mailchimp usada por los formularios. Para el resto de integraciones, usa Integraciones CRM.</p></header>';
+		echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocity Builder</span><h1>Velocity Forms</h1><p class="vb-page-desc">Clave de Mailchimp usada por los formularios. Para el resto de integraciones, usa Integraciones CRM.</p></header>';
 		echo $notice;
 		echo '<form method="post"><div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-email-alt" aria-hidden="true"></span><div class="vb-card-heading"><h2>Mailchimp</h2><p>Clave de API para la integración de formularios.</p></div></div><div class="vb-card-body">';
 		echo '<div class="vb-form-grid"><div class="vb-field"><label class="vb-label" for="vb-forms-mailchimp">Mailchimp API Key</label><input id="vb-forms-mailchimp" type="text" name="velocita_mailchimp_api_key" value="' . esc_attr( $api_key ) . '" class="regular-text" placeholder="xxxxxxxx-usXX" autocomplete="off" /><p class="vb-help">Se usa para sincronizar los envíos con Mailchimp.</p></div></div>';
@@ -866,7 +866,7 @@ function velocita_builder_refresh_nonce() {
 	$rl  = get_transient( $key );
 	$rl  = is_array( $rl ) ? $rl : array( 'count' => 0, 'start' => time() );
 	if ( (int) $rl['count'] >= 60 ) {
-		wp_send_json_error( array( 'message' => __( 'Demasiadas solicitudes. Espera un minuto.', 'velocita-builder' ) ), 429 );
+		wp_send_json_error( array( 'message' => __( 'Demasiadas solicitudes. Espera un minuto.', 'velocity-builder' ) ), 429 );
 	}
 	set_transient( $key, array( 'count' => (int) $rl['count'] + 1, 'start' => (int) $rl['start'] ), max( 1, 60 - ( time() - (int) $rl['start'] ) ) );
 
@@ -896,9 +896,9 @@ function velocita_builder_form_script() {
 		);
 	}
 
-	wp_register_script( 'velocita-forms', false );
-	wp_enqueue_script( 'velocita-forms' );
-	wp_add_inline_script( 'velocita-forms', '
+	wp_register_script( 'velocity-forms', false );
+	wp_enqueue_script( 'velocity-forms' );
+	wp_add_inline_script( 'velocity-forms', '
 		(function(){
 			var ajax="' . esc_js( admin_url( 'admin-ajax.php' ) ) . '";
 			function fieldName(el){return el.name||"";}
@@ -1081,10 +1081,10 @@ function velocita_builder_render_form_widget( $el, $children_html, $base_class, 
 
 	if ( empty( $fields ) ) {
 		$fields = array(
-			array( 'id' => 'f-nombre', 'type' => 'text', 'label' => __( 'Nombre', 'velocita-builder' ), 'name' => 'nombre', 'placeholder' => '', 'required' => true, 'width' => '50', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
-			array( 'id' => 'f-email', 'type' => 'email', 'label' => __( 'Email', 'velocita-builder' ), 'name' => 'email', 'placeholder' => '', 'required' => true, 'width' => '50', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
-			array( 'id' => 'f-telefono', 'type' => 'tel', 'label' => __( 'Telefono', 'velocita-builder' ), 'name' => 'telefono', 'placeholder' => '', 'required' => false, 'width' => '50', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
-			array( 'id' => 'f-mensaje', 'type' => 'textarea', 'label' => __( 'Mensaje', 'velocita-builder' ), 'name' => 'mensaje', 'placeholder' => '', 'required' => true, 'width' => '100', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
+			array( 'id' => 'f-nombre', 'type' => 'text', 'label' => __( 'Nombre', 'velocity-builder' ), 'name' => 'nombre', 'placeholder' => '', 'required' => true, 'width' => '50', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
+			array( 'id' => 'f-email', 'type' => 'email', 'label' => __( 'Email', 'velocity-builder' ), 'name' => 'email', 'placeholder' => '', 'required' => true, 'width' => '50', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
+			array( 'id' => 'f-telefono', 'type' => 'tel', 'label' => __( 'Telefono', 'velocity-builder' ), 'name' => 'telefono', 'placeholder' => '', 'required' => false, 'width' => '50', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
+			array( 'id' => 'f-mensaje', 'type' => 'textarea', 'label' => __( 'Mensaje', 'velocity-builder' ), 'name' => 'mensaje', 'placeholder' => '', 'required' => true, 'width' => '100', 'options' => array(), 'defaultValue' => '', 'accept' => '', 'help' => '', 'step' => 1 ),
 		);
 	}
 
@@ -1270,11 +1270,11 @@ add_action( 'init', 'velocita_builder_update_form_renderer', 30 );
 
 function velocita_builder_submissions_menu() {
 	add_submenu_page(
-		'velocita-builder',
-		__( 'Envíos de formularios', 'velocita-builder' ),
-		__( 'Formularios', 'velocita-builder' ),
+		'velocity-builder',
+		__( 'Envíos de formularios', 'velocity-builder' ),
+		__( 'Formularios', 'velocity-builder' ),
 		'manage_options',
-		'velocita-form-submissions',
+		'velocity-form-submissions',
 		'velocita_builder_render_submissions_page'
 	);
 }
@@ -1317,7 +1317,7 @@ function velocita_builder_render_submissions_page() {
 	);
 
 	echo '<main class="wrap velocita-admin">';
-	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Envíos de formularios</h1><p class="vb-page-desc">Registro de envíos guardados en la base de datos de WordPress. Retención: ' . intval( velocita_builder_forms_retention_days() ) . ' días.</p></header>';
+	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocity Builder</span><h1>Envíos de formularios</h1><p class="vb-page-desc">Registro de envíos guardados en la base de datos de WordPress. Retención: ' . intval( velocita_builder_forms_retention_days() ) . ' días.</p></header>';
 	echo $notice;
 	echo '<div class="vb-actions" style="margin-bottom:12px"><a class="button" href="' . esc_url( $migrate_url ) . '" onclick="return confirm(\'¿Mover los archivos públicos antiguos a la carpeta privada? No se borrará ningún envío.\');">Migrar archivos públicos antiguos</a></div>';
 
@@ -1365,7 +1365,7 @@ function velocita_builder_render_submissions_page() {
 	echo '</tbody></table></div></div></div>';
 
 	if ( $pages > 1 ) {
-		$base = admin_url( 'admin.php?page=velocita-form-submissions' );
+		$base = admin_url( 'admin.php?page=velocity-form-submissions' );
 		echo '<nav class="vb-actions" aria-label="Paginación de envíos" style="margin-top:14px">';
 		if ( $paged > 1 ) {
 			echo '<a class="button" href="' . esc_url( add_query_arg( 'paged', $paged - 1, $base ) ) . '">« Anterior</a> ';
@@ -1390,11 +1390,11 @@ function velocita_builder_render_submissions_page() {
 
 function velocita_builder_crm_settings_menu() {
 	add_submenu_page(
-		'velocita-builder',
-		__( 'Integraciones CRM', 'velocita-builder' ),
-		__( 'Integraciones CRM', 'velocita-builder' ),
+		'velocity-builder',
+		__( 'Integraciones CRM', 'velocity-builder' ),
+		__( 'Integraciones CRM', 'velocity-builder' ),
 		'manage_options',
-		'velocita-crm-settings',
+		'velocity-crm-settings',
 		'velocita_builder_crm_settings_page'
 	);
 }
@@ -1425,7 +1425,7 @@ function velocita_builder_crm_settings_page() {
 	$rc_secret = get_option( 'velocita_recaptcha_secret_key', '' );
 
 	echo '<main class="wrap velocita-admin">';
-	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Integraciones CRM y email marketing</h1><p class="vb-page-desc">Conecta los formularios con tu CRM, email marketing y reCAPTCHA. Las claves se guardan como opciones de WordPress.</p></header>';
+	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocity Builder</span><h1>Integraciones CRM y email marketing</h1><p class="vb-page-desc">Conecta los formularios con tu CRM, email marketing y reCAPTCHA. Las claves se guardan como opciones de WordPress.</p></header>';
 	echo $notice;
 	echo '<form method="post" action="">';
 	wp_nonce_field( 'velocita_crm_settings_nonce' );

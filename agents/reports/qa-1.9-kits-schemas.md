@@ -1,4 +1,4 @@
-# QA · Kits de arranque y esquemas MCP — Velocita Builder 1.8.0
+# QA · Kits de arranque y esquemas MCP — Velocity Builder 1.8.0
 
 **Fecha:** 2026-12-10. **Entorno:** staging
 `https://darkblue-flamingo-706734.hostingersite.com` con `qaadmin25`.
@@ -8,7 +8,7 @@ publicó contenido.
 
 ## Cobertura y resultados
 
-**MCP (2 tests, ambos PASS).** `page=velocita-mcp` muestra el endpoint propio y
+**MCP (2 tests, ambos PASS).** `page=velocity-mcp` muestra el endpoint propio y
 **15 tools** `velocita-*`, incluidas las nuevas `get-widget-schema` y
 `list-widget-schemas`. El maestro “Habilitar MCP” está apagado, “Solo lectura”
 encendido y “Permitir publicar” apagado. Se comprobó la UI de Application

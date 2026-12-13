@@ -1,4 +1,4 @@
-/* P1-12 Velocita page transitions (vanilla JS). */
+/* P1-12 Velocity page transitions (vanilla JS). */
 (function () {
   "use strict";
 

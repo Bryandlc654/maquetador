@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - design/global-classes
+ * Velocity Builder - design/global-classes
  *
  * Clases globales y su CSS.
  */

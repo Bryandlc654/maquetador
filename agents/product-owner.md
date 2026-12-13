@@ -2,7 +2,7 @@
 
 ## Misión
 
-Maximizar el valor para quien construye páginas con Velocita: decidir qué entra,
+Maximizar el valor para quien construye páginas con Velocity: decidir qué entra,
 en qué orden y con qué criterios de aceptación. El PO traduce necesidades en
 historias pequeñas y verificables.
 

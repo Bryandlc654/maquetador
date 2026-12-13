@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - render/dynamic
+ * Velocity Builder - render/dynamic
  *
  * Etiquetas dinamicas, contenido enlazado a datos y scripts de movimiento.
  */
@@ -53,7 +53,7 @@ function velocita_builder_resolve_dynamic_text( $text, $field_key, $post_id, $db
 		if ( $product instanceof WC_Product ) {
 			if ( 'woo_sku' === $field_key ) return $product->get_sku() ?: $text;
 			if ( 'woo_rating' === $field_key ) return (string) $product->get_average_rating();
-			if ( 'woo_stock' === $field_key ) return $product->is_in_stock() ? __( 'En stock', 'velocita-builder' ) : __( 'Agotado', 'velocita-builder' );
+			if ( 'woo_stock' === $field_key ) return $product->is_in_stock() ? __( 'En stock', 'velocity-builder' ) : __( 'Agotado', 'velocity-builder' );
 			if ( 'woo_stock_qty' === $field_key ) return null !== $product->get_stock_quantity() ? (string) $product->get_stock_quantity() : $text;
 			if ( 'woo_short_description' === $field_key ) return wp_strip_all_tags( $product->get_short_description() ) ?: $text;
 			if ( 'woo_categories' === $field_key ) return wp_strip_all_tags( wc_get_product_category_list( $product->get_id(), ', ' ) ) ?: $text;
@@ -147,7 +147,7 @@ function velocita_builder_resolve_inline_tags( $text, $post_id = 0 ) {
 		$replacements['product_sale_price']  = '' !== (string) $product->get_sale_price() ? wp_strip_all_tags( wc_price( $product->get_sale_price() ) ) : '';
 		$replacements['product_sku']         = $product->get_sku();
 		$replacements['product_rating']      = (string) $product->get_average_rating();
-		$replacements['product_stock']       = $product->is_in_stock() ? __( 'En stock', 'velocita-builder' ) : __( 'Agotado', 'velocita-builder' );
+		$replacements['product_stock']       = $product->is_in_stock() ? __( 'En stock', 'velocity-builder' ) : __( 'Agotado', 'velocity-builder' );
 		$replacements['product_stock_qty']   = null !== $product->get_stock_quantity() ? (string) $product->get_stock_quantity() : '';
 		$replacements['product_short_description'] = wp_strip_all_tags( $product->get_short_description() );
 		$replacements['product_description'] = wp_strip_all_tags( $product->get_description() );

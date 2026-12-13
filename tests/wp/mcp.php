@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests de integracion del MCP de Velocita Builder (Fase 1).
+ * Tests de integracion del MCP de Velocity Builder (Fase 1).
  *
  * Ejecutar solo en un sitio de pruebas:
  *   wp eval-file tests/wp/mcp.php --user=<id-admin>

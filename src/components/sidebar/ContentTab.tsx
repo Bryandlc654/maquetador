@@ -865,7 +865,7 @@ export function ContentTab({
               value={element.content.subtext || ""}
               onChange={(e) => updateContent({ subtext: e.target.value })}
               aria-label={__("Texto resaltado")}
-              placeholder={__("Velocita Builder")}
+              placeholder={__("Velocity Builder")}
               className="vbe-field"
             />
           </div>

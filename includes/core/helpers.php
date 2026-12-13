@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - core/helpers
+ * Velocity Builder - core/helpers
  *
  * Utilidades compartidas: JSON guardado y busqueda en arboles de elementos.
  */

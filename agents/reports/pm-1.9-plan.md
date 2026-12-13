@@ -60,7 +60,7 @@ Deploy (staging → producción):
 2. `npm run package:wp` desde el tag; `unzip -l` sin `src/`, `tests/` ni
    `node_modules/`.
 3. `wp plugin install ... --force --activate`; revisar home, landing, shop,
-   editor y `Velocita > MCP`; smoke, widgets y E2E en staging.
+   editor y `Velocity > MCP`; smoke, widgets y E2E en staging.
 4. Revocar app passwords de prueba y confirmar publicación desactivada.
 
 Rollback (< 15 min):

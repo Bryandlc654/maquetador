@@ -1,4 +1,4 @@
-/* P0-09 Velocita widget interactions (vanilla JS). */
+/* P0-09 Velocity widget interactions (vanilla JS). */
 (function () {
   "use strict";
 

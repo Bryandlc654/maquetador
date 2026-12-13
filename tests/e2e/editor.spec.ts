@@ -8,7 +8,7 @@ import { ensureAuthenticated, isIgnorableConsoleError, skipReason } from "./supp
 
 const reason = skipReason();
 
-test.describe("Editor Velocita", () => {
+test.describe("Editor Velocity", () => {
   test.skip(reason !== "", reason);
 
   test.beforeEach(async ({ page }) => {
@@ -24,7 +24,7 @@ test.describe("Editor Velocita", () => {
     });
     page.on("pageerror", (error) => consoleErrors.push(error.message));
 
-    await page.goto("/wp-admin/admin.php?page=velocita-builder", { waitUntil: "domcontentloaded" });
+    await page.goto("/wp-admin/admin.php?page=velocity-builder", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("#app-root.vbe-shell")).toBeVisible({ timeout: 60_000 });
     await expect(page.locator("header.vbe-header")).toBeVisible();
@@ -37,7 +37,7 @@ test.describe("Editor Velocita", () => {
   });
 
   test("abre la command palette desde Buscar y cierra con Escape", async ({ page }) => {
-    await page.goto("/wp-admin/admin.php?page=velocita-builder", { waitUntil: "domcontentloaded" });
+    await page.goto("/wp-admin/admin.php?page=velocity-builder", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#app-root.vbe-shell")).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(800);
 
@@ -47,7 +47,7 @@ test.describe("Editor Velocita", () => {
 
     const finder = page.getByRole("dialog", { name: /buscador global/i });
     await expect(finder).toBeVisible();
-    await expect(finder.getByRole("combobox", { name: /buscar en velocita/i })).toBeFocused();
+    await expect(finder.getByRole("combobox", { name: /buscar en velocity/i })).toBeFocused();
     await page.waitForTimeout(300);
 
     await page.keyboard.press("Escape");
@@ -55,7 +55,7 @@ test.describe("Editor Velocita", () => {
   });
 
   test("abre el Design kit desde Global y lo cierra", async ({ page }) => {
-    await page.goto("/wp-admin/admin.php?page=velocita-builder", { waitUntil: "domcontentloaded" });
+    await page.goto("/wp-admin/admin.php?page=velocity-builder", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#app-root.vbe-shell")).toBeVisible({ timeout: 60_000 });
 
     await page.getByRole("button", { name: /^global$/i }).click();
@@ -68,7 +68,7 @@ test.describe("Editor Velocita", () => {
   });
 
   test("arrastrar una sección al lienzo vacío inserta una sola", async ({ page }) => {
-    await page.goto("/wp-admin/admin.php?page=velocita-builder", { waitUntil: "domcontentloaded" });
+    await page.goto("/wp-admin/admin.php?page=velocity-builder", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#app-root.vbe-shell")).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(800);
 
@@ -108,7 +108,7 @@ test.describe("Editor Velocita", () => {
   });
 
   test("abre la estructura y la cierra desde su botón", async ({ page }) => {
-    await page.goto("/wp-admin/admin.php?page=velocita-builder", { waitUntil: "domcontentloaded" });
+    await page.goto("/wp-admin/admin.php?page=velocity-builder", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#app-root.vbe-shell")).toBeVisible({ timeout: 60_000 });
 
     await page.getByRole("button", { name: /^estructura$/i }).click();

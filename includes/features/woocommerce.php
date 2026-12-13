@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - features/woocommerce
+ * Velocity Builder - features/woocommerce
  *
  * Widgets de WooCommerce.
  */
@@ -125,7 +125,7 @@ function velocita_builder_register_woo_widgets() {
 				woocommerce_product_loop_end();
 				do_action( 'woocommerce_after_shop_loop' );
 			} else {
-				echo '<p class="vb-wc-empty">' . esc_html__( 'No hay productos disponibles.', 'velocita-builder' ) . '</p>';
+				echo '<p class="vb-wc-empty">' . esc_html__( 'No hay productos disponibles.', 'velocity-builder' ) . '</p>';
 			}
 			echo '</div>';
 			return ob_get_clean();
@@ -135,7 +135,7 @@ function velocita_builder_register_woo_widgets() {
 		$products = wc_get_products( array( 'limit' => $limit, 'status' => 'publish' ) );
 		if ( empty( $products ) ) {
 			// Mismo mensaje que la vista de tienda, en lugar de un bloque vacio.
-			return '<div class="' . esc_attr( $base_class ) . '"><p class="vb-wc-empty">' . esc_html__( 'No hay productos disponibles.', 'velocita-builder' ) . '</p></div>';
+			return '<div class="' . esc_attr( $base_class ) . '"><p class="vb-wc-empty">' . esc_html__( 'No hay productos disponibles.', 'velocity-builder' ) . '</p></div>';
 		}
 		$html = '<div class="' . esc_attr( $base_class ) . '" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px">';
 		foreach ( $products as $product ) {
@@ -380,19 +380,19 @@ function velocita_builder_register_woo_widgets() {
 			}
 			if ( '' === $html ) {
 				$html = $product->is_in_stock()
-					? '<p class="stock in-stock">' . esc_html__( 'En stock', 'velocita-builder' ) . '</p>'
-					: '<p class="stock out-of-stock">' . esc_html__( 'Agotado', 'velocita-builder' ) . '</p>';
+					? '<p class="stock in-stock">' . esc_html__( 'En stock', 'velocity-builder' ) . '</p>'
+					: '<p class="stock out-of-stock">' . esc_html__( 'Agotado', 'velocity-builder' ) . '</p>';
 			}
 			if ( ! isset( $content['stockShowQuantity'] ) || ! empty( $content['stockShowQuantity'] ) ) {
 				if ( $product->managing_stock() ) {
 					$qty = $product->get_stock_quantity();
 					if ( null !== $qty ) {
-						$html .= '<span class="vb-stock-quantity">' . esc_html( sprintf( __( '%s unidades disponibles', 'velocita-builder' ), $qty ) ) . '</span>';
+						$html .= '<span class="vb-stock-quantity">' . esc_html( sprintf( __( '%s unidades disponibles', 'velocity-builder' ), $qty ) ) . '</span>';
 					}
 				}
 			}
 		} else {
-			$html = '<p class="stock in-stock">' . esc_html__( 'En stock', 'velocita-builder' ) . '</p>';
+			$html = '<p class="stock in-stock">' . esc_html__( 'En stock', 'velocity-builder' ) . '</p>';
 		}
 		return '<div class="' . esc_attr( $base_class ) . ' vb-product-stock">' . $html . '</div>';
 	} );
@@ -404,11 +404,11 @@ function velocita_builder_register_woo_widgets() {
 		if ( $product && function_exists( 'wc_display_product_attributes' ) ) {
 			wc_display_product_attributes( $product );
 		} else {
-			echo '<p class="vb-wc-empty">' . esc_html__( 'No hay información adicional disponible.', 'velocita-builder' ) . '</p>';
+			echo '<p class="vb-wc-empty">' . esc_html__( 'No hay información adicional disponible.', 'velocity-builder' ) . '</p>';
 		}
 		$html = ob_get_clean();
 		if ( '' === trim( wp_strip_all_tags( $html ) ) ) {
-			$html = '<p class="vb-wc-empty">' . esc_html__( 'No hay información adicional disponible.', 'velocita-builder' ) . '</p>';
+			$html = '<p class="vb-wc-empty">' . esc_html__( 'No hay información adicional disponible.', 'velocity-builder' ) . '</p>';
 		}
 		return '<div class="' . esc_attr( $base_class ) . ' woocommerce-product-attributes-wrapper">' . $html . '</div>';
 	} );
@@ -435,7 +435,7 @@ function velocita_builder_register_woo_widgets() {
 		}
 		$html = ob_get_clean();
 		if ( '' === trim( $html ) ) {
-			$html = '<p class="vb-wc-empty">' . esc_html__( 'Añade productos para ver el resumen de compra.', 'velocita-builder' ) . '</p>';
+			$html = '<p class="vb-wc-empty">' . esc_html__( 'Añade productos para ver el resumen de compra.', 'velocity-builder' ) . '</p>';
 		}
 		return '<div class="' . esc_attr( $base_class ) . ' woocommerce-purchase-summary">' . $html . '</div>';
 	} );
@@ -456,7 +456,7 @@ function velocita_builder_register_woo_widgets() {
 			$svg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 11 4-7"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.6-7.4"/><path d="M9 11v6"/><path d="M15 11v6"/></svg>';
 		}
 		$html  = '<div class="' . esc_attr( $base_class ) . ' velocita-menu-cart-wrapper">';
-		$html .= '<a class="velocita-menu-cart" href="' . esc_url( $cart_url ) . '" aria-label="' . esc_attr__( 'Ver carrito', 'velocita-builder' ) . '">';
+		$html .= '<a class="velocita-menu-cart" href="' . esc_url( $cart_url ) . '" aria-label="' . esc_attr__( 'Ver carrito', 'velocity-builder' ) . '">';
 		$html .= '<span class="velocita-menu-cart-icon">' . $svg . '</span>';
 		if ( $show_subtotal ) {
 			$html .= '<span class="velocita-menu-cart-subtotal">' . $subtotal . '</span>';
@@ -480,7 +480,7 @@ function velocita_builder_register_woo_widgets() {
 			'parent'     => 0,
 		) );
 		if ( is_wp_error( $terms ) || empty( $terms ) ) {
-			return '<div class="' . esc_attr( $base_class ) . '"><p class="vb-wc-empty">' . esc_html__( 'No hay categorías de producto.', 'velocita-builder' ) . '</p></div>';
+			return '<div class="' . esc_attr( $base_class ) . '"><p class="vb-wc-empty">' . esc_html__( 'No hay categorías de producto.', 'velocity-builder' ) . '</p></div>';
 		}
 		$style = 'grid' === $layout
 			? 'display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:14px;'
@@ -512,9 +512,9 @@ function velocita_builder_register_woo_widgets() {
 		}
 		$ids = array_values( array_filter( array_map( 'intval', (array) $ids ) ) );
 		if ( empty( $ids ) ) {
-			return '<div class="' . esc_attr( $base_class ) . '"><p class="vb-wc-empty">' . esc_html__( 'No hay cross-sells configurados.', 'velocita-builder' ) . '</p></div>';
+			return '<div class="' . esc_attr( $base_class ) . '"><p class="vb-wc-empty">' . esc_html__( 'No hay cross-sells configurados.', 'velocity-builder' ) . '</p></div>';
 		}
-		$title = ! empty( $content['text'] ) ? $content['text'] : __( 'También te puede interesar', 'velocita-builder' );
+		$title = ! empty( $content['text'] ) ? $content['text'] : __( 'También te puede interesar', 'velocity-builder' );
 		$html  = '<div class="' . esc_attr( $base_class ) . ' cross-sells"><h2 class="vb-wc-section-title">' . esc_html( $title ) . '</h2>';
 		$html .= do_shortcode( '[products ids="' . implode( ',', $ids ) . '" columns="4" limit="' . count( $ids ) . '"]' );
 		$html .= '</div>';
@@ -528,9 +528,9 @@ function velocita_builder_register_woo_widgets() {
 		$ids     = $product ? $product->get_upsell_ids() : array();
 		$ids     = array_values( array_filter( array_map( 'intval', (array) $ids ) ) );
 		if ( empty( $ids ) ) {
-			return '<div class="' . esc_attr( $base_class ) . '"><p class="vb-wc-empty">' . esc_html__( 'No hay upsells configurados.', 'velocita-builder' ) . '</p></div>';
+			return '<div class="' . esc_attr( $base_class ) . '"><p class="vb-wc-empty">' . esc_html__( 'No hay upsells configurados.', 'velocity-builder' ) . '</p></div>';
 		}
-		$title = ! empty( $content['text'] ) ? $content['text'] : __( 'Productos recomendados', 'velocita-builder' );
+		$title = ! empty( $content['text'] ) ? $content['text'] : __( 'Productos recomendados', 'velocity-builder' );
 		$html  = '<div class="' . esc_attr( $base_class ) . ' upsells"><h2 class="vb-wc-section-title">' . esc_html( $title ) . '</h2>';
 		$html .= do_shortcode( '[products ids="' . implode( ',', $ids ) . '" columns="3" limit="' . count( $ids ) . '"]' );
 		$html .= '</div>';

@@ -27,7 +27,7 @@ function watchDiagnostics(page: Page): Diagnostics {
 }
 
 async function openEditor(page: Page): Promise<void> {
-  await page.goto("/wp-admin/admin.php?page=velocita-builder", { waitUntil: "domcontentloaded" });
+  await page.goto("/wp-admin/admin.php?page=velocity-builder", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#app-root.vbe-shell")).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(500);
 }

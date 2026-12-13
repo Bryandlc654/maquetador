@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - features/maintenance
+ * Velocity Builder - features/maintenance
  *
  * Modo mantenimiento / proximamente.
  */
@@ -77,12 +77,12 @@ function velocita_builder_prepare_maintenance_assets( $page_id, $elements ) {
 	$walk( $elements );
 
 	if ( $flags['interactions'] || $flags['interactive'] ) {
-		$path = VELOCITA_BUILDER_DIR . 'assets/interactions.js';
-		wp_enqueue_script( 'velocita-interactions', VELOCITA_BUILDER_URL . 'assets/interactions.js', array(), file_exists( $path ) ? filemtime( $path ) : '1.0.0', true );
+		$path = VELOCITY_BUILDER_DIR . 'assets/interactions.js';
+		wp_enqueue_script( 'velocita-interactions', VELOCITY_BUILDER_URL . 'assets/interactions.js', array(), file_exists( $path ) ? filemtime( $path ) : '1.0.0', true );
 	}
 	if ( $flags['motion'] ) {
-		$path = VELOCITA_BUILDER_DIR . 'assets/motion.js';
-		wp_enqueue_script( 'velocita-motion', VELOCITA_BUILDER_URL . 'assets/motion.js', array(), file_exists( $path ) ? filemtime( $path ) : '1.0.0', true );
+		$path = VELOCITY_BUILDER_DIR . 'assets/motion.js';
+		wp_enqueue_script( 'velocita-motion', VELOCITY_BUILDER_URL . 'assets/motion.js', array(), file_exists( $path ) ? filemtime( $path ) : '1.0.0', true );
 	}
 }
 
@@ -155,7 +155,7 @@ function velocita_builder_maintenance_redirect() {
 		return $title;
 	} );
 
-	$template = VELOCITA_BUILDER_DIR . 'template-velocita-maintenance.php';
+	$template = VELOCITY_BUILDER_DIR . 'template-velocity-maintenance.php';
 	if ( file_exists( $template ) ) {
 		include $template;
 		exit;

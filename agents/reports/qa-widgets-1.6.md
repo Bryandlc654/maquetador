@@ -1,4 +1,4 @@
-# QA · Interacción de widgets — Velocita Builder 1.6.1
+# QA · Interacción de widgets — Velocity Builder 1.6.1
 
 **Fecha:** 2026-11-29. **Entorno:** staging
 `https://darkblue-flamingo-706734.hostingersite.com` con `qaadmin20`.

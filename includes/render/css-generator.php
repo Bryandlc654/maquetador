@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - render/css-generator
+ * Velocity Builder - render/css-generator
  *
  * Generacion, cacheo y limpieza de los archivos CSS por pagina.
  */

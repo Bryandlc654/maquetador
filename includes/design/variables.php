@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - design/variables
+ * Velocity Builder - design/variables
  *
  * Variables globales (custom properties).
  */

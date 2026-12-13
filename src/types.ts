@@ -1,6 +1,6 @@
 export const CURRENT_SCHEMA_VERSION = 1;
 
-export const VELOCITA_SCHEMA_KEY = "_velocita_schema";
+export const VELOCITY_SCHEMA_KEY = "_velocita_schema";
 
 export enum ElementType {
   SECTION = "section",

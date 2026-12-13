@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - editor/ajax-design-kit
+ * Velocity Builder - editor/ajax-design-kit
  *
  * Exportacion e importacion del design kit: design system, clases globales y
  * variables. No incluye paginas, plantillas, componentes ni binarios.
@@ -176,7 +176,7 @@ function velocita_builder_design_kit_error( $code, $message ) {
 function velocita_builder_design_kit_types_error( $detail = '' ) {
 	return velocita_builder_design_kit_error(
 		'vb_design_kit_types',
-		trim( __( 'El design kit contiene datos con un tipo o estructura no valida.', 'velocita-builder' ) . ' ' . $detail )
+		trim( __( 'El design kit contiene datos con un tipo o estructura no valida.', 'velocity-builder' ) . ' ' . $detail )
 	);
 }
 
@@ -186,7 +186,7 @@ function velocita_builder_design_kit_types_error( $detail = '' ) {
  */
 function velocita_builder_validate_design_kit( $raw ) {
 	if ( ! is_string( $raw ) || '' === trim( $raw ) ) {
-		return velocita_builder_design_kit_error( 'vb_design_kit_empty', __( 'El archivo esta vacio. Selecciona un design kit valido.', 'velocita-builder' ) );
+		return velocita_builder_design_kit_error( 'vb_design_kit_empty', __( 'El archivo esta vacio. Selecciona un design kit valido.', 'velocity-builder' ) );
 	}
 
 	if ( strlen( $raw ) > velocita_builder_design_kit_max_bytes() ) {
@@ -194,7 +194,7 @@ function velocita_builder_validate_design_kit( $raw ) {
 			'vb_design_kit_too_large',
 			sprintf(
 				/* translators: %s: max size in MB */
-				__( 'El design kit supera el limite de %s MB.', 'velocita-builder' ),
+				__( 'El design kit supera el limite de %s MB.', 'velocity-builder' ),
 				number_format_i18n( velocita_builder_design_kit_max_bytes() / ( 1024 * 1024 ) )
 			)
 		);
@@ -202,11 +202,11 @@ function velocita_builder_validate_design_kit( $raw ) {
 
 	$kit = json_decode( $raw, true );
 	if ( ! is_array( $kit ) ) {
-		return velocita_builder_design_kit_error( 'vb_design_kit_json', __( 'El archivo no contiene un JSON valido.', 'velocita-builder' ) );
+		return velocita_builder_design_kit_error( 'vb_design_kit_json', __( 'El archivo no contiene un JSON valido.', 'velocity-builder' ) );
 	}
 
 	if ( ! isset( $kit['schema'] ) || velocita_builder_design_kit_schema() !== $kit['schema'] ) {
-		return velocita_builder_design_kit_error( 'vb_design_kit_schema', __( 'El archivo no es un design kit de Velocita (esquema incorrecto).', 'velocita-builder' ) );
+		return velocita_builder_design_kit_error( 'vb_design_kit_schema', __( 'El archivo no es un design kit de Velocity (esquema incorrecto).', 'velocity-builder' ) );
 	}
 
 	$version = isset( $kit['version'] ) ? intval( $kit['version'] ) : 0;
@@ -215,27 +215,27 @@ function velocita_builder_validate_design_kit( $raw ) {
 			'vb_design_kit_version',
 			sprintf(
 				/* translators: %d: kit version */
-				__( 'La version del design kit no es compatible (recibida: %d).', 'velocita-builder' ),
+				__( 'La version del design kit no es compatible (recibida: %d).', 'velocity-builder' ),
 				$version
 			)
 		);
 	}
 
 	if ( ! isset( $kit['manifest'] ) || ! is_array( $kit['manifest'] ) ) {
-		return velocita_builder_design_kit_types_error( __( 'Falta el manifiesto.', 'velocita-builder' ) );
+		return velocita_builder_design_kit_types_error( __( 'Falta el manifiesto.', 'velocity-builder' ) );
 	}
 	if ( isset( $kit['manifest']['hash'] ) && ! is_string( $kit['manifest']['hash'] ) ) {
-		return velocita_builder_design_kit_types_error( __( 'El hash del manifiesto no es texto.', 'velocita-builder' ) );
+		return velocita_builder_design_kit_types_error( __( 'El hash del manifiesto no es texto.', 'velocity-builder' ) );
 	}
 
 	if ( ! isset( $kit['designSystem'] ) || ! is_array( $kit['designSystem'] ) ) {
-		return velocita_builder_design_kit_types_error( __( 'designSystem debe ser un objeto.', 'velocita-builder' ) );
+		return velocita_builder_design_kit_types_error( __( 'designSystem debe ser un objeto.', 'velocity-builder' ) );
 	}
 	if ( ! isset( $kit['classes'] ) || ! is_array( $kit['classes'] ) ) {
-		return velocita_builder_design_kit_types_error( __( 'classes debe ser una lista.', 'velocita-builder' ) );
+		return velocita_builder_design_kit_types_error( __( 'classes debe ser una lista.', 'velocity-builder' ) );
 	}
 	if ( ! isset( $kit['variables'] ) || ! is_array( $kit['variables'] ) ) {
-		return velocita_builder_design_kit_types_error( __( 'variables debe ser una lista.', 'velocita-builder' ) );
+		return velocita_builder_design_kit_types_error( __( 'variables debe ser una lista.', 'velocity-builder' ) );
 	}
 
 	$design = $kit['designSystem'];
@@ -245,43 +245,43 @@ function velocita_builder_validate_design_kit( $raw ) {
 			continue;
 		}
 		if ( ! is_array( $design[ $group ] ) ) {
-			return velocita_builder_design_kit_types_error( sprintf( __( '%s debe ser una lista.', 'velocita-builder' ), $group ) );
+			return velocita_builder_design_kit_types_error( sprintf( __( '%s debe ser una lista.', 'velocity-builder' ), $group ) );
 		}
 		foreach ( $design[ $group ] as $item ) {
 			if ( ! is_array( $item ) || ! isset( $item['key'] ) || ! is_string( $item['key'] ) || '' === trim( $item['key'] ) ) {
-				return velocita_builder_design_kit_types_error( sprintf( __( '%s contiene un token sin key.', 'velocita-builder' ), $group ) );
+				return velocita_builder_design_kit_types_error( sprintf( __( '%s contiene un token sin key.', 'velocity-builder' ), $group ) );
 			}
 			if ( ! array_key_exists( 'value', $item ) || ! is_scalar( $item['value'] ) ) {
-				return velocita_builder_design_kit_types_error( sprintf( __( '%s contiene un token sin value.', 'velocita-builder' ), $group ) );
+				return velocita_builder_design_kit_types_error( sprintf( __( '%s contiene un token sin value.', 'velocity-builder' ), $group ) );
 			}
 			if ( isset( $item['label'] ) && ! is_scalar( $item['label'] ) ) {
-				return velocita_builder_design_kit_types_error( sprintf( __( '%s contiene un label no valido.', 'velocita-builder' ), $group ) );
+				return velocita_builder_design_kit_types_error( sprintf( __( '%s contiene un label no valido.', 'velocity-builder' ), $group ) );
 			}
 		}
 	}
 
 	foreach ( array( 'fonts', 'themeStyle', 'site' ) as $key ) {
 		if ( isset( $design[ $key ] ) && ! is_array( $design[ $key ] ) ) {
-			return velocita_builder_design_kit_types_error( sprintf( __( '%s debe ser un objeto.', 'velocita-builder' ), $key ) );
+			return velocita_builder_design_kit_types_error( sprintf( __( '%s debe ser un objeto.', 'velocity-builder' ), $key ) );
 		}
 	}
 
 	foreach ( $kit['classes'] as $item ) {
 		if ( ! is_array( $item ) ) {
-			return velocita_builder_design_kit_types_error( __( 'Hay una clase que no es un objeto.', 'velocita-builder' ) );
+			return velocita_builder_design_kit_types_error( __( 'Hay una clase que no es un objeto.', 'velocity-builder' ) );
 		}
 		if ( empty( $item['id'] ) && empty( $item['name'] ) ) {
-			return velocita_builder_design_kit_types_error( __( 'Hay una clase sin id ni nombre.', 'velocita-builder' ) );
+			return velocita_builder_design_kit_types_error( __( 'Hay una clase sin id ni nombre.', 'velocity-builder' ) );
 		}
 		if ( isset( $item['id'] ) && ! is_scalar( $item['id'] ) ) {
-			return velocita_builder_design_kit_types_error( __( 'Hay una clase con id no valido.', 'velocita-builder' ) );
+			return velocita_builder_design_kit_types_error( __( 'Hay una clase con id no valido.', 'velocity-builder' ) );
 		}
 		if ( isset( $item['name'] ) && ! is_scalar( $item['name'] ) ) {
-			return velocita_builder_design_kit_types_error( __( 'Hay una clase con nombre no valido.', 'velocita-builder' ) );
+			return velocita_builder_design_kit_types_error( __( 'Hay una clase con nombre no valido.', 'velocity-builder' ) );
 		}
 		foreach ( array( 'styles', 'hover', 'active', 'focus', 'visited', 'checked', 'responsive' ) as $state ) {
 			if ( isset( $item[ $state ] ) && ! is_array( $item[ $state ] ) ) {
-				return velocita_builder_design_kit_types_error( sprintf( __( 'La clase %s tiene %s no valido.', 'velocita-builder' ), $item['id'] ?? $item['name'], $state ) );
+				return velocita_builder_design_kit_types_error( sprintf( __( 'La clase %s tiene %s no valido.', 'velocity-builder' ), $item['id'] ?? $item['name'], $state ) );
 			}
 		}
 	}
@@ -289,34 +289,34 @@ function velocita_builder_validate_design_kit( $raw ) {
 	$valid_variable_types = velocita_builder_variable_types();
 	foreach ( $kit['variables'] as $item ) {
 		if ( ! is_array( $item ) ) {
-			return velocita_builder_design_kit_types_error( __( 'Hay una variable que no es un objeto.', 'velocita-builder' ) );
+			return velocita_builder_design_kit_types_error( __( 'Hay una variable que no es un objeto.', 'velocity-builder' ) );
 		}
 		if ( empty( $item['id'] ) && empty( $item['name'] ) ) {
-			return velocita_builder_design_kit_types_error( __( 'Hay una variable sin id ni nombre.', 'velocita-builder' ) );
+			return velocita_builder_design_kit_types_error( __( 'Hay una variable sin id ni nombre.', 'velocity-builder' ) );
 		}
 		if ( isset( $item['id'] ) && ! is_scalar( $item['id'] ) ) {
-			return velocita_builder_design_kit_types_error( __( 'Hay una variable con id no valido.', 'velocita-builder' ) );
+			return velocita_builder_design_kit_types_error( __( 'Hay una variable con id no valido.', 'velocity-builder' ) );
 		}
 		if ( isset( $item['name'] ) && ! is_scalar( $item['name'] ) ) {
-			return velocita_builder_design_kit_types_error( __( 'Hay una variable con nombre no valido.', 'velocita-builder' ) );
+			return velocita_builder_design_kit_types_error( __( 'Hay una variable con nombre no valido.', 'velocity-builder' ) );
 		}
 		$type = isset( $item['type'] ) ? sanitize_key( $item['type'] ) : '';
 		if ( ! isset( $item['type'] ) || ! is_scalar( $item['type'] ) || ! in_array( $type, $valid_variable_types, true ) ) {
-			return velocita_builder_design_kit_types_error( __( 'Hay una variable con un tipo no valido.', 'velocita-builder' ) );
+			return velocita_builder_design_kit_types_error( __( 'Hay una variable con un tipo no valido.', 'velocity-builder' ) );
 		}
 		if ( ! array_key_exists( 'value', $item ) || ! is_scalar( $item['value'] ) ) {
-			return velocita_builder_design_kit_types_error( __( 'Hay una variable sin valor.', 'velocita-builder' ) );
+			return velocita_builder_design_kit_types_error( __( 'Hay una variable sin valor.', 'velocity-builder' ) );
 		}
 	}
 
 	$classes = velocita_builder_sanitize_global_classes( $kit['classes'] );
 	if ( count( $classes ) !== count( $kit['classes'] ) ) {
-		return velocita_builder_design_kit_types_error( __( 'Alguna clase no se puede sanear (revisa id, nombre o estilos).', 'velocita-builder' ) );
+		return velocita_builder_design_kit_types_error( __( 'Alguna clase no se puede sanear (revisa id, nombre o estilos).', 'velocity-builder' ) );
 	}
 
 	$variables = velocita_builder_sanitize_variables( $kit['variables'] );
 	if ( count( $variables ) !== count( $kit['variables'] ) ) {
-		return velocita_builder_design_kit_types_error( __( 'Alguna variable no se puede sanear (revisa tipo y valor).', 'velocita-builder' ) );
+		return velocita_builder_design_kit_types_error( __( 'Alguna variable no se puede sanear (revisa tipo y valor).', 'velocity-builder' ) );
 	}
 
 	return array(
@@ -951,14 +951,14 @@ function velocita_builder_design_kit_preview( $validated, $strategies ) {
 	if ( $class_plan['removed'] > 0 ) {
 		$warnings[] = sprintf(
 			/* translators: %d: number of classes */
-			__( 'Sobrescribir clases eliminara %d clase(s) del destino que no estan en el kit.', 'velocita-builder' ),
+			__( 'Sobrescribir clases eliminara %d clase(s) del destino que no estan en el kit.', 'velocity-builder' ),
 			$class_plan['removed']
 		);
 	}
 	if ( $variable_plan['removed'] > 0 ) {
 		$warnings[] = sprintf(
 			/* translators: %d: number of variables */
-			__( 'Sobrescribir variables eliminara %d variable(s) del destino que no estan en el kit.', 'velocita-builder' ),
+			__( 'Sobrescribir variables eliminara %d variable(s) del destino que no estan en el kit.', 'velocity-builder' ),
 			$variable_plan['removed']
 		);
 	}
@@ -1007,7 +1007,7 @@ function velocita_builder_design_kit_verify_option( $name, $expected ) {
 	$stored  = get_option( $name, '' );
 	$decoded = is_string( $stored ) ? json_decode( $stored, true ) : $stored;
 	if ( ! is_array( $decoded ) || ! velocita_builder_design_kit_same( $decoded, $expected ) ) {
-		throw new Exception( sprintf( __( 'No se pudo verificar el guardado de %s.', 'velocita-builder' ), $name ) );
+		throw new Exception( sprintf( __( 'No se pudo verificar el guardado de %s.', 'velocity-builder' ), $name ) );
 	}
 }
 
@@ -1039,7 +1039,7 @@ function velocita_builder_design_kit_sync_breakpoints( $design ) {
 		update_option( 'velocita_breakpoints', wp_json_encode( $breakpoints ), false );
 		$stored = json_decode( (string) get_option( 'velocita_breakpoints', '' ), true );
 		if ( ! is_array( $stored ) || ! velocita_builder_design_kit_same( $stored, $breakpoints ) ) {
-			throw new Exception( __( 'No se pudieron verificar los breakpoints.', 'velocita-builder' ) );
+			throw new Exception( __( 'No se pudieron verificar los breakpoints.', 'velocity-builder' ) );
 		}
 	}
 	return $changed;
@@ -1077,7 +1077,7 @@ function velocita_builder_design_kit_apply( $validated, $strategies ) {
 
 	if ( ! velocita_builder_design_kit_has_content( $validated ) ) {
 		return array(
-			'message'    => __( 'Nada que importar: el kit no contiene tokens, clases ni variables.', 'velocita-builder' ),
+			'message'    => __( 'Nada que importar: el kit no contiene tokens, clases ni variables.', 'velocity-builder' ),
 			'hasChanges' => false,
 			'applied'    => $applied,
 			'backup'     => false,
@@ -1097,7 +1097,7 @@ function velocita_builder_design_kit_apply( $validated, $strategies ) {
 
 	if ( ! $has_changes ) {
 		return array(
-			'message'    => __( 'No hay cambios que aplicar: el destino ya coincide con el kit.', 'velocita-builder' ),
+			'message'    => __( 'No hay cambios que aplicar: el destino ya coincide con el kit.', 'velocity-builder' ),
 			'hasChanges' => false,
 			'applied'    => $applied,
 			'backup'     => false,
@@ -1152,7 +1152,7 @@ function velocita_builder_design_kit_apply( $validated, $strategies ) {
 		);
 
 		return array(
-			'message'    => __( 'Design kit aplicado correctamente.', 'velocita-builder' ),
+			'message'    => __( 'Design kit aplicado correctamente.', 'velocity-builder' ),
 			'hasChanges' => true,
 			'applied'    => $applied,
 			'backup'     => true,
@@ -1173,7 +1173,7 @@ function velocita_builder_design_kit_apply( $validated, $strategies ) {
 			'vb_design_kit_rollback',
 			sprintf(
 				/* translators: %s: error detail */
-				__( 'La importacion fallo y se restauro el estado anterior. Detalle: %s', 'velocita-builder' ),
+				__( 'La importacion fallo y se restauro el estado anterior. Detalle: %s', 'velocity-builder' ),
 				$error->getMessage()
 			)
 		);
@@ -1185,7 +1185,7 @@ function velocita_builder_ajax_export_design_kit() {
 
 	if ( ! velocita_builder_user_can( 'export' ) || ! velocita_builder_user_can( 'design' ) ) {
 		wp_send_json_error( array(
-			'message' => __( 'Necesitas los permisos de exportacion y diseno global para exportar el design kit.', 'velocita-builder' ),
+			'message' => __( 'Necesitas los permisos de exportacion y diseno global para exportar el design kit.', 'velocity-builder' ),
 		), 403 );
 	}
 
@@ -1212,13 +1212,13 @@ function velocita_builder_ajax_import_design_kit() {
 
 	if ( ! velocita_builder_user_can( 'import' ) ) {
 		wp_send_json_error( array(
-			'message' => __( 'Permisos insuficientes para importar el design kit.', 'velocita-builder' ),
+			'message' => __( 'Permisos insuficientes para importar el design kit.', 'velocity-builder' ),
 		), 403 );
 	}
 
 	if ( ! velocita_builder_user_can( 'design' ) ) {
 		wp_send_json_error( array(
-			'message' => __( 'Necesitas el permiso de diseno global para importar tokens, clases o variables. No se ha escrito nada.', 'velocita-builder' ),
+			'message' => __( 'Necesitas el permiso de diseno global para importar tokens, clases o variables. No se ha escrito nada.', 'velocity-builder' ),
 		), 403 );
 	}
 

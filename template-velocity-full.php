@@ -1,6 +1,6 @@
 <?php
 /**
- * Template for Velocita Builder with header/footer support.
+ * Template for Velocity Builder with header/footer support.
  * Uses the Theme Builder header/footer when available; otherwise falls back
  * to the active theme header/footer.
  */

@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - core/sanitize
+ * Velocity Builder - core/sanitize
  *
  * Sanitizacion de todo lo que se guarda: elementos (segun el autor, vbTrusted), HTML/kses, iframes, CSS/JS, SVG, atributos.
  */

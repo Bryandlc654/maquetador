@@ -1,11 +1,11 @@
 <?php
 /**
- * Tests del servidor MCP propio de Velocita (Fase 2).
+ * Tests del servidor MCP propio de Velocity (Fase 2).
  *
  * Ejecutar solo en un sitio de pruebas:
  *   wp eval-file tests/wp/mcp-server.php --user=<id-admin>
  *
- * Prueba JSON-RPC sobre /velocita/v1/mcp, autenticacion, read-only, tool
+ * Prueba JSON-RPC sobre /velocity/v1/mcp, autenticacion, read-only, tool
  * desconocida, ping, metodo desconocido, JSON invalido y GET/HEAD 405.
  */
 
@@ -36,7 +36,7 @@ function vb_ms_t( $name, $cond, $info = '' ) {
 }
 
 function vb_ms_request( $method, $payload = null ) {
-	$request = new WP_REST_Request( $method, '/velocita/v1/mcp' );
+	$request = new WP_REST_Request( $method, '/velocity/v1/mcp' );
 	if ( null !== $payload ) {
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body( is_string( $payload ) ? $payload : wp_json_encode( $payload ) );
@@ -93,7 +93,7 @@ try {
 	vb_ms_t( 'initialize 200', 200 === vb_ms_status( $initialize ), (string) vb_ms_status( $initialize ) );
 	vb_ms_t( 'protocolVersion aceptada', isset( $data['result']['protocolVersion'] ) && '2025-03-26' === $data['result']['protocolVersion'] );
 	vb_ms_t( 'capabilities tools', isset( $data['result']['capabilities']['tools']['listChanged'] ) && false === $data['result']['capabilities']['tools']['listChanged'] );
-	vb_ms_t( 'serverInfo', isset( $data['result']['serverInfo']['name'] ) && 'velocita-builder' === $data['result']['serverInfo']['name'] && ! empty( $data['result']['serverInfo']['version'] ) );
+	vb_ms_t( 'serverInfo', isset( $data['result']['serverInfo']['name'] ) && 'velocity-builder' === $data['result']['serverInfo']['name'] && ! empty( $data['result']['serverInfo']['version'] ) );
 
 	$notification = vb_ms_request( 'POST', array(
 		'jsonrpc' => '2.0',
@@ -109,10 +109,10 @@ try {
 	$found         = null;
 	$widget_schema = null;
 	foreach ( $tools as $tool ) {
-		if ( isset( $tool['name'] ) && 'velocita-get-site-info' === $tool['name'] ) {
+		if ( isset( $tool['name'] ) && 'velocity-get-site-info' === $tool['name'] ) {
 			$found = $tool;
 		}
-		if ( isset( $tool['name'] ) && 'velocita-get-widget-schema' === $tool['name'] ) {
+		if ( isset( $tool['name'] ) && 'velocity-get-widget-schema' === $tool['name'] ) {
 			$widget_schema = $tool;
 		}
 	}
@@ -127,17 +127,26 @@ try {
 		'jsonrpc' => '2.0',
 		'id'      => 3,
 		'method'  => 'tools/call',
-		'params'  => array( 'name' => 'velocita-get-site-info', 'arguments' => new stdClass() ),
+		'params'  => array( 'name' => 'velocity-get-site-info', 'arguments' => new stdClass() ),
 	) );
 	$data = vb_ms_data( $call );
 	vb_ms_t( 'get-site-info isError false', isset( $data['result']['isError'] ) && false === $data['result']['isError'] );
 	vb_ms_t( 'get-site-info datos', isset( $data['result']['structuredContent']['mcp']['enabled'] ) && true === $data['result']['structuredContent']['mcp']['enabled'] );
 
+	$legacy = vb_ms_request( 'POST', array(
+		'jsonrpc' => '2.0',
+		'id'      => 31,
+		'method'  => 'tools/call',
+		'params'  => array( 'name' => 'velocita-get-site-info', 'arguments' => new stdClass() ),
+	) );
+	$legacy_data = vb_ms_data( $legacy );
+	vb_ms_t( 'alias legacy velocita-* sigue funcionando', isset( $legacy_data['result']['isError'] ) && false === $legacy_data['result']['isError'] );
+
 	$bad = vb_ms_request( 'POST', array(
 		'jsonrpc' => '2.0',
 		'id'      => 4,
 		'method'  => 'tools/call',
-		'params'  => array( 'name' => 'velocita-no-existe', 'arguments' => new stdClass() ),
+		'params'  => array( 'name' => 'velocity-no-existe', 'arguments' => new stdClass() ),
 	) );
 	$data = vb_ms_data( $bad );
 	vb_ms_t( 'tool invalida devuelve isError', isset( $data['result']['isError'] ) && true === $data['result']['isError'] );
@@ -145,7 +154,7 @@ try {
 	wp_set_current_user( 0 );
 	$anon = vb_ms_request( 'POST', array( 'jsonrpc' => '2.0', 'id' => 5, 'method' => 'initialize' ) );
 	vb_ms_t( 'anonimo 401', 401 === vb_ms_status( $anon ), (string) vb_ms_status( $anon ) );
-	vb_ms_t( 'WWW-Authenticate Basic', false !== stripos( vb_ms_header( $anon, 'WWW-Authenticate' ), 'Basic realm="Velocita Builder MCP"' ) );
+	vb_ms_t( 'WWW-Authenticate Basic', false !== stripos( vb_ms_header( $anon, 'WWW-Authenticate' ), 'Basic realm="Velocity Builder MCP"' ) );
 	wp_set_current_user( $admin_id );
 
 	update_option( 'velocita_mcp_read_only', '1', false );
@@ -153,7 +162,7 @@ try {
 		'jsonrpc' => '2.0',
 		'id'      => 6,
 		'method'  => 'tools/call',
-		'params'  => array( 'name' => 'velocita-create-document', 'arguments' => array( 'title' => 'Bloqueado' ) ),
+		'params'  => array( 'name' => 'velocity-create-document', 'arguments' => array( 'title' => 'Bloqueado' ) ),
 	) );
 	$data = vb_ms_data( $readonly );
 	vb_ms_t( 'read-only bloquea create', isset( $data['result']['isError'] ) && true === $data['result']['isError'] );
@@ -167,7 +176,7 @@ try {
 	$data = vb_ms_data( $unknown );
 	vb_ms_t( 'metodo desconocido -32601', isset( $data['error']['code'] ) && -32601 === $data['error']['code'] );
 
-	$invalid_request = new WP_REST_Request( 'POST', '/velocita/v1/mcp' );
+	$invalid_request = new WP_REST_Request( 'POST', '/velocity/v1/mcp' );
 	$invalid_request->set_header( 'Content-Type', 'application/json' );
 	$invalid_request->set_body( '{"jsonrpc":"2.0",' );
 	$invalid = rest_do_request( $invalid_request );

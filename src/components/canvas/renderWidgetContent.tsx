@@ -323,11 +323,11 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.BUTTON:
         return <div style={{ ...withoutButtonVisual(inlineStyle), textAlign: s.textAlign || "center" } as React.CSSProperties}><a href={element.content.linkUrl || "#"} target={s.linkTarget || "_self"} style={{ ...innerInlineStyle, display: "inline-block", cursor: "pointer", textDecoration: (innerInlineStyle as any).textDecoration || "none" }} onClick={(e) => e.preventDefault()}>{element.content.label || "Boton"}</a></div>;
       case ElementType.IMAGE:
-        return <div style={{ ...inlineStyle, textAlign: s.textAlign || "center" } as React.CSSProperties}><img src={element.content.url || "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800"} alt={element.content.alt || "Velocita optimized image"} loading="lazy" referrerPolicy="no-referrer" style={{ objectFit: s.objectFit || "cover", width: s.width || "100%", height: s.height || "auto", maxHeight: "400px", borderRadius: (innerInlineStyle as any).borderRadius || s.borderRadius || "12px" }} /></div>;
+        return <div style={{ ...inlineStyle, textAlign: s.textAlign || "center" } as React.CSSProperties}><img src={element.content.url || "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800"} alt={element.content.alt || "Velocity optimized image"} loading="lazy" referrerPolicy="no-referrer" style={{ objectFit: s.objectFit || "cover", width: s.width || "100%", height: s.height || "auto", maxHeight: "400px", borderRadius: (innerInlineStyle as any).borderRadius || s.borderRadius || "12px" }} /></div>;
       case ElementType.STAT_CARD:
         return <div style={{ ...inlineStyle, display: "flex", flexDirection: "column", alignItems: "center" } as React.CSSProperties}><span style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.05em", opacity: 0.6, marginBottom: "4px" }}>{resolveText(element.content.text) || "Metrica"}</span><span style={{ fontSize: s.fontSize || "36px", fontWeight: s.fontWeight || "900" }}>{element.content.statValue || "0"}<span style={{ color: "#10b981", marginLeft: "4px" }}>{element.content.statSuffix || ""}</span></span></div>;
       case ElementType.POST_LIST:
-        return <div style={{ ...inlineStyle, maxWidth: s.maxWidth || "900px" } as React.CSSProperties}>{[{ title: "Como optimizar el TTFB en WordPress al 100%", date: "18 de Julio, 2026" }, { title: "La guia definitiva de bloques semanticos nativos", date: "14 de Julio, 2026" }, { title: "Por que deberias desinstalar plugins pesados", date: "08 de Julio, 2026" }].map((post, i) => <div key={i} style={{ borderBottom: "1px solid #e2e8f0", padding: "12px 0" }}><a href="#" style={{ fontWeight: 700, fontSize: "18px", color: s.textColor || "#1e293b", textDecoration: "none", display: "block" }} onClick={(e) => e.preventDefault()}>{post.title}</a><time style={{ fontSize: "12px", color: "#94a3b8", marginTop: "4px", display: "block" }}>{post.date} &bull; por Velocita Core</time></div>)}</div>;
+        return <div style={{ ...inlineStyle, maxWidth: s.maxWidth || "900px" } as React.CSSProperties}>{[{ title: "Como optimizar el TTFB en WordPress al 100%", date: "18 de Julio, 2026" }, { title: "La guia definitiva de bloques semanticos nativos", date: "14 de Julio, 2026" }, { title: "Por que deberias desinstalar plugins pesados", date: "08 de Julio, 2026" }].map((post, i) => <div key={i} style={{ borderBottom: "1px solid #e2e8f0", padding: "12px 0" }}><a href="#" style={{ fontWeight: 700, fontSize: "18px", color: s.textColor || "#1e293b", textDecoration: "none", display: "block" }} onClick={(e) => e.preventDefault()}>{post.title}</a><time style={{ fontSize: "12px", color: "#94a3b8", marginTop: "4px", display: "block" }}>{post.date} &bull; por Velocity Core</time></div>)}</div>;
       case ElementType.HTML_BLOCK:
         return <div style={inlineStyle as React.CSSProperties}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 8px", backgroundColor: "rgba(0,0,0,0.3)", borderRadius: "6px 6px 0 0", fontSize: "10px", color: "#34d399", fontFamily: "monospace" }}><span>{__("HTML")}</span></div><div dangerouslySetInnerHTML={{ __html: sanitizeHTML(element.content.html || "<div class='p-4 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg'>Estilo ultra rapido</div>") }} /></div>;
       case ElementType.SITE_LOGO:
@@ -548,7 +548,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.ADD_TO_CART:
         return <div style={inlineStyle as React.CSSProperties}><button style={{ display: "inline-block", padding: "12px 24px", backgroundColor: "#6366f1", color: "#fff", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: "600", cursor: "pointer" }}>{__("Añadir al carrito")}</button><span style={{ display: "block", marginTop: "4px", fontSize: "10px", color: "#94a3b8" }}>{__("Selecciona un producto en la pestaña Contenido")}</span></div>;
       case ElementType.WC_PRODUCT_TITLE:
-        return <h1 style={{ ...inlineStyle, fontSize: s.fontSize || "28px", fontWeight: s.fontWeight || "800", color: s.textColor || "#0f172a", margin: "0 0 12px 0" } as React.CSSProperties}>{resolveText(element.content.text) || "Camiseta Premium Velocita"}</h1>;
+        return <h1 style={{ ...inlineStyle, fontSize: s.fontSize || "28px", fontWeight: s.fontWeight || "800", color: s.textColor || "#0f172a", margin: "0 0 12px 0" } as React.CSSProperties}>{resolveText(element.content.text) || "Camiseta Premium Velocity"}</h1>;
       case ElementType.WC_PRODUCT_PRICE:
         return <div style={{ ...inlineStyle, fontSize: s.fontSize || "24px", fontWeight: "700", color: s.textColor || "#4f46e5", display: "flex", alignItems: "center", gap: "8px" } as React.CSSProperties}><span style={{ textDecoration: "line-through", color: "#94a3b8", fontSize: "16px", fontWeight: "400" }}>$49.99</span><span>$29.99</span></div>;
       case ElementType.WC_PRODUCT_RATING:
@@ -647,7 +647,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
                 </thead>
                 <tbody>
                   <tr style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "12px 0", fontWeight: "600" }}>{__("Camiseta Premium Velocita")}</td>
+                    <td style={{ padding: "12px 0", fontWeight: "600" }}>{__("Camiseta Premium Velocity")}</td>
                     <td>$29.99</td>
                     <td>1</td>
                     <td style={{ fontWeight: "700" }}>$29.99</td>
@@ -894,7 +894,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
           >
             <span className="vb-animated-headline-text">{resolveText(element.content.text) || "Diseña más rápido con"} </span>
             <span className="vb-animated-headline-highlight">
-              <span className="vb-animated-headline-highlight-text">{element.content.subtext || "Velocita Builder"}</span>
+              <span className="vb-animated-headline-highlight-text">{element.content.subtext || "Velocity Builder"}</span>
             </span>
           </Tag>
         );
@@ -1117,7 +1117,7 @@ export function renderWidgetContent(ctx: WidgetRenderContext) {
       case ElementType.SITE_TITLE: {
         const Tag = (element.content.level === "h1" ? "h1" : element.content.level === "h3" ? "h3" : "h2") as React.ElementType;
         const config = typeof window !== "undefined" ? (window as any).velocita_wp_config : undefined;
-        const name = config?.site_title || "Velocita Builder";
+        const name = config?.site_title || "Velocity Builder";
         const linkHome = element.content.linkHome !== false;
         return (
           <Tag className="vb-site-title" style={{ ...inlineStyle, margin: 0 } as React.CSSProperties}>

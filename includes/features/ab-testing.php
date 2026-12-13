@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - features/ab-testing
+ * Velocity Builder - features/ab-testing
  *
  * P2-08: A/B testing minimo, opt-in y seguro.
  *
@@ -764,7 +764,7 @@ function velocita_builder_ajax_ab_stats() {
 
 	$post_id = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
 	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) || ! velocita_builder_user_can( 'builder', $post_id ) ) {
-		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para ver las metricas.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para ver las metricas.', 'velocity-builder' ) ) );
 	}
 
 	wp_send_json_success(

@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - features/element-manager
+ * Velocity Builder - features/element-manager
  *
  * Catalogo de widgets por sitio y por rol.
  *
@@ -17,8 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VELOCITA_DISABLED_WIDGETS_OPTION     = 'velocita_disabled_widgets';
-const VELOCITA_HIDDEN_WIDGETS_ROLES_OPTION = 'velocita_hidden_widgets_roles';
+const VELOCITY_DISABLED_WIDGETS_OPTION     = 'velocita_disabled_widgets';
+const VELOCITY_HIDDEN_WIDGETS_ROLES_OPTION = 'velocita_hidden_widgets_roles';
 
 /**
  * Widgets que sostienen la estructura de la pagina y no se pueden desactivar.
@@ -96,12 +96,12 @@ function velocita_builder_sanitize_widget_roles( $input, $strict = true ) {
 }
 
 function velocita_builder_get_disabled_widgets() {
-	$stored = get_option( VELOCITA_DISABLED_WIDGETS_OPTION, array() );
+	$stored = get_option( VELOCITY_DISABLED_WIDGETS_OPTION, array() );
 	return velocita_builder_sanitize_widget_types( $stored, false );
 }
 
 function velocita_builder_get_hidden_widgets_roles() {
-	$stored = get_option( VELOCITA_HIDDEN_WIDGETS_ROLES_OPTION, array() );
+	$stored = get_option( VELOCITY_HIDDEN_WIDGETS_ROLES_OPTION, array() );
 	return velocita_builder_sanitize_widget_roles( $stored, false );
 }
 
@@ -114,7 +114,7 @@ function velocita_builder_is_widget_disabled( $type ) {
 	if ( '' === $type || in_array( $type, velocita_builder_structural_widget_types(), true ) ) {
 		return false;
 	}
-	$disabled = get_option( VELOCITA_DISABLED_WIDGETS_OPTION, array() );
+	$disabled = get_option( VELOCITY_DISABLED_WIDGETS_OPTION, array() );
 	return is_array( $disabled ) && in_array( $type, $disabled, true );
 }
 
@@ -259,7 +259,7 @@ function velocita_builder_ajax_save_widget_visibility() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 
 	if ( ! velocita_builder_user_can( 'design' ) ) {
-		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para gestionar widgets.', 'velocita-builder' ) ), 403 );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para gestionar widgets.', 'velocity-builder' ) ), 403 );
 	}
 	velocita_builder_check_authenticated_rate_limit( 'save_widget_visibility', 30, 60 );
 
@@ -269,18 +269,18 @@ function velocita_builder_ajax_save_widget_visibility() {
 	$hidden_in    = velocita_builder_decode_widget_payload( $hidden_raw );
 
 	if ( null === $disabled_in || null === $hidden_in ) {
-		wp_send_json_error( array( 'message' => __( 'La configuracion de widgets no es valida.', 'velocita-builder' ) ), 400 );
+		wp_send_json_error( array( 'message' => __( 'La configuracion de widgets no es valida.', 'velocity-builder' ) ), 400 );
 	}
 
 	$disabled = velocita_builder_sanitize_widget_types( $disabled_in );
 	$hidden   = velocita_builder_sanitize_widget_roles( $hidden_in );
 
-	update_option( VELOCITA_DISABLED_WIDGETS_OPTION, $disabled, false );
-	update_option( VELOCITA_HIDDEN_WIDGETS_ROLES_OPTION, $hidden, false );
+	update_option( VELOCITY_DISABLED_WIDGETS_OPTION, $disabled, false );
+	update_option( VELOCITY_HIDDEN_WIDGETS_ROLES_OPTION, $hidden, false );
 	velocita_builder_log_audit( 'save_widget_visibility', 0, 'Element Manager' );
 
 	wp_send_json_success( array(
-		'message'      => __( 'Catalogo de widgets guardado.', 'velocita-builder' ),
+		'message'      => __( 'Catalogo de widgets guardado.', 'velocity-builder' ),
 		'disabled'     => $disabled,
 		'hidden_roles' => $hidden,
 	) );
@@ -292,7 +292,7 @@ function velocita_builder_ajax_widget_usage() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 
 	if ( ! velocita_builder_user_can( 'design' ) ) {
-		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para consultar el uso de widgets.', 'velocita-builder' ) ), 403 );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para consultar el uso de widgets.', 'velocity-builder' ) ), 403 );
 	}
 
 	wp_send_json_success( velocita_builder_count_widget_usage() );

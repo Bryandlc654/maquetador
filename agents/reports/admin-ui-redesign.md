@@ -4,8 +4,8 @@
 Solo presentación: markup semántico y CSS. Sin cambios de lógica, nonces, nombres de campo, IDs, endpoints ni datos. No se regeneró `dist-wp` ni se ejecutó build.
 
 ## Menú y chrome
-- `includes/admin/dashboard.php`: hook tardío `admin_menu` (999) que reordena `$submenu['velocita-builder']` a Inicio, Formularios, Integraciones CRM, Ajustes del sitio, Roles y permisos, Breakpoints, MCP, Auditoría. Se elimina el submenú duplicado del editor; el enlace superior sigue operativo. Slugs y capacidades intactos.
-- Filtro `admin_body_class` añade `velocita-admin-screen` solo en pantallas Velocita (incluida Ajustes → Velocita Forms).
+- `includes/admin/dashboard.php`: hook tardío `admin_menu` (999) que reordena `$submenu['velocity-builder']` a Inicio, Formularios, Integraciones CRM, Ajustes del sitio, Roles y permisos, Breakpoints, MCP, Auditoría. Se elimina el submenú duplicado del editor; el enlace superior sigue operativo. Slugs y capacidades intactos.
+- Filtro `admin_body_class` añade `velocita-admin-screen` solo en pantallas Velocity (incluida Ajustes → Velocity Forms).
 - CSS oculta únicamente `.update-nag` dentro de esa clase; los avisos propios y `.notice-error` se conservan.
 
 ## Sistema visual (`assets/admin-ui.css`)
@@ -18,7 +18,7 @@ Solo presentación: markup semántico y CSS. Sin cambios de lógica, nonces, nom
 
 ## Pantallas
 - **Ajustes del sitio**: seis cards (Identidad, Tipografía, Colores, Breakpoints, Código global/transiciones, Mantenimiento/Cookies) con grids y fieldsets. Se conservaron los 33 `name`, los `for/id` y los 27 IDs (13 nuevos solo para asociar labels). “Quitar” pasa a botón ghost.
-- **Formularios/Envíos y Velocita Forms**: cards con icono, tabla envuelta y badges.
+- **Formularios/Envíos y Velocity Forms**: cards con icono, tabla envuelta y badges.
 - **CRM**: tres cards (Email marketing, ActiveCampaign, reCAPTCHA) sustituyendo `form-table`.
 - **Roles**: matriz con icono, tabla desplazable, badge por rol y checkbox 24 px.
 - **Breakpoints**: tabla sin `form-table`, toolbar de acciones.

@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - core/multisite
+ * Velocity Builder - core/multisite
  *
  * Inicializacion por sitio, activacion/desactivacion y aislamiento de caches
  * cuando se cambia de blog. Las opciones, roles, indice de elementos, tabla de
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VELOCITA_REWRITE_VERSION = '1';
+const VELOCITY_REWRITE_VERSION = '1';
 
 /**
  * Comprueba si el plugin esta activo en toda la red sin cargar plugin.php.
@@ -22,7 +22,7 @@ function velocita_builder_is_network_active() {
 		return false;
 	}
 	$plugins = (array) get_site_option( 'active_sitewide_plugins', array() );
-	return isset( $plugins[ plugin_basename( VELOCITA_BUILDER_DIR . 'velocita-builder.php' ) ] );
+	return isset( $plugins[ plugin_basename( VELOCITY_BUILDER_DIR . 'velocity-builder.php' ) ] );
 }
 
 /**
@@ -46,11 +46,11 @@ function velocita_builder_initialize_site_data() {
  * subsitios existentes, que no pasan por el activation hook.
  */
 function velocita_builder_maybe_flush_rewrite_rules() {
-	if ( VELOCITA_REWRITE_VERSION === get_option( 'velocita_rewrite_version' ) ) {
+	if ( VELOCITY_REWRITE_VERSION === get_option( 'velocita_rewrite_version' ) ) {
 		return;
 	}
 	flush_rewrite_rules( false );
-	update_option( 'velocita_rewrite_version', VELOCITA_REWRITE_VERSION, false );
+	update_option( 'velocita_rewrite_version', VELOCITY_REWRITE_VERSION, false );
 }
 
 add_action( 'init', 'velocita_builder_maybe_flush_rewrite_rules', 20 );
@@ -70,7 +70,7 @@ function velocita_builder_activate( $network_wide = false ) {
 	}
 	velocita_builder_initialize_site_data();
 	flush_rewrite_rules( false );
-	update_option( 'velocita_rewrite_version', VELOCITA_REWRITE_VERSION, false );
+	update_option( 'velocita_rewrite_version', VELOCITY_REWRITE_VERSION, false );
 
 	if ( $network_wide && is_multisite() ) {
 		// Documentado: los subsitios existentes se inicializan lazy.

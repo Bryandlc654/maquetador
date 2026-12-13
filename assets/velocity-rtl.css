@@ -1,5 +1,5 @@
 /**
- * Velocita Builder — RTL del frontend (solo cuando is_rtl()).
+ * Velocity Builder — RTL del frontend (solo cuando is_rtl()).
  *
  * La capa base ya usa propiedades lógicas en márgenes, paddings, bordes y
  * posiciones. Este archivo cubre los detalles que siguen siendo físicos

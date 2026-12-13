@@ -839,7 +839,7 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
                 </fieldset>
 
                 <p className="vbe-help">
-                  {__("Los scripts de terceros solo se bloquean si llevan type=\"text/plain\" y data-vb-consent=\"analytics\" o \"marketing\". El resto se ejecuta siempre. API pública: window.VelocitaConsent.")}
+                  {__("Los scripts de terceros solo se bloquean si llevan type=\"text/plain\" y data-vb-consent=\"analytics\" o \"marketing\". El resto se ejecuta siempre. API pública: window.VelocityConsent.")}
                 </p>
               </>
             )}

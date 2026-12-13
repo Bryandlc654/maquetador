@@ -822,11 +822,12 @@ vb_test( 'mcp: validacion de tipos, ids, profundidad y total', function () {
 	vb_eq( 'not_array', velocita_mcp_validate_element_tree( 'nope', $allowed ) );
 } );
 vb_test( 'mcp server: mapeo de nombres de tools', function () {
-	vb_eq( 'velocita-get-site-info', velocita_mcp_server_tool_name( 'velocita/get-site-info' ) );
-	vb_eq( 'velocita-manage-elements', velocita_mcp_server_tool_name( 'velocita/manage-elements' ) );
+	vb_eq( 'velocity-get-site-info', velocita_mcp_server_tool_name( 'velocita/get-site-info' ) );
+	vb_eq( 'velocity-manage-elements', velocita_mcp_server_tool_name( 'velocita/manage-elements' ) );
 	vb_eq( '', velocita_mcp_server_tool_name( 'otro/get-site-info' ) );
+	vb_eq( 'velocita/get-site-info', velocita_mcp_server_ability_name( 'velocity-get-site-info' ) );
 	vb_eq( 'velocita/get-site-info', velocita_mcp_server_ability_name( 'velocita-get-site-info' ) );
-	vb_eq( 'velocita/manage-elements', velocita_mcp_server_ability_name( 'velocita-manage-elements' ) );
+	vb_eq( 'velocita/manage-elements', velocita_mcp_server_ability_name( 'velocity-manage-elements' ) );
 	vb_eq( '', velocita_mcp_server_ability_name( 'otro-get-site-info' ) );
 } );
 vb_test( 'mcp server: version de protocolo', function () {

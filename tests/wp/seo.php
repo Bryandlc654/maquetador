@@ -144,21 +144,21 @@ try {
 
 	WP_CLI::log( 'Persistencia y exposicion en saved_pages' );
 	$r = vb_seo_save( $pid, array(
-		'seo_title'       => 'Guia de precios | Velocita',
+		'seo_title'       => 'Guia de precios | Velocity',
 		'seo_description' => 'Descubre planes, precios y como empezar hoy.',
 		'seo_canonical'   => '/precios?plan=pro',
 		'seo_image_url'   => 'https://cdn.example.test/og-precios.jpg',
 		'seo_noindex'     => '1',
 	) );
 	vb_seo_t( 'save_page responde success', ! empty( $r['success'] ), wp_json_encode( $r ) );
-	vb_seo_t( 'meta title persistido', 'Guia de precios | Velocita' === vb_seo_meta( $pid, '_velocita_seo_title' ) );
+	vb_seo_t( 'meta title persistido', 'Guia de precios | Velocity' === vb_seo_meta( $pid, '_velocita_seo_title' ) );
 	vb_seo_t( 'meta description persistida', 'Descubre planes, precios y como empezar hoy.' === vb_seo_meta( $pid, '_velocita_seo_description' ) );
 	vb_seo_t( 'canonical relativo normalizado a URL absoluta', esc_url_raw( home_url( '/precios?plan=pro' ) ) === vb_seo_meta( $pid, '_velocita_seo_canonical' ), vb_seo_meta( $pid, '_velocita_seo_canonical' ) );
 	vb_seo_t( 'meta image persistida', 'https://cdn.example.test/og-precios.jpg' === vb_seo_meta( $pid, '_velocita_seo_image' ) );
 	vb_seo_t( 'meta noindex persistida', '1' === vb_seo_meta( $pid, '_velocita_seo_noindex' ) );
 
 	$page_data = velocita_builder_get_page_data( $pid );
-	vb_seo_t( 'get_page_data expone seoTitle', 'Guia de precios | Velocita' === ( $page_data['seoTitle'] ?? '' ) );
+	vb_seo_t( 'get_page_data expone seoTitle', 'Guia de precios | Velocity' === ( $page_data['seoTitle'] ?? '' ) );
 	vb_seo_t( 'get_page_data expone seoDescription', 'Descubre planes, precios y como empezar hoy.' === ( $page_data['seoDescription'] ?? '' ) );
 	vb_seo_t( 'get_page_data expone seoCanonical', esc_url_raw( home_url( '/precios?plan=pro' ) ) === ( $page_data['seoCanonical'] ?? '' ) );
 	vb_seo_t( 'get_page_data expone seoImageUrl', 'https://cdn.example.test/og-precios.jpg' === ( $page_data['seoImageUrl'] ?? '' ) );
@@ -186,7 +186,7 @@ try {
 		vb_seo_t( 'imprime canonical', false !== strpos( $html, '<link rel="canonical" href="' . esc_url( $canonical_meta ) . '">' ), $html );
 		vb_seo_t( 'imprime robots noindex', false !== strpos( $html, '<meta name="robots" content="noindex, follow' ), $html );
 		vb_seo_t( 'imprime og:type', false !== strpos( $html, '<meta property="og:type" content="website">' ), $html );
-		vb_seo_t( 'imprime og:title', false !== strpos( $html, '<meta property="og:title" content="Guia de precios | Velocita">' ), $html );
+		vb_seo_t( 'imprime og:title', false !== strpos( $html, '<meta property="og:title" content="Guia de precios | Velocity">' ), $html );
 		vb_seo_t( 'imprime og:description', false !== strpos( $html, '<meta property="og:description" content="Descubre planes, precios y como empezar hoy.">' ), $html );
 		vb_seo_t( 'imprime og:url con canonical', false !== strpos( $html, '<meta property="og:url" content="' . esc_url( $canonical_meta ) . '">' ), $html );
 		vb_seo_t( 'imprime og:image', false !== strpos( $html, '<meta property="og:image" content="https://cdn.example.test/og-precios.jpg">' ), $html );
@@ -204,14 +204,14 @@ try {
 		$title = vb_seo_with_page( $pid, function () {
 			return velocita_builder_seo_filter_document_title( 'Titulo original' );
 		} );
-		vb_seo_t( 'filtro de title usa seoTitle', 'Guia de precios | Velocita' === $title, var_export( $title, true ) );
+		vb_seo_t( 'filtro de title usa seoTitle', 'Guia de precios | Velocity' === $title, var_export( $title, true ) );
 		vb_seo_t( 'hook pre_get_document_title registrado', false !== has_filter( 'pre_get_document_title', 'velocita_builder_seo_filter_document_title' ) );
 		vb_seo_t( 'hook document_title_parts registrado', false !== has_filter( 'document_title_parts', 'velocita_builder_seo_filter_document_title_parts' ) );
 		vb_seo_t( 'hook wp_head registrado', false !== has_action( 'wp_head', 'velocita_builder_seo_output_head' ) );
 		$parts = vb_seo_with_page( $pid, function () {
 			return velocita_builder_seo_filter_document_title_parts( array( 'title' => 'Titulo original', 'site' => 'Sitio' ) );
 		} );
-		vb_seo_t( 'document_title_parts reemplaza title y quita site', 'Guia de precios | Velocita' === ( $parts['title'] ?? '' ) && ! isset( $parts['site'] ) );
+		vb_seo_t( 'document_title_parts reemplaza title y quita site', 'Guia de precios | Velocity' === ( $parts['title'] ?? '' ) && ! isset( $parts['site'] ) );
 	} else {
 		WP_CLI::log( 'Plugin SEO detectado (' . velocita_builder_seo_integration() . '): se comprueba que no se duplique salida propia' );
 		vb_seo_t( 'plugin SEO activo: no se imprime salida propia', '' === trim( vb_seo_output( $pid ) ) );
@@ -225,7 +225,7 @@ try {
 			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
 				return apply_filters( 'aioseo_title', $plugin_title );
 			} );
-			vb_seo_t( 'aioseo aplica el title propio', 'Guia de precios | Velocita' === $value, var_export( $value, true ) );
+			vb_seo_t( 'aioseo aplica el title propio', 'Guia de precios | Velocity' === $value, var_export( $value, true ) );
 
 			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
 				return apply_filters( 'aioseo_description', $plugin_title );
@@ -247,7 +247,7 @@ try {
 			} );
 			vb_seo_t(
 				'aioseo reemplaza og:title/og:description y limpia dimensiones',
-				'Guia de precios | Velocita' === ( $value['og:title'] ?? '' )
+				'Guia de precios | Velocity' === ( $value['og:title'] ?? '' )
 					&& 'Descubre planes, precios y como empezar hoy.' === ( $value['og:description'] ?? '' )
 					&& ! isset( $value['og:image:width'] ),
 				wp_json_encode( $value )
@@ -267,7 +267,7 @@ try {
 			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
 				return apply_filters( 'seopress_titles_title', $plugin_title );
 			} );
-			vb_seo_t( 'seopress aplica el title propio', 'Guia de precios | Velocita' === $value, var_export( $value, true ) );
+			vb_seo_t( 'seopress aplica el title propio', 'Guia de precios | Velocity' === $value, var_export( $value, true ) );
 
 			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
 				return apply_filters( 'seopress_titles_desc', $plugin_title );
@@ -287,7 +287,7 @@ try {
 			$value = vb_seo_with_page( $pid, function () {
 				return apply_filters( 'seopress_social_og_title', '<meta property="og:title" content="Plugin">' );
 			} );
-			vb_seo_t( 'seopress og:title unico y propio', false !== strpos( $value, 'content="Guia de precios | Velocita"' ) && 1 === substr_count( $value, 'content=' ), $value );
+			vb_seo_t( 'seopress og:title unico y propio', false !== strpos( $value, 'content="Guia de precios | Velocity"' ) && 1 === substr_count( $value, 'content=' ), $value );
 
 			$value = vb_seo_with_page( $pid, function () {
 				return apply_filters( 'seopress_titles_robots', '<meta name="robots" content="index, follow">' );
@@ -309,7 +309,7 @@ try {
 			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
 				return apply_filters( 'the_seo_framework_pre_get_document_title', $plugin_title );
 			} );
-			vb_seo_t( 'tsf aplica el title propio', 'Guia de precios | Velocita' === $value, var_export( $value, true ) );
+			vb_seo_t( 'tsf aplica el title propio', 'Guia de precios | Velocity' === $value, var_export( $value, true ) );
 
 			$value = vb_seo_with_page( $pid, function () use ( $plugin_title ) {
 				return apply_filters( 'the_seo_framework_custom_field_description', $plugin_title );

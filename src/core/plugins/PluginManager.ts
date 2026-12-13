@@ -4,7 +4,7 @@ import { useCanvasStore } from '../../store/canvasStore';
 import { useUIStore } from '../../store/uiStore';
 
 // The API exposed to plugins
-export interface VelocitaPluginAPI {
+export interface VelocityPluginAPI {
   events: typeof globalEventBus;
   registerWidget: typeof ComponentRegistry.register;
   stores: {
@@ -13,15 +13,15 @@ export interface VelocitaPluginAPI {
   };
 }
 
-export interface VelocitaPlugin {
+export interface VelocityPlugin {
   id: string;
   version?: string;
-  init: (api: VelocitaPluginAPI) => void;
+  init: (api: VelocityPluginAPI) => void;
 }
 
 export class PluginManager {
-  private plugins: Map<string, VelocitaPlugin> = new Map();
-  private api: VelocitaPluginAPI;
+  private plugins: Map<string, VelocityPlugin> = new Map();
+  private api: VelocityPluginAPI;
 
   constructor() {
     this.api = {
@@ -34,7 +34,7 @@ export class PluginManager {
     };
   }
 
-  register(plugin: VelocitaPlugin) {
+  register(plugin: VelocityPlugin) {
     if (this.plugins.has(plugin.id)) {
       console.warn(`Plugin ${plugin.id} is already registered.`);
       return;
@@ -58,6 +58,6 @@ export const pluginManager = new PluginManager();
 
 // Expose to window for external scripts
 if (typeof window !== 'undefined') {
-  (window as any).Velocita = (window as any).Velocita || {};
-  (window as any).Velocita.registerPlugin = (plugin: VelocitaPlugin) => pluginManager.register(plugin);
+  (window as any).Velocity = (window as any).Velocity || {};
+  (window as any).Velocity.registerPlugin = (plugin: VelocityPlugin) => pluginManager.register(plugin);
 }

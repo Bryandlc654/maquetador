@@ -2,10 +2,10 @@
 /**
  * Extrae los textos traducibles del plugin.
  *
- *  - languages/velocita-builder.pot      PHP (__, _e, esc_html__, ...) + editor (__ de src/i18n.ts).
+ *  - languages/velocity-builder.pot      PHP (__, _e, esc_html__, ...) + editor (__ de src/i18n.ts).
  *                                        Se traduce con Poedit / Loco Translate -> .po/.mo (PHP).
  *  - languages/editor-strings.json       Plantilla { "texto": "" } con los textos del editor.
- *                                        Copiala como velocita-builder-{locale}.json y rellenala.
+ *                                        Copiala como velocity-builder-{locale}.json y rellenala.
  *
  * Uso: npm run i18n:pot
  */
@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const DOMAIN = "velocita-builder";
+const DOMAIN = "velocity-builder";
 const entries = new Map(); // msgid -> { refs:Set, comments:Set }
 
 function add(msgid, ref, comment) {
@@ -36,10 +36,10 @@ function walk(dir, ext, out = []) {
 const rel = (f) => path.relative(root, f).split(path.sep).join("/");
 const lineOf = (text, index) => text.slice(0, index).split("\n").length;
 
-// PHP: funcion( 'texto', 'velocita-builder' ) con literal entre comillas simples.
+// PHP: funcion( 'texto', 'velocity-builder' ) con literal entre comillas simples.
 const PHP_FUNCS = "__|_e|esc_html__|esc_attr__|esc_html_e|esc_attr_e";
 const phpRe = new RegExp(`\\b(?:${PHP_FUNCS})\\(\\s*'((?:[^'\\\\]|\\\\.)*)'\\s*,\\s*'${DOMAIN}'\\s*\\)`, "g");
-for (const file of [path.join(root, "velocita-builder.php"), ...walk(path.join(root, "includes"), [".php"])]) {
+for (const file of [path.join(root, "velocity-builder.php"), ...walk(path.join(root, "includes"), [".php"])]) {
   const text = fs.readFileSync(file, "utf8");
   for (const m of text.matchAll(phpRe)) {
     const msgid = m[1].replace(/\\'/g, "'").replace(/\\\\/g, "\\");
@@ -66,11 +66,11 @@ for (const file of walk(path.join(root, "src"), [".ts", ".tsx"])) {
 const esc = (s) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\t/g, "\\t");
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const header = [
-  "# Velocita Builder - plantilla de traducciones.",
+  "# Velocity Builder - plantilla de traducciones.",
   "# Generado con npm run i18n:pot. No editar a mano.",
   'msgid ""',
   'msgstr ""',
-  `"Project-Id-Version: Velocita Builder ${pkg.version}\\n"`,
+  `"Project-Id-Version: Velocity Builder ${pkg.version}\\n"`,
   '"MIME-Version: 1.0\\n"',
   '"Content-Type: text/plain; charset=UTF-8\\n"',
   '"Content-Transfer-Encoding: 8bit\\n"',

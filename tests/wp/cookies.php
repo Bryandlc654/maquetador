@@ -185,10 +185,10 @@ try {
 	vb_cookie_t( 'CSS en el head (hook registrado)', false !== has_action( 'wp_head', 'velocita_builder_cookie_consent_print_css' ) );
 	vb_cookie_t( 'banner en el footer (hook registrado)', false !== has_action( 'wp_footer', 'velocita_builder_cookie_consent_print_banner' ) );
 
-	$js_path = VELOCITA_BUILDER_DIR . 'assets/cookies.js';
+	$js_path = VELOCITY_BUILDER_DIR . 'assets/cookies.js';
 	vb_cookie_t( 'assets/cookies.js existe', file_exists( $js_path ) );
 	$js = file_exists( $js_path ) ? (string) file_get_contents( $js_path ) : '';
-	foreach ( array( 'window.VelocitaConsent', 'SameSite=Lax', 'path=/', 'velocita:consent', 'type="text/plain"', 'data-vb-consent', 'get:', 'has:', 'set:', 'clear:', 'expires=' ) as $token ) {
+	foreach ( array( 'window.VelocityConsent', 'SameSite=Lax', 'path=/', 'velocita:consent', 'type="text/plain"', 'data-vb-consent', 'get:', 'has:', 'set:', 'clear:', 'expires=' ) as $token ) {
 		vb_cookie_t( 'cookies.js contiene ' . $token, false !== strpos( $js, $token ) );
 	}
 

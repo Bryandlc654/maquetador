@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - features/cookie-consent
+ * Velocity Builder - features/cookie-consent
  *
  * P2-04: banner de consentimiento de cookies y API publica del frontend.
  *
@@ -9,12 +9,12 @@
  *   contexto es frontend (no admin, feeds, REST ni AJAX).
  * - Guarda el consentimiento en la cookie `velocita_consent` (JSON, path=/,
  *   SameSite=Lax, expiracion configurable) desde assets/cookies.js.
- * - Expone window.VelocitaConsent = { get, has, set, clear } y el evento
+ * - Expone window.VelocityConsent = { get, has, set, clear } y el evento
  *   `velocita:consent`.
  * - Activa una sola vez los scripts opt-in marcados como
  *   <script type="text/plain" data-vb-consent="analytics|marketing">.
  *   Los scripts insertados despues de decidir pueden activarse llamando de
- *   nuevo a window.VelocitaConsent.set({...}) (vuelve a escanear el DOM).
+ *   nuevo a window.VelocityConsent.set({...}) (vuelve a escanear el DOM).
  *
  * NO es un CMP certificado ni un bloqueador general: los scripts que no esten
  * marcados con type="text/plain" + data-vb-consent se ejecutan siempre.
@@ -106,14 +106,14 @@ function velocita_builder_cookie_consent_banner_html() {
 
 	ob_start();
 	?>
-	<div id="velocita-consent" class="vb-consent vb-consent--<?php echo esc_attr( $position ); ?>" role="region" aria-label="<?php echo esc_attr__( 'Consentimiento de cookies', 'velocita-builder' ); ?>" data-vb-consent-banner="1"<?php echo $has_consent ? ' hidden' : ''; ?>>
+	<div id="velocita-consent" class="vb-consent vb-consent--<?php echo esc_attr( $position ); ?>" role="region" aria-label="<?php echo esc_attr__( 'Consentimiento de cookies', 'velocity-builder' ); ?>" data-vb-consent-banner="1"<?php echo $has_consent ? ' hidden' : ''; ?>>
 		<div class="vb-consent__inner">
 			<p class="vb-consent__message" id="velocita-consent-message"><?php echo esc_html( $settings['message'] ); ?></p>
 			<div class="vb-consent__actions">
 				<button type="button" class="vb-consent__button vb-consent__button--primary" data-vb-consent-action="accept"><?php echo esc_html( $settings['acceptLabel'] ); ?></button>
 				<button type="button" class="vb-consent__button vb-consent__button--secondary" data-vb-consent-action="reject"><?php echo esc_html( $settings['rejectLabel'] ); ?></button>
 				<?php if ( $has_prefs ) : ?>
-					<button type="button" class="vb-consent__button vb-consent__button--secondary" data-vb-consent-action="preferences" aria-expanded="false" aria-controls="velocita-consent-preferences"><?php echo esc_html__( 'Preferencias', 'velocita-builder' ); ?></button>
+					<button type="button" class="vb-consent__button vb-consent__button--secondary" data-vb-consent-action="preferences" aria-expanded="false" aria-controls="velocita-consent-preferences"><?php echo esc_html__( 'Preferencias', 'velocity-builder' ); ?></button>
 				<?php endif; ?>
 				<?php if ( '' !== $policy_url && '' !== $policy_text ) : ?>
 					<a class="vb-consent__policy" href="<?php echo esc_url( $policy_url ); ?>"><?php echo esc_html( $policy_text ); ?></a>
@@ -122,16 +122,16 @@ function velocita_builder_cookie_consent_banner_html() {
 			<?php if ( $has_prefs ) : ?>
 				<div class="vb-consent__preferences" id="velocita-consent-preferences" hidden>
 					<fieldset>
-						<legend><?php echo esc_html__( 'Categorías opcionales', 'velocita-builder' ); ?></legend>
+						<legend><?php echo esc_html__( 'Categorías opcionales', 'velocity-builder' ); ?></legend>
 						<?php if ( $analytics ) : ?>
-							<label><input type="checkbox" data-vb-consent-category="analytics" value="1" /> <?php echo esc_html__( 'Analítica', 'velocita-builder' ); ?></label>
+							<label><input type="checkbox" data-vb-consent-category="analytics" value="1" /> <?php echo esc_html__( 'Analítica', 'velocity-builder' ); ?></label>
 						<?php endif; ?>
 						<?php if ( $marketing ) : ?>
-							<label><input type="checkbox" data-vb-consent-category="marketing" value="1" /> <?php echo esc_html__( 'Marketing', 'velocita-builder' ); ?></label>
+							<label><input type="checkbox" data-vb-consent-category="marketing" value="1" /> <?php echo esc_html__( 'Marketing', 'velocity-builder' ); ?></label>
 						<?php endif; ?>
 					</fieldset>
-					<p class="vb-consent__note"><?php echo esc_html__( 'Las cookies necesarias están siempre activas.', 'velocita-builder' ); ?></p>
-					<button type="button" class="vb-consent__button vb-consent__button--primary" data-vb-consent-action="save"><?php echo esc_html__( 'Guardar preferencias', 'velocita-builder' ); ?></button>
+					<p class="vb-consent__note"><?php echo esc_html__( 'Las cookies necesarias están siempre activas.', 'velocity-builder' ); ?></p>
+					<button type="button" class="vb-consent__button vb-consent__button--primary" data-vb-consent-action="save"><?php echo esc_html__( 'Guardar preferencias', 'velocity-builder' ); ?></button>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -197,11 +197,11 @@ function velocita_builder_cookie_consent_enqueue() {
 		return;
 	}
 
-	$path    = VELOCITA_BUILDER_DIR . 'assets/cookies.js';
+	$path    = VELOCITY_BUILDER_DIR . 'assets/cookies.js';
 	$version = file_exists( $path ) ? filemtime( $path ) : '1.0.0';
 	wp_enqueue_script(
 		'velocita-consent',
-		VELOCITA_BUILDER_URL . 'assets/cookies.js',
+		VELOCITY_BUILDER_URL . 'assets/cookies.js',
 		array(),
 		$version,
 		true

@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - features/cli
+ * Velocity Builder - features/cli
  *
  * Comandos WP-CLI de mantenimiento. No se cargan fuera de WP-CLI.
  */
@@ -148,8 +148,8 @@ function velocita_builder_migrate_elements_data_uris( $elements, $post_id, &$cac
  *
  * ## EXAMPLES
  *
- *     wp velocita migrate-media --dry-run
- *     wp velocita migrate-media
+ *     wp velocity migrate-media --dry-run
+ *     wp velocity migrate-media
  */
 function velocita_builder_cli_migrate_media( $args, $assoc_args ) {
 	$dry_run = ! empty( $assoc_args['dry-run'] );
@@ -199,4 +199,6 @@ function velocita_builder_cli_migrate_media( $args, $assoc_args ) {
 	WP_CLI::success( sprintf( '%d imagen(es) en %d post(s)%s.', $migrated, $posts, $dry_run ? ' (sin cambios)' : '' ) );
 }
 
+WP_CLI::add_command( 'velocity migrate-media', 'velocita_builder_cli_migrate_media' );
+// Alias legacy para instalaciones que ya usaban el comando anterior.
 WP_CLI::add_command( 'velocita migrate-media', 'velocita_builder_cli_migrate_media' );

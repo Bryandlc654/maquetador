@@ -31,7 +31,7 @@ export function getSaaSTemplate(): PageElement[] {
           id: `el-${generateId()}`,
           type: ElementType.PARAGRAPH,
           content: {
-            text: "La velocidad de carga de tu landing page decide el 80% de tus ventas. Con Velocita, logras conversiones récord sin pesados plugins de maquetación.",
+            text: "La velocidad de carga de tu landing page decide el 80% de tus ventas. Con Velocity, logras conversiones récord sin pesados plugins de maquetación.",
           },
           style: getDefaultStyle({
             fontSize: "20px",
@@ -74,7 +74,7 @@ export function getSaaSTemplate(): PageElement[] {
         {
           id: `el-${generateId()}`,
           type: ElementType.HEADING,
-          content: { text: "¿Por qué Velocita?" },
+          content: { text: "¿Por qué Velocity?" },
           style: getDefaultStyle({
             fontSize: "36px",
             fontWeight: "800",

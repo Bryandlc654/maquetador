@@ -12,24 +12,24 @@ import { spawnSync } from "node:child_process";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const stageRoot = join(root, ".build", "plugin");
-const pluginDir = join(stageRoot, "velocita-builder");
+const pluginDir = join(stageRoot, "velocity-builder");
 const outDir = join(root, "dist-plugin");
-const outFile = join(outDir, "velocita-builder.zip");
+const outFile = join(outDir, "velocity-builder.zip");
 
 const entries = [
-  "velocita-builder.php",
+  "velocity-builder.php",
   "includes",
   "assets",
   "dist-wp",
   "languages",
-  "template-velocita.php",
-  "template-velocita-full.php",
-  "template-velocita-page-full.php",
-  "template-velocita-maintenance.php",
+  "template-velocity.php",
+  "template-velocity-full.php",
+  "template-velocity-page-full.php",
+  "template-velocity-maintenance.php",
   "readme.txt",
 ];
 
-const required = ["velocita-builder.php", "includes", "dist-wp/velocita-builder.js", "dist-wp/velocita-builder.css"];
+const required = ["velocity-builder.php", "includes", "dist-wp/velocity-builder.js", "dist-wp/velocity-builder.css"];
 for (const entry of required) {
   if (!existsSync(join(root, entry))) {
     console.error(`Falta ${entry}. Ejecuta "npm run build:wp" antes de empaquetar.`);
@@ -58,7 +58,7 @@ if (process.platform === "win32") {
   // no crea ZIP e interpreta "C:" como host remoto.
   const systemTar = join(process.env.SystemRoot || "C:\Windows", "System32", "tar.exe");
   const tarBin = existsSync(systemTar) ? systemTar : "tar.exe";
-  const result = spawnSync(tarBin, ["-a", "-c", "-f", outFile, "-C", stageRoot, "velocita-builder"], {
+  const result = spawnSync(tarBin, ["-a", "-c", "-f", outFile, "-C", stageRoot, "velocity-builder"], {
     stdio: "inherit",
   });
   if (result.error) {
@@ -67,7 +67,7 @@ if (process.platform === "win32") {
   }
   if (result.status !== 0) process.exit(result.status ?? 1);
 } else {
-  const result = spawnSync("zip", ["-r", "-q", outFile, "velocita-builder"], {
+  const result = spawnSync("zip", ["-r", "-q", outFile, "velocity-builder"], {
     cwd: stageRoot,
     stdio: "inherit",
   });
@@ -79,15 +79,15 @@ rmSync(stageRoot, { recursive: true, force: true });
 // Verifica que el ZIP sea portable (siempre "/") y contenga lo esencial.
 const zipBytes = readFileSync(outFile);
 const zipText = zipBytes.toString("latin1");
-if (zipText.includes("velocita-builder\\")) {
+if (zipText.includes("velocity-builder\\")) {
   console.error("El ZIP contiene separadores \\ y no es instalable en Linux.");
   process.exit(1);
 }
 const entriesToCheck = [
-  "velocita-builder/velocita-builder.php",
-  "velocita-builder/includes/render/widgets.php",
-  "velocita-builder/dist-wp/velocita-builder.js",
-  "velocita-builder/dist-wp/velocita-builder.css",
+  "velocity-builder/velocity-builder.php",
+  "velocity-builder/includes/render/widgets.php",
+  "velocity-builder/dist-wp/velocity-builder.js",
+  "velocity-builder/dist-wp/velocity-builder.css",
 ];
 for (const entry of entriesToCheck) {
   if (!zipText.includes(entry)) {

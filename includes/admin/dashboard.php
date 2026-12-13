@@ -1,8 +1,8 @@
 <?php
 /**
- * Velocita Builder - admin/dashboard
+ * Velocity Builder - admin/dashboard
  *
- * Pagina de inicio de Velocita Builder en el admin.
+ * Pagina de inicio de Velocity Builder en el admin.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -11,11 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function velocita_builder_add_dashboard_page() {
 	add_submenu_page(
-		'velocita-builder',
-		__( 'Velocita Builder - Inicio', 'velocita-builder' ),
-		__( 'Inicio', 'velocita-builder' ),
+		'velocity-builder',
+		__( 'Velocity Builder - Inicio', 'velocity-builder' ),
+		__( 'Inicio', 'velocity-builder' ),
 		'edit_posts',
-		'velocita-home',
+		'velocity-home',
 		'velocita_builder_render_home'
 	);
 }
@@ -23,31 +23,31 @@ function velocita_builder_add_dashboard_page() {
 add_action( 'admin_menu', 'velocita_builder_add_dashboard_page', 20 );
 
 /**
- * Ordena el submenu de Velocita sin tocar slugs ni capacidades.
+ * Ordena el submenu de Velocity sin tocar slugs ni capacidades.
  */
 function velocita_builder_reorder_admin_submenu() {
 	global $submenu;
-	if ( empty( $submenu['velocita-builder'] ) || ! is_array( $submenu['velocita-builder'] ) ) {
+	if ( empty( $submenu['velocity-builder'] ) || ! is_array( $submenu['velocity-builder'] ) ) {
 		return;
 	}
 
 	$order = array(
-		'velocita-home',
-		'velocita-form-submissions',
-		'velocita-crm-settings',
-		'velocita-site-settings',
-		'velocita-roles',
-		'velocita-breakpoints',
-		'velocita-mcp',
-		'velocita-audit',
+		'velocity-home',
+		'velocity-form-submissions',
+		'velocity-crm-settings',
+		'velocity-site-settings',
+		'velocity-roles',
+		'velocity-breakpoints',
+		'velocity-mcp',
+		'velocity-audit',
 	);
 	$known = array();
 	$other = array();
-	foreach ( $submenu['velocita-builder'] as $item ) {
+	foreach ( $submenu['velocity-builder'] as $item ) {
 		$slug = isset( $item[2] ) ? (string) $item[2] : '';
 		// El menú principal duplica el editor en el primer submenú; el enlace
 		// superior sigue disponible y así la lista respeta el orden acordado.
-		if ( 'velocita-builder' === $slug ) {
+		if ( 'velocity-builder' === $slug ) {
 			continue;
 		}
 		if ( in_array( $slug, $order, true ) ) {
@@ -63,25 +63,60 @@ function velocita_builder_reorder_admin_submenu() {
 			$sorted[] = $known[ $slug ];
 		}
 	}
-	$submenu['velocita-builder'] = array_merge( $sorted, $other );
+	$submenu['velocity-builder'] = array_merge( $sorted, $other );
 }
 
 add_action( 'admin_menu', 'velocita_builder_reorder_admin_submenu', 999 );
 
 /**
- * Marca las pantallas de Velocita para ocultar solo el update-nag de WordPress.
+ * Marca las pantallas de Velocity para ocultar solo el update-nag de WordPress.
  */
 function velocita_builder_admin_body_class( $classes ) {
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 	$id     = $screen && isset( $screen->id ) ? (string) $screen->id : '';
 	$page   = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-	if ( false !== strpos( $id, 'velocita' ) || 'velocita-forms' === $page || 'settings_page_velocita-forms' === $id ) {
+	if ( false !== strpos( $id, 'velocity' ) || 'velocity-forms' === $page || 'settings_page_velocity-forms' === $id ) {
 		$classes .= ' velocita-admin-screen';
 	}
 	return $classes;
 }
 
 add_filter( 'admin_body_class', 'velocita_builder_admin_body_class' );
+
+/**
+ * Compatibilidad de bookmarks: redirige los slugs antiguos Velocita a los
+ * nuevos Velocity sin tocar datos ni opciones.
+ */
+function velocita_builder_redirect_legacy_admin_slugs() {
+	if ( ! is_admin() || wp_doing_ajax() ) {
+		return;
+	}
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+	if ( '' === $page ) {
+		return;
+	}
+	$legacy_forms = ( 'velocita-forms' === $page );
+	$map          = array(
+		'velocita-builder'          => 'velocity-builder',
+		'velocita-home'             => 'velocity-home',
+		'velocita-form-submissions' => 'velocity-form-submissions',
+		'velocita-crm-settings'     => 'velocity-crm-settings',
+		'velocita-site-settings'    => 'velocity-site-settings',
+		'velocita-roles'            => 'velocity-roles',
+		'velocita-breakpoints'      => 'velocity-breakpoints',
+		'velocita-mcp'              => 'velocity-mcp',
+		'velocita-audit'            => 'velocity-audit',
+	);
+	if ( isset( $map[ $page ] ) ) {
+		wp_safe_redirect( admin_url( 'admin.php?page=' . $map[ $page ] ) );
+		exit;
+	}
+	if ( $legacy_forms ) {
+		wp_safe_redirect( admin_url( 'options-general.php?page=velocity-forms' ) );
+		exit;
+	}
+}
+add_action( 'init', 'velocita_builder_redirect_legacy_admin_slugs', 1 );
 
 function velocita_builder_render_home() {
 	$total_pages = count( get_posts( array( 'post_type' => array( 'page', 'post' ), 'posts_per_page' => -1, 'meta_key' => '_velocita_elements_json', 'post_status' => 'any' ) ) );
@@ -92,13 +127,13 @@ function velocita_builder_render_home() {
 	<main id="velocita-dashboard" class="velocita-admin">
 		<div class="vb-card">
 			<div class="vb-hero">
-				<h1>Velocita Builder</h1>
+				<h1>Velocity Builder</h1>
 				<p>El constructor visual de páginas más rápido para WordPress. Diseña páginas impresionantes sin sacrificar el rendimiento. Cero JavaScript en el frontend, 100 % Core Web Vitals.</p>
 				<div><span class="vb-badge"><?php echo esc_html( $total_pages ); ?> páginas</span><span class="vb-badge"><?php echo esc_html( $widget_count ); ?> widgets</span><span class="vb-badge">0 KB JS frontend</span></div>
 			</div>
 			<div class="vb-stats">
 				<div class="vb-stat"><span class="vb-num"><?php echo esc_html( $widget_count ); ?></span><span class="vb-lbl">Widgets</span></div>
-				<div class="vb-stat"><span class="vb-num"><?php echo esc_html( $total_pages ); ?></span><span class="vb-lbl">Páginas Velocita</span></div>
+				<div class="vb-stat"><span class="vb-num"><?php echo esc_html( $total_pages ); ?></span><span class="vb-lbl">Páginas Velocity</span></div>
 				<div class="vb-stat"><span class="vb-num">0 KB</span><span class="vb-lbl">JS en el frontend</span></div>
 			</div>
 		</div>
@@ -107,14 +142,14 @@ function velocita_builder_render_home() {
 			<div class="vb-benefits">
 				<div class="vb-benefit"><span class="vb-b-icon" aria-hidden="true">1</span><h3>Arrastra y suelta</h3><p>Selecciona cualquier widget del panel izquierdo y arrástralo al canvas.</p></div>
 				<div class="vb-benefit"><span class="vb-b-icon" aria-hidden="true">2</span><h3>Personaliza al detalle</h3><p>98 propiedades de estilo: colores, tipografía, espaciado, bordes, sombras, transform, animaciones.</p></div>
-				<div class="vb-benefit"><span class="vb-b-icon" aria-hidden="true">3</span><h3>Publica y listo</h3><p>Velocita genera HTML y CSS puro. Tus visitantes ven una página instantánea sin JavaScript.</p></div>
+				<div class="vb-benefit"><span class="vb-b-icon" aria-hidden="true">3</span><h3>Publica y listo</h3><p>Velocity genera HTML y CSS puro. Tus visitantes ven una página instantánea sin JavaScript.</p></div>
 			</div>
-			<div class="vb-cta"><a class="vb-btn vb-btn-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=velocita-builder' ) ); ?>">Abrir el Editor</a></div>
+			<div class="vb-cta"><a class="vb-btn vb-btn-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=velocity-builder' ) ); ?>">Abrir el Editor</a></div>
 		</div></div>
 		<div class="vb-card"><div class="vb-section">
 			<h2>Biblioteca de widgets</h2>
 			<p class="vb-muted"><?php echo esc_html( $widget_count ); ?> widgets de estructura, texto, medios, dinámicos, formularios, navegación, tema, WooCommerce y popups. Activa o desactiva lo que necesites desde el Gestor de elementos.</p>
-			<div class="vb-cta"><a class="vb-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=velocita-builder' ) ); ?>">Gestionar widgets</a></div>
+			<div class="vb-cta"><a class="vb-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=velocity-builder' ) ); ?>">Gestionar widgets</a></div>
 		</div></div>
 		<div class="vb-card"><div class="vb-section">
 			<h2>Beneficios clave</h2>
@@ -141,7 +176,7 @@ function velocita_builder_render_home() {
 				<div class="vb-kbd-item"><kbd>Ctrl+Shift+V</kbd> Pegar estilos</div>
 			</div>
 		</div></div>
-		<div class="vb-card"><div class="vb-cta"><a class="vb-btn vb-btn-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=velocita-builder&velocita_fullscreen=1' ) ); ?>">Abrir Editor (Pantalla Completa)</a></div></div>
+		<div class="vb-card"><div class="vb-cta"><a class="vb-btn vb-btn-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=velocity-builder&velocita_fullscreen=1' ) ); ?>">Abrir Editor (Pantalla Completa)</a></div></div>
 	</main>
 	<?php
 }

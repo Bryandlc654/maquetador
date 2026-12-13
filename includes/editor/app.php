@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - editor/app
+ * Velocity Builder - editor/app
  *
  * Pagina del editor en el admin: menu, carga de assets (modulo ES) y datos iniciales.
  */
@@ -11,14 +11,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 
 /**
- * Registra el menu de administracion de Velocita Builder.
+ * Registra el menu de administracion de Velocity Builder.
  */
 function velocita_builder_add_admin_menu() {
 	add_menu_page(
-		__( 'Velocita Builder', 'velocita-builder' ),
-		__( 'Velocita Builder', 'velocita-builder' ),
+		__( 'Velocity Builder', 'velocity-builder' ),
+		__( 'Velocity Builder', 'velocity-builder' ),
 		'edit_posts',
-		'velocita-builder',
+		'velocity-builder',
 		'velocita_builder_render_app',
 		'dashicons-performance',
 		59
@@ -42,7 +42,7 @@ function velocita_builder_editor_direction() {
  */
 function velocita_builder_render_app() {
 	if ( ! velocita_builder_user_can( 'builder' ) ) {
-		wp_die( esc_html__( 'No tienes permiso para acceder al Velocita Builder.', 'velocita-builder' ) );
+		wp_die( esc_html__( 'No tienes permiso para acceder al Velocity Builder.', 'velocity-builder' ) );
 	}
 	$is_fullscreen = isset( $_GET['velocita_fullscreen'] ) && $_GET['velocita_fullscreen'] === '1';
 	$editor_dir    = velocita_builder_editor_direction();
@@ -57,7 +57,7 @@ function velocita_builder_render_app() {
 	<div class="wrap" style="<?php echo esc_attr( $container_style ); ?>">
 		<div id="root" dir="<?php echo esc_attr( $editor_dir ); ?>" lang="<?php echo esc_attr( $editor_lang ); ?>" style="<?php echo esc_attr( $root_style ); ?>">
 			<div style="padding: 40px; text-align: center; font-family: sans-serif; color: #4b5563;">
-				<h2 style="font-weight: 700; color: #1e1b4b; margin-bottom: 8px;">Cargando Velocita Builder...</h2>
+				<h2 style="font-weight: 700; color: #1e1b4b; margin-bottom: 8px;">Cargando Velocity Builder...</h2>
 				<p>Por favor espera un momento mientras se inicia el entorno de diseño.</p>
 			</div>
 		</div>
@@ -74,7 +74,7 @@ function velocita_builder_render_app() {
  * Anade type="module" al script del editor (solo a ese handle).
  */
 function velocita_builder_module_script_tag( $tag, $handle, $src ) {
-	if ( 'velocita-builder-app' !== $handle || false !== strpos( $tag, 'type="module"' ) ) {
+	if ( 'velocity-builder-app' !== $handle || false !== strpos( $tag, 'type="module"' ) ) {
 		return $tag;
 	}
 	// $tag puede incluir scripts en linea del mismo handle: solo se toca la
@@ -88,15 +88,15 @@ function velocita_builder_module_script_tag( $tag, $handle, $src ) {
 
 /**
  * Diccionario de traducciones del editor para el idioma del usuario:
- * languages/velocita-builder-{locale}.json ({ "texto original": "traduccion" }).
+ * languages/velocity-builder-{locale}.json ({ "texto original": "traduccion" }).
  * Prueba el locale completo (es_PE) y luego el idioma (es).
  */
 function velocita_builder_editor_translations() {
 	$locale = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
-	$dir    = VELOCITA_BUILDER_DIR . 'languages/';
+	$dir    = VELOCITY_BUILDER_DIR . 'languages/';
 	$files  = array_unique( array( $locale, substr( $locale, 0, 2 ) ) );
 	foreach ( $files as $candidate ) {
-		$file = $dir . 'velocita-builder-' . sanitize_file_name( $candidate ) . '.json';
+		$file = $dir . 'velocity-builder-' . sanitize_file_name( $candidate ) . '.json';
 		if ( is_readable( $file ) ) {
 			$data = json_decode( (string) file_get_contents( $file ), true );
 			if ( is_array( $data ) ) {
@@ -109,22 +109,22 @@ function velocita_builder_editor_translations() {
 }
 
 function velocita_builder_enqueue_admin_assets( $hook ) {
-	if ( 'toplevel_page_velocita-builder' !== $hook ) {
+	if ( 'toplevel_page_velocity-builder' !== $hook ) {
 		return;
 	}
 
 	// Necesario para que `window.wp.media` exista en el editor React.
 	wp_enqueue_media();
 
-	$plugin_url = VELOCITA_BUILDER_URL;
-	$js_path    = VELOCITA_BUILDER_DIR . 'dist-wp/velocita-builder.js';
-	$css_path   = VELOCITA_BUILDER_DIR . 'dist-wp/velocita-builder.css';
+	$plugin_url = VELOCITY_BUILDER_URL;
+	$js_path    = VELOCITY_BUILDER_DIR . 'dist-wp/velocity-builder.js';
+	$css_path   = VELOCITY_BUILDER_DIR . 'dist-wp/velocity-builder.css';
 	$js_ver     = file_exists( $js_path ) ? filemtime( $js_path ) : '1.0.0';
 	$css_ver    = file_exists( $css_path ) ? filemtime( $css_path ) : '1.0.0';
 
 	wp_enqueue_script(
-		'velocita-builder-app',
-		$plugin_url . 'dist-wp/velocita-builder.js',
+		'velocity-builder-app',
+		$plugin_url . 'dist-wp/velocity-builder.js',
 		array(),
 		$js_ver,
 		true
@@ -133,8 +133,8 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 	add_filter( 'script_loader_tag', 'velocita_builder_module_script_tag', 10, 3 );
 	
 	wp_enqueue_style(
-		'velocita-builder-css',
-		$plugin_url . 'dist-wp/velocita-builder.css',
+		'velocity-builder-css',
+		$plugin_url . 'dist-wp/velocity-builder.css',
 		array(),
 		$css_ver
 	);
@@ -142,7 +142,7 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 	$saved_pages = velocita_builder_get_saved_pages_data();
 
 	wp_localize_script(
-		'velocita-builder-app',
+		'velocity-builder-app',
 		'velocita_wp_config',
 		array(
 			'is_wp'       => true,
@@ -188,7 +188,7 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 	// Traducciones del editor (src/i18n.ts): diccionario del idioma del usuario.
 	$i18n = velocita_builder_editor_translations();
 	if ( $i18n ) {
-		wp_add_inline_script( 'velocita-builder-app', 'window.velocitaI18n = ' . wp_json_encode( $i18n ) . ';', 'before' );
+		wp_add_inline_script( 'velocity-builder-app', 'window.velocitaI18n = ' . wp_json_encode( $i18n ) . ';', 'before' );
 	}
 
 	// Full-screen mode: hide WordPress admin chrome.
@@ -208,7 +208,7 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 		// Modo normal: solo se limpia el chrome que empuja el editor. El menu de
 		// administracion y los errores reales (.notice-error) se conservan.
 		add_action( 'admin_head', function() {
-			echo '<style id="velocita-builder-chrome">
+			echo '<style id="velocity-builder-chrome">
 				#wpcontent { padding-left: 0; }
 				#wpbody-content { padding-bottom: 0; }
 				#wpbody .notice:not(.notice-error),
@@ -243,22 +243,22 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 /**
  * Pantallas propias que usan el sistema visual del admin (1.1).
  *
- * Los submenus de `velocita-builder` generan hook suffix con el formato
- * `velocita-builder_page_{slug}`. También se incluye la pantalla heredada
- * Ajustes → Velocita Forms. El editor React queda fuera: usa su propio
+ * Los submenus de `velocity-builder` generan hook suffix con el formato
+ * `velocity-builder_page_{slug}`. También se incluye la pantalla heredada
+ * Ajustes → Velocity Forms. El editor React queda fuera: usa su propio
  * bundle y no debe recibir esta hoja.
  */
 function velocita_builder_admin_ui_screen_hooks() {
 	return array(
-		'velocita-builder_page_velocita-home',
-		'velocita-builder_page_velocita-site-settings',
-		'velocita-builder_page_velocita-form-submissions',
-		'velocita-builder_page_velocita-crm-settings',
-		'velocita-builder_page_velocita-roles',
-		'velocita-builder_page_velocita-breakpoints',
-		'velocita-builder_page_velocita-audit',
-		'velocita-builder_page_velocita-mcp',
-		'settings_page_velocita-forms',
+		'velocity-builder_page_velocity-home',
+		'velocity-builder_page_velocity-site-settings',
+		'velocity-builder_page_velocity-form-submissions',
+		'velocity-builder_page_velocity-crm-settings',
+		'velocity-builder_page_velocity-roles',
+		'velocity-builder_page_velocity-breakpoints',
+		'velocity-builder_page_velocity-audit',
+		'velocity-builder_page_velocity-mcp',
+		'settings_page_velocity-forms',
 	);
 }
 
@@ -270,14 +270,14 @@ function velocita_builder_enqueue_admin_ui_assets( $hook ) {
 		return;
 	}
 
-	$css_path = VELOCITA_BUILDER_DIR . 'assets/admin-ui.css';
+	$css_path = VELOCITY_BUILDER_DIR . 'assets/admin-ui.css';
 	if ( ! file_exists( $css_path ) ) {
 		return;
 	}
 
 	wp_enqueue_style(
 		'velocita-admin-ui',
-		VELOCITA_BUILDER_URL . 'assets/admin-ui.css',
+		VELOCITY_BUILDER_URL . 'assets/admin-ui.css',
 		array(),
 		filemtime( $css_path )
 	);
@@ -506,7 +506,7 @@ function velocita_builder_get_saved_pages_summary() {
 	if ( empty( $saved_pages ) ) {
 		$saved_pages[] = velocita_builder_filter_page_summary( array(
 			'id'           => 'default-home',
-			'title'        => __( 'Pagina de Inicio Velocita', 'velocita-builder' ),
+			'title'        => __( 'Pagina de Inicio Velocity', 'velocity-builder' ),
 			'slug'         => 'inicio-velocita',
 			'status'       => 'draft',
 			'type'         => 'page',
@@ -550,7 +550,7 @@ function velocita_builder_get_saved_pages_data( $full = false ) {
 	if ( empty( $saved_pages ) ) {
 		$saved_pages[] = array(
 			'id'        => 'default-home',
-			'title'     => __( 'Pagina de Inicio Velocita', 'velocita-builder' ),
+			'title'     => __( 'Pagina de Inicio Velocity', 'velocity-builder' ),
 			'slug'      => 'inicio-velocita',
 			'status'    => 'draft',
 			'type'      => 'page',

@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - features/abilities
+ * Velocity Builder - features/abilities
  *
  * Fase 1 del MCP: registra abilities nativas de WordPress (Abilities API) para
  * que un adaptador MCP (easy-mcp u oficial) las publique como tools.
@@ -32,11 +32,11 @@ function velocita_mcp_allow_publish() {
 }
 
 function velocita_mcp_plugin_version() {
-	if ( defined( 'VELOCITA_BUILDER_VERSION' ) ) {
-		return (string) VELOCITA_BUILDER_VERSION;
+	if ( defined( 'VELOCITY_BUILDER_VERSION' ) ) {
+		return (string) VELOCITY_BUILDER_VERSION;
 	}
 	if ( function_exists( 'get_file_data' ) ) {
-		$data = get_file_data( VELOCITA_BUILDER_DIR . 'velocita-builder.php', array( 'Version' => 'Version' ) );
+		$data = get_file_data( VELOCITY_BUILDER_DIR . 'velocity-builder.php', array( 'Version' => 'Version' ) );
 		return isset( $data['Version'] ) ? (string) $data['Version'] : '';
 	}
 	return '';
@@ -502,7 +502,7 @@ function velocita_mcp_permission_base() {
 	}
 	$can_builder = velocita_builder_user_can( 'builder' ) || current_user_can( 'manage_options' );
 	if ( ! $can_builder || ! current_user_can( 'edit_posts' ) ) {
-		return velocita_mcp_error( 'velocita_mcp_forbidden', 'You do not have permission to use Velocita MCP.', 403 );
+		return velocita_mcp_error( 'velocita_mcp_forbidden', 'You do not have permission to use Velocity MCP.', 403 );
 	}
 	return true;
 }
@@ -660,7 +660,7 @@ function velocita_mcp_document_payload( $post_id, $include_code = false ) {
 	$data['hasCustomJs']   = $has_custom_js;
 	$data['include_code']  = (bool) $include_code;
 	$data['modified']      = velocita_builder_get_post_modified_iso( $post );
-	$data['edit_url']      = admin_url( 'admin.php?page=velocita-builder&velocita_post_id=' . (int) $post_id . '&velocita_fullscreen=1' );
+	$data['edit_url']      = admin_url( 'admin.php?page=velocity-builder&velocita_post_id=' . (int) $post_id . '&velocita_fullscreen=1' );
 	$data['preview_url']   = (string) get_preview_post_link( $post_id );
 	$data['permalink']     = (string) get_permalink( $post_id );
 	$data['capabilities']  = velocita_mcp_document_capabilities( $post_id );
@@ -781,7 +781,7 @@ function velocita_mcp_widget_catalog() {
 	if ( null !== $catalog ) {
 		return $catalog;
 	}
-	$path = VELOCITA_BUILDER_DIR . 'assets/widget-catalog.json';
+	$path = VELOCITY_BUILDER_DIR . 'assets/widget-catalog.json';
 	$data = null;
 	if ( is_readable( $path ) ) {
 		if ( function_exists( 'wp_json_file_decode' ) ) {
@@ -1475,8 +1475,8 @@ function velocita_builder_register_ability_category() {
 	wp_register_ability_category(
 		'velocita',
 		array(
-			'label'       => 'Velocita Builder',
-			'description' => 'Abilities exposed by Velocita Builder for AI clients.',
+			'label'       => 'Velocity Builder',
+			'description' => 'Abilities exposed by Velocity Builder for AI clients.',
 		)
 	);
 }
@@ -1514,7 +1514,7 @@ function velocita_builder_register_abilities() {
 		'velocita/get-site-info',
 		array(
 			'label'               => 'Get site info',
-			'description'         => 'Returns the Velocita Builder version, WordPress version, widget count, post types, MCP status and the current user capabilities.',
+			'description'         => 'Returns the Velocity Builder version, WordPress version, widget count, post types, MCP status and the current user capabilities.',
 			'category'            => 'velocita',
 			'output_schema'       => array( 'type' => 'object' ),
 			'execute_callback'    => 'velocita_mcp_execute_get_site_info',
@@ -1527,7 +1527,7 @@ function velocita_builder_register_abilities() {
 		'velocita/list-documents',
 		array(
 			'label'               => 'List documents',
-			'description'         => 'Lists Velocita Builder documents the current user can edit. Supports type, status, search, page and per_page (1-100) filters.',
+			'description'         => 'Lists Velocity Builder documents the current user can edit. Supports type, status, search, page and per_page (1-100) filters.',
 			'category'            => 'velocita',
 			'input_schema'        => array(
 				'type'                 => 'object',
@@ -1551,7 +1551,7 @@ function velocita_builder_register_abilities() {
 		'velocita/get-document',
 		array(
 			'label'               => 'Get document',
-			'description'         => 'Returns a Velocita Builder document with elements, modified timestamp, edit URL, preview URL, permalink and current user capabilities.',
+			'description'         => 'Returns a Velocity Builder document with elements, modified timestamp, edit URL, preview URL, permalink and current user capabilities.',
 			'category'            => 'velocita',
 			'input_schema'        => array(
 				'type'                 => 'object',
@@ -1573,7 +1573,7 @@ function velocita_builder_register_abilities() {
 		'velocita/create-document',
 		array(
 			'label'               => 'Create document',
-			'description'         => 'Creates a Velocita Builder draft. Publishing or private status requires publish_pages/publish_posts. Elements are sanitized server-side.',
+			'description'         => 'Creates a Velocity Builder draft. Publishing or private status requires publish_pages/publish_posts. Elements are sanitized server-side.',
 			'category'            => 'velocita',
 			'input_schema'        => array(
 				'type'                 => 'object',
@@ -1658,7 +1658,7 @@ function velocita_builder_register_abilities() {
 		'velocita/get-design-system',
 		array(
 			'label'               => 'Get design system',
-			'description'         => 'Returns the Velocita design system, global classes, CSS variables and breakpoints. Custom CSS/JS is only included with include_code and the code capability.',
+			'description'         => 'Returns the Velocity design system, global classes, CSS variables and breakpoints. Custom CSS/JS is only included with include_code and the code capability.',
 			'category'            => 'velocita',
 			'input_schema'        => array(
 				'type'                 => 'object',
@@ -1697,7 +1697,7 @@ function velocita_builder_register_abilities() {
 		'velocita/list-widgets',
 		array(
 			'label'               => 'List widgets',
-			'description'         => 'Lists registered Velocita widget types, structural widgets, disabled widgets and the total count.',
+			'description'         => 'Lists registered Velocity widget types, structural widgets, disabled widgets and the total count.',
 			'category'            => 'velocita',
 			'output_schema'       => array( 'type' => 'object' ),
 			'execute_callback'    => 'velocita_mcp_execute_list_widgets',
@@ -1710,7 +1710,7 @@ function velocita_builder_register_abilities() {
 		'velocita/list-widget-schemas',
 		array(
 			'label'               => 'List widget schemas',
-			'description'         => 'Lists the 93 Velocita widgets with schemaVersion, type, label, group, requires and structural flags. Does not include default content or contentSchema; use get-widget-schema for full schemas.',
+			'description'         => 'Lists the 93 Velocity widgets with schemaVersion, type, label, group, requires and structural flags. Does not include default content or contentSchema; use get-widget-schema for full schemas.',
 			'category'            => 'velocita',
 			'output_schema'       => array( 'type' => 'object' ),
 			'execute_callback'    => 'velocita_mcp_execute_list_widget_schemas',
@@ -1723,7 +1723,7 @@ function velocita_builder_register_abilities() {
 		'velocita/get-widget-schema',
 		array(
 			'label'               => 'Get widget schema',
-			'description'         => 'Returns schemaVersion, contentSchema (JSON Schema), requires, structural and defaultContent for a Velocita widget type. Unknown types return 404 velocita_mcp_widget_not_found.',
+			'description'         => 'Returns schemaVersion, contentSchema (JSON Schema), requires, structural and defaultContent for a Velocity widget type. Unknown types return 404 velocita_mcp_widget_not_found.',
 			'category'            => 'velocita',
 			'input_schema'        => array(
 				'type'                 => 'object',

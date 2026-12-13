@@ -303,9 +303,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [wpMetaSimulation, setWpMetaSimulation] = useLocalStorage<WPMeta>(
     "velocita-wp-meta",
     {
-      site_title: "Velocita Web Core",
+      site_title: "Velocity Web Core",
       post_title: "Guía de WordPress de Alto Rendimiento",
-      post_author: "Velocita Core Developer",
+      post_author: "Velocity Core Developer",
       post_date: "18 de Julio de 2026",
       custom_meta: "Optimización: 99.8%",
     }
@@ -418,7 +418,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         failedSnapshotsRef.current.set(pageId, snapshot);
         useUIStore.getState().setAutoSaveState("error", Date.now());
         notifyError("No se pudo guardar la copia local del editor.");
-        console.warn("[Velocita] No se pudo guardar la copia local:", error);
+        console.warn("[Velocity] No se pudo guardar la copia local:", error);
       }
       return;
     }
@@ -535,7 +535,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       } catch {
         /* localStorage no disponible */
       }
-      console.warn("[Velocita] Autoguardado fallido:", error);
+      console.warn("[Velocity] Autoguardado fallido:", error);
     } finally {
       inFlightPagesRef.current.delete(pageId);
       if (pendingAfterSaveRef.current.delete(pageId)) {
@@ -891,7 +891,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           writeStoredElements(active.id, active.elements);
         }
       } catch (error) {
-        console.warn("[Velocita] No se pudo guardar la copia de salida:", error);
+        console.warn("[Velocity] No se pudo guardar la copia de salida:", error);
       }
       e.preventDefault();
       e.returnValue = "";

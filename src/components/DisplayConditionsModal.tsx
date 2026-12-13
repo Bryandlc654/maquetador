@@ -187,7 +187,7 @@ export const DisplayConditionsModal: React.FC<DisplayConditionsModalProps> = ({
             </div>
             <div>
               <h2 id="vbe-conditions-title" className="vbe-modal-title">{__("Condiciones de Visualización")}</h2>
-              <p className="vbe-modal-sub">{__("Theme Builder — Velocita Builder")}</p>
+              <p className="vbe-modal-sub">{__("Theme Builder — Velocity Builder")}</p>
             </div>
           </div>
           <button

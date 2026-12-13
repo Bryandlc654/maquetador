@@ -9,10 +9,10 @@ el trabajo y protege la calidad del release.
 ## Contexto del proyecto
 
 - WordPress plugin + editor React/TypeScript. Frontend SSR en PHP.
-- Entrada: `velocita-builder.php`; backend en `includes/` (32 módulos).
+- Entrada: `velocity-builder.php`; backend en `includes/` (32 módulos).
 - Editor: `src/` (47 componentes, 12 stores Zustand, build por chunks).
 - Tests: `npm test` (tsc + PHP unit + principios). Integración WP en `tests/wp/`.
-- Empaquetado: `npm run package:wp` → `dist-plugin/velocita-builder.zip`.
+- Empaquetado: `npm run package:wp` → `dist-plugin/velocity-builder.zip`.
 - Checklist: 60 hechos, 46 pendientes (features P1-16…P2-08 + gates manuales).
 - No hay CI ni tests E2E todavía.
 

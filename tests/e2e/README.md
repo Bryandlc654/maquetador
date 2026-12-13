@@ -1,4 +1,4 @@
-# E2E de Velocita Builder
+# E2E de Velocity Builder
 
 Arnés de [Playwright](https://playwright.dev/) + [axe-core](https://github.com/dequelabs/axe-core)
 contra un **WordPress de pruebas real**. No forma parte de `npm test`: se
@@ -13,7 +13,7 @@ ejecuta a demanda y nunca descarga navegadores por sí solo.
   npx playwright install chromium
   ```
 
-- Un WordPress accesible con Velocita Builder activo y un usuario con permiso
+- Un WordPress accesible con Velocity Builder activo y un usuario con permiso
   para abrir el editor (`edit_posts` + capacidad `builder`).
 
 ## Variables de entorno
@@ -78,7 +78,7 @@ versionan.
 | `a11y.spec.ts` | axe con etiquetas WCAG 2.0/2.1/2.2 A y AA sobre el dashboard (`#velocita-dashboard`), el chrome del editor (`#app-root` sin `#canvas-inner`) y las seis pantallas de administración (`.velocita-admin`): Ajustes, Roles, Breakpoints, Envíos, CRM y Auditoría. Valida el empty state de Envíos/Auditoría cuando no hay filas. Imprime el resumen y falla ante cualquier impacto `serious` o `critical`; sin baseline. |
 | `dark-mode.spec.ts` | Activa Tema oscuro desde Más, comprueba `data-vbe-theme="dark"`, el fondo oscuro del shell y la persistencia en `localStorage` tras recargar; termina volviendo a claro. |
 | `mobile.spec.ts` | Viewport 360×800: shell/cabecera/sidebar/canvas visibles, sin overflow horizontal, sidebar con búsqueda y pestañas usables, botones del chrome ≥24 px, command palette que cabe y cierra con Escape y Page Manager por encima de la barra de WordPress. No guarda contenido. |
-| `mcp.spec.ts` | Pantalla `Velocita > MCP`: endpoint propio visible, 15 tools con nombre `velocita-*`, maestro apagado, modo read-only y generador de Application Password. Solo lectura; se omite si el sitio aún expone 13 tools (esquemas 1.9 sin desplegar). |
+| `mcp.spec.ts` | Pantalla `Velocity > MCP`: endpoint propio visible, 15 tools con nombre `velocita-*`, maestro apagado, modo read-only y generador de Application Password. Solo lectura; se omite si el sitio aún expone 13 tools (esquemas 1.9 sin desplegar). |
 | `starter-kits.spec.ts` | Página local vacía: 4 tarjetas `[data-vb-kit]`, cada kit inserta >10 nodos y Ctrl+Z vuelve al estado vacío sin guardar, y comprobación claro/oscuro a 360×800. Se omite si los kits aún no están desplegados. |
 | `regressions.spec.ts` | Regresiones de hardening 1.10: plantillas privadas sin sesión (REST 401/403/404, `?post_type=velocita_layout` y `wp-sitemap.xml` sin exponerlas), home < 500 KB y sin base64 > 100 KB, `wp.media` disponible en el editor, plugin demo ausente y etiquetas de `form.vb-form` en una página publicada existente. Los tests públicos solo requieren `VB_E2E_BASE_URL`; si no hay página con formulario se omiten sin crear contenido. Los 15 tools MCP siguen cubiertos por `mcp.spec.ts`. |
 
@@ -114,7 +114,7 @@ build anterior); se valida en local con el src corregido.
 
 - El editor requiere sesión: un 302 a `wp-login.php` hará fallar el spec con
   “elemento no visible”. Revisa cookies/credenciales.
-- `a11y.spec.ts` analiza solo el marcado de Velocita; el chrome de WordPress
+- `a11y.spec.ts` analiza solo el marcado de Velocity; el chrome de WordPress
   (menú, barra de admin, avisos de otros plugins) queda fuera del gate.
 - Un fallo de axe `serious`/`critical` es un bug de accesibilidad: abre una
   entrada con el `id` de la regla, el selector y la captura de la traza.

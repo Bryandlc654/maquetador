@@ -279,7 +279,7 @@ export const defaultStyles = {
 export const initialDashboardWidgets: WPAdminWidget[] = [
   {
     id: "widget-stats",
-    title: "Velocita - Diagnóstico de Velocidad",
+    title: "Velocity - Diagnóstico de Velocidad",
     type: "performance_gauge",
     enabled: true,
     position: "normal",
@@ -348,7 +348,7 @@ export const startingDemoElements: PageElement[] = [
         id: "hero-text",
         type: ElementType.PARAGRAPH,
         content: {
-          text: "Olvídate del código inflado de Elementor o Divi. Velocita Builder utiliza bloques nativos estructurados de WordPress con un peso pluma, garantizando un 100/100 constante en Google PageSpeed Insights.",
+          text: "Olvídate del código inflado de Elementor o Divi. Velocity Builder utiliza bloques nativos estructurados de WordPress con un peso pluma, garantizando un 100/100 constante en Google PageSpeed Insights.",
         },
         style: getDefaultStyle({
           textColor: "#cbd5e1",
@@ -669,7 +669,7 @@ export function generateWPBlockMarkup(elements: PageElement[]): string {
       case ElementType.IMAGE:
         output += `<!-- wp:image {"sizeSlug":"large","className":"${customClasses}"} -->\n`;
         output += `<figure class="wp-block-image size-large ${customClasses}" style="${cssString(s)}">\n`;
-        output += `  <img src="${escAttr(node.content.url || "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800")}" alt="${escAttr(node.content.alt || "Velocita optimized lazy-loaded image")}" loading="lazy" referrerPolicy="no-referrer" style="${cssString({ objectFit: s.objectFit, width: s.width || "100%", height: s.height || "auto", borderRadius: s.borderRadius })}" />\n`;
+        output += `  <img src="${escAttr(node.content.url || "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800")}" alt="${escAttr(node.content.alt || "Velocity optimized lazy-loaded image")}" loading="lazy" referrerPolicy="no-referrer" style="${cssString({ objectFit: s.objectFit, width: s.width || "100%", height: s.height || "auto", borderRadius: s.borderRadius })}" />\n`;
         output += `</figure>\n<!-- /wp:image -->`;
         break;
 

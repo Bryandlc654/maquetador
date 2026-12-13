@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - admin/site-settings
+ * Velocity Builder - admin/site-settings
  *
  * Ajustes del sitio (identidad, codigo global, mantenimiento...).
  */
@@ -11,11 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function velocita_builder_site_settings_menu() {
 	add_submenu_page(
-		'velocita-builder',
-		__( 'Ajustes del sitio', 'velocita-builder' ),
-		__( 'Ajustes del sitio', 'velocita-builder' ),
+		'velocity-builder',
+		__( 'Ajustes del sitio', 'velocity-builder' ),
+		__( 'Ajustes del sitio', 'velocity-builder' ),
 		'manage_options',
-		'velocita-site-settings',
+		'velocity-site-settings',
 		'velocita_builder_render_site_settings_page'
 	);
 }
@@ -164,7 +164,7 @@ function velocita_builder_render_site_settings_page() {
 	?>
 	<main class="wrap velocita-admin">
 		<header class="vb-page-header">
-			<span class="vb-eyebrow">Velocita Builder</span>
+			<span class="vb-eyebrow">Velocity Builder</span>
 			<h1>Ajustes del sitio</h1>
 			<p class="vb-page-desc">Una sola pantalla alimenta el CSS global: identidad, tipografía base, colores, breakpoints y CSS personalizado.</p>
 		</header>

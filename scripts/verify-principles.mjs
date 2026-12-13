@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Guardrails for the non-negotiable Velocita principles.
+ * Guardrails for the non-negotiable Velocity principles.
  *
  * Run: npm run verify:principles
  */
@@ -9,7 +9,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 const root = process.cwd();
-const phpPath = path.join(root, "velocita-builder.php");
+const phpPath = path.join(root, "velocity-builder.php");
 
 /**
  * El plugin esta dividido en modulos bajo includes/. Las comprobaciones
@@ -111,12 +111,12 @@ const phpWidgetTypes = new Set(
 
 // ---------------------------------------------------------------------------
 check("1.1 El bundle React del editor no se carga en el frontend", () => {
-  const enqueues = (php.match(/wp_enqueue_script\([\s\S]{0,240}?dist-wp\/velocita-builder\.js/g) || []).length;
+  const enqueues = (php.match(/wp_enqueue_script\([\s\S]{0,240}?dist-wp\/velocity-builder\.js/g) || []).length;
   if (enqueues !== 1) {
     throw new Error(`el bundle del editor se enqueuea ${enqueues} veces; solo debe hacerlo en admin`);
   }
   const publicAssets = functionBody(php, "velocita_builder_enqueue_public_assets");
-  if (publicAssets.includes("velocita-builder.js")) {
+  if (publicAssets.includes("velocity-builder.js")) {
     throw new Error("velocita_builder_enqueue_public_assets enqueuea el bundle del editor");
   }
   return "solo admin";
@@ -142,7 +142,7 @@ check("1.2 Los scripts frontend nuevos son condicionales", () => {
 
 check("1.3 La interactividad no usa React en frontend", () => {
   const publicAssets = functionBody(php, "velocita_builder_enqueue_public_assets");
-  if (/velocita-builder\.(js|css|jsx|tsx)/.test(publicAssets)) {
+  if (/velocity-builder\.(js|css|jsx|tsx)/.test(publicAssets)) {
     throw new Error("assets del editor detectados en enqueue público");
   }
   const frontendHooks = php.match(/add_action\(\s*'wp_enqueue_scripts'[\s\S]{0,120}/g) || [];
@@ -365,7 +365,7 @@ check("13. P0-01 Page Settings está conectado", () => {
     "velocita_builder_get_page_templates",
     "velocita_builder_page_settings_body_class",
     "velocita_builder_hide_page_title",
-    "template-velocita-page-full.php",
+    "template-velocity-page-full.php",
     "page_layout",
     "hide_title",
     "page_template",
@@ -373,8 +373,8 @@ check("13. P0-01 Page Settings está conectado", () => {
   ];
   const missing = required.filter((token) => !php.includes(token));
   if (missing.length) throw new Error(`faltan: ${missing.join(", ")}`);
-  if (!fs.existsSync(path.join(root, "template-velocita-page-full.php"))) {
-    throw new Error("no existe template-velocita-page-full.php");
+  if (!fs.existsSync(path.join(root, "template-velocity-page-full.php"))) {
+    throw new Error("no existe template-velocity-page-full.php");
   }
   const modal = path.join(root, "src/components/PageSettingsModal.tsx");
   if (!fs.existsSync(modal)) throw new Error("no existe PageSettingsModal.tsx");
@@ -708,7 +708,7 @@ check("19. P0-07 Widget de menu está conectado", () => {
     "velocita_builder_get_menus_data",
     "velocita_builder_render_menu_widget",
     "wp_nav_menu",
-    "Velocita_Menu_Walker",
+    "Velocity_Menu_Walker",
     "velocita_builder_menu_script",
     "data-vb-menu",
     "vb-menu-toggle",
@@ -726,8 +726,8 @@ check("19. P0-07 Widget de menu está conectado", () => {
   for (const token of ["wp_nav_menu", "breakpoint", "mobileBehavior", "submenuStyle", "offcanvas"]) {
     if (!menuBody.includes(token)) throw new Error(`el renderer del menu no contempla ${token}`);
   }
-  const walkerStart = php.indexOf("class Velocita_Menu_Walker");
-  if (walkerStart === -1) throw new Error("no existe Velocita_Menu_Walker");
+  const walkerStart = php.indexOf("class Velocity_Menu_Walker");
+  if (walkerStart === -1) throw new Error("no existe Velocity_Menu_Walker");
 
   const navWidget = path.join(root, "src/components/widgets/ThemePreviews.tsx");
   if (!fs.existsSync(navWidget)) throw new Error("no existe ThemePreviews.tsx");
@@ -772,7 +772,7 @@ check("20. P0-08 Form Builder está conectado", () => {
     "formPopup",
     "vb-form-next",
     "grecaptcha.execute",
-    "velocita-form-submissions",
+    "velocity-form-submissions",
   ];
   const missing = requiredPhp.filter((token) => !php.includes(token));
   if (missing.length) throw new Error(`faltan en PHP: ${missing.join(", ")}`);
@@ -1034,7 +1034,7 @@ check("24. P1-01 Theme Builder completo", () => {
   if (!override.includes("is_search()") || !override.includes("$content_template") || !override.includes("has_header_footer")) {
     throw new Error("el override no resuelve search ni combina header/footer con contenido");
   }
-  const fullTemplate = fs.readFileSync(path.join(root, "template-velocita-full.php"), "utf8");
+  const fullTemplate = fs.readFileSync(path.join(root, "template-velocity-full.php"), "utf8");
   if (!fullTemplate.includes("velocita_builder_render_override_content") || !fullTemplate.includes("$has_builder_header")) {
     throw new Error("el wrapper de header/footer no renderiza la plantilla de contenido");
   }
@@ -1648,8 +1648,8 @@ check("38. P1-15 Maintenance / Coming soon", () => {
     if (!phpSource.includes(token)) throw new Error(`PHP sin ${token}`);
   }
 
-  const templatePath = path.join(root, "template-velocita-maintenance.php");
-  if (!fs.existsSync(templatePath)) throw new Error("Falta template-velocita-maintenance.php");
+  const templatePath = path.join(root, "template-velocity-maintenance.php");
+  if (!fs.existsSync(templatePath)) throw new Error("Falta template-velocity-maintenance.php");
   const template = fs.readFileSync(templatePath, "utf8");
   for (const token of ["velocita-maintenance-content", "velocita_builder_render_elements", "wp_head", "wp_footer"]) {
     if (!template.includes(token)) throw new Error(`Template maintenance sin ${token}`);
@@ -1716,14 +1716,14 @@ check("40. Section widget completo", () => {
 });
 
 check("42. Bundle del editor: los chunks nunca importan la entrada", () => {
-  // WordPress carga velocita-builder.js?ver=N. Si un chunk importara
-  // "../velocita-builder.js" (sin ?ver) el navegador evaluaria la app dos
+  // WordPress carga velocity-builder.js?ver=N. Si un chunk importara
+  // "../velocity-builder.js" (sin ?ver) el navegador evaluaria la app dos
   // veces (stores/contextos duplicados) o usaria una copia vieja de la cache.
   const dir = path.join(root, "dist-wp/chunks");
   if (!fs.existsSync(dir)) return "sin build (omitido)";
-  const offenders = fs.readdirSync(dir).filter((f) => f.endsWith(".js") && fs.readFileSync(path.join(dir, f), "utf8").includes("velocita-builder.js"));
+  const offenders = fs.readdirSync(dir).filter((f) => f.endsWith(".js") && fs.readFileSync(path.join(dir, f), "utf8").includes("velocity-builder.js"));
   if (offenders.length) throw new Error(`chunks que importan la entrada: ${offenders.join(", ")}`);
-  const entry = fs.readFileSync(path.join(root, "dist-wp/velocita-builder.js"), "utf8");
+  const entry = fs.readFileSync(path.join(root, "dist-wp/velocity-builder.js"), "utf8");
   if (entry.length > 5000) throw new Error("la entrada deberia ser una fachada minima (codigo en chunks/app-*.js)");
   return `${fs.readdirSync(dir).length} chunks sin dependencia de la entrada`;
 });
@@ -1757,7 +1757,7 @@ check("41. Container widget completo", () => {
 });
 
 let failed = 0;
-console.log("\nVelocita — verificación de principios\n");
+console.log("\nVelocity — verificación de principios\n");
 for (const result of results) {
   const icon = result.ok ? "PASS" : "FAIL";
   if (!result.ok) failed++;

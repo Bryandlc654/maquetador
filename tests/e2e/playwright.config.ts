@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 import { baseURL, effectiveStorageStatePath } from "./support/env";
 
 /**
- * Arnés E2E de Velocita Builder.
+ * Arnés E2E de Velocity Builder.
  *
  * No arranca servidores ni descarga navegadores: apunta a un WordPress de
  * pruebas ya existente. Sin `VB_E2E_BASE_URL` los specs se marcan como

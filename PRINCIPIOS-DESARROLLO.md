@@ -1,4 +1,4 @@
-# PRINCIPIOS DE DESARROLLO — VELOCITA BUILDER
+# PRINCIPIOS DE DESARROLLO — VELOCITY BUILDER
 
 Estas reglas son obligatorias para cualquier cambio en el builder. El objetivo es
 seguir siendo un page builder SSR, rápido y seguro, sin convertir el frontend en
@@ -24,7 +24,7 @@ Si una regla se rompe, el comando falla y hay que corregirla antes de continuar.
 
 ### Regla
 
-- El bundle `dist-wp/velocita-builder.js` se carga **solo en wp-admin**.
+- El bundle `dist-wp/velocity-builder.js` se carga **solo en wp-admin**.
 - Ninguna página pública debe cargar React, ReactDOM ni el editor.
 - El frontend se renderiza en PHP (`velocita_builder_render_element`).
 
@@ -32,7 +32,7 @@ Si una regla se rompe, el comando falla y hay que corregirla antes de continuar.
 
 `npm run verify:principles` comprueba:
 
-- `dist-wp/velocita-builder.js` se enqueuea una sola vez.
+- `dist-wp/velocity-builder.js` se enqueuea una sola vez.
 - `velocita_builder_enqueue_public_assets` no incluye el bundle del editor.
 - Los hooks públicos no apuntan a assets del editor.
 
@@ -41,7 +41,7 @@ Si una regla se rompe, el comando falla y hay que corregirla antes de continuar.
 ```php
 // MAL: cargar el editor en el frontend
 add_action( 'wp_enqueue_scripts', function () {
-    wp_enqueue_script( 'velocita-app', plugins_url( 'dist-wp/velocita-builder.js', __FILE__ ) );
+    wp_enqueue_script( 'velocita-app', plugins_url( 'dist-wp/velocity-builder.js', __FILE__ ) );
 } );
 ```
 
@@ -59,7 +59,7 @@ add_action( 'wp_enqueue_scripts', function () {
 
 ### Infraestructura existente
 
-`velocita-builder.php` expone:
+`velocity-builder.php` expone:
 
 - `velocita_builder_get_context_element_trees()`
 - `velocita_builder_context_has_widget( $type )`
@@ -203,7 +203,7 @@ Checklist para un widget nuevo:
 
 - [ ] Registro JS en `src/utils/initWidgets.ts` o `ComponentRegistry`.
 - [ ] Render en `Canvas.tsx` (`renderContent`) o `ComponentRegistry.render`.
-- [ ] Renderer PHP en `velocita-builder.php` (`velocita_register_widget`).
+- [ ] Renderer PHP en `velocity-builder.php` (`velocita_register_widget`).
 - [ ] `defaultStyles` y contenido por defecto.
 - [ ] Controles de contenido en el inspector.
 - [ ] Responsive y hover/active.
@@ -255,8 +255,8 @@ El script comprueba que sigan conectados `responsiveOverrides`,
 
 ### Regla
 
-- La row action “Editar con Velocita” debe seguir funcionando:
-  `admin.php?page=velocita-builder&velocita_post_id={ID}`.
+- La row action “Editar con Velocity” debe seguir funcionando:
+  `admin.php?page=velocity-builder&velocita_post_id={ID}`.
 - `velocita_save_page` debe seguir creando/actualizando páginas.
 - `velocita_autosave` y el REST `/velocita/v1/page/{id}` deben seguir guardando.
 - El CSS debe regenerarse en cada guardado.
@@ -280,10 +280,10 @@ El script comprueba row action, save, autosave, REST y persistencia del JSON.
 ```bash
 npm run verify
 npm run build:wp
-php -l velocita-builder.php
+php -l velocity-builder.php
 ```
 
-7. Actualizar `plugin-test/velocita-builder/` y el ZIP.
+7. Actualizar `plugin-test/velocity-builder/` y el ZIP.
 8. Marcar el ítem en `CHECKLIST-PARIDAD-ELEMENTOR.txt`.
 
 ---
@@ -298,9 +298,9 @@ php -l velocita-builder.php
   `ThemePreviews` son componentes de presentacion; no se registran como un
   segundo sistema de widgets. `ComponentRegistry` queda para plugins externos.
 - El PHP vive en `includes/`; el bootstrap solo define constantes y requires.
-  No volver a concentrar logica en `velocita-builder.php`.
+  No volver a concentrar logica en `velocity-builder.php`.
 - No se versiona una copia del plugin. `npm run package:wp` compila, monta el
-  staging y genera `dist-plugin/velocita-builder.zip` con separadores `/`.
+  staging y genera `dist-plugin/velocity-builder.zip` con separadores `/`.
 
 ### Como se verifica
 

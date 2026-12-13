@@ -52,7 +52,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     // El proyecto no instala @types/react: se accede a la API de clase de
     // forma laxa para no depender de la inferencia del paquete JS.
     (this as any).setState({ componentStack: info.componentStack || "" });
-    console.error("[Velocita] Error de render en el editor:", error, info.componentStack);
+    console.error("[Velocity] Error de render en el editor:", error, info.componentStack);
   }
 
   private handleReload = () => {
@@ -71,7 +71,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (error) {
-      console.warn("[Velocita] No se pudo exportar el backup local:", error);
+      console.warn("[Velocity] No se pudo exportar el backup local:", error);
     }
   };
 
@@ -91,7 +91,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     return (
       <div className="vbe-errorboundary" role="alert" aria-live="assertive">
         <div className="vbe-errorboundary__card">
-          <span className="vbe-errorboundary__badge">Velocita Builder</span>
+          <span className="vbe-errorboundary__badge">Velocity Builder</span>
           <h1>El editor se ha detenido</h1>
           <p>
             Se produjo un error inesperado al dibujar la interfaz. Tus cambios

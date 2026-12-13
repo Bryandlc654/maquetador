@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - core/security
+ * Velocity Builder - core/security
  *
  * IP real del visitante tras proxies de confianza, limites de peticiones y validacion de URLs externas.
  */
@@ -78,7 +78,7 @@ function velocita_builder_rate_limit_exceeded( $action = 'builder_action', $max_
 // Helper: Rate limiting para peticiones AJAX de administración
 function velocita_builder_check_authenticated_rate_limit( $action = 'builder_action', $max_requests = 40, $period_seconds = 60 ) {
 	if ( velocita_builder_rate_limit_exceeded( $action, $max_requests, $period_seconds ) ) {
-		wp_send_json_error( array( 'message' => __( 'Límite de solicitudes de edición excedido. Por favor espera un minuto.', 'velocita-builder' ) ), 429 );
+		wp_send_json_error( array( 'message' => __( 'Límite de solicitudes de edición excedido. Por favor espera un minuto.', 'velocity-builder' ) ), 429 );
 	}
 }
 

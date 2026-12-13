@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-12
 Alcance: preparación de tests E2E de regresión para los defectos detectados en
-Velocita Builder 1.9.0. **No se ha ejecutado la suite completa** (los fixes aún
+Velocity Builder 1.9.0. **No se ha ejecutado la suite completa** (los fixes aún
 no están desplegados). Solo se ha validado sintaxis, tipos del spec y `--list`.
 
 ## Archivos tocados
@@ -50,7 +50,7 @@ Describe: **Regresión · editor** (requiere sesión; `ensureAuthenticated`).
 
 | Test | Comprobación |
 |---|---|
-| `wp.media está disponible para la biblioteca de medios` | En `/wp-admin/admin.php?page=velocita-builder`, `typeof window.wp?.media === "function"`. Detecta la falta de `wp_enqueue_media()`. |
+| `wp.media está disponible para la biblioteca de medios` | En `/wp-admin/admin.php?page=velocity-builder`, `typeof window.wp?.media === "function"`. Detecta la falta de `wp_enqueue_media()`. |
 | `el plugin de demostración ya no se inyecta en el editor` | El texto visible del editor no contiene `Plugin Widget` ni `Hola desde Plugin`. |
 
 Los **15 tools MCP no se duplican aquí**: ya están cubiertos por
@@ -110,8 +110,8 @@ escribir (p. ej. un endpoint de staging o un flag de QA), se puede añadir aquí
    Recomendación: disponer de una página QA publicada con un formulario (sin
    crearla desde este spec) antes de ejecutar la suite tras el deploy.
 5. **`wp.media`:** otro plugin podría encolar los medios y hacer pasar la
-   comprobación aunque Velocita no lo haga. En el sitio de pruebas conviene
-   tener solo Velocita + plugins mínimos; el test sigue siendo válido para el
+   comprobación aunque Velocity no lo haga. En el sitio de pruebas conviene
+   tener solo Velocity + plugins mínimos; el test sigue siendo válido para el
    editor que se sirve al usuario.
 6. **Autenticación ajena al harness:** si staging exige Basic auth, CDN o WAF
    para el sitio completo, los contextos anónimos recibirán 401/403 y los tests

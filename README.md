@@ -1,4 +1,4 @@
-# Velocita Builder
+# Velocity Builder
 
 Page builder para WordPress con editor React y **frontend 100% SSR en PHP**.
 El bundle del editor solo se carga en `wp-admin`; las visitas públicas no
@@ -16,7 +16,7 @@ descargan React.
 npm install
 npm run build:wp     # compila el editor en dist-wp/
 npm test             # tsc + tests PHP + reglas del proyecto
-npm run package:wp   # compila y genera dist-plugin/velocita-builder.zip
+npm run package:wp   # compila y genera dist-plugin/velocity-builder.zip
 ```
 
 El ZIP de `dist-plugin/` es el único artefacto instalable. No se versiona
@@ -39,8 +39,8 @@ Las imagenes se guardan en la biblioteca de medios; el editor no persiste
 `data:` base64. Si una instalacion heredada tiene imagenes embebidas:
 
 ```bash
-wp velocita migrate-media --dry-run
-wp velocita migrate-media
+wp velocity migrate-media --dry-run
+wp velocity migrate-media
 ```
 
 El comando las sube a medios, actualiza el JSON y regenera el CSS. El limite
@@ -49,7 +49,7 @@ de seguridad para data URI es 64 KB.
 ## Estructura
 
 ```
-velocita-builder.php       Bootstrap del plugin (header + requires)
+velocity-builder.php       Bootstrap del plugin (header + requires)
 includes/                  Backend PHP por responsabilidad (core, editor, render, features)
 src/                       Editor React/TypeScript
   components/              Canvas, Sidebar, inspector, previews
@@ -66,8 +66,8 @@ scripts/                   Verificación y empaquetado
 ## Despliegue
 
 1. `npm run package:wp`.
-2. Instalar `dist-plugin/velocita-builder.zip` desde WordPress o con
-   `wp plugin install dist-plugin/velocita-builder.zip --force --activate`.
+2. Instalar `dist-plugin/velocity-builder.zip` desde WordPress o con
+   `wp plugin install dist-plugin/velocity-builder.zip --force --activate`.
 3. Verificar home, una página con Section/Container y la tienda (si WooCommerce).
 
 ## Kits de arranque
@@ -78,18 +78,18 @@ publican nada. Funcionan en claro/oscuro, RTL y móvil.
 
 ## MCP
 
-El plugin expone un servidor MCP propio en `POST /wp-json/velocita/v1/mcp`
+El plugin expone un servidor MCP propio en `POST /wp-json/velocity/v1/mcp`
 (JSON-RPC 2.0, Streamable HTTP) con 15 tools para leer y editar documentos,
-elementos, design system, previews y esquemas de los 93 widgets. Se activa en **Velocita > MCP**, usa
+elementos, design system, previews y esquemas de los 93 widgets. Se activa en **Velocity > MCP**, usa
 **Application Password (Basic) sobre HTTPS** —nunca cookies— y es **read-only
 por defecto**; publicar exige además `allow_publish`.
 
 ```json
 {
   "mcpServers": {
-    "velocita-builder": {
+    "velocity-builder": {
       "type": "http",
-      "url": "https://sitio.com/wp-json/velocita/v1/mcp",
+      "url": "https://sitio.com/wp-json/velocity/v1/mcp",
       "headers": { "Authorization": "Basic <APP_PASSWORD_BASE64>" }
     }
   }
@@ -98,7 +98,7 @@ por defecto**; publicar exige además `allow_publish`.
 
 Requiere WordPress 6.9+ (Abilities API). Límites v1: solo POST, sin SSE ni
 batch, sin OAuth propio, payload máximo 2 MB, rate limit 120 lecturas/30
-escrituras por minuto, solo tipos de documento de Velocita, `html_block` /
+escrituras por minuto, solo tipos de documento de Velocity, `html_block` /
 `shortcode` requieren permiso `code` y las operaciones destructivas exigen
 `confirm=true`.
 

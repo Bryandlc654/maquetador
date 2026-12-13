@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - render/frontend
+ * Velocity Builder - render/frontend
  *
  * Render del frontend y carga condicional de assets publicos.
  */
@@ -137,7 +137,7 @@ function velocita_builder_render_elements( $elements, $post_id = 0 ) {
 }
 
 /**
- * Remueve filtros conflictivos de the_content para paginas de Velocita Builder.
+ * Remueve filtros conflictivos de the_content para paginas de Velocity Builder.
  */
 function velocita_builder_disable_conflicting_filters() {
 	if ( ! is_singular() ) {
@@ -215,7 +215,7 @@ function velocita_builder_frontend_render( $content ) {
 add_filter( 'the_content', 'velocita_builder_frontend_render', 1 );
 
 /**
- * Enqueue CSS generado para paginas construidas con Velocita Builder.
+ * Enqueue CSS generado para paginas construidas con Velocity Builder.
  */
 /**
  * P0-09: carga interactions.js solo si la pagina/plantilla contiene widgets
@@ -240,11 +240,11 @@ function velocita_builder_enqueue_interactions() {
 		return;
 	}
 
-	$path = VELOCITA_BUILDER_DIR . 'assets/interactions.js';
+	$path = VELOCITY_BUILDER_DIR . 'assets/interactions.js';
 	$version = file_exists( $path ) ? filemtime( $path ) : '1.0.0';
 	wp_enqueue_script(
 		'velocita-interactions',
-		VELOCITA_BUILDER_URL . 'assets/interactions.js',
+		VELOCITY_BUILDER_URL . 'assets/interactions.js',
 		array(),
 		$version,
 		true
@@ -263,11 +263,11 @@ function velocita_builder_enqueue_motion() {
 	if ( ! velocita_builder_context_has_motion() ) {
 		return;
 	}
-	$path = VELOCITA_BUILDER_DIR . 'assets/motion.js';
+	$path = VELOCITY_BUILDER_DIR . 'assets/motion.js';
 	$version = file_exists( $path ) ? filemtime( $path ) : '1.0.0';
 	wp_enqueue_script(
 		'velocita-motion',
-		VELOCITA_BUILDER_URL . 'assets/motion.js',
+		VELOCITY_BUILDER_URL . 'assets/motion.js',
 		array(),
 		$version,
 		true
@@ -311,7 +311,7 @@ function velocita_builder_enqueue_public_assets() {
 		$full_css_path = $upload_dir['basedir'] . '/' . $css_path;
 		$mtime = @filemtime( $full_css_path );
 		$version = $mtime ? $mtime : time();
-		wp_enqueue_style( 'velocita-builder-styles', $css_url, array( 'velocita-base' ), $version );
+		wp_enqueue_style( 'velocity-builder-styles', $css_url, array( 'velocita-base' ), $version );
 	}
 }
 
@@ -319,19 +319,19 @@ add_action( 'wp_enqueue_scripts', 'velocita_builder_enqueue_public_assets' );
 
 /**
  * Hoja RTL del frontend. Se carga solo si el sitio es RTL y la capa base de
- * Velocita ya esta en cola (pagina, Theme Builder o mantenimiento).
+ * Velocity ya esta en cola (pagina, Theme Builder o mantenimiento).
  */
 function velocita_builder_enqueue_rtl_assets() {
 	if ( is_admin() || ! is_rtl() || ! wp_style_is( 'velocita-base', 'enqueued' ) ) {
 		return;
 	}
-	$path = VELOCITA_BUILDER_DIR . 'assets/velocita-rtl.css';
+	$path = VELOCITY_BUILDER_DIR . 'assets/velocity-rtl.css';
 	if ( ! file_exists( $path ) ) {
 		return;
 	}
 	wp_enqueue_style(
-		'velocita-rtl',
-		VELOCITA_BUILDER_URL . 'assets/velocita-rtl.css',
+		'velocity-rtl',
+		VELOCITY_BUILDER_URL . 'assets/velocity-rtl.css',
 		array( 'velocita-base' ),
 		filemtime( $path )
 	);
@@ -340,7 +340,7 @@ function velocita_builder_enqueue_rtl_assets() {
 add_action( 'wp_enqueue_scripts', 'velocita_builder_enqueue_rtl_assets', 30 );
 
 /**
- * Encola la capa CSS base de Velocita (reset, responsive, animaciones).
+ * Encola la capa CSS base de Velocity (reset, responsive, animaciones).
  * Se usa tanto en paginas con contenido como en plantillas del Theme Builder.
  */
 function velocita_builder_add_base_inline_css() {

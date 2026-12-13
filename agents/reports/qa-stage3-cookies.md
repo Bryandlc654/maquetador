@@ -19,7 +19,7 @@ URL/textos, permisos y restauración del design system.
 - Aceptar: cookie `velocita_consent`, `has('analytics')=true`,
   `has('marketing')=true`, banner oculto.
 - Rechazar: cookie necesaria, analítica/marketing `false`, banner oculto.
-- `VelocitaConsent.clear()`: borra cookie, reabre banner y devuelve `false`.
+- `VelocityConsent.clear()`: borra cookie, reabre banner y devuelve `false`.
 - Sin errores de consola. Opción restaurada y usuario temporal eliminado.
 
 ## Límites

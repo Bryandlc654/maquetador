@@ -1,4 +1,4 @@
-/* P2-04 Velocita cookie consent (vanilla JS, sin dependencias). */
+/* P2-04 Velocity cookie consent (vanilla JS, sin dependencias). */
 (function () {
   "use strict";
 
@@ -181,7 +181,7 @@
     },
   };
 
-  window.VelocitaConsent = api;
+  window.VelocityConsent = api;
 
   if (banner) {
     banner.addEventListener("click", function (event) {

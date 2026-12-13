@@ -24,7 +24,7 @@ function vb_w( $name, $cond, $info = '' ) {
 	$GLOBALS['vb_assert_fails'][] = $name . ( $info ? ' -- ' . $info : '' );
 }
 set_error_handler( function ( $no, $msg, $file, $line ) {
-	if ( false === strpos( wp_normalize_path( $file ), '/velocita-builder/' ) ) {
+	if ( false === strpos( wp_normalize_path( $file ), '/velocity-builder/' ) ) {
 		return false;
 	}
 	$GLOBALS['vb_errs'][ basename( $file ) . ':' . $line . ' ' . $msg ][] = $GLOBALS['vb_ctx'];

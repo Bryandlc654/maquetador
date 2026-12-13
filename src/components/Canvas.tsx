@@ -568,7 +568,7 @@ function RenderElement({
       site_title: wpMetaSimulation.site_title || "Mi sitio",
       site_tagline: wpMetaSimulation.site_tagline || "Descripción del sitio",
       current_year: new Date().getFullYear().toString(),
-      product_title: wpMetaSimulation.woo_title || "Camiseta Premium Velocita",
+      product_title: wpMetaSimulation.woo_title || "Camiseta Premium Velocity",
       product_price: wpMetaSimulation.woo_price || "$29.99",
       product_regular_price: "$49.99",
       product_sale_price: "$29.99",

@@ -1,7 +1,7 @@
 # RTL del editor y cierre de dark mode (1.1.1)
 
 ## Estrategia RTL
-Nuevo `useEditorDirection`: detecta RTL por `velocita_wp_config.is_rtl`, `dir` en `<html>`, `<body>` o el contenedor de montaje (`#velocita-builder-root`/`#root`), con `MutationObserver` para hidrataciones tardías. `App.tsx` aplica `dir` y `data-vbe-dir` solo a `#app-root`.
+Nuevo `useEditorDirection`: detecta RTL por `velocita_wp_config.is_rtl`, `dir` en `<html>`, `<body>` o el contenedor de montaje (`#velocity-builder-root`/`#root`), con `MutationObserver` para hidrataciones tardías. `App.tsx` aplica `dir` y `data-vbe-dir` solo a `#app-root`.
 
 Con `dir="rtl"`, flex/grid y los márgenes de Tailwind v4 (`space-x` ya es lógico) se voltean solos. Se convirtieron a lógico los restos propios: `border-inline-end` (sidebar), `inset-inline-start/end` (menús), `padding-inline` (buscador y `select`), `text-align: start` (menús, filas, opciones). En componentes se sustituyeron `ml-auto`→`ms-auto`, `left/right`→`start/end`, `pl/pr`→`ps/pe`, `border-r`→`border-e`, `text-left`→`text-start`.
 

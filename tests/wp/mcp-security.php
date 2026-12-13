@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests de hardening del MCP de Velocita (Fase 3).
+ * Tests de hardening del MCP de Velocity (Fase 3).
  *
  * Ejecutar solo en un sitio de pruebas:
  *   wp eval-file tests/wp/mcp-security.php --user=<id-admin>
@@ -50,7 +50,7 @@ function vb_sec_status( $result ) {
 }
 
 function vb_sec_mcp( $payload = null, $method = 'POST', $body = null ) {
-	$request = new WP_REST_Request( $method, '/velocita/v1/mcp' );
+	$request = new WP_REST_Request( $method, '/velocity/v1/mcp' );
 	if ( null !== $payload || null !== $body ) {
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body( null !== $body ? $body : wp_json_encode( $payload ) );
@@ -105,8 +105,8 @@ try {
 	$key = velocita_mcp_rate_limit_key( 'read', $admin_id, velocita_builder_client_ip(), (int) floor( time() / 60 ) );
 	delete_transient( $key );
 	add_filter( 'velocita_mcp_rate_limit_read', function () { return 1; } );
-	$first  = vb_sec_mcp( array( 'jsonrpc' => '2.0', 'id' => 3, 'method' => 'tools/call', 'params' => array( 'name' => 'velocita-get-site-info', 'arguments' => new stdClass() ) ) );
-	$second = vb_sec_mcp( array( 'jsonrpc' => '2.0', 'id' => 4, 'method' => 'tools/call', 'params' => array( 'name' => 'velocita-get-site-info', 'arguments' => new stdClass() ) ) );
+	$first  = vb_sec_mcp( array( 'jsonrpc' => '2.0', 'id' => 3, 'method' => 'tools/call', 'params' => array( 'name' => 'velocity-get-site-info', 'arguments' => new stdClass() ) ) );
+	$second = vb_sec_mcp( array( 'jsonrpc' => '2.0', 'id' => 4, 'method' => 'tools/call', 'params' => array( 'name' => 'velocity-get-site-info', 'arguments' => new stdClass() ) ) );
 	$data   = vb_sec_mcp_data( $second );
 	vb_sec_t( 'rate limit mcp_rate_limited', isset( $data['error']['data']['code'] ) && 'mcp_rate_limited' === $data['error']['data']['code'] && ! empty( $data['error']['data']['retry_after'] ) );
 	remove_all_filters( 'velocita_mcp_rate_limit_read' );

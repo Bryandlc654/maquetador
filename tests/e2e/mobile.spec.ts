@@ -11,7 +11,7 @@ const reason = skipReason();
 test.use({ viewport: { width: 360, height: 800 } });
 
 async function openEditor(page: Page): Promise<void> {
-  await page.goto("/wp-admin/admin.php?page=velocita-builder", { waitUntil: "domcontentloaded" });
+  await page.goto("/wp-admin/admin.php?page=velocity-builder", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#app-root.vbe-shell")).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(500);
 }
@@ -118,7 +118,7 @@ test.describe("Editor en móvil", () => {
 
     const finder = page.getByRole("dialog", { name: /buscador global/i });
     await expect(finder).toBeVisible();
-    await expect(finder.getByRole("combobox", { name: /buscar en velocita/i })).toBeFocused();
+    await expect(finder.getByRole("combobox", { name: /buscar en velocity/i })).toBeFocused();
 
     const box = await finder.boundingBox();
     expect(box).not.toBeNull();

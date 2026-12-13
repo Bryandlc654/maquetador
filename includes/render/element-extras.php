@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - render/element-extras
+ * Velocity Builder - render/element-extras
  *
  * Atributos personalizados, interacciones y efectos de movimiento de cada elemento.
  */

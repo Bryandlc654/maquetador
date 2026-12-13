@@ -113,7 +113,7 @@ export const Finder: React.FC<FinderProps> = ({ isOpen, onClose }) => {
             onKeyDown={handleKeyDown}
             placeholder={__("Buscar páginas, entradas, plantillas, widgets o ajustes...")}
             className="min-w-0 flex-1 border-0 bg-transparent text-sm text-slate-800 outline-none placeholder:text-[color:var(--vbe-muted)]"
-            aria-label={__("Buscar en Velocita")}
+            aria-label={__("Buscar en Velocity")}
             role="combobox"
             aria-expanded={results.length > 0}
             aria-controls="vbe-finder-results"

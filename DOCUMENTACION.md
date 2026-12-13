@@ -1,4 +1,4 @@
-# Velocita Builder — Documentacion Tecnica Oficial
+# Velocity Builder — Documentacion Tecnica Oficial
 
 > **Version:** 1.0.0  
 > **Arquitectura:** React (Vite) + PHP Server-Side Rendering  
@@ -38,9 +38,9 @@
 
 ## 1. Resumen Ejecutivo
 
-### Que es Velocita Builder
+### Que es Velocity Builder
 
-Velocita Builder es un constructor visual de paginas para WordPress disenado con un principio fundamental: **cero JavaScript en el frontend**. A diferencia de otros page builders que cargan cientos de kilobytes de JavaScript para renderizar el contenido al visitante, Velocita utiliza un enfoque hibrido:
+Velocity Builder es un constructor visual de paginas para WordPress disenado con un principio fundamental: **cero JavaScript en el frontend**. A diferencia de otros page builders que cargan cientos de kilobytes de JavaScript para renderizar el contenido al visitante, Velocity utiliza un enfoque hibrido:
 
 - **Editor:** Aplicacion React de una sola pagina (SPA) para la experiencia de diseno.
 - **Frontend:** PHP puro que lee el JSON almacenado y genera HTML + CSS estatico en el servidor.
@@ -139,7 +139,7 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 │                       FRONTEND (visitante)                        │
 │                                                                   │
 │  ┌─────────────────────────────────────────────────────────────┐ │
-│  │  PHP Renderer (velocita-builder.php)                         │ │
+│  │  PHP Renderer (velocity-builder.php)                         │ │
 │  │                                                              │ │
 │  │  velocita_builder_frontend_render($content)                  │ │
 │  │    → get_post_meta('_velocita_elements_json')                │ │
@@ -182,9 +182,9 @@ Velocita Builder es un constructor visual de paginas para WordPress disenado con
 ## 3. Estructura de Archivos
 
 ```
-velocita-builder/
+velocity-builder/
 │
-├── velocita-builder.php              # Bootstrap: header WP + constantes + requires (~40 lineas)
+├── velocity-builder.php              # Bootstrap: header WP + constantes + requires (~40 lineas)
 │
 ├── includes/                         # Backend PHP por responsabilidad
 │   ├── admin/                        # menu.php, dashboard.php, site-settings.php
@@ -194,10 +194,10 @@ velocita-builder/
 │   ├── features/                     # breakpoints, components, forms, maintenance, menus, popups, theme-builder, woocommerce
 │   └── render/                       # css-generator, custom-code, dynamic, element-extras, frontend, loop, widgets
 │
-├── template-velocita.php             # Template override full-page
-├── template-velocita-full.php        # Template header/footer wrapper
-├── template-velocita-page-full.php   # Template de pagina completa
-├── template-velocita-maintenance.php # Template standalone de mantenimiento
+├── template-velocity.php             # Template override full-page
+├── template-velocity-full.php        # Template header/footer wrapper
+├── template-velocity-page-full.php   # Template de pagina completa
+├── template-velocity-maintenance.php # Template standalone de mantenimiento
 ├── assets/                           # JS vanilla de frontend (motion, interactions, transitions)
 ├── languages/                        # Catalogo .pot para traduccion
 ├── tests/                            # PHP unit + integracion WordPress
@@ -254,7 +254,7 @@ reducers. Los widgets nativos se renderizan en `Canvas.tsx`; `FormPreview` y
 reservado a plugins de terceros.
 
 **Empaquetado:** `npm run package:wp` compila, monta un staging temporal y genera
-`dist-plugin/velocita-builder.zip`. No se versiona ninguna copia del plugin.
+`dist-plugin/velocity-builder.zip`. No se versiona ninguna copia del plugin.
 
 ---
 
@@ -506,7 +506,7 @@ export function buildInlineStyle(s: ElementStyle): React.CSSProperties {
 ### 5.3 style_to_css() — Frontend PHP
 
 ```php
-// velocita-builder.php
+// velocity-builder.php
 
 function velocita_builder_style_to_css($style, $id = '') {
   $map = array(
@@ -670,7 +670,7 @@ Estos widgets no se incorporan en 1.6.0 y quedan documentados para no prometer p
 
 ```typescript
 // Registro JS de metadatos (src/core/registry/ComponentRegistry.ts)
-import { ComponentRegistry } from "velocita-builder/core/registry/ComponentRegistry";
+import { ComponentRegistry } from "velocity-builder/core/registry/ComponentRegistry";
 
 ComponentRegistry.register({
   type: ElementType.ACCORDION,
@@ -687,7 +687,7 @@ Los widgets nativos se renderizan en `Canvas.tsx`. Un plugin externo puede
 registrar además un `render` y Canvas lo usará en el caso por defecto.
 
 ```php
-// Registro PHP (velocita-builder.php)
+// Registro PHP (velocity-builder.php)
 velocita_register_widget('accordion', function($el, $children_html, $base_class, $resolve_text, $post_id) {
   $content = $el['content'] ?? [];
   $title = esc_html($content['text'] ?? 'Pregunta');
@@ -1025,7 +1025,7 @@ LIMPIAR (DELETE PAGE)
   Twitter desde `wp_head` (prioridad 0), solo en singulares y fuera de
   admin/feed/REST.
 - Con un plugin SEO soportado no se imprime nada propio: se usan sus filtros
-  públicos y, si el campo de Velocita está vacío, se conserva el valor del
+  públicos y, si el campo de Velocity está vacío, se conserva el valor del
   plugin (sin duplicar etiquetas).
 
 | Plugin | Detección | Title | Description | Canonical | Robots | OG/Twitter |
@@ -1050,7 +1050,7 @@ LIMPIAR (DELETE PAGE)
 - SmartCrawl y Slim SEO se detectan y se omite la salida propia, pero no se
   integran sus campos: no se verificaron filtros públicos estables para los
   cinco metadatos en esta fase. Quedan fuera sitemaps nativos, schema,
-  redirecciones, breadcrumbs y análisis de contenido de cada plugin; Velocita
+  redirecciones, breadcrumbs y análisis de contenido de cada plugin; Velocity
   no los genera ni los modifica.
 - Canonical: ruta relativa del sitio o URL http(s) del mismo host (con o sin
   `www`); se rechazan externos, `//host` y esquemas peligrosos.
@@ -1065,7 +1065,7 @@ posición, categorías analítica/marketing y caducidad 30–365 días.
 
 - Guarda `velocita_consent` JSON (`necessary`, `analytics`, `marketing`,
   `version`) con `path=/`, `SameSite=Lax` y expiración configurable.
-- API `window.VelocitaConsent { get, has, set, clear }` y evento
+- API `window.VelocityConsent { get, has, set, clear }` y evento
   `velocita:consent`.
 - Activa una vez scripts con `type="text/plain"` y
   `data-vb-consent="analytics|marketing"`.
@@ -1079,20 +1079,20 @@ posición, categorías analítica/marketing y caducidad 30–365 días.
 
 | Capa | Implementacion | Archivo/Linea |
 |------|---------------|---------------|
-| CSRF | `check_ajax_referer('velocita_builder_action', 'nonce')` en los 9 endpoints | velocita-builder.php |
-| Capabilities | `current_user_can('edit_posts')` / `delete_posts` / `manage_options` | velocita-builder.php |
-| Output escaping | `esc_attr()`, `esc_html()`, `esc_url()`, `wp_kses_post()` | velocita-builder.php |
-| Input sanitization | `sanitize_text_field()`, `sanitize_title()`, `intval()`, `wp_unslash()` | velocita-builder.php |
-| SQL Injection | APIs de WordPress: `WP_Query`, `wp_insert_post`, `update_post_meta`, `get_posts` | velocita-builder.php |
-| JSON validation | `json_last_error() !== JSON_ERROR_NONE` antes de usar datos | velocita-builder.php |
-| XSS prevention | `velocita_builder_kses()` — custom kses con SVG + iframe + video | velocita-builder.php |
-| CSS injection | `wp_strip_all_tags()` en `customCss` | velocita-builder.php |
-| REST API | `permission_callback` con `current_user_can()` | velocita-builder.php |
-| File cleanup | `before_delete_post` → elimina CSS cacheado + post_meta | velocita-builder.php |
+| CSRF | `check_ajax_referer('velocita_builder_action', 'nonce')` en los 9 endpoints | velocity-builder.php |
+| Capabilities | `current_user_can('edit_posts')` / `delete_posts` / `manage_options` | velocity-builder.php |
+| Output escaping | `esc_attr()`, `esc_html()`, `esc_url()`, `wp_kses_post()` | velocity-builder.php |
+| Input sanitization | `sanitize_text_field()`, `sanitize_title()`, `intval()`, `wp_unslash()` | velocity-builder.php |
+| SQL Injection | APIs de WordPress: `WP_Query`, `wp_insert_post`, `update_post_meta`, `get_posts` | velocity-builder.php |
+| JSON validation | `json_last_error() !== JSON_ERROR_NONE` antes de usar datos | velocity-builder.php |
+| XSS prevention | `velocita_builder_kses()` — custom kses con SVG + iframe + video | velocity-builder.php |
+| CSS injection | `wp_strip_all_tags()` en `customCss` | velocity-builder.php |
+| REST API | `permission_callback` con `current_user_can()` | velocity-builder.php |
+| File cleanup | `before_delete_post` → elimina CSS cacheado + post_meta | velocity-builder.php |
 
 ### 9.2 Custom KSES — SVG + iframe + video + audio
 
-`wp_kses_post()` elimina `<svg>`, `<path>`, `<iframe>`, `<video>`, `<audio>`. Velocita extiende los tags permitidos:
+`wp_kses_post()` elimina `<svg>`, `<path>`, `<iframe>`, `<video>`, `<audio>`. Velocity extiende los tags permitidos:
 
 ```php
 function velocita_builder_allowed_html() {
@@ -1176,19 +1176,19 @@ add_filter('velocita_before_save_elements', 'velocita_builder_sanitize_elements'
 ┌─────────────────────────────────────────┐
 │  ADMIN (wp-admin)                        │
 │  ┌─────────────────────────────────────┐│
-│  │ velocita-builder.js (780 B)          ││
+│  │ velocity-builder.js (780 B)          ││
 │  │ └ chunks/app-*.js (React + editor)   ││
 │  │ └ chunks/vendor-*.js (React/lucide)  ││
 │  │ └ chunks/*Modal-*.js (lazy al abrir) ││
 │  │ • 93 widgets en Canvas              ││
 │  └─────────────────────────────────────┘│
-│  CSS: velocita-builder.css (~66 KB)      │
+│  CSS: velocity-builder.css (~66 KB)      │
 └─────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────┐
 │  FRONTEND (visitante)                    │
 │  ┌─────────────────────────────────────┐│
-│  │ velocita-builder.js: NO SE CARGA    ││
+│  │ velocity-builder.js: NO SE CARGA    ││
 │  └─────────────────────────────────────┘│
 │  CSS: post-{id}.css (cacheado)          │
 │  HTML: PHP puro (server-side)           │
@@ -1257,7 +1257,7 @@ Webhook (wp_remote_post) + Email (wp_mail) + Mailchimp (API) + Redirect
 
 ### 12.3 Mailchimp
 
-Settings page: `Ajustes > Velocita Forms` → API Key.
+Settings page: `Ajustes > Velocity Forms` → API Key.
 Usa `api.mailchimp.com/3.0/lists/{id}/members` con merge_fields.
 
 ---
@@ -1309,8 +1309,8 @@ Registrados condicionalmente: `class_exists('WooCommerce')`.
 
 ```typescript
 // 1. Registrar en el editor (JS)
-import { ComponentRegistry } from "velocita-builder/core/registry/ComponentRegistry";
-import { ElementType } from "velocita-builder/types";
+import { ComponentRegistry } from "velocity-builder/core/registry/ComponentRegistry";
+import { ElementType } from "velocity-builder/types";
 
 const MI_WIDGET = "mi_widget" as ElementType;
 
@@ -1587,11 +1587,11 @@ add_action('admin_bar_menu', 'velocita_builder_admin_bar_revisions', 100);
 ### 21.1 Archivos a Desplegar
 
 ```
-wp-content/plugins/velocita-builder/
-├── velocita-builder.php          # Plugin principal
-├── velocita-builder.js           # Bundle React compilado
-├── template-velocita.php         # Template override
-└── template-velocita-full.php    # Template wrapper
+wp-content/plugins/velocity-builder/
+├── velocity-builder.php          # Plugin principal
+├── velocity-builder.js           # Bundle React compilado
+├── template-velocity.php         # Template override
+└── template-velocity-full.php    # Template wrapper
 ```
 
 ### 21.2 Comandos
@@ -1605,11 +1605,11 @@ npm run build:wp      # Vite build → dist-wp/
 
 # Verificacion
 npx tsc --noEmit      # TypeScript type checking
-php -l velocita-builder.php  # PHP syntax check
+php -l velocity-builder.php  # PHP syntax check
 
 # Sync a carpeta deploy
-Copy-Item dist-wp/velocita-builder.js plugin-test/velocita-builder/ -Force
-Copy-Item velocita-builder.php plugin-test/velocita-builder/ -Force
+Copy-Item dist-wp/velocity-builder.js plugin-test/velocity-builder/ -Force
+Copy-Item velocity-builder.php plugin-test/velocity-builder/ -Force
 ```
 
 ### 21.3 Modo Fullscreen
@@ -1617,7 +1617,7 @@ Copy-Item velocita-builder.php plugin-test/velocita-builder/ -Force
 Anade `&velocita_fullscreen=1` a la URL del builder para ocultar el menu de WordPress:
 
 ```
-admin.php?page=velocita-builder&velocita_post_id=9&velocita_fullscreen=1
+admin.php?page=velocity-builder&velocita_post_id=9&velocita_fullscreen=1
 ```
 
 ### 21.4 Regeneracion Manual de CSS
@@ -1654,7 +1654,7 @@ do_action('wp_ajax_velocita_regenerate_css');
 
 Verifica la sintaxis:
 ```bash
-php -l velocita-builder.php
+php -l velocity-builder.php
 ```
 
 ### 16.4 Widgets nuevos no aparecen en el panel
@@ -1715,7 +1715,7 @@ Prueba de integracion: `wp eval-file tests/wp/ab-testing.php --user=<id-admin>`.
 
 ## 24. MCP (Abilities API)
 
-Fase 2 del MCP de Velocita Builder. Incluye un **servidor MCP propio** sobre las abilities nativas de WordPress y mantiene la integración con adaptadores externos. El servidor propio no depende de easy-mcp.
+Fase 2 del MCP de Velocity Builder. Incluye un **servidor MCP propio** sobre las abilities nativas de WordPress y mantiene la integración con adaptadores externos. El servidor propio no depende de easy-mcp.
 
 ### 24.1 Abilities
 
@@ -1759,18 +1759,18 @@ Categoría `velocita`. Registro en `wp_abilities_api_init` y `abilities_api_init
 - `manage-elements operation=replace` y `delete-document force=true` exigen `confirm=true`.
 - Los writes y denegaciones se auditan como `mcp_<operation>`/`mcp_denied`.
 
-### 24.3 Pantalla Velocita > MCP
+### 24.3 Pantalla Velocity > MCP
 
-Requiere `manage_options`. Muestra el **Servidor MCP de Velocita** activo en `rest_url('velocita/v1/mcp')`, estado, versión de WordPress, toggles `velocita_mcp_enabled` / `velocita_mcp_read_only` / `velocita_mcp_allow_publish` (nonce + `admin_post`), panel de seguridad (HTTPS, Application Passwords, read-only, allow_publish, revoke de passwords de Velocita), prompt copiable con configuración JSON base64 y `claude mcp add`, tabla de las 15 tools con nombre MCP y modo, y un bloque avanzado para generar una Application Password (se muestra una vez, caduca a los 5 minutos y nunca se guarda en options). Si hay password en el transient, el prompt incluye el header Basic ya codificado en base64; si no, deja `<APP_PASSWORD_BASE64>`.
+Requiere `manage_options`. Muestra el **Servidor MCP de Velocity** activo en `rest_url('velocity/v1/mcp')`, estado, versión de WordPress, toggles `velocita_mcp_enabled` / `velocita_mcp_read_only` / `velocita_mcp_allow_publish` (nonce + `admin_post`), panel de seguridad (HTTPS, Application Passwords, read-only, allow_publish, revoke de passwords de Velocity), prompt copiable con configuración JSON base64 y `claude mcp add`, tabla de las 15 tools con nombre MCP y modo, y un bloque avanzado para generar una Application Password (se muestra una vez, caduca a los 5 minutos y nunca se guarda en options). Si hay password en el transient, el prompt incluye el header Basic ya codificado en base64; si no, deja `<APP_PASSWORD_BASE64>`.
 
 Ejemplo de configuración:
 
 ```json
 {
   "mcpServers": {
-    "velocita-builder": {
+    "velocity-builder": {
       "type": "http",
-      "url": "https://sitio.com/wp-json/velocita/v1/mcp",
+      "url": "https://sitio.com/wp-json/velocity/v1/mcp",
       "headers": { "Authorization": "Basic <APP_PASSWORD_BASE64>" }
     }
   }
@@ -1779,11 +1779,11 @@ Ejemplo de configuración:
 
 ### 24.4 Servidor MCP propio
 
-Endpoint: `/wp-json/velocita/v1/mcp` (Streamable HTTP, POST JSON-RPC 2.0).
+Endpoint: `/wp-json/velocity/v1/mcp` (Streamable HTTP, POST JSON-RPC 2.0).
 
 - `initialize` negocia `protocolVersion` (`2025-06-18`, `2025-03-26`, `2024-11-05`; por defecto `2025-06-18`).
 - `notifications/initialized` responde 202 sin cuerpo.
-- `tools/list` publica solo abilities `velocita/*` con `meta.mcp.public`; nombre MCP con guiones (`velocita-get-site-info`).
+- `tools/list` publica solo abilities `velocita/*` con `meta.mcp.public`; nombre MCP con guiones (`velocity-get-site-info`).
 - `tools/call` ejecuta `wp_get_ability(...)->execute($args)` y devuelve `content`, `structuredContent` e `isError`.
 - `ping` devuelve `{}`. Método desconocido `-32601`, JSON inválido `-32700`, params inválidos `-32602`.
 - GET/HEAD devuelven 405; no hay SSE en v1. Una petición por llamada (sin batch).
@@ -1813,4 +1813,4 @@ Límites v1: solo POST JSON-RPC (sin SSE), una petición por llamada, sin batch 
 
 ---
 
-*Documentacion generada el 21 de Julio de 2026. Velocita Builder v1.0.0*
+*Documentacion generada el 21 de Julio de 2026. Velocity Builder v1.0.0*

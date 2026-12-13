@@ -1,4 +1,4 @@
-# PM · Checklist de release — Velocita Builder
+# PM · Checklist de release — Velocity Builder
 
 Versión objetivo: **1.0.0** (provisional, ver decisión D1 en `PLAN-ETAPAS.md`).
 Licencia: **GPLv2 or later**.
@@ -38,7 +38,7 @@ salida, URL, captura o commit). “Funciona en mi máquina” no es evidencia.
 
 - [ ] Workflow de CI ejecutado al menos una vez sobre el commit de release.
 - [ ] Job de tests, build y ZIP en verde.
-- [ ] Artefacto `velocita-builder.zip` descargado del run y verificado.
+- [ ] Artefacto `velocity-builder.zip` descargado del run y verificado.
 - [ ] Protección de rama o regla equivalente para no publicar con CI rojo.
 
 **Dueño:** Dev. **Nota:** hoy el workflow existe pero no tiene ejecuciones
@@ -47,7 +47,7 @@ registradas (`main` va 1 commit por delante). Es gate obligatorio, no opcional.
 ### 1.4 ZIP portable
 
 - [ ] `npm run package:wp` ejecutado desde el commit de release.
-- [ ] El ZIP contiene `velocita-builder.php`, `includes/`, `assets/`, `dist-wp/`,
+- [ ] El ZIP contiene `velocity-builder.php`, `includes/`, `assets/`, `dist-wp/`,
       `languages/` y plantillas; sin `tests/`, `src/`, `node_modules/`.
 - [ ] Cabecera del plugin con versión y licencia correctas.
 - [ ] Instalación limpia (no actualización) y activación sin errores.
@@ -94,7 +94,7 @@ registradas (`main` va 1 commit por delante). Es gate obligatorio, no opcional.
 
 ### 1.8 i18n
 
-- [ ] `languages/velocita-builder.pot` regenerado tras cambios de strings.
+- [ ] `languages/velocity-builder.pot` regenerado tras cambios de strings.
 - [ ] Text Domain correcto en PHP y editor.
 - [ ] Cadenas nuevas envueltas en funciones de traducción.
 - [ ] Fechas/números no dependen del locale del servidor.
@@ -194,7 +194,7 @@ registradas (`main` va 1 commit por delante). Es gate obligatorio, no opcional.
 ## 4. Plantilla de notas de release
 
 ```markdown
-# Velocita Builder vX.Y.Z
+# Velocity Builder vX.Y.Z
 
 Fecha: DD/MM/AAAA
 Tipo: major | minor | patch | release candidate

@@ -1,4 +1,4 @@
-# Tests de Velocita Builder
+# Tests de Velocity Builder
 
 Hay cuatro niveles. Los dos primeros se ejecutan en local sin WordPress; el
 tercero y el cuarto necesitan un WordPress de pruebas.

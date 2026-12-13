@@ -404,7 +404,7 @@ function AppInner() {
     if (type === ElementType.ANIMATED_HEADLINE) {
       Object.assign(newEl.content, {
         text: "Diseña más rápido con",
-        subtext: "Velocita Builder",
+        subtext: "Velocity Builder",
         headlineAnimation: "fade",
       });
     }
@@ -658,7 +658,7 @@ function AppInner() {
   const handlePasteElements = useCallback(async () => {
     const pasted = await ClipboardEngine.pasteElements();
     if (!pasted.length) {
-      editorDispatch({ type: "SET_SAVE_STATUS", status: "El portapapeles no contiene elementos de Velocita" });
+      editorDispatch({ type: "SET_SAVE_STATUS", status: "El portapapeles no contiene elementos de Velocity" });
       setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 2500);
       return;
     }
@@ -767,7 +767,7 @@ function AppInner() {
       if (!extracted) return prev; // Element not found, abort
       const result = insert(newList);
       // Safety: never allow a move that drops the whole tree.
-      if (result.length === 0 && prev.length > 0) { console.error("[Velocita] handleMoveElementTo prevented data loss"); return prev; }
+      if (result.length === 0 && prev.length > 0) { console.error("[Velocity] handleMoveElementTo prevented data loss"); return prev; }
       try { localStorage.setItem("velocita-elements-backup", JSON.stringify(prev)); } catch {}
       return result;
     });
@@ -1311,7 +1311,7 @@ function AppInner() {
       format: "velocita-kit",
       version: 1,
       exportedAt: new Date().toISOString(),
-      site: typeof window !== "undefined" ? (window as any).velocita_wp_config?.site_title || "Velocita" : "Velocita",
+      site: typeof window !== "undefined" ? (window as any).velocita_wp_config?.site_title || "Velocity" : "Velocity",
       designSystem: useThemeStore.getState().design,
       classes: useClassesStore.getState().classes,
       variables: useVariablesStore.getState().variables,
@@ -1343,7 +1343,7 @@ function AppInner() {
     try {
       const parsed = JSON.parse(await file.text());
       if (!parsed || parsed.format !== "velocita-kit") {
-        notifyWarning("El archivo no es un kit de Velocita valido.");
+        notifyWarning("El archivo no es un kit de Velocity valido.");
         return;
       }
       const wp = (window as any).velocita_wp_config;
@@ -2106,7 +2106,7 @@ function AppInner() {
             onAddElement={handleAddElement}
             device={editorState.device || 'desktop'}
             onClearAll={handleClearAll}
-            wpMetaSimulation={{ site_title: "Velocita Web Core", post_title: "Guia de WordPress de Alto Rendimiento", post_author: "Velocita Core Developer", post_date: "18 de Julio de 2026", post_excerpt: "Descubre como optimizar tu sitio WordPress al maximo rendimiento.", post_featured_image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600", post_categories: "Rendimiento, WordPress", site_tagline: "Velocidad Extrema sin Sacrificar Diseno", custom_meta: "Optimizacion: 99.8%", acf_text: "Valor de ACF personalizado", acf_image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=400", acf_url: "https://ejemplo.com/landing", woo_price: "$49.99", woo_title: "Producto Premium" }}
+            wpMetaSimulation={{ site_title: "Velocity Web Core", post_title: "Guia de WordPress de Alto Rendimiento", post_author: "Velocity Core Developer", post_date: "18 de Julio de 2026", post_excerpt: "Descubre como optimizar tu sitio WordPress al maximo rendimiento.", post_featured_image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600", post_categories: "Rendimiento, WordPress", site_tagline: "Velocidad Extrema sin Sacrificar Diseno", custom_meta: "Optimizacion: 99.8%", acf_text: "Valor de ACF personalizado", acf_image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=400", acf_url: "https://ejemplo.com/landing", woo_price: "$49.99", woo_title: "Producto Premium" }}
             onAddSectionWithLayout={handleAddSectionWithLayout}
             onCopyStyle={handleCopyStyle}
             onPasteStyle={handlePasteStyle}

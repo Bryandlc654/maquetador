@@ -13,7 +13,7 @@ import {
 } from "./support/env";
 
 /**
- * Regresiones de los defectos detectados en Velocita Builder 1.9.0.
+ * Regresiones de los defectos detectados en Velocity Builder 1.9.0.
  *
  * Los tests son de solo lectura:
  * - No crean ni publican contenido.
@@ -50,7 +50,7 @@ interface FormPage {
 }
 
 /**
- * Busca una página publicada que ya renderice un formulario de Velocita.
+ * Busca una página publicada que ya renderice un formulario de Velocity.
  *
  * No crea contenido: usa la home, los sitemaps de WordPress y el listado REST
  * de páginas publicadas. Devuelve `null` si no encuentra ninguna.
@@ -216,7 +216,7 @@ test.describe("Regresión · editor", () => {
 
   test.beforeEach(async ({ page }) => {
     await ensureAuthenticated(page);
-    await page.goto("/wp-admin/admin.php?page=velocita-builder", {
+    await page.goto("/wp-admin/admin.php?page=velocity-builder", {
       waitUntil: "domcontentloaded",
     });
     await expect(page.locator("#app-root.vbe-shell")).toBeVisible({ timeout: 60_000 });

@@ -23,7 +23,7 @@ export function migrateElements(elements: PageElement[]): PageElement[] {
   while (currentVersion < CURRENT_SCHEMA_VERSION) {
     const migration = MIGRATIONS[currentVersion];
     if (!migration) {
-      console.warn(`[Velocita] No migration found from v${currentVersion}, skipping`);
+      console.warn(`[Velocity] No migration found from v${currentVersion}, skipping`);
       break;
     }
     migrated = migration(migrated);

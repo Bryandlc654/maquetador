@@ -1,4 +1,4 @@
-# Equipo de agentes — Velocita Builder
+# Equipo de agentes — Velocity Builder
 
 Cinco roles trabajan por etapas sobre el mismo repositorio. Este documento es el
 contrato de equipo: responsabilidades, entregables, handoffs y puertas de calidad.

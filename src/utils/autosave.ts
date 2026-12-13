@@ -90,7 +90,7 @@ export function writePublishedPages(map: Record<string, string>): void {
   try {
     storage.setItem(PUBLISHED_PAGES_KEY, JSON.stringify(map));
   } catch (error) {
-    console.warn("[Velocita] No se pudo registrar la pagina publicada:", error);
+    console.warn("[Velocity] No se pudo registrar la pagina publicada:", error);
   }
 }
 
@@ -134,7 +134,7 @@ export function writePagesState(state: StoredPagesState): boolean {
     storage.setItem(PAGES_STATE_KEY, JSON.stringify(state));
     return true;
   } catch (error) {
-    console.warn("[Velocita] No se pudo guardar el estado de paginas:", error);
+    console.warn("[Velocity] No se pudo guardar el estado de paginas:", error);
     return false;
   }
 }
@@ -159,7 +159,7 @@ export function writeStoredElements(pageId: string, elements: PageElement[]): bo
     storage.setItem(`${ELEMENTS_KEY_PREFIX}${pageId}`, JSON.stringify(elements));
     return true;
   } catch (error) {
-    console.warn("[Velocita] No se pudo guardar la copia local de la pagina:", error);
+    console.warn("[Velocity] No se pudo guardar la copia local de la pagina:", error);
     return false;
   }
 }

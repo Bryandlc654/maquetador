@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - core/audit-log
+ * Velocity Builder - core/audit-log
  *
  * Registro de auditoria en tabla propia y pantalla de consulta.
  */
@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VELOCITA_AUDIT_DB_VERSION = '1';
+const VELOCITY_AUDIT_DB_VERSION = '1';
 
 function velocita_builder_audit_table() {
 	global $wpdb;
@@ -22,7 +22,7 @@ function velocita_builder_audit_retention_days() {
 }
 
 function velocita_builder_maybe_create_audit_table() {
-	if ( VELOCITA_AUDIT_DB_VERSION === get_option( 'velocita_audit_db_version' ) ) {
+	if ( VELOCITY_AUDIT_DB_VERSION === get_option( 'velocita_audit_db_version' ) ) {
 		return;
 	}
 	global $wpdb;
@@ -63,7 +63,7 @@ function velocita_builder_maybe_create_audit_table() {
 		}
 	}
 	delete_option( '_velocita_audit_logs' );
-	update_option( 'velocita_audit_db_version', VELOCITA_AUDIT_DB_VERSION, false );
+	update_option( 'velocita_audit_db_version', VELOCITY_AUDIT_DB_VERSION, false );
 }
 
 add_action( 'init', 'velocita_builder_maybe_create_audit_table', 5 );
@@ -82,7 +82,7 @@ function velocita_builder_log_audit( $action, $post_id = 0, $details = '' ) {
 		'ip'         => velocita_builder_client_ip(),
 	);
 
-	if ( VELOCITA_AUDIT_DB_VERSION !== get_option( 'velocita_audit_db_version' ) ) {
+	if ( VELOCITY_AUDIT_DB_VERSION !== get_option( 'velocita_audit_db_version' ) ) {
 		velocita_builder_maybe_create_audit_table();
 	}
 	$wpdb->insert( velocita_builder_audit_table(), array(
@@ -118,7 +118,7 @@ add_action( 'velocita_builder_audit_purge', 'velocita_builder_run_audit_purge' )
 
 /* Pantalla de consulta. */
 function velocita_builder_audit_menu() {
-	add_submenu_page( 'velocita-builder', __( 'Auditoría', 'velocita-builder' ), __( 'Auditoría', 'velocita-builder' ), 'manage_options', 'velocita-audit', 'velocita_builder_render_audit_page' );
+	add_submenu_page( 'velocity-builder', __( 'Auditoría', 'velocity-builder' ), __( 'Auditoría', 'velocity-builder' ), 'manage_options', 'velocity-audit', 'velocita_builder_render_audit_page' );
 }
 
 add_action( 'admin_menu', 'velocita_builder_audit_menu', 25 );
@@ -138,9 +138,9 @@ function velocita_builder_render_audit_page() {
 	$actions  = $wpdb->get_col( "SELECT DISTINCT action FROM {$table} ORDER BY action" );
 
 	echo '<main class="wrap velocita-admin">';
-	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocita Builder</span><h1>Auditoría</h1><p class="vb-page-desc">Acciones relevantes del builder (guardados, plantillas, diseño global, restauraciones...). Se conservan ' . intval( velocita_builder_audit_retention_days() ) . ' días.</p></header>';
+	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocity Builder</span><h1>Auditoría</h1><p class="vb-page-desc">Acciones relevantes del builder (guardados, plantillas, diseño global, restauraciones...). Se conservan ' . intval( velocita_builder_audit_retention_days() ) . ' días.</p></header>';
 	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-list-view" aria-hidden="true"></span><div class="vb-card-heading"><h2>Registro de actividad</h2><p>Acciones relevantes del builder y su contexto.</p></div><span class="vb-badge is-neutral">' . esc_html( $total ) . '</span></div><div class="vb-card-body">';
-	echo '<div class="vb-toolbar"><form method="get" class="vb-filter"><input type="hidden" name="page" value="velocita-audit"><label class="screen-reader-text" for="velocita-audit-action">Filtrar por acción</label><select id="velocita-audit-action" name="audit_action"><option value="">Todas las acciones</option>';
+	echo '<div class="vb-toolbar"><form method="get" class="vb-filter"><input type="hidden" name="page" value="velocity-audit"><label class="screen-reader-text" for="velocity-audit-action">Filtrar por acción</label><select id="velocity-audit-action" name="audit_action"><option value="">Todas las acciones</option>';
 	foreach ( $actions as $a ) {
 		echo '<option value="' . esc_attr( $a ) . '"' . selected( $action, $a, false ) . '>' . esc_html( $a ) . '</option>';
 	}

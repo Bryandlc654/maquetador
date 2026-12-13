@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - render/custom-code
+ * Velocity Builder - render/custom-code
  *
  * Salida del CSS/JS personalizado (global y por pagina) y transiciones de pagina.
  */
@@ -111,11 +111,11 @@ function velocita_builder_enqueue_page_transitions() {
 	if ( empty( $settings['enabled'] ) || ( empty( $settings['entry'] ) && empty( $settings['exit'] ) ) ) {
 		return;
 	}
-	$path = VELOCITA_BUILDER_DIR . 'assets/page-transitions.js';
+	$path = VELOCITY_BUILDER_DIR . 'assets/page-transitions.js';
 	$version = file_exists( $path ) ? filemtime( $path ) : '1.0.0';
 	wp_enqueue_script(
 		'velocita-page-transitions',
-		VELOCITA_BUILDER_URL . 'assets/page-transitions.js',
+		VELOCITY_BUILDER_URL . 'assets/page-transitions.js',
 		array(),
 		$version,
 		true

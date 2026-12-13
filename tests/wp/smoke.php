@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests de integracion de Velocita Builder dentro de un WordPress real.
+ * Tests de integracion de Velocity Builder dentro de un WordPress real.
  *
  * Ejecutar SOLO en un sitio de pruebas (crea y borra contenido temporal):
  *   wp eval-file tests/wp/smoke.php --user=<id-admin>

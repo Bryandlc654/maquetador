@@ -17,10 +17,10 @@ Fixture de 500 páginas con 100 KB de JSON cada una: el mapa ingenuo serializa ~
 
 Ejecutado `npm run i18n:pot`:
 
-- `languages/velocita-builder.pot`: **1.486 textos** (208 solo PHP, 1.278 del editor).
+- `languages/velocity-builder.pot`: **1.486 textos** (208 solo PHP, 1.278 del editor).
 - `languages/editor-strings.json`: regenerado con 1.278 textos.
 
-El script ya recorre `src/**/*.ts(x)` e `includes/**/*.php` (y `velocita-builder.php`); no hizo falta modificarlo. Verificadas cadenas nuevas: “Experimento A/B”, “Pagina variante (B)”, “Trafico a B (%)”, “URL objetivo”, “Lista de precios”, “Imagen con hotspots”, “SoundCloud”, reparentado (`Ctrl+Mayús+... mover dentro/fuera...`) y textos de admin. Comparado con el POT anterior: solo desaparecen 3 msgids obsoletos (atajo ampliado y dos variantes sin tilde corregidas en el código); ninguna cadena viva del código se perdió.
+El script ya recorre `src/**/*.ts(x)` e `includes/**/*.php` (y `velocity-builder.php`); no hizo falta modificarlo. Verificadas cadenas nuevas: “Experimento A/B”, “Pagina variante (B)”, “Trafico a B (%)”, “URL objetivo”, “Lista de precios”, “Imagen con hotspots”, “SoundCloud”, reparentado (`Ctrl+Mayús+... mover dentro/fuera...`) y textos de admin. Comparado con el POT anterior: solo desaparecen 3 msgids obsoletos (atajo ampliado y dos variantes sin tilde corregidas en el código); ninguna cadena viva del código se perdió.
 
 ## 3. Seguridad de endpoints
 

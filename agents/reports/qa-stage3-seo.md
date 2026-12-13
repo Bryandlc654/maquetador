@@ -14,7 +14,7 @@ contextos (admin/feed/REST/no singular) y limpieza.
 
 Página temporal con los 5 campos SEO:
 
-- `<title>SEO QA | Velocita</title>`.
+- `<title>SEO QA | Velocity</title>`.
 - `meta description`, canonical absoluto del sitio y `noindex`.
 - Open Graph y Twitter una sola vez; sin duplicados.
 - Edición desde Page Settings y **Actualizar**: meta y `<title>`/OG se

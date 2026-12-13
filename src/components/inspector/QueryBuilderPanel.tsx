@@ -28,7 +28,7 @@ function configList(value: unknown): Array<{ slug: string; name: string }> {
 function adminEditorUrl(postId: string): string {
   const config = wpConfig();
   const base = config?.admin_url || "/wp-admin/";
-  return `${base.replace(/\/$/, "")}/admin.php?page=velocita-builder&velocita_post_id=${encodeURIComponent(postId)}&velocita_fullscreen=1`;
+  return `${base.replace(/\/$/, "")}/admin.php?page=velocity-builder&velocita_post_id=${encodeURIComponent(postId)}&velocita_fullscreen=1`;
 }
 
 export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, updateContent }) => {

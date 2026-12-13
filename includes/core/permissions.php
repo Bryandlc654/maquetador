@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - core/permissions
+ * Velocity Builder - core/permissions
  *
  * Gestor de roles (permisos del builder por rol) y comprobacion velocita_builder_user_can().
  */
@@ -124,7 +124,7 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 
 function velocita_builder_enforce_builder_menu() {
 	if ( ! velocita_builder_user_can( 'builder' ) ) {
-		remove_menu_page( 'velocita-builder' );
+		remove_menu_page( 'velocity-builder' );
 	}
 }
 
@@ -158,8 +158,8 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 	?>
 	<main class="wrap velocita-admin">
 		<header class="vb-page-header">
-			<span class="vb-eyebrow">Velocita Builder</span>
-			<h1>Roles y permisos de Velocita</h1>
+			<span class="vb-eyebrow">Velocity Builder</span>
+			<h1>Roles y permisos de Velocity</h1>
 			<p class="vb-page-desc">Controla qué puede hacer cada rol dentro del builder. Los administradores conservan siempre acceso total.</p>
 		</header>
 		<?php echo $notice; ?>
@@ -221,11 +221,11 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 
 function velocita_builder_roles_menu() {
 	add_submenu_page(
-		'velocita-builder',
-		__( 'Roles y permisos', 'velocita-builder' ),
-		__( 'Roles y permisos', 'velocita-builder' ),
+		'velocity-builder',
+		__( 'Roles y permisos', 'velocity-builder' ),
+		__( 'Roles y permisos', 'velocity-builder' ),
 		'manage_options',
-		'velocita-roles',
+		'velocity-roles',
 		'velocita_builder_render_roles_page'
 	);
 }

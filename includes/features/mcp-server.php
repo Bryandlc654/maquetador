@@ -1,9 +1,9 @@
 <?php
 /**
- * Velocita Builder - features/mcp-server
+ * Velocity Builder - features/mcp-server
  *
  * Servidor MCP propio (Fase 2), sobre las abilities nativas de WordPress.
- * Endpoint Streamable HTTP: /wp-json/velocita/v1/mcp
+ * Endpoint Streamable HTTP: /wp-json/velocity/v1/mcp (alias legacy: /velocita/v1/mcp).
  *
  * Solo POST JSON-RPC 2.0. No hay SSE ni tokens propios: autenticacion por
  * Application Password de WordPress (Basic, HTTPS).
@@ -22,22 +22,25 @@ function velocita_mcp_server_protocol_version( $requested ) {
 	return in_array( $requested, velocita_mcp_server_protocol_versions(), true ) ? $requested : '2025-06-18';
 }
 
-/** `velocita/get-site-info` -> `velocita-get-site-info`. */
+/** `velocita/get-site-info` -> `velocity-get-site-info` (nombre publico). */
 function velocita_mcp_server_tool_name( $ability_name ) {
 	$ability_name = (string) $ability_name;
 	if ( 0 !== strpos( $ability_name, 'velocita/' ) ) {
 		return '';
 	}
-	return 'velocita-' . substr( $ability_name, strlen( 'velocita/' ) );
+	return 'velocity-' . substr( $ability_name, strlen( 'velocita/' ) );
 }
 
-/** `velocita-get-site-info` -> `velocita/get-site-info`. */
+/** `velocity-get-site-info` (o alias legacy `velocita-...`) -> `velocita/get-site-info`. */
 function velocita_mcp_server_ability_name( $tool_name ) {
 	$tool_name = (string) $tool_name;
-	if ( 0 !== strpos( $tool_name, 'velocita-' ) ) {
-		return '';
+	if ( 0 === strpos( $tool_name, 'velocity-' ) ) {
+		return 'velocita/' . substr( $tool_name, strlen( 'velocity-' ) );
 	}
-	return 'velocita/' . substr( $tool_name, strlen( 'velocita-' ) );
+	if ( 0 === strpos( $tool_name, 'velocita-' ) ) {
+		return 'velocita/' . substr( $tool_name, strlen( 'velocita-' ) );
+	}
+	return '';
 }
 
 function velocita_mcp_server_jsonrpc_result( $id, $result ) {
@@ -109,7 +112,7 @@ function velocita_mcp_server_route_exists() {
 		return false;
 	}
 	foreach ( $server->get_routes() as $route => $handlers ) {
-		if ( '/velocita/v1/mcp' === $route ) {
+		if ( '/velocity/v1/mcp' === $route || '/velocita/v1/mcp' === $route ) {
 			return true;
 		}
 	}
@@ -117,7 +120,8 @@ function velocita_mcp_server_route_exists() {
 }
 
 function velocita_mcp_server_is_route( $request ) {
-	return '/velocita/v1/mcp' === untrailingslashit( (string) $request->get_route() );
+	$route = untrailingslashit( (string) $request->get_route() );
+	return '/velocity/v1/mcp' === $route || '/velocita/v1/mcp' === $route;
 }
 
 /** Abilities velocita/* expuestas como tools. */
@@ -269,7 +273,7 @@ function velocita_mcp_server_handle( $request ) {
 			'Authentication required. Use a WordPress Application Password over HTTPS.',
 			401,
 			array( 'code' => 'unauthorized' ),
-			array( 'WWW-Authenticate' => 'Basic realm="Velocita Builder MCP"' )
+			array( 'WWW-Authenticate' => 'Basic realm="Velocity Builder MCP"' )
 		);
 	}
 
@@ -280,7 +284,7 @@ function velocita_mcp_server_handle( $request ) {
 			'Authentication required. Use a WordPress Application Password over HTTPS.',
 			401,
 			array( 'code' => 'unauthorized' ),
-			array( 'WWW-Authenticate' => 'Basic realm="Velocita Builder MCP"' )
+			array( 'WWW-Authenticate' => 'Basic realm="Velocity Builder MCP"' )
 		);
 	}
 
@@ -317,7 +321,7 @@ function velocita_mcp_server_handle( $request ) {
 	}
 
 	if ( 'notifications/initialized' === $method ) {
-		return velocita_mcp_server_response( null, 202, array( 'X-Velocita-MCP-Empty' => '1' ) );
+		return velocita_mcp_server_response( null, 202, array( 'X-Velocity-MCP-Empty' => '1' ) );
 	}
 
 	if ( isset( $data['params'] ) && ! is_array( $data['params'] ) ) {
@@ -333,7 +337,7 @@ function velocita_mcp_server_handle( $request ) {
 					'tools' => array( 'listChanged' => false ),
 				),
 				'serverInfo'      => array(
-					'name'    => 'velocita-builder',
+					'name'    => 'velocity-builder',
 					'version' => velocita_mcp_plugin_version(),
 				),
 			);
@@ -376,15 +380,17 @@ function velocita_mcp_server_handle( $request ) {
 }
 
 function velocita_mcp_server_register_routes() {
-	register_rest_route(
-		'velocita/v1',
-		'/mcp',
-		array(
-			'methods'             => array( 'POST', 'GET', 'HEAD' ),
-			'callback'            => 'velocita_mcp_server_handle',
-			'permission_callback' => '__return_true',
-		)
-	);
+	foreach ( array( 'velocity/v1', 'velocita/v1' ) as $namespace ) {
+		register_rest_route(
+			$namespace,
+			'/mcp',
+			array(
+				'methods'             => array( 'POST', 'GET', 'HEAD' ),
+				'callback'            => 'velocita_mcp_server_handle',
+				'permission_callback' => '__return_true',
+			)
+		);
+	}
 }
 
 add_action( 'rest_api_init', 'velocita_mcp_server_register_routes' );
@@ -413,7 +419,7 @@ function velocita_mcp_server_pre_dispatch( $result, $server, $request ) {
 			'Authentication required. Use a WordPress Application Password over HTTPS.',
 			401,
 			array( 'code' => 'unauthorized' ),
-			array( 'WWW-Authenticate' => 'Basic realm="Velocita Builder MCP"' )
+			array( 'WWW-Authenticate' => 'Basic realm="Velocity Builder MCP"' )
 		);
 	}
 	if ( ! is_user_logged_in() ) {
@@ -423,7 +429,7 @@ function velocita_mcp_server_pre_dispatch( $result, $server, $request ) {
 			'Authentication required. Use a WordPress Application Password over HTTPS.',
 			401,
 			array( 'code' => 'unauthorized' ),
-			array( 'WWW-Authenticate' => 'Basic realm="Velocita Builder MCP"' )
+			array( 'WWW-Authenticate' => 'Basic realm="Velocity Builder MCP"' )
 		);
 	}
 	if ( ! velocita_mcp_enabled() ) {
@@ -467,7 +473,7 @@ function velocita_mcp_server_pre_serve( $served, $result, $request, $server ) {
 		return $served;
 	}
 	$headers = $result->get_headers();
-	if ( ! empty( $headers['X-Velocita-MCP-Empty'] ) ) {
+	if ( ! empty( $headers['X-Velocity-MCP-Empty'] ) ) {
 		status_header( (int) $result->get_status() );
 		header( 'Content-Type: application/json; charset=utf-8' );
 		header( 'Cache-Control: no-store' );

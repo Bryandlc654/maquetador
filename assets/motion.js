@@ -1,4 +1,4 @@
-/* P1-11 Velocita motion engine (vanilla JS). */
+/* P1-11 Velocity motion engine (vanilla JS). */
 (function () {
   "use strict";
 

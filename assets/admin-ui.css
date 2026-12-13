@@ -1,8 +1,8 @@
 /**
- * Velocita Builder — Admin UI 1.1
+ * Velocity Builder — Admin UI 1.1
  *
  * Sistema visual de las pantallas de administración del plugin.
- * Se encola SOLO en los hook suffix de Velocita Builder.
+ * Se encola SOLO en los hook suffix de Velocity Builder.
  * Todo está limitado a `.velocita-admin` para no alterar el resto de wp-admin.
  *
  * Tokens: slate/indigo del editor, tipografía compacta, escala 4/8 px.
@@ -415,7 +415,7 @@
 }
 
 /* -------------------------------------------------------------------------
- * Botones (scoped: no toca wp-admin fuera de Velocita)
+ * Botones (scoped: no toca wp-admin fuera de Velocity)
  * ---------------------------------------------------------------------- */
 
 .velocita-admin .button,

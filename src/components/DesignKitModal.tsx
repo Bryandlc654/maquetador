@@ -357,7 +357,7 @@ export function DesignKitModal({
       }
       const parsed = JSON.parse(raw);
       if (!parsed || parsed.schema !== "velocita-design-kit") {
-        throw new Error(__("El archivo no es un design kit de Velocita (esquema incorrecto)."));
+        throw new Error(__("El archivo no es un design kit de Velocity (esquema incorrecto)."));
       }
       if (Number(parsed.version) !== 1) {
         throw new Error(__("La versión del design kit no es compatible."));

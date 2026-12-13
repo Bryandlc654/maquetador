@@ -1,7 +1,7 @@
 <?php
 /**
- * Template for Velocita Builder full-page overrides (single, archive, 404).
- * This file is loaded when a Velocita template matches the current page.
+ * Template for Velocity Builder full-page overrides (single, archive, 404).
+ * This file is loaded when a Velocity template matches the current page.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

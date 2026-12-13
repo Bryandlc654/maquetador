@@ -1,6 +1,18 @@
-# Velocita Builder 1.10.1
+# Velocity Builder 2.0.0
 
 Fecha: 2026-12-12 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Rebranding 2.0.0 — Velocity Builder
+
+- Toda la identidad visible pasa a **Velocity Builder**.
+- Plugin/carpeta/archivo/text domain/assets/ZIP: `velocity-builder`.
+- Admin: `page=velocity-*`; los enlaces antiguos `velocita-*` redirigen.
+- MCP: `/wp-json/velocity/v1/mcp` y tools `velocity-*`, con endpoint y nombres
+  `velocita-*` como alias compatibles.
+- CLI: `wp velocity migrate-media` (alias `wp velocita migrate-media`).
+- Constantes `VELOCITY_BUILDER_*` con aliases `VELOCITA_BUILDER_*`.
+- Datos, metas, CPT, opciones y tablas conservan sus claves para no perder
+  contenido.
 
 ## Corrección 1.10.1 — contraste de formularios
 
@@ -63,7 +75,7 @@ Fecha: 2026-12-12 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
   reemplazar el árbol y borrar definitivamente.
 - **13 tools**: se añaden `update-design-system`, `delete-document` y
   `duplicate-document`.
-- Panel de seguridad en `Velocita > MCP` con HTTPS, app passwords, toggles y
+- Panel de seguridad en `Velocity > MCP` con HTTPS, app passwords, toggles y
   revocación de credenciales del plugin.
 - Verificado por HTTP: 401 sin auth, 13 tools, publicación bloqueada/activada,
   duplicado, borrado con confirmación y payload 413.
@@ -76,12 +88,12 @@ Fecha: 2026-12-12 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
   es lo que exige el estándar.
 - Helper `velocita_mcp_basic_auth_value()` y test unitario con contraseña que
   contiene espacios.
-- El JSON y el comando de Claude Code generados en `Velocita > MCP` ya son
+- El JSON y el comando de Claude Code generados en `Velocity > MCP` ya son
   copiables y funcionales.
 
 ## Novedades 1.7.0 — MCP
 
-- **Servidor MCP propio** en `/wp-json/velocita/v1/mcp` (JSON-RPC 2.0,
+- **Servidor MCP propio** en `/wp-json/velocity/v1/mcp` (JSON-RPC 2.0,
   Streamable HTTP) sobre 10 abilities nativas. No requiere easy-mcp.
 - Tools: `get-site-info`, `list-documents`, `get-document`, `create-document`,
   `update-document`, `manage-elements`, `get-design-system`,
@@ -90,7 +102,7 @@ Fecha: 2026-12-12 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
   **read-only por defecto**.
 - Crear/editar páginas y árboles de widgets, conflicto `409`, rate limit y
   auditoría; publicación solo con capacidad.
-- Pantalla `Velocita > MCP` con endpoint, prompt para Claude/Cursor/Codex,
+- Pantalla `Velocity > MCP` con endpoint, prompt para Claude/Cursor/Codex,
   tabla de tools y generación de contraseña de un solo uso.
 - Verificado por HTTP real: initialize, tools/list, site-info, create draft,
   insert element, update, publish, preview, conflicto y bloqueo read-only.
@@ -199,7 +211,7 @@ Fecha: 2026-12-12 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
   versionado, cachés invalidadas en `switch_blog` y auditoría con prefijo por
   sitio. Test dedicado.
 - **RTL**: editor con `dir`, propiedades lógicas y paneles volteados; frontend
-  con `assets/velocita-rtl.css` solo bajo `is_rtl()`; administración RTL.
+  con `assets/velocity-rtl.css` solo bajo `is_rtl()`; administración RTL.
 - **SEO**: AIOSEO, SEOPress y The SEO Framework integrados por filtros para
   título, descripción, canonical, robots y OG/Twitter, sin metas duplicadas.
 - **Dark mode**: auditadas command palette, color picker, paneles y previews.
@@ -217,7 +229,7 @@ Fecha: 2026-12-12 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
   reales (`.notice-error`) siguen visibles.
 - **Barra de admin en una fila** dentro del editor: con muchos plugins su menú
   derecho se partía y se montaba sobre el header.
-- **Administración**: `admin-ui.css` cubre también Ajustes → Velocita Forms;
+- **Administración**: `admin-ui.css` cubre también Ajustes → Velocity Forms;
   tablas con scroll real, CTAs y medios responsive, y acentos/ñ corregidos en
   el texto visible.
 
@@ -239,7 +251,7 @@ lógica, datos ni render del sitio: el Canvas y el frontend siguen intactos.
   Design Kit) con un shell único: overlay difuminado, cabecera con icono,
   cuerpo con scroll y pie tintado.
 - **Administración WordPress** (`assets/admin-ui.css`, cargado solo en las
-  pantallas de Velocita): cabeceras de página, cards, tablas, formularios,
+  pantallas de Velocity): cabeceras de página, cards, tablas, formularios,
   botones, notices, empty states, foco visible y responsive 960/782 px.
 - **Dark mode corregido**: campos del editor, buscador del sidebar, popover de
   estructura y chrome flotante dentro del lienzo. El aislamiento claro se
@@ -264,7 +276,7 @@ lógica, datos ni render del sitio: el Canvas y el frontend siguen intactos.
 - **SEO por página**: título, descripción, canonical, OG, Twitter y noindex;
   integración sin duplicados con Yoast y Rank Math.
 - **Consentimiento de cookies**: banner SSR, analítica/marketing, cookie,
-  API `VelocitaConsent` y scripts opt-in marcados.
+  API `VelocityConsent` y scripts opt-in marcados.
 - **Accesibilidad**: árbol y Canvas con teclado/ARIA, inspector con labels y
   contraste, foco visible y dark mode con toggle.
 
@@ -286,8 +298,8 @@ lógica, datos ni render del sitio: el Canvas y el frontend siguen intactos.
 ## Instalación
 
 1. `npm run package:wp`.
-2. Instalar `dist-plugin/velocita-builder.zip` en WordPress o
-   `wp plugin install dist-plugin/velocita-builder.zip --force --activate`.
+2. Instalar `dist-plugin/velocity-builder.zip` en WordPress o
+   `wp plugin install dist-plugin/velocity-builder.zip --force --activate`.
 3. Verificar home, una página con Section/Container, tienda (si WooCommerce) y
    el editor.
 

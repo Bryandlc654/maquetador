@@ -1,5 +1,5 @@
 ==============================================================================
-CHECKLIST DE PARIDAD CON ELEMENTOR — VELOCITA BUILDER
+CHECKLIST DE PARIDAD CON ELEMENTOR — VELOCITY BUILDER
 ==============================================================================
 Fecha: 22/11/2026
 Referencia: Elementor Pro + Editor V4 (Atomic)
@@ -94,7 +94,7 @@ Ventaja actual a conservar:
     - Se guarda en post_meta y se aplica en frontend.
     - Se puede editar antes de publicar y al reabrir la página.
     Técnico:
-    - src/App.tsx, Header.tsx, pagesStore, velocita-builder.php (save + meta).
+    - src/App.tsx, Header.tsx, pagesStore, velocity-builder.php (save + meta).
     Depende de: P0-02.
 
 [x] P0-02 GESTIÓN DE PÁGINAS DESDE EL EDITOR
@@ -131,7 +131,7 @@ Ventaja actual a conservar:
     - El editor muestra el cambio sin recargar.
     Técnico:
     - themeStore, GlobalDesignPanel, ColorPicker, FontSelector,
-      styleBuilder.ts, CSSGenerator.ts, velocita-builder.php.
+      styleBuilder.ts, CSSGenerator.ts, velocity-builder.php.
     Depende de: P0-04.
 
 [x] P0-04 CLASES GLOBALES + CLASS MANAGER
@@ -213,7 +213,7 @@ Ventaja actual a conservar:
     - Funciona en header del Theme Builder y en cualquier página.
     Técnico:
     - Nuevo widget en src/components/widgets, initWidgets, Canvas.tsx,
-      velocita-builder.php (wp_nav_menu + CSS/JS vanilla).
+      velocity-builder.php (wp_nav_menu + CSS/JS vanilla).
     Prioridad: crítica para Theme Builder.
 
 [x] P0-08 FORM BUILDER V1
@@ -236,7 +236,7 @@ Ventaja actual a conservar:
     - Cada envío queda registrado y visible en admin.
     - El formulario funciona con la configuración mínima.
     Técnico:
-    - FormWidgets.tsx, ContentTab, velocita-builder.php form renderer,
+    - FormWidgets.tsx, ContentTab, velocity-builder.php form renderer,
       CPT/tabla de submissions, handler AJAX.
     Depende de: nada.
 
@@ -322,7 +322,7 @@ Ventaja actual a conservar:
     Criterio de aceptación:
     - Se puede construir un single y un archive completos sin usar HTML.
     Técnico:
-    - velocita-builder.php: override_template, match_rule, nuevos widgets.
+    - velocity-builder.php: override_template, match_rule, nuevos widgets.
     Depende de: P0-07, P0-03.
 
 [x] P1-02 LOOP BUILDER MADURO
@@ -626,7 +626,7 @@ Ventaja actual a conservar:
       en frontend sin JS de React.
     Técnico:
     - initWidgets.ts, src/components/widgets, Canvas.tsx,
-      ComponentRegistry, velocita-builder.php.
+      ComponentRegistry, velocity-builder.php.
     Nota: no es prioridad frente a P0, pero sin estos widgets el catálogo sigue
     por debajo de Elementor Pro.
 
@@ -719,35 +719,35 @@ Ventaja actual a conservar:
 ==============================================================================
 Page Settings / páginas:
   src/App.tsx, src/components/Header.tsx, src/store/pagesStore.ts,
-  src/store/pageSettings? (nuevo), velocita-builder.php.
+  src/store/pageSettings? (nuevo), velocity-builder.php.
 
 Clases / variables / design system:
   src/types.ts, src/utils/styleBuilder.ts,
   src/core/style/CSSGenerator.ts, src/core/styles/StyleEngine.ts,
   src/components/inspector/GlobalDesignPanel.tsx,
-  src/store/themeStore.ts, velocita-builder.php (CSS generator).
+  src/store/themeStore.ts, velocity-builder.php (CSS generator).
 
 Componentes / global widgets:
   src/core/registry, nuevo componentsStore, CPT velocita_global_widget,
-  velocita-builder.php.
+  velocity-builder.php.
 
 Menú:
   src/components/widgets/MenuWidget.tsx (nuevo), initWidgets.ts,
-  Canvas.tsx, velocita-builder.php (wp_nav_menu).
+  Canvas.tsx, velocity-builder.php (wp_nav_menu).
 
 Form Builder:
   src/components/widgets/FormWidgets.tsx, ContentTab de Sidebar,
-  velocita-builder.php (render + submit), CPT submissions.
+  velocity-builder.php (render + submit), CPT submissions.
 
 Interactividad:
   Canvas.tsx (preview), renderers PHP, assets/interactions.js (nuevo).
 
 Plantillas / kits:
   src/components/SavedTemplatesPanel.tsx, CPT velocita_layout,
-  velocita-builder.php, nuevo import/export.
+  velocity-builder.php, nuevo import/export.
 
 Theme Builder:
-  velocita-builder.php (override_template, match_rule, widgets de post),
+  velocity-builder.php (override_template, match_rule, widgets de post),
   nuevos widgets TSX/PHP.
 
 Finder / multiselección / clipboard:
@@ -755,7 +755,7 @@ Finder / multiselección / clipboard:
   src/App.tsx, Canvas.tsx, nuevo Finder.tsx.
 
 Custom fonts/icons/attributes/código:
-  velocita-builder.php settings, FontSelector, AdvancedTab, types.ts.
+  velocity-builder.php settings, FontSelector, AdvancedTab, types.ts.
 
 WooCommerce:
   src/components/widgets/WooCommerceWidgets.tsx + renderers PHP.
@@ -805,7 +805,7 @@ IA/MCP:
 [ ] El build de producción carga y funciona.
 [ ] tsc --noEmit sin errores.
 [ ] php -l sin errores.
-[ ] plugin-test/velocita-builder.zip actualizado.
+[ ] plugin-test/velocity-builder.zip actualizado.
 
 
 ==============================================================================

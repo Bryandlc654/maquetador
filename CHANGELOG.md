@@ -3,6 +3,23 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [2.0.0] — 2026-12-12
+
+### Rebranding a Velocity Builder
+
+- Nombre público, menú, pantallas, textos, docs y paquete renombrados a
+  **Velocity Builder**.
+- Plugin, carpeta, archivo principal, text domain, assets y ZIP pasan a
+  `velocity-builder`.
+- admin pasa de `page=velocita-*` a `page=velocity-*`; los bookmarks antiguos
+  se redirigen automáticamente.
+- MCP público en `/wp-json/velocity/v1/mcp` y tools `velocity-*`; se mantienen
+  el endpoint y los nombres `velocita-*` como alias compatibles.
+- CLI `wp velocity migrate-media` con alias `wp velocita migrate-media`.
+- Constantes `VELOCITY_BUILDER_*` con aliases `VELOCITA_BUILDER_*`.
+- Se conservan claves de datos (`velocita_*`, metas, CPT, opciones y tablas)
+  para no romper contenido existente.
+
 ## [1.10.1] — 2026-12-12
 
 - Contraste AA del botón de envío de formularios (`#4338ca`): axe pasa de una
@@ -21,7 +38,7 @@ versionado del plugin.
 - Se elimina el fallback `FileReader` de `useWpMedia`; sin biblioteca de medios
   se avisa y no se inserta nada.
 - Límite de 64 KB para data URI heredados y comando
-  `wp velocita migrate-media` para mover los existentes a la biblioteca.
+  `wp velocity migrate-media` para mover los existentes a la biblioteca.
 - La home de staging pasa de **1,96 MB a ~66 KB** tras migrar la imagen del
   menú.
 
@@ -86,7 +103,7 @@ versionado del plugin.
 
 ### Admin UI 2.0
 
-- Menú de Velocita reordenado y sin entradas duplicadas.
+- Menú de Velocity reordenado y sin entradas duplicadas.
 - Sistema visual nuevo en `assets/admin-ui.css`: cards, `vb-form-grid`,
   switches, badges AA, toolbars, código copiable y tablas con cabecera fija.
 - Ajustes del sitio en seis cards; MCP con switches, badges y tabla de 15 tools.
@@ -121,7 +138,7 @@ versionado del plugin.
 
 ### Corrección MCP
 
-- La pantalla `Velocita > MCP` generaba `Authorization: Basic <application-password>`
+- La pantalla `Velocity > MCP` generaba `Authorization: Basic <application-password>`
   en claro; Basic exige **base64 de `usuario:contraseña`**. El prompt y el JSON
   ahora incluyen el valor codificado correcto (con los espacios de WordPress).
 - Nuevo helper `velocita_mcp_basic_auth_value()` y test unitario que decodifica
@@ -130,9 +147,9 @@ versionado del plugin.
 
 ## [1.7.0] — 2026-11-29
 
-### MCP de Velocita Builder
+### MCP de Velocity Builder
 
-- **Servidor MCP propio** en `POST /wp-json/velocita/v1/mcp` (JSON-RPC 2.0,
+- **Servidor MCP propio** en `POST /wp-json/velocity/v1/mcp` (JSON-RPC 2.0,
   Streamable HTTP), sin depender de un adaptador externo.
 - `initialize`, `notifications/initialized`, `tools/list`, `tools/call` y
   `ping`; errores JSON-RPC estándar y `405` para GET/HEAD.
@@ -147,7 +164,7 @@ versionado del plugin.
   de tipos, IDs únicos, profundidad 10 y 2.000 elementos.
 - Conflictos optimistas `409` con `expected_modified`; rate limit de escrituras
   y auditoría.
-- Pantalla `Velocita > MCP`: estado, toggles, endpoint, detección de otros
+- Pantalla `Velocity > MCP`: estado, toggles, endpoint, detección de otros
   adaptadores, prompt copiable, tabla de tools y Application Password de un
   solo uso.
 - Tests: 21 de abilities, 22 del servidor, E2E de la pantalla y POT con 1.527
@@ -328,7 +345,7 @@ versionado del plugin.
   flush de rewrite versionado y cachés que se invalidan en `switch_blog`.
 - `is_rtl` en la configuración del editor y `dir`/`lang` en el contenedor.
 - Editor RTL con propiedades lógicas, iconos direccionales y paneles volteados.
-- Frontend RTL (`assets/velocita-rtl.css`) solo con `is_rtl()`; base y CSS
+- Frontend RTL (`assets/velocity-rtl.css`) solo con `is_rtl()`; base y CSS
   generado con propiedades lógicas.
 - Administración RTL y landmarks/headings/tablas accesibles.
 - `tests/wp/multisite.php` con aislamiento, prefijos y restauración de blog.
@@ -373,7 +390,7 @@ versionado del plugin.
 
 ### Administración
 
-- `admin-ui.css` también cubre Ajustes → Velocita Forms.
+- `admin-ui.css` también cubre Ajustes → Velocity Forms.
 - Tablas con scroll horizontal real, CTAs y medios a ancho completo en móvil.
 - Acentos y ñ corregidos en el texto visible del dashboard, envíos/CRM y
   ajustes.
@@ -399,7 +416,7 @@ versionado del plugin.
 
 ### Interfaz · administración WordPress
 
-- `assets/admin-ui.css` (22 KB) cargado solo en las pantallas de Velocita.
+- `assets/admin-ui.css` (22 KB) cargado solo en las pantallas de Velocity.
 - Cabeceras, cards, tablas, formularios, botones, notices, empty states, foco
   visible y responsive para Inicio, Ajustes del sitio, Envíos/CRM, Roles,
   Breakpoints y Auditoría.
@@ -441,7 +458,7 @@ versionado del plugin.
 ### Etapa 3 · Consentimiento de cookies
 
 - Banner SSR accesible y preferencias analytics/marketing.
-- Cookie `velocita_consent`, API `VelocitaConsent` y evento `velocita:consent`.
+- Cookie `velocita_consent`, API `VelocityConsent` y evento `velocita:consent`.
 - Opt-in de scripts `type="text/plain" data-vb-consent="..."`.
 - `tests/wp/cookies.php` (61 aserciones). No es un CMP certificado.
 

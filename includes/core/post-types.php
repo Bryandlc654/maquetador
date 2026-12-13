@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - core/post-types
+ * Velocity Builder - core/post-types
  *
  * Registro de los tipos de contenido del builder.
  */
@@ -34,7 +34,7 @@ function velocita_builder_register_cpt() {
 		'publicly_queryable'  => false,
 		'exclude_from_search' => true,
 		'show_ui'             => true,
-		'show_in_menu'        => 'velocita-builder',
+		'show_in_menu'        => 'velocity-builder',
 		'show_in_nav_menus'   => false,
 		'supports'            => array( 'title', 'editor', 'revisions' ),
 		'show_in_rest'        => false,
@@ -56,7 +56,7 @@ function velocita_builder_register_cpt() {
 		// Se gestionan desde el builder (antes se registraban dos veces y la
 		// segunda definicion, oculta, era la que se aplicaba).
 		'show_ui'      => false,
-		'show_in_menu' => 'velocita-builder',
+		'show_in_menu' => 'velocity-builder',
 		'supports'     => array( 'title' ),
 		'capability_type' => 'post',
 		'show_in_rest' => false,
@@ -75,7 +75,7 @@ function velocita_builder_register_cpt() {
 		),
 		'public'       => false,
 		'show_ui'      => true,
-		'show_in_menu' => 'velocita-builder',
+		'show_in_menu' => 'velocity-builder',
 		'supports'     => array( 'title', 'revisions' ),
 		'capability_type' => 'post',
 		'show_in_rest' => true,
@@ -94,7 +94,7 @@ function velocita_builder_register_cpt() {
 		),
 		'public'       => false,
 		'show_ui'      => false,
-		'show_in_menu' => 'velocita-builder',
+		'show_in_menu' => 'velocity-builder',
 		'supports'     => array( 'title' ),
 		'capability_type' => 'post',
 		'show_in_rest' => false,

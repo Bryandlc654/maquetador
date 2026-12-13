@@ -1,13 +1,13 @@
 <?php
 /**
- * Plugin Name: Velocita Core Builder
- * Plugin URI: https://velocitabuilder.com
+ * Plugin Name: Velocity Builder
+ * Plugin URI: https://velocitybuilder.com
  * Description: Maquetador visual de paginas de rendimiento extremo. Bloques nativos ultra-ligeros sin el peso de Elementor.
- * Version: 1.10.1
- * Author: Velocita Core Team
- * Author URI: https://velocitabuilder.com
+ * Version: 2.0.0
+ * Author: Velocity Core Team
+ * Author URI: https://velocitybuilder.com
  * License: GPLv2 or later
- * Text Domain: velocita-builder
+ * Text Domain: velocity-builder
  * Domain Path: /languages
  */
 
@@ -15,9 +15,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! defined( 'VELOCITY_BUILDER_DIR' ) ) {
+	define( 'VELOCITY_BUILDER_DIR', plugin_dir_path( __FILE__ ) );
+	define( 'VELOCITY_BUILDER_URL', plugin_dir_url( __FILE__ ) );
+	define( 'VELOCITY_BUILDER_VERSION', '2.0.0' );
+}
+
+// Aliases legacy para extensiones que aun usan las constantes Velocita.
 if ( ! defined( 'VELOCITA_BUILDER_DIR' ) ) {
-	define( 'VELOCITA_BUILDER_DIR', plugin_dir_path( __FILE__ ) );
-	define( 'VELOCITA_BUILDER_URL', plugin_dir_url( __FILE__ ) );
+	define( 'VELOCITA_BUILDER_DIR', VELOCITY_BUILDER_DIR );
+}
+if ( ! defined( 'VELOCITA_BUILDER_URL' ) ) {
+	define( 'VELOCITA_BUILDER_URL', VELOCITY_BUILDER_URL );
+}
+if ( ! defined( 'VELOCITA_BUILDER_VERSION' ) ) {
+	define( 'VELOCITA_BUILDER_VERSION', VELOCITY_BUILDER_VERSION );
 }
 
 // Nucleo: utilidades, seguridad, permisos, sanitizacion y datos.
@@ -74,10 +86,10 @@ require_once __DIR__ . '/includes/admin/dashboard.php';
 require_once __DIR__ . '/includes/admin/site-settings.php';
 require_once __DIR__ . '/includes/admin/mcp.php';
 
-// Traducciones: languages/velocita-builder-{locale}.mo (PHP) y
-// languages/velocita-builder-{locale}.json (editor). Ver languages/README.md.
+// Traducciones: languages/velocity-builder-{locale}.mo (PHP) y
+// languages/velocity-builder-{locale}.json (editor). Ver languages/README.md.
 add_action( 'init', function () {
-	load_plugin_textdomain( 'velocita-builder', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	load_plugin_textdomain( 'velocity-builder', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 }, 1 );
 
 register_activation_hook( __FILE__, 'velocita_builder_activate' );

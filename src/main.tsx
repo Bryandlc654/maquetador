@@ -33,9 +33,9 @@ hydrateWidgetVisibilityFromConfig();
 // Aplica el tema del editor antes del primer paint (sin FOUC).
 initEditorTheme();
 
-const container = document.getElementById('root') || document.getElementById('velocita-builder-root');
+const container = document.getElementById('root') || document.getElementById('velocity-builder-root');
 if (!container) {
-  throw new Error("No se encontró el contenedor con ID 'root' o 'velocita-builder-root' para montar la aplicación React.");
+  throw new Error("No se encontró el contenedor con ID 'root' o 'velocity-builder-root' para montar la aplicación React.");
 }
 
 createRoot(container).render(

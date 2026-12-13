@@ -1,4 +1,4 @@
-# QA · Administración, tema oscuro y móvil — Velocita Builder 1.6.2
+# QA · Administración, tema oscuro y móvil — Velocity Builder 1.6.2
 
 **Fecha:** 2026-11-29. **Entorno:** staging
 `https://darkblue-flamingo-706734.hostingersite.com` con `qaadmin21`.
@@ -34,7 +34,7 @@ en escritorio.
 **1. Contraste insuficiente en las 6 pantallas de admin (serious).**
 `.vb-page-desc` y `.description`: `#64748b` sobre el fondo `#f0f0f0` de
 wp-admin = **4,17:1** (mínimo 4,5). Repro:
-`/wp-admin/admin.php?page=velocita-site-settings` (y Roles, Breakpoints,
+`/wp-admin/admin.php?page=velocity-site-settings` (y Roles, Breakpoints,
 Envíos, CRM, Auditoría) + axe `color-contrast`. Causa probable: `--vb-slate-500`
 en `assets/admin-ui.css` sobre el body de WP, no sobre tarjeta blanca.
 Recomendación: `#475569` o fondo blanco en `.vb-page-desc`/`.description`.

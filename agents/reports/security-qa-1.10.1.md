@@ -1,6 +1,6 @@
 # QA de seguridad y E2E — 1.10.1 (2026-12-12)
 
-Entorno: `https://darkblue-flamingo-706734.hostingersite.com` con Velocita
+Entorno: `https://darkblue-flamingo-706734.hostingersite.com` con Velocity
 Builder **1.10.1**, WordPress 7.x, WooCommerce activo y MCP desactivado al
 cierre.
 

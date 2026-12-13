@@ -1,4 +1,4 @@
-# Plan por etapas — Velocita Builder
+# Plan por etapas — Velocity Builder
 
 Actualizado: 12/12/2026. Basado en la auditoría de 1.9.0, el estado del
 repositorio y la evidencia de cierre de 1.2–1.10.0.
@@ -20,10 +20,10 @@ repositorio y la evidencia de cierre de 1.2–1.10.0.
   `wp-env` y workflow E2E diario contra staging.
 - Staging real: `https://darkblue-flamingo-706734.hostingersite.com`
   (`qaadmin26` temporal); el E2E no publica páginas reales.
-- Repositorio: fases **1.2 a 1.10.0 cerradas**; plantillas privadas, imágenes
+- Repositorio: fases **1.2 a 2.0.0 cerradas**; plantillas privadas, imágenes
   migradas y sin base64.
 - Documentación: `DOCUMENTACION.md`, `readme.txt`, `CHANGELOG.md`, checklist y
-  cabecera coinciden en **1.10.0 / 93 widgets / 89 tests**.
+  cabecera coinciden en **2.0.0 / 93 widgets / 89 tests**.
 
 
 ## Roadmap y dependencias
@@ -99,7 +99,7 @@ SEO, A11y completa, rediseño del editor y refactor del payload inicial.
 
 `tests/wp/landing.php` ejecutado en el WordPress de pruebas: **23 OK, 0 fallidos**.
 
-- Canvas: meta persistida, body class, `the_title` vacío, `template-velocita.php`.
+- Canvas: meta persistida, body class, `the_title` vacío, `template-velocity.php`.
 - Full width: `velocita-page-full`, título visible, template completo.
 - Layout inválido: normalizado a `default`; Theme Builder puede envolver el default.
 - Autor sin `edit_post`: no guarda ajustes.
@@ -192,7 +192,7 @@ Inspector accesible (2026-11-29):
 
 - Ajustes `site.cookieConsent` en Sitio → Cookies (mensaje, botones, política,
   posición, categorías, caducidad).
-- Banner SSR + JS vanilla, cookie `velocita_consent`, API `VelocitaConsent` y
+- Banner SSR + JS vanilla, cookie `velocita_consent`, API `VelocityConsent` y
   evento `velocita:consent`.
 - Activa scripts opt-in `type="text/plain" data-vb-consent="analytics|marketing"`.
 - `tests/wp/cookies.php`: **61 OK, 0 fallidos**; QA real de aceptar/rechazar/
@@ -241,7 +241,7 @@ avanzado (AIOSEO/SEOPress) y dark mode completo.
   scroll lock y retorno de foco.
 - Chrome de wp-admin limpio en la pantalla del editor: sin avisos no críticos,
   altura exacta bajo la barra (32/46 px) y barra de admin en una sola fila.
-- `admin-ui.css` cubre Ajustes → Velocita Forms; responsive de tablas/CTAs y
+- `admin-ui.css` cubre Ajustes → Velocity Forms; responsive de tablas/CTAs y
   acentos corregidos en el texto visible.
 - QA: `tsc`, 41 tests PHP, 46/46 principios, build y verificación real de
   altura/chrome en WordPress.
@@ -352,11 +352,11 @@ conserva conteos antiguos.
 
 ## Release 1.7.0 — MCP (2026-11-29)
 
-- Servidor MCP propio `/wp-json/velocita/v1/mcp` (JSON-RPC 2.0) sobre 10
+- Servidor MCP propio `/wp-json/velocity/v1/mcp` (JSON-RPC 2.0) sobre 10
   abilities nativas; autenticación por Application Password.
 - Tools de lectura/escritura de documentos, elementos, design system, preview y
   publicación; read-only por defecto, conflicto 409 y auditoría.
-- Pantalla `Velocita > MCP` con endpoint, prompt, tools y app password.
+- Pantalla `Velocity > MCP` con endpoint, prompt, tools y app password.
 - Verificación HTTP real y tests: 21 abilities + 22 servidor + E2E.
 - Límites v1: POST sin SSE/batch, sin OAuth propio.
 
@@ -405,6 +405,12 @@ como el plan de consolidación. Qué pasó con cada workstream:
 | W5 Plantillas y kits | Sin round-trip verificado en sitio limpio | W1 de 1.9 |
 | W6 WooCommerce | Sin cambios; sigue condicionado | W4 de 1.9 (D9) |
 
+## Release 2.0.0 - Rebranding Velocity Builder (2026-12-12)
+
+- Branding, slug, archivo, text domain, assets, admin y MCP a Velocity.
+- Compatibilidad: redirecciones de admin, endpoint/tools legacy y constantes.
+- Datos, metas, CPT y opciones se conservan sin migracion destructiva.
+
 ## Release 1.10.1 - QA de seguridad y contraste (2026-12-12)
 
 - Botones de formulario con contraste AA (`#4338ca`); axe 0 en formulario.
@@ -413,7 +419,7 @@ como el plan de consolidación. Qué pasó con cada workstream:
 ## Release 1.10.0 - Medios, privacidad y escala (2026-12-12)
 
 - Imágenes: `wp_enqueue_media`, sin base64, límite de 64 KB y comando
-  `wp velocita migrate-media`; home de staging de 1,96 MB a ~66 KB.
+  `wp velocity migrate-media`; home de staging de 1,96 MB a ~66 KB.
 - Plantillas `velocita_layout` privadas (REST, sitemap y URL directa cerrados),
   preview para editores.
 - Formularios: labels asociados, borrado, retención/purga, paginación y
@@ -478,7 +484,7 @@ IA; OAuth propio para MCP; SSE/batch; multisite real con 2+ subsitios.
 | **1.6.2 · QA de widgets** | Doble undo al duplicar hijo, auto-scroll del scrollport y 13 casos E2E. | 20/20 E2E; axe 0; 63 PHP. |
 | **1.6.3 · Hardening** | Summary sin meta de elementos, POT 1.486, seguridad A/B, contraste admin, móvil y zoom 400 %. | 33 E2E; 66 PHP; checklist a 93. |
 | **1.7.0 · MCP** | Servidor MCP propio sobre Abilities API, 10 tools, read-only por defecto y pantalla de conexión. | HTTP real + 21 abilities + 22 servidor. |
-| **1.7.1 · Fix Basic auth** | Prompt MCP con base64 correcto y helper con test. | Conexión copiable desde `Velocita > MCP`. |
+| **1.7.1 · Fix Basic auth** | Prompt MCP con base64 correcto y helper con test. | Conexión copiable desde `Velocity > MCP`. |
 | **1.8.0 · MCP endurecido** | Solo app password, rate limit, payload 2 MB, publicación off por defecto, 13 tools. | 81 PHP; 34 E2E; CI `48478860600`. |
 
 Cada fase se cierra con `npm test`, build, QA real, notas y tag propio. Las
@@ -537,7 +543,7 @@ runs de CI (1.0.0 a 1.8.0); la secuencia de 1.9 se añade como H12–H14.
 
 ## Supuestos de trabajo
 
-- Version publicada: **1.10.1**; siguiente planificada: **1.10.2** (los parches
+- Version publicada: **2.0.0**; siguiente planificada: **2.0.1** (los parches
   1.10.x se reservan a fixes, sin alcance nuevo).
   Licencia **GPLv2 or later** coherente en `package.json`, cabecera y `readme.txt`.
 - El WordPress de pruebas es staging (`darkblue-flamingo-706734`), con backup

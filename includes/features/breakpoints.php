@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - features/breakpoints
+ * Velocity Builder - features/breakpoints
  *
  * Breakpoints personalizados (ajustes y uso en el CSS).
  */
@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Default breakpoints
 function velocita_get_breakpoints() {
 	$default = array(
-		array( 'name' => 'tablet', 'label' => __( 'Tablet', 'velocita-builder' ), 'width' => 768, 'icon' => 'tablet' ),
-		array( 'name' => 'mobile', 'label' => __( 'Movil', 'velocita-builder' ), 'width' => 480, 'icon' => 'mobile' ),
+		array( 'name' => 'tablet', 'label' => __( 'Tablet', 'velocity-builder' ), 'width' => 768, 'icon' => 'tablet' ),
+		array( 'name' => 'mobile', 'label' => __( 'Movil', 'velocity-builder' ), 'width' => 480, 'icon' => 'mobile' ),
 	);
 	$stored = get_option( 'velocita_breakpoints', '' );
 	if ( ! empty( $stored ) ) {
@@ -75,9 +75,9 @@ function velocita_builder_sanitize_breakpoints( $parsed ) {
 	return $clean;
 }
 
-// Settings page: Velocita > Breakpoints
+// Settings page: Velocity > Breakpoints
 function velocita_breakpoints_settings_page() {
-	add_submenu_page( 'velocita-builder', __( 'Breakpoints', 'velocita-builder' ), __( 'Breakpoints', 'velocita-builder' ), 'manage_options', 'velocita-breakpoints', 'velocita_render_breakpoints_page' );
+	add_submenu_page( 'velocity-builder', __( 'Breakpoints', 'velocity-builder' ), __( 'Breakpoints', 'velocity-builder' ), 'manage_options', 'velocity-breakpoints', 'velocita_render_breakpoints_page' );
 }
 
 add_action( 'admin_menu', 'velocita_breakpoints_settings_page', 30 );
@@ -98,7 +98,7 @@ function velocita_render_breakpoints_page() {
 	?>
 	<main class="wrap velocita-admin">
 		<header class="vb-page-header">
-			<span class="vb-eyebrow">Velocita Builder</span>
+			<span class="vb-eyebrow">Velocity Builder</span>
 			<h1>Breakpoints personalizados</h1>
 			<p class="vb-page-desc">Define los breakpoints para el diseño responsive. Se ordenan de mayor a menor ancho y alimentan el CSS generado.</p>
 		</header>

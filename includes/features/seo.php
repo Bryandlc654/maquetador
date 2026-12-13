@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - features/seo
+ * Velocity Builder - features/seo
  *
  * Etapa 3: SEO por pagina/entrada.
  *

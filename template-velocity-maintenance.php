@@ -35,8 +35,8 @@ $body_class = 'velocita-maintenance-page velocita-' . str_replace( '_', '-', $mo
 		<?php echo velocita_builder_render_elements( $elements, $page_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	<?php else : ?>
 		<div class="velocita-maintenance-fallback">
-			<h1><?php echo esc_html( 'coming_soon' === $mode ? __( 'Muy pronto', 'velocita-builder' ) : __( 'Volvemos pronto', 'velocita-builder' ) ); ?></h1>
-			<p><?php echo esc_html( 'coming_soon' === $mode ? __( 'Estamos preparando algo nuevo. Vuelve en breve.', 'velocita-builder' ) : __( 'Estamos realizando tareas de mantenimiento. Inténtalo de nuevo en unos minutos.', 'velocita-builder' ) ); ?></p>
+			<h1><?php echo esc_html( 'coming_soon' === $mode ? __( 'Muy pronto', 'velocity-builder' ) : __( 'Volvemos pronto', 'velocity-builder' ) ); ?></h1>
+			<p><?php echo esc_html( 'coming_soon' === $mode ? __( 'Estamos preparando algo nuevo. Vuelve en breve.', 'velocity-builder' ) : __( 'Estamos realizando tareas de mantenimiento. Inténtalo de nuevo en unos minutos.', 'velocity-builder' ) ); ?></p>
 		</div>
 	<?php endif; ?>
 </main>

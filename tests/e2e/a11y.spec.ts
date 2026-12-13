@@ -8,7 +8,7 @@ import { ensureAuthenticated, skipReason } from "./support/env";
  *
  * Solo falla en impactos `serious` o `critical`: el objetivo del gate es no
  * romper el release por matices de `moderate` (se revisan en el informe WCAG).
- * Se limita el análisis al marcado propio de Velocita para no atribuir al
+ * Se limita el análisis al marcado propio de Velocity para no atribuir al
  * plugin problemas del chrome de WordPress ni de otros plugins.
  */
 
@@ -72,8 +72,8 @@ test.describe("Accesibilidad del admin", () => {
     await ensureAuthenticated(page);
   });
 
-  test("dashboard de Velocita sin violaciones graves", async ({ page }) => {
-    await page.goto("/wp-admin/admin.php?page=velocita-home", { waitUntil: "domcontentloaded" });
+  test("dashboard de Velocity sin violaciones graves", async ({ page }) => {
+    await page.goto("/wp-admin/admin.php?page=velocity-home", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#velocita-dashboard")).toBeVisible({ timeout: 60_000 });
 
     const results = await new AxeBuilder({ page })
@@ -88,7 +88,7 @@ test.describe("Accesibilidad del admin", () => {
   });
 
   test("editor sin violaciones graves", async ({ page }) => {
-    await page.goto("/wp-admin/admin.php?page=velocita-builder", { waitUntil: "domcontentloaded" });
+    await page.goto("/wp-admin/admin.php?page=velocity-builder", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#app-root.vbe-shell")).toBeVisible({ timeout: 60_000 });
 
     const results = await new AxeBuilder({ page })
@@ -107,12 +107,12 @@ test.describe("Accesibilidad del admin", () => {
 });
 
 const ADMIN_SCREENS = [
-  { slug: "velocita-site-settings", name: "Ajustes del sitio", emptyState: false, known: [] },
-  { slug: "velocita-roles", name: "Roles y permisos", emptyState: false, known: [] },
-  { slug: "velocita-breakpoints", name: "Breakpoints", emptyState: false, known: [] },
-  { slug: "velocita-form-submissions", name: "Envíos de formularios", emptyState: true, known: [] },
-  { slug: "velocita-crm-settings", name: "Integraciones CRM", emptyState: false, known: [] },
-  { slug: "velocita-audit", name: "Auditoría", emptyState: true, known: [] },
+  { slug: "velocity-site-settings", name: "Ajustes del sitio", emptyState: false, known: [] },
+  { slug: "velocity-roles", name: "Roles y permisos", emptyState: false, known: [] },
+  { slug: "velocity-breakpoints", name: "Breakpoints", emptyState: false, known: [] },
+  { slug: "velocity-form-submissions", name: "Envíos de formularios", emptyState: true, known: [] },
+  { slug: "velocity-crm-settings", name: "Integraciones CRM", emptyState: false, known: [] },
+  { slug: "velocity-audit", name: "Auditoría", emptyState: true, known: [] },
 ] as const;
 
 /**

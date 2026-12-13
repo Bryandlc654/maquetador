@@ -24,7 +24,7 @@ Total: **13 tools** en `tools/list`.
 
 ## Admin
 
-`Velocita > MCP` añade el toggle **Permitir publicar**, un panel de seguridad con HTTPS, Application Passwords disponibles, read-only, allow_publish y un botón **Revocar application passwords de Velocita** (solo las creadas por el plugin, nonce + `manage_options`, muestra cuántas). El prompt usa el endpoint propio y el header Basic ya en base64 (`usuario:application-password`); si no hay password en el transient deja `<APP_PASSWORD_BASE64>`. La tabla lista las 13 tools con nombre MCP y modo. La detección de easy-mcp sigue como sección secundaria.
+`Velocity > MCP` añade el toggle **Permitir publicar**, un panel de seguridad con HTTPS, Application Passwords disponibles, read-only, allow_publish y un botón **Revocar application passwords de Velocity** (solo las creadas por el plugin, nonce + `manage_options`, muestra cuántas). El prompt usa el endpoint propio y el header Basic ya en base64 (`usuario:application-password`); si no hay password en el transient deja `<APP_PASSWORD_BASE64>`. La tabla lista las 13 tools con nombre MCP y modo. La detección de easy-mcp sigue como sección secundaria.
 
 ## Tests
 

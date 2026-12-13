@@ -1,4 +1,4 @@
-# QA · Auditoría WCAG 2.2 AA — Velocita Builder 1.1.1
+# QA · Auditoría WCAG 2.2 AA — Velocity Builder 1.1.1
 
 **Fase:** P2-03 (accesibilidad formal) + deuda R2 (E2E).
 **Fecha:** 2026-11-29.
@@ -11,7 +11,7 @@ la lista del encargo. Sin navegador, sin lector de pantalla y sin staging.
 1. Lectura estática de los componentes del editor (Header, Sidebar/pestañas,
    paleta, inspector, Canvas/Estructura, modales, Finder, toasts) y de las
    pantallas PHP (Inicio, Ajustes, Envíos/CRM, Roles, Breakpoints, Auditoría,
-   Velocita Forms).
+   Velocity Forms).
 2. Búsqueda dirigida de patrones: `aria-*`, `role`, `<label>`/`htmlFor`,
    `<h1>`–`<h6>`, `<img alt>`, `tabIndex`, `onKeyDown`, `prefers-reduced-motion`,
    tamaños en CSS y tokens de color.

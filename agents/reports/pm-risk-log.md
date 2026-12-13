@@ -1,4 +1,4 @@
-# PM · Registro de riesgos — Velocita Builder
+# PM · Registro de riesgos — Velocity Builder
 
 Actualizado: 10/12/2026 (cierre 1.8.0). Revisión obligatoria al cerrar cada hito
 del `PLAN-ETAPAS.md` (H1–H14). Sin fechas inventadas: se revisa por hito.

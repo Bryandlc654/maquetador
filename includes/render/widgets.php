@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - render/widgets
+ * Velocity Builder - render/widgets
  *
  * Registro y render PHP de los widgets.
  */
@@ -466,7 +466,7 @@ function velocita_init_widgets() {
 			$url = $raw_url !== '' ? esc_url( $raw_url ) : 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800';
 		}
 		if ( empty( $url ) ) $url = 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800';
-		$alt = isset( $content['alt'] ) ? esc_attr( $content['alt'] ) : 'Velocita optimized image';
+		$alt = isset( $content['alt'] ) ? esc_attr( $content['alt'] ) : 'Velocity optimized image';
 		return '<div class="' . esc_attr( $base_class ) . '"><img src="' . $url . '" alt="' . $alt . '" loading="lazy" referrer-policy="no-referrer"></div>';
 	} );
 
@@ -1128,7 +1128,7 @@ function velocita_init_widgets() {
 		if ( ! $trusted ) {
 			$sandbox = ' sandbox="allow-scripts allow-popups allow-forms allow-presentation' . ( velocita_builder_is_same_site_url( $url ) ? '' : ' allow-same-origin' ) . '"';
 		}
-		return '<div class="' . esc_attr( $base_class ) . '"><iframe src="' . esc_url( $url ) . '" width="100%" height="300" style="border:0;border-radius:12px" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="' . esc_attr__( 'Mapa', 'velocita-builder' ) . '"' . $sandbox . '></iframe></div>';
+		return '<div class="' . esc_attr( $base_class ) . '"><iframe src="' . esc_url( $url ) . '" width="100%" height="300" style="border:0;border-radius:12px" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="' . esc_attr__( 'Mapa', 'velocity-builder' ) . '"' . $sandbox . '></iframe></div>';
 	} );
 
 	// --- CTA ---
@@ -1451,7 +1451,7 @@ function velocita_init_widgets() {
 		$highlight = esc_html( wp_strip_all_tags( (string) ( isset( $content['subtext'] ) ? $content['subtext'] : '' ) ) );
 		$animation = isset( $content['headlineAnimation'] ) && 'underline' === $content['headlineAnimation'] ? 'underline' : 'fade';
 		$text      = $text !== '' ? $text : 'Diseña más rápido con';
-		$highlight = $highlight !== '' ? $highlight : 'Velocita Builder';
+		$highlight = $highlight !== '' ? $highlight : 'Velocity Builder';
 		$html  = '<' . $tag . ' class="' . esc_attr( $base_class ) . ' vb-animated-headline vb-animated-headline--' . $animation . '">';
 		$html .= '<span class="vb-animated-headline-text">' . $text . ' </span>';
 		$html .= '<span class="vb-animated-headline-highlight"><span class="vb-animated-headline-highlight-text">' . $highlight . '</span></span>';
@@ -1512,7 +1512,7 @@ function velocita_init_widgets() {
 		$show_dots = ! isset( $content['showDots'] ) || ! empty( $content['showDots'] );
 		$count = count( $items );
 
-		$html  = '<div class="' . esc_attr( $base_class ) . ' vb-testimonial-carousel" data-vb-carousel data-autoplay="' . esc_attr( $autoplay ) . '" role="region" aria-roledescription="' . esc_attr__( 'carrusel', 'velocita-builder' ) . '" aria-label="' . esc_attr__( 'Testimonios', 'velocita-builder' ) . '">';
+		$html  = '<div class="' . esc_attr( $base_class ) . ' vb-testimonial-carousel" data-vb-carousel data-autoplay="' . esc_attr( $autoplay ) . '" role="region" aria-roledescription="' . esc_attr__( 'carrusel', 'velocity-builder' ) . '" aria-label="' . esc_attr__( 'Testimonios', 'velocity-builder' ) . '">';
 		$html .= '<div class="vb-carousel-track" style="display:flex;transition:transform .35s ease">';
 		foreach ( $items as $index => $item ) {
 			$text = isset( $item['text'] ) ? $item['text'] : '';
@@ -1528,15 +1528,15 @@ function velocita_init_widgets() {
 				? sanitize_text_field( $raw_image )
 				: ( '' !== $raw_image ? velocita_builder_sanitize_url_value( $raw_image ) : '' );
 
-			$html .= '<div class="vb-carousel-slide vb-tcarousel-slide" role="group" aria-roledescription="' . esc_attr__( 'diapositiva', 'velocita-builder' ) . '" aria-label="' . esc_attr( sprintf( __( 'Testimonio %1$d de %2$d', 'velocita-builder' ), $index + 1, $count ) ) . '">';
+			$html .= '<div class="vb-carousel-slide vb-tcarousel-slide" role="group" aria-roledescription="' . esc_attr__( 'diapositiva', 'velocity-builder' ) . '" aria-label="' . esc_attr( sprintf( __( 'Testimonio %1$d de %2$d', 'velocity-builder' ), $index + 1, $count ) ) . '">';
 			$html .= '<figure class="vb-tcarousel-card">';
 			if ( '' !== $image_url ) {
 				$html .= '<img class="vb-tcarousel-avatar" src="' . esc_url( $image_url ) . '" alt="' . $author . '" loading="lazy" decoding="async" />';
 			}
-			$html .= '<div class="vb-tcarousel-stars" role="img" aria-label="' . esc_attr( sprintf( __( '%d de 5 estrellas', 'velocita-builder' ), $rating ) ) . '"><span aria-hidden="true">' . esc_html( velocita_builder_p119_rating_stars( $rating ) ) . '</span></div>';
-			$html .= '<blockquote class="vb-tcarousel-quote"><p>' . ( '' !== $text ? $text : esc_html__( 'Testimonio del cliente.', 'velocita-builder' ) ) . '</p></blockquote>';
+			$html .= '<div class="vb-tcarousel-stars" role="img" aria-label="' . esc_attr( sprintf( __( '%d de 5 estrellas', 'velocity-builder' ), $rating ) ) . '"><span aria-hidden="true">' . esc_html( velocita_builder_p119_rating_stars( $rating ) ) . '</span></div>';
+			$html .= '<blockquote class="vb-tcarousel-quote"><p>' . ( '' !== $text ? $text : esc_html__( 'Testimonio del cliente.', 'velocity-builder' ) ) . '</p></blockquote>';
 			$html .= '<figcaption class="vb-tcarousel-author">';
-			$html .= '<strong>' . ( '' !== $author ? $author : esc_html__( 'Cliente', 'velocita-builder' ) ) . '</strong>';
+			$html .= '<strong>' . ( '' !== $author ? $author : esc_html__( 'Cliente', 'velocity-builder' ) ) . '</strong>';
 			if ( '' !== $role ) {
 				$html .= '<span>' . $role . '</span>';
 			}
@@ -1546,12 +1546,12 @@ function velocita_init_widgets() {
 		$html .= '</div>';
 
 		if ( $count > 1 ) {
-			$html .= '<button type="button" class="vb-carousel-arrow vb-carousel-prev" data-carousel-prev aria-label="' . esc_attr__( 'Testimonio anterior', 'velocita-builder' ) . '">&#8249;</button>';
-			$html .= '<button type="button" class="vb-carousel-arrow vb-carousel-next" data-carousel-next aria-label="' . esc_attr__( 'Testimonio siguiente', 'velocita-builder' ) . '">&#8250;</button>';
+			$html .= '<button type="button" class="vb-carousel-arrow vb-carousel-prev" data-carousel-prev aria-label="' . esc_attr__( 'Testimonio anterior', 'velocity-builder' ) . '">&#8249;</button>';
+			$html .= '<button type="button" class="vb-carousel-arrow vb-carousel-next" data-carousel-next aria-label="' . esc_attr__( 'Testimonio siguiente', 'velocity-builder' ) . '">&#8250;</button>';
 			if ( $show_dots ) {
 				$html .= '<div class="vb-carousel-dots vb-tcarousel-dots">';
 				for ( $i = 0; $i < $count; $i++ ) {
-					$html .= '<button type="button" class="vb-carousel-dot' . ( 0 === $i ? ' is-active' : '' ) . '" data-carousel-dot="' . $i . '" aria-label="' . esc_attr( sprintf( __( 'Ir al testimonio %d', 'velocita-builder' ), $i + 1 ) ) . '"></button>';
+					$html .= '<button type="button" class="vb-carousel-dot' . ( 0 === $i ? ' is-active' : '' ) . '" data-carousel-dot="' . $i . '" aria-label="' . esc_attr( sprintf( __( 'Ir al testimonio %d', 'velocity-builder' ), $i + 1 ) ) . '"></button>';
 				}
 				$html .= '</div>';
 			}
@@ -1578,7 +1578,7 @@ function velocita_init_widgets() {
 			$completed = $number < $active_step;
 			$current   = $number === $active_step;
 			$classes   = 'vb-progress-tracker__step' . ( $completed ? ' is-completed' : '' ) . ( $current ? ' is-active' : '' );
-			$label     = isset( $step['label'] ) ? $step['label'] : sprintf( __( 'Paso %d', 'velocita-builder' ), $number );
+			$label     = isset( $step['label'] ) ? $step['label'] : sprintf( __( 'Paso %d', 'velocity-builder' ), $number );
 			$desc      = isset( $step['description'] ) ? $step['description'] : '';
 
 			$html .= '<li class="' . esc_attr( $classes ) . '"' . ( $current ? ' aria-current="step"' : '' ) . '>';
@@ -1590,7 +1590,7 @@ function velocita_init_widgets() {
 			}
 			$html .= '</span>';
 			if ( $completed ) {
-				$html .= '<span class="screen-reader-text">' . esc_html__( 'Completado', 'velocita-builder' ) . '</span>';
+				$html .= '<span class="screen-reader-text">' . esc_html__( 'Completado', 'velocity-builder' ) . '</span>';
 			}
 			$html .= '</li>';
 		}
@@ -1606,17 +1606,17 @@ function velocita_init_widgets() {
 		$order_by   = isset( $content['orderBy'] ) && 'menu_order' === $content['orderBy'] ? 'menu_order' : 'title';
 		$max_depth  = max( 0, intval( isset( $content['depth'] ) ? $content['depth'] : 0 ) );
 
-		$html = '<nav class="' . esc_attr( $base_class ) . ' vb-sitemap" aria-label="' . esc_attr__( 'Mapa del sitio', 'velocita-builder' ) . '">';
+		$html = '<nav class="' . esc_attr( $base_class ) . ' vb-sitemap" aria-label="' . esc_attr__( 'Mapa del sitio', 'velocity-builder' ) . '">';
 
 		if ( 'post' === $post_type ) {
 			$posts = velocita_builder_p119_sitemap_posts( $order_by );
-			$html .= '<ul class="vb-sitemap__list" aria-label="' . esc_attr__( 'Entradas', 'velocita-builder' ) . '">';
+			$html .= '<ul class="vb-sitemap__list" aria-label="' . esc_attr__( 'Entradas', 'velocity-builder' ) . '">';
 			foreach ( $posts as $post ) {
 				$html .= '<li class="vb-sitemap__item"><a href="' . esc_url( get_permalink( $post->ID ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $post ) ) ) . '</a></li>';
 			}
 			$html .= '</ul>';
 			if ( empty( $posts ) ) {
-				$html .= '<p class="vb-sitemap__empty">' . esc_html__( 'No hay entradas publicadas.', 'velocita-builder' ) . '</p>';
+				$html .= '<p class="vb-sitemap__empty">' . esc_html__( 'No hay entradas publicadas.', 'velocity-builder' ) . '</p>';
 			}
 		} else {
 			$pages = get_pages( array(
@@ -1634,13 +1634,13 @@ function velocita_init_widgets() {
 			}
 			$tree = velocita_builder_p119_sitemap_tree( $visible, 0, 1, $max_depth );
 			if ( '' !== $tree ) {
-				$html .= '<ul class="vb-sitemap__list" aria-label="' . esc_attr__( 'Paginas', 'velocita-builder' ) . '">' . $tree . '</ul>';
+				$html .= '<ul class="vb-sitemap__list" aria-label="' . esc_attr__( 'Paginas', 'velocity-builder' ) . '">' . $tree . '</ul>';
 			}
 			if ( $show_posts ) {
 				$posts = velocita_builder_p119_sitemap_posts( $order_by );
 				if ( ! empty( $posts ) ) {
-					$html .= '<span class="vb-sitemap__heading">' . esc_html__( 'Entradas', 'velocita-builder' ) . '</span>';
-					$html .= '<ul class="vb-sitemap__list" aria-label="' . esc_attr__( 'Entradas', 'velocita-builder' ) . '">';
+					$html .= '<span class="vb-sitemap__heading">' . esc_html__( 'Entradas', 'velocity-builder' ) . '</span>';
+					$html .= '<ul class="vb-sitemap__list" aria-label="' . esc_attr__( 'Entradas', 'velocity-builder' ) . '">';
 					foreach ( $posts as $post ) {
 						$html .= '<li class="vb-sitemap__item"><a href="' . esc_url( get_permalink( $post->ID ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $post ) ) ) . '</a></li>';
 					}
@@ -1648,7 +1648,7 @@ function velocita_init_widgets() {
 				}
 			}
 			if ( '' === $tree && ( ! $show_posts || empty( $posts ) ) ) {
-				$html .= '<p class="vb-sitemap__empty">' . esc_html__( 'No hay contenido publicado.', 'velocita-builder' ) . '</p>';
+				$html .= '<p class="vb-sitemap__empty">' . esc_html__( 'No hay contenido publicado.', 'velocity-builder' ) . '</p>';
 			}
 		}
 
@@ -1662,7 +1662,7 @@ function velocita_init_widgets() {
 		$level   = isset( $content['level'] ) && in_array( $content['level'], array( 'h1', 'h2', 'h3' ), true ) ? $content['level'] : 'h2';
 		$link    = ! isset( $content['linkHome'] ) || ! empty( $content['linkHome'] );
 		$name    = get_bloginfo( 'name' );
-		$name    = '' !== (string) $name ? (string) $name : 'Velocita Builder';
+		$name    = '' !== (string) $name ? (string) $name : 'Velocity Builder';
 
 		$html = '<' . $level . ' class="' . esc_attr( $base_class ) . ' vb-site-title">';
 		if ( $link ) {
@@ -1684,7 +1684,7 @@ function velocita_init_widgets() {
 		$show_dividers = ! isset( $content['showDividers'] ) || ! empty( $content['showDividers'] );
 
 		$html  = '<div class="' . esc_attr( $base_class ) . ' vb-price-list' . ( $show_dividers ? ' vb-price-list--dividers' : '' ) . '">';
-		$html .= '<ul class="vb-price-list__items" aria-label="' . esc_attr__( 'Lista de precios', 'velocita-builder' ) . '">';
+		$html .= '<ul class="vb-price-list__items" aria-label="' . esc_attr__( 'Lista de precios', 'velocity-builder' ) . '">';
 
 		foreach ( $items as $item ) {
 			$name  = esc_html( wp_strip_all_tags( (string) ( isset( $item['name'] ) ? $item['name'] : '' ) ) );
@@ -1731,7 +1731,7 @@ function velocita_init_widgets() {
 		$html = '<figure class="' . esc_attr( $base_class ) . ' vb-hotspot">';
 
 		if ( '' === $image_url ) {
-			$html .= '<div class="vb-hotspot__empty" role="status">' . esc_html__( 'Añade una imagen para mostrar los puntos interactivos.', 'velocita-builder' ) . '</div>';
+			$html .= '<div class="vb-hotspot__empty" role="status">' . esc_html__( 'Añade una imagen para mostrar los puntos interactivos.', 'velocity-builder' ) . '</div>';
 		} else {
 			$uid = sanitize_html_class( (string) ( isset( $el['id'] ) ? $el['id'] : '' ) );
 			if ( '' === $uid ) {
@@ -1748,10 +1748,10 @@ function velocita_init_widgets() {
 				$label = esc_html( wp_strip_all_tags( (string) ( isset( $item['label'] ) ? $item['label'] : '' ) ) );
 				$text  = esc_html( wp_strip_all_tags( (string) ( isset( $item['text'] ) ? $item['text'] : '' ) ) );
 				$panel_id = 'vb-hotspot-' . $uid . '-' . ( $index + 1 );
-				$button_label = '' !== $label ? $label : sprintf( __( 'Punto %d', 'velocita-builder' ), $index + 1 );
+				$button_label = '' !== $label ? $label : sprintf( __( 'Punto %d', 'velocity-builder' ), $index + 1 );
 
 				$html .= '<button type="button" class="vb-hotspot__dot" style="--vb-x:' . esc_attr( $x ) . '%;--vb-y:' . esc_attr( $y ) . '%"'
-					. ' aria-label="' . esc_attr( sprintf( __( 'Mostrar información: %s', 'velocita-builder' ), $button_label ) ) . '"'
+					. ' aria-label="' . esc_attr( sprintf( __( 'Mostrar información: %s', 'velocity-builder' ), $button_label ) ) . '"'
 					. ' aria-expanded="false" aria-controls="' . esc_attr( $panel_id ) . '">'
 					. '<span aria-hidden="true">' . ( $index + 1 ) . '</span></button>';
 
@@ -1783,12 +1783,12 @@ function velocita_init_widgets() {
 
 		if ( '' === $embed ) {
 			return '<div class="' . esc_attr( $base_class ) . ' vb-soundcloud vb-soundcloud--empty" role="status">'
-				. esc_html__( 'Añade una URL válida de SoundCloud.', 'velocita-builder' )
+				. esc_html__( 'Añade una URL válida de SoundCloud.', 'velocity-builder' )
 				. '</div>';
 		}
 
 		$html  = '<div class="' . esc_attr( $base_class ) . ' vb-soundcloud">';
-		$html .= '<iframe src="' . esc_url( $embed ) . '" title="' . esc_attr__( 'Reproductor de SoundCloud', 'velocita-builder' ) . '"'
+		$html .= '<iframe src="' . esc_url( $embed ) . '" title="' . esc_attr__( 'Reproductor de SoundCloud', 'velocity-builder' ) . '"'
 			. ' width="100%" height="' . esc_attr( $height ) . '" loading="lazy" allow="autoplay; encrypted-media" frameborder="0" scrolling="no"></iframe>';
 		$html .= '</div>';
 		return $html;
@@ -1815,7 +1815,7 @@ function velocita_builder_p119_enqueue_styles() {
 	if ( ! $needed ) {
 		return;
 	}
-	$path = VELOCITA_BUILDER_DIR . 'assets/widgets-p119.css';
+	$path = VELOCITY_BUILDER_DIR . 'assets/widgets-p119.css';
 	if ( ! file_exists( $path ) ) {
 		return;
 	}
@@ -1830,7 +1830,7 @@ function velocita_builder_p119_enqueue_styles() {
 	}
 	wp_enqueue_style(
 		'velocita-p119-widgets',
-		VELOCITA_BUILDER_URL . 'assets/widgets-p119.css',
+		VELOCITY_BUILDER_URL . 'assets/widgets-p119.css',
 		array( 'velocita-base' ),
 		filemtime( $path )
 	);
@@ -1853,13 +1853,13 @@ function velocita_builder_p119_enqueue_scripts() {
 	if ( wp_script_is( 'velocita-interactions', 'enqueued' ) ) {
 		return;
 	}
-	$path = VELOCITA_BUILDER_DIR . 'assets/interactions.js';
+	$path = VELOCITY_BUILDER_DIR . 'assets/interactions.js';
 	if ( ! file_exists( $path ) ) {
 		return;
 	}
 	wp_enqueue_script(
 		'velocita-interactions',
-		VELOCITA_BUILDER_URL . 'assets/interactions.js',
+		VELOCITY_BUILDER_URL . 'assets/interactions.js',
 		array(),
 		filemtime( $path ),
 		true

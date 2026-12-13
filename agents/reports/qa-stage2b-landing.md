@@ -14,10 +14,10 @@ Resultado: **23 OK, 0 fallidos**, exit 0.
 
 | Caso | Resultado |
 |---|---|
-| `save_page` canvas + hide_title=1 | Meta persistida, body class `velocita-layout-canvas` + `velocita-hide-title`, `the_title` vacío, `template-velocita.php` |
-| `save_page` full_width + hide_title=0 | Sin class hide-title, `the_title` visible, `template-velocita-page-full.php` |
+| `save_page` canvas + hide_title=1 | Meta persistida, body class `velocita-layout-canvas` + `velocita-hide-title`, `the_title` vacío, `template-velocity.php` |
+| `save_page` full_width + hide_title=0 | Sin class hide-title, `the_title` visible, `template-velocity-page-full.php` |
 | Layout inválido (`grid`) | Normalizado a `default`, sin hide-title, template conservado |
-| Theme Builder activo | `default` usa `template-velocita-full.php` (wrapper), registrado en el test |
+| Theme Builder activo | `default` usa `template-velocity-full.php` (wrapper), registrado en el test |
 | Autor sin `edit_post` | No guarda layout ni hide_title |
 | Limpieza | Página, revisiones, CSS, autor y auditoría eliminados |
 

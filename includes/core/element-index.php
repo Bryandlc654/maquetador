@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - core/element-index
+ * Velocity Builder - core/element-index
  *
  * Indice cacheado de formularios y loops para los endpoints publicos.
  */
@@ -9,9 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VELOCITA_ELEMENT_INDEX_OPTION  = 'velocita_element_index';
+const VELOCITY_ELEMENT_INDEX_OPTION  = 'velocita_element_index';
 
-const VELOCITA_ELEMENT_INDEX_VERSION = 1;
+const VELOCITY_ELEMENT_INDEX_VERSION = 1;
 
 /** Tipos de elemento indexados. */
 function velocita_builder_indexed_element_types() {
@@ -58,7 +58,7 @@ function velocita_builder_collect_indexed_elements( $elements, $post_id, $meta_k
 }
 
 function velocita_builder_rebuild_element_index() {
-	$index = array( 'v' => VELOCITA_ELEMENT_INDEX_VERSION, 'form' => array(), 'loop_grid' => array() );
+	$index = array( 'v' => VELOCITY_ELEMENT_INDEX_VERSION, 'form' => array(), 'loop_grid' => array() );
 	foreach ( velocita_builder_element_index_sources() as $post_type => $meta_key ) {
 		$paged = 1;
 		do {
@@ -85,7 +85,7 @@ function velocita_builder_rebuild_element_index() {
 			$paged++;
 		} while ( count( $ids ) === 200 && $paged <= 50 );
 	}
-	update_option( VELOCITA_ELEMENT_INDEX_OPTION, $index, false );
+	update_option( VELOCITY_ELEMENT_INDEX_OPTION, $index, false );
 	return $index;
 }
 
@@ -93,8 +93,8 @@ function velocita_builder_get_element_index() {
 	if ( isset( $GLOBALS['velocita_element_index'] ) ) {
 		return $GLOBALS['velocita_element_index'];
 	}
-	$index = get_option( VELOCITA_ELEMENT_INDEX_OPTION );
-	if ( ! is_array( $index ) || ( $index['v'] ?? 0 ) !== VELOCITA_ELEMENT_INDEX_VERSION ) {
+	$index = get_option( VELOCITY_ELEMENT_INDEX_OPTION );
+	if ( ! is_array( $index ) || ( $index['v'] ?? 0 ) !== VELOCITY_ELEMENT_INDEX_VERSION ) {
 		$index = velocita_builder_rebuild_element_index();
 	}
 	$GLOBALS['velocita_element_index'] = $index;
@@ -103,7 +103,7 @@ function velocita_builder_get_element_index() {
 
 function velocita_builder_invalidate_element_index() {
 	unset( $GLOBALS['velocita_element_index'] );
-	delete_option( VELOCITA_ELEMENT_INDEX_OPTION );
+	delete_option( VELOCITY_ELEMENT_INDEX_OPTION );
 }
 
 /**

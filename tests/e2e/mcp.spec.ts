@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { ensureAuthenticated, skipReason } from "./support/env";
 
 /**
- * Pantalla Velocita > MCP. Solo lectura: no genera application passwords ni
+ * Pantalla Velocity > MCP. Solo lectura: no genera application passwords ni
  * cambia opciones, para no dejar credenciales ni activar MCP en el sitio.
  */
 
@@ -13,14 +13,14 @@ test.describe("Administración MCP", () => {
 
   test.beforeEach(async ({ page }) => {
     await ensureAuthenticated(page);
-    await page.goto("/wp-admin/admin.php?page=velocita-mcp", { waitUntil: "domcontentloaded" });
+    await page.goto("/wp-admin/admin.php?page=velocity-mcp", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".velocita-admin").first()).toBeVisible({ timeout: 60_000 });
   });
 
   test("endpoint propio y seguridad por defecto sin activar MCP", async ({ page }) => {
     const admin = page.locator(".velocita-admin").first();
     await expect(admin.locator("h1")).toHaveText(/mcp/i);
-    await expect(admin.getByText(/wp-json\/velocita\/v1\/mcp/).first()).toBeVisible();
+    await expect(admin.getByText(/wp-json\/velocity\/v1\/mcp/).first()).toBeVisible();
 
     // No se pulsa nada: solo se comprueba el estado inicial seguro.
     const master = admin.getByRole("checkbox", { name: /habilitar mcp/i });
@@ -39,7 +39,7 @@ test.describe("Administración MCP", () => {
 
   test("expone 15 tools con nombre MCP", async ({ page }) => {
     const admin = page.locator(".velocita-admin").first();
-    const tools = admin.locator("code", { hasText: /^velocita-/ });
+    const tools = admin.locator("code", { hasText: /^velocity-/ });
     const toolCount = await tools.count();
     test.skip(
       toolCount === 13,
@@ -48,11 +48,11 @@ test.describe("Administración MCP", () => {
 
     await expect(tools).toHaveCount(15);
     for (const name of [
-      "velocita-get-site-info",
-      "velocita-manage-elements",
-      "velocita-delete-document",
-      "velocita-get-widget-schema",
-      "velocita-list-widget-schemas",
+      "velocity-get-site-info",
+      "velocity-manage-elements",
+      "velocity-delete-document",
+      "velocity-get-widget-schema",
+      "velocity-list-widget-schemas",
     ]) {
       await expect(admin.locator("code", { hasText: name })).toBeVisible();
     }

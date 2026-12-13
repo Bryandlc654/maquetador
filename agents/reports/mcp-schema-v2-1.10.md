@@ -31,7 +31,7 @@ Se mantienen las **15 tools** y sus nombres.
 ## Tests
 
 - `tests/wp/mcp.php`: 93 widgets, `schemaVersion 2`, `requires: woocommerce` en Woo, `heading.contentSchema.properties.text.type = string`, defaults y 404 con código estable.
-- `tests/wp/mcp-server.php`: siguen 15 tools; `tools/list` incluye `velocita-get-widget-schema` y su annotation readonly.
+- `tests/wp/mcp-server.php`: siguen 15 tools; `tools/list` incluye `velocity-get-widget-schema` y su annotation readonly.
 - `tests/php/unit.php`: normalización/filtrado de `contentSchema` (tipo inválido, claves extra, `required` filtrado) y propagación de `requires`.
 - `php -l` en los cuatro PHP tocados: sin errores.
 

@@ -70,7 +70,7 @@ function vb_ms_option_restore( $blog_id, $key, $backup ) {
 }
 
 $admin_id  = get_current_user_id();
-$plugin    = plugin_basename( VELOCITA_BUILDER_DIR . 'velocita-builder.php' );
+$plugin    = plugin_basename( VELOCITY_BUILDER_DIR . 'velocity-builder.php' );
 $site_a    = (int) get_current_blog_id();
 $site_b    = 0;
 $test_key  = 'velocita_ms_test_option';
@@ -86,7 +86,7 @@ set_error_handler( function ( $errno, $errstr, $errfile, $errline ) {
 		return false;
 	}
 	$levels = E_WARNING | E_NOTICE | E_DEPRECATED | E_USER_WARNING | E_USER_NOTICE;
-	if ( ( $errno & $levels ) && false !== strpos( $errfile, 'velocita-builder' ) ) {
+	if ( ( $errno & $levels ) && false !== strpos( $errfile, 'velocity-builder' ) ) {
 		$GLOBALS['vb_ms_warnings'][] = basename( $errfile ) . ':' . $errline . ' ' . $errstr;
 		return true;
 	}
@@ -101,14 +101,14 @@ try {
 	vb_ms_t( 'switch_blog invalida caches', false !== has_action( 'switch_blog', 'velocita_builder_reset_site_caches' ) );
 	vb_ms_t( 'flush rewrite por sitio', false !== has_action( 'init', 'velocita_builder_maybe_flush_rewrite_rules' ) );
 	vb_ms_t( 'direccion del editor', velocita_builder_editor_direction() === ( is_rtl() ? 'rtl' : 'ltr' ) );
-	$editor_src = (string) file_get_contents( VELOCITA_BUILDER_DIR . 'includes/editor/app.php' );
+	$editor_src = (string) file_get_contents( VELOCITY_BUILDER_DIR . 'includes/editor/app.php' );
 	vb_ms_t( 'config is_rtl', false !== strpos( $editor_src, "'is_rtl'" ) && false !== strpos( $editor_src, 'is_rtl()' ) );
 	vb_ms_t( 'contenedor dir/lang', false !== strpos( $editor_src, 'dir="' ) && false !== strpos( $editor_src, 'lang="' ) );
 	vb_ms_t( 'enqueue RTL conectado', false !== has_action( 'wp_enqueue_scripts', 'velocita_builder_enqueue_rtl_assets' ) );
-	vb_ms_t( 'hoja RTL existe', file_exists( VELOCITA_BUILDER_DIR . 'assets/velocita-rtl.css' ) );
-	$rtl_css = file_exists( VELOCITA_BUILDER_DIR . 'assets/velocita-rtl.css' ) ? (string) file_get_contents( VELOCITA_BUILDER_DIR . 'assets/velocita-rtl.css' ) : '';
+	vb_ms_t( 'hoja RTL existe', file_exists( VELOCITY_BUILDER_DIR . 'assets/velocity-rtl.css' ) );
+	$rtl_css = file_exists( VELOCITY_BUILDER_DIR . 'assets/velocity-rtl.css' ) ? (string) file_get_contents( VELOCITY_BUILDER_DIR . 'assets/velocity-rtl.css' ) : '';
 	vb_ms_t( 'hoja RTL usa [dir=rtl]', false !== strpos( $rtl_css, '[dir="rtl"]' ) );
-	$admin_css = file_exists( VELOCITA_BUILDER_DIR . 'assets/admin-ui.css' ) ? (string) file_get_contents( VELOCITA_BUILDER_DIR . 'assets/admin-ui.css' ) : '';
+	$admin_css = file_exists( VELOCITY_BUILDER_DIR . 'assets/admin-ui.css' ) ? (string) file_get_contents( VELOCITY_BUILDER_DIR . 'assets/admin-ui.css' ) : '';
 	vb_ms_t( 'admin RTL y propiedades logicas', false !== strpos( $admin_css, ':root[dir="rtl"]' ) && false !== strpos( $admin_css, 'border-inline-start' ) );
 
 	if ( ! is_multisite() ) {
@@ -152,10 +152,10 @@ try {
 			$role_a = vb_ms_blog( $site_a, function () { return get_option( 'velocita_role_permissions', array() ); } );
 			vb_ms_t( 'roles/permisos aislados', ! is_array( $role_a ) || ! isset( $role_a['__vb_ms'] ) || $role_a['__vb_ms'] !== $unique );
 
-			$backups['idx_a'] = vb_ms_option_backup( $site_a, VELOCITA_ELEMENT_INDEX_OPTION );
-			$backups['idx_b'] = vb_ms_option_backup( $site_b, VELOCITA_ELEMENT_INDEX_OPTION );
-			vb_ms_blog( $site_b, function () use ( $marker_idx ) { update_option( VELOCITA_ELEMENT_INDEX_OPTION, $marker_idx, false ); } );
-			$idx_a = vb_ms_blog( $site_a, function () { return get_option( VELOCITA_ELEMENT_INDEX_OPTION, array() ); } );
+			$backups['idx_a'] = vb_ms_option_backup( $site_a, VELOCITY_ELEMENT_INDEX_OPTION );
+			$backups['idx_b'] = vb_ms_option_backup( $site_b, VELOCITY_ELEMENT_INDEX_OPTION );
+			vb_ms_blog( $site_b, function () use ( $marker_idx ) { update_option( VELOCITY_ELEMENT_INDEX_OPTION, $marker_idx, false ); } );
+			$idx_a = vb_ms_blog( $site_a, function () { return get_option( VELOCITY_ELEMENT_INDEX_OPTION, array() ); } );
 			vb_ms_t( 'indice de elementos aislado', ! is_array( $idx_a ) || ! isset( $idx_a['__vb_ms'] ) || $idx_a['__vb_ms'] !== $unique );
 
 			$audit_blog = $site_b;
@@ -194,7 +194,7 @@ try {
 		}
 		vb_ms_option_restore( $blog_id, $test_key, $backups[ 'test_' . ( $blog_id === $site_a ? 'a' : 'b' ) ] ?? null );
 		vb_ms_option_restore( $blog_id, 'velocita_role_permissions', $backups[ 'role_' . ( $blog_id === $site_a ? 'a' : 'b' ) ] ?? null );
-		vb_ms_option_restore( $blog_id, VELOCITA_ELEMENT_INDEX_OPTION, $backups[ 'idx_' . ( $blog_id === $site_a ? 'a' : 'b' ) ] ?? null );
+		vb_ms_option_restore( $blog_id, VELOCITY_ELEMENT_INDEX_OPTION, $backups[ 'idx_' . ( $blog_id === $site_a ? 'a' : 'b' ) ] ?? null );
 	}
 
 	if ( $audit_blog ) {

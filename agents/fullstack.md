@@ -7,7 +7,7 @@ backend (PHP/WordPress), con verificación y despliegue controlado.
 
 ## Contexto técnico
 
-- Entrada PHP: `velocita-builder.php`; lógica en `includes/` por responsabilidad.
+- Entrada PHP: `velocity-builder.php`; lógica en `includes/` por responsabilidad.
 - Editor: `src/` con Zustand como estado, Canvas como renderer nativo y chunks
   Vite (`dist-wp/chunks`). El frontend no carga React.
 - Tests: `npm test`, `tests/php/unit.php`, `tests/wp/*.php`.

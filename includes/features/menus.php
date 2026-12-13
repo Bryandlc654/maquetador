@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - features/menus
+ * Velocity Builder - features/menus
  *
  * Widget de menu de navegacion.
  */
@@ -43,7 +43,7 @@ function velocita_builder_get_menus_data() {
 	return $data;
 }
 
-class Velocita_Menu_Walker extends Walker_Nav_Menu {
+class Velocity_Menu_Walker extends Walker_Nav_Menu {
 	/** @var bool */
 	public $mega = false;
 
@@ -134,7 +134,7 @@ function velocita_builder_render_menu_widget( $el, $children_html, $base_class, 
 		$wrapper_classes[] = 'vb-menu--offcanvas-' . $position;
 	}
 
-	$walker = new Velocita_Menu_Walker();
+	$walker = new Velocity_Menu_Walker();
 	$walker->mega = ( 'mega' === $submenu_style );
 
 	$menu_args = array(

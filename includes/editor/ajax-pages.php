@@ -1,6 +1,6 @@
 <?php
 /**
- * Velocita Builder - editor/ajax-pages
+ * Velocity Builder - editor/ajax-pages
  *
  * AJAX y REST de paginas: guardar, autoguardar, borrar, listar, duplicar.
  */
@@ -45,16 +45,16 @@ function velocita_builder_ajax_save_page() {
 
 	// El gestor de roles no solo oculta el menu: tambien bloquea el guardado.
 	if ( ! velocita_builder_user_can( 'builder', $post_id ) ) {
-		wp_send_json_error( array( 'message' => __( 'Tu rol no tiene acceso al builder.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'Tu rol no tiene acceso al builder.', 'velocity-builder' ) ) );
 	}
 
 	if ( $post_id > 0 ) {
 		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para editar esta página.', 'velocita-builder' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para editar esta página.', 'velocity-builder' ) ) );
 		}
 	} else {
 		if ( ! current_user_can( 'edit_posts' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para crear páginas.', 'velocita-builder' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para crear páginas.', 'velocity-builder' ) ) );
 		}
 	}
 
@@ -65,12 +65,12 @@ function velocita_builder_ajax_save_page() {
 		: '';
 	if ( $post_id > 0 && velocita_builder_has_modified_conflict( $expected_modified, velocita_builder_post_modified_gmt( $post_id ) ) ) {
 		wp_send_json_error( array(
-			'message' => __( 'La página ha sido modificada por otra persona. Recarga el editor para no perder cambios.', 'velocita-builder' ),
+			'message' => __( 'La página ha sido modificada por otra persona. Recarga el editor para no perder cambios.', 'velocity-builder' ),
 			'code'    => 'velocita_conflict',
 		), 409 );
 	}
 
-	$title            = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : 'Nueva Pagina Velocita';
+	$title            = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : 'Nueva Pagina Velocity';
 	velocita_builder_log_audit( 'save_page', $post_id, $title );
 	$slug             = isset( $_POST['slug'] ) ? sanitize_title( wp_unslash( $_POST['slug'] ) ) : '';
 	$gutenberg_markup = isset( $_POST['gutenberg_markup'] ) ? wp_unslash( $_POST['gutenberg_markup'] ) : '';
@@ -86,7 +86,7 @@ function velocita_builder_ajax_save_page() {
 
 	// Los popups son plantillas globales: exigen el permiso de templates.
 	if ( 'velocita_popup' === $target_post_type && ! velocita_builder_user_can( 'templates' ) ) {
-		wp_send_json_error( array( 'message' => __( 'No tienes permiso para gestionar popups.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'No tienes permiso para gestionar popups.', 'velocity-builder' ) ) );
 	}
 
 	// No permitir que un usuario sin permiso de publicación fuerce publish/private.
@@ -111,11 +111,11 @@ function velocita_builder_ajax_save_page() {
 	$featured_image_id = isset( $_POST['featured_image_id'] ) ? intval( $_POST['featured_image_id'] ) : 0;
 
 	if ( ! isset( $_POST['elements'] ) ) {
-		wp_send_json_error( array( 'message' => __( 'Faltan los elementos de la página.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'Faltan los elementos de la página.', 'velocity-builder' ) ) );
 	}
 	$decoded_elements = velocita_builder_decode_elements_payload( wp_unslash( $_POST['elements'] ) );
 	if ( null === $decoded_elements ) {
-		wp_send_json_error( array( 'message' => __( 'JSON de elementos no válido.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'JSON de elementos no válido.', 'velocity-builder' ) ) );
 	}
 	$previous_elements = $post_id > 0
 		? velocita_builder_decode_json_value( get_post_meta( $post_id, '_velocita_elements_json', true ) )
@@ -126,7 +126,7 @@ function velocita_builder_ajax_save_page() {
 		array( 'previous_elements' => $previous_elements )
 	);
 	if ( ! is_array( $decoded_elements ) ) {
-		wp_send_json_error( array( 'message' => __( 'Los elementos no son válidos.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'Los elementos no son válidos.', 'velocity-builder' ) ) );
 	}
 
 	$allowed_html = array(
@@ -344,7 +344,7 @@ function velocita_builder_ajax_autosave() {
 	$post_id = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
 
 	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) || ! velocita_builder_user_can( 'builder', $post_id ) ) {
-		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para auto-guardar esta página.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para auto-guardar esta página.', 'velocity-builder' ) ) );
 	}
 
 	$expected_modified = isset( $_POST['expected_modified'] ) && is_scalar( $_POST['expected_modified'] )
@@ -352,17 +352,17 @@ function velocita_builder_ajax_autosave() {
 		: '';
 	if ( velocita_builder_has_modified_conflict( $expected_modified, velocita_builder_post_modified_gmt( $post_id ) ) ) {
 		wp_send_json_error( array(
-			'message' => __( 'La página ha sido modificada por otra persona. Recarga el editor para no perder cambios.', 'velocita-builder' ),
+			'message' => __( 'La página ha sido modificada por otra persona. Recarga el editor para no perder cambios.', 'velocity-builder' ),
 			'code'    => 'velocita_conflict',
 		), 409 );
 	}
 
 	if ( ! isset( $_POST['elements'] ) ) {
-		wp_send_json_error( array( 'message' => __( 'Faltan los elementos de la página.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'Faltan los elementos de la página.', 'velocity-builder' ) ) );
 	}
 	$decoded = velocita_builder_decode_elements_payload( wp_unslash( $_POST['elements'] ) );
 	if ( null === $decoded ) {
-		wp_send_json_error( array( 'message' => __( 'JSON de elementos no válido.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'JSON de elementos no válido.', 'velocity-builder' ) ) );
 	}
 	$previous_elements = velocita_builder_decode_json_value(
 		get_post_meta( $post_id, '_velocita_elements_json', true )
@@ -373,7 +373,7 @@ function velocita_builder_ajax_autosave() {
 		array( 'previous_elements' => $previous_elements )
 	);
 	if ( ! is_array( $decoded ) ) {
-		wp_send_json_error( array( 'message' => __( 'Los elementos no son válidos.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'Los elementos no son válidos.', 'velocity-builder' ) ) );
 	}
 
 	$encoded = wp_json_encode( $decoded );
@@ -384,7 +384,7 @@ function velocita_builder_ajax_autosave() {
 	}
 
 	wp_send_json_success( array(
-		'message'  => __( 'Auto-guardado exitoso.', 'velocita-builder' ),
+		'message'  => __( 'Auto-guardado exitoso.', 'velocity-builder' ),
 		'modified' => velocita_builder_post_modified_gmt( $post_id ),
 	) );
 }
@@ -443,12 +443,12 @@ function velocita_builder_ajax_get_page() {
 
 	$post_id = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
 	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) || ! velocita_builder_user_can( 'builder', $post_id ) ) {
-		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para abrir esta página.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para abrir esta página.', 'velocity-builder' ) ) );
 	}
 
 	$page = velocita_builder_get_page_data( $post_id );
 	if ( ! $page ) {
-		wp_send_json_error( array( 'message' => __( 'La página no existe.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'La página no existe.', 'velocity-builder' ) ) );
 	}
 
 	wp_send_json_success( array( 'page' => $page ) );
@@ -480,7 +480,7 @@ function velocita_builder_rest_autosave( $request ) {
 	if ( velocita_builder_has_modified_conflict( $expected_modified, velocita_builder_post_modified_gmt( $post_id ) ) ) {
 		return new WP_Error(
 			'velocita_conflict',
-			__( 'La página ha sido modificada por otra persona. Recarga el editor para no perder cambios.', 'velocita-builder' ),
+			__( 'La página ha sido modificada por otra persona. Recarga el editor para no perder cambios.', 'velocity-builder' ),
 			array( 'status' => 409 )
 		);
 	}
@@ -511,7 +511,7 @@ function velocita_builder_rest_autosave( $request ) {
 
 	return array(
 		'success'  => true,
-		'message'  => __( 'Auto-guardado REST exitoso.', 'velocita-builder' ),
+		'message'  => __( 'Auto-guardado REST exitoso.', 'velocity-builder' ),
 		'modified' => velocita_builder_post_modified_gmt( $post_id ),
 	 );
 }
@@ -524,7 +524,7 @@ function velocita_builder_rest_delete_page( $request ) {
 	velocita_builder_delete_css_file( $post_id, false );
 	velocita_builder_log_audit( 'delete_page_rest', $post_id );
 	wp_delete_post( $post_id, false );
-	return array( 'success' => true, 'message' => __( 'Pagina eliminada.', 'velocita-builder' ) );
+	return array( 'success' => true, 'message' => __( 'Pagina eliminada.', 'velocity-builder' ) );
 }
 
 function velocita_builder_ajax_delete_page() {
@@ -534,13 +534,13 @@ function velocita_builder_ajax_delete_page() {
 	$post_id = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
 
 	if ( $post_id <= 0 || ! current_user_can( 'delete_post', $post_id ) ) {
-		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para eliminar esta página.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para eliminar esta página.', 'velocity-builder' ) ) );
 	}
 
 	velocita_builder_delete_css_file( $post_id, false );
 	velocita_builder_log_audit( 'delete_page_ajax', $post_id );
 	wp_delete_post( $post_id, false );
-	wp_send_json_success( array( 'message' => __( 'Pagina enviada a la papelera.', 'velocita-builder' ) ) );
+	wp_send_json_success( array( 'message' => __( 'Pagina enviada a la papelera.', 'velocity-builder' ) ) );
 }
 
 add_action( 'wp_ajax_velocita_delete_page', 'velocita_builder_ajax_delete_page' );
@@ -550,7 +550,7 @@ function velocita_builder_ajax_list_pages() {
 	velocita_builder_check_authenticated_rate_limit( 'list_pages', 60, 60 );
 
 	if ( ! current_user_can( 'edit_posts' ) ) {
-		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para listar páginas.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes para listar páginas.', 'velocity-builder' ) ) );
 	}
 
 	// full=1 conserva el payload antiguo para integraciones internas; el editor
@@ -574,12 +574,12 @@ function velocita_builder_ajax_duplicate_page() {
 	$post    = $post_id > 0 ? get_post( $post_id ) : null;
 
 	if ( ! $post || ! current_user_can( 'edit_post', $post_id ) ) {
-		wp_send_json_error( array( 'message' => __( 'La página original no existe o no tienes permisos.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'La página original no existe o no tienes permisos.', 'velocity-builder' ) ) );
 	}
 
 	$create_cap = ( 'page' === $post->post_type ) ? 'edit_pages' : 'edit_posts';
 	if ( ! current_user_can( $create_cap ) ) {
-		wp_send_json_error( array( 'message' => __( 'No tienes permisos para crear una copia.', 'velocita-builder' ) ) );
+		wp_send_json_error( array( 'message' => __( 'No tienes permisos para crear una copia.', 'velocity-builder' ) ) );
 	}
 
 	$new_id = wp_insert_post( array(
@@ -626,7 +626,7 @@ function velocita_builder_ajax_duplicate_page() {
 	velocita_builder_log_audit( 'duplicate_page', $new_id, 'Origen #' . $post_id );
 	wp_send_json_success( array(
 		'page'    => velocita_builder_get_page_data( $new_id ),
-		'message' => __( 'Página duplicada como borrador.', 'velocita-builder' ),
+		'message' => __( 'Página duplicada como borrador.', 'velocity-builder' ),
 	) );
 }
 
@@ -634,8 +634,8 @@ add_action( 'wp_ajax_velocita_duplicate_page', 'velocita_builder_ajax_duplicate_
 
 function velocita_builder_add_row_actions( $actions, $post ) {
 	if ( current_user_can( 'edit_post', $post->ID ) && in_array( $post->post_type, array( 'page', 'post', 'velocita_layout', 'velocita_loop_item', 'velocita_popup' ), true ) ) {
-		$link = admin_url( 'admin.php?page=velocita-builder&velocita_post_id=' . $post->ID . '&velocita_fullscreen=1' );
-		$actions['edit_with_velocita'] = '<a href="' . esc_url( $link ) . '" target="_blank" style="color: #4f46e5; font-weight: 800;">' . esc_html__( 'Editar con Velocita', 'velocita-builder' ) . '</a>';
+		$link = admin_url( 'admin.php?page=velocity-builder&velocita_post_id=' . $post->ID . '&velocita_fullscreen=1' );
+		$actions['edit_with_velocita'] = '<a href="' . esc_url( $link ) . '" target="_blank" style="color: #4f46e5; font-weight: 800;">' . esc_html__( 'Editar con Velocity', 'velocity-builder' ) . '</a>';
 	}
 	return $actions;
 }

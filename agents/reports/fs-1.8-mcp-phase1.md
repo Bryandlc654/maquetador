@@ -27,11 +27,11 @@ Registro en `wp_abilities_api_categories_init`, `wp_abilities_api_init` y los al
 - `manage-elements` valida tipos registrados, IDs únicos, profundidad ≤10 y total ≤2000. Todo se sanea con `velocita_builder_sanitize_elements()`.
 - No se aceptan CSS/JS personalizados ni meta arbitraria. Los writes se auditan como `mcp_<operation>`.
 
-## Pantalla Velocita > MCP
+## Pantalla Velocity > MCP
 
 Requiere `manage_options`. Incluye estado, versión de WordPress, toggles `velocita_mcp_enabled` y `velocita_mcp_read_only` por `admin_post` con nonce, endpoints detectados, prompt copiable, tabla de tools y un bloque avanzado de Application Password.
 
-La detección usa `rest_get_server()->get_routes()` y filtra rutas que contengan `mcp`; muestra `rest_url()` completo. En staging reconoce `/wp-json/easy-mcp/v1/mcp` y marca OAuth. Si no hay adaptador, enlaza al plugin oficial y recuerda que las abilities ya están registradas. `admin-ui.css` se encola también en `velocita-builder_page_velocita-mcp`.
+La detección usa `rest_get_server()->get_routes()` y filtra rutas que contengan `mcp`; muestra `rest_url()` completo. En staging reconoce `/wp-json/easy-mcp/v1/mcp` y marca OAuth. Si no hay adaptador, enlaza al plugin oficial y recuerda que las abilities ya están registradas. `admin-ui.css` se encola también en `velocity-builder_page_velocity-mcp`.
 
 La Application Password se genera con `WP_Application_Passwords::create_new_application_password()`, se guarda en un transient de 5 minutos y se muestra una sola vez; nunca se persiste en options.
 

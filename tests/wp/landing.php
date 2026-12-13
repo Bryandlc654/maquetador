@@ -141,7 +141,7 @@ try {
 	$title = vb_lnd_filtered_title( $pid );
 	vb_lnd_t( 'the_title vacio con hide_title=1', '' === $title, var_export( $title, true ) );
 	$tpl = vb_lnd_template_for( $pid );
-	vb_lnd_t( 'canvas usa template-velocita.php', VELOCITA_BUILDER_DIR . 'template-velocita.php' === $tpl, $tpl );
+	vb_lnd_t( 'canvas usa template-velocity.php', VELOCITY_BUILDER_DIR . 'template-velocity.php' === $tpl, $tpl );
 
 	WP_CLI::log( 'Layout full_width sin hide_title' );
 	$r = vb_lnd_save( $pid, $initial, 'full_width', false );
@@ -156,7 +156,7 @@ try {
 	$title = vb_lnd_filtered_title( $pid );
 	vb_lnd_t( 'the_title visible con hide_title=0', 'Titulo' === $title, var_export( $title, true ) );
 	$tpl = vb_lnd_template_for( $pid );
-	vb_lnd_t( 'full_width usa template-velocita-page-full.php', VELOCITA_BUILDER_DIR . 'template-velocita-page-full.php' === $tpl, $tpl );
+	vb_lnd_t( 'full_width usa template-velocity-page-full.php', VELOCITY_BUILDER_DIR . 'template-velocity-page-full.php' === $tpl, $tpl );
 
 	WP_CLI::log( 'Layout invalido -> default' );
 	$r = vb_lnd_save( $pid, $initial, 'grid', false );
@@ -171,8 +171,8 @@ try {
 
 	$tpl = vb_lnd_template_for( $pid, 'theme.php' );
 	$default_ok = ( 'theme.php' === $tpl )
-		|| ( VELOCITA_BUILDER_DIR . 'template-velocita-full.php' === $tpl )
-		|| ( VELOCITA_BUILDER_DIR . 'template-velocita.php' === $tpl );
+		|| ( VELOCITY_BUILDER_DIR . 'template-velocity-full.php' === $tpl )
+		|| ( VELOCITY_BUILDER_DIR . 'template-velocity.php' === $tpl );
 	vb_lnd_t( 'default conserva el template (o wrapper del Theme Builder)', $default_ok, $tpl );
 	if ( 'theme.php' !== $tpl ) {
 		WP_CLI::log( '  info Theme Builder activo: default -> ' . $tpl );

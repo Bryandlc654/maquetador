@@ -26,7 +26,7 @@ export function detectEditorDirection(): EditorDirection {
   if (bodyDir === "rtl") return "rtl";
 
   // Contenedor PHP donde se monta React (puede llevar dir="rtl" propio).
-  for (const id of ["velocita-builder-root", "root"]) {
+  for (const id of ["velocity-builder-root", "root"]) {
     const mount = document.getElementById(id);
     if (mount?.getAttribute("dir") === "rtl") return "rtl";
   }
@@ -51,7 +51,7 @@ export function useEditorDirection(): EditorDirection {
     if (document.body) {
       observer.observe(document.body, { attributes: true, attributeFilter: ["dir"] });
     }
-    for (const id of ["velocita-builder-root", "root"]) {
+    for (const id of ["velocity-builder-root", "root"]) {
       const mount = document.getElementById(id);
       if (mount) observer.observe(mount, { attributes: true, attributeFilter: ["dir"] });
     }
