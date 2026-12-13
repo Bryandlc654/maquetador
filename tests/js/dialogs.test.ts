@@ -1,5 +1,10 @@
 ﻿import { describe, expect, it } from "vitest";
-import { confirmDialog, finishDialog, getActiveDialog, promptDialog } from "../../src/utils/dialogs";
+import {
+  confirmDialog,
+  finishDialog,
+  getActiveDialog,
+  promptDialog,
+} from "../../src/utils/dialogs";
 
 describe("dialogs store", () => {
   it("resuelve y limpia el activo", async () => {

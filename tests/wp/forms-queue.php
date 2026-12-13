@@ -103,6 +103,12 @@ $token    = strtolower( wp_generate_password( 6, false, false ) );
 $email    = 'queue.' . $token . '@example.com';
 
 try {
+	// Aisla la cola de jobs pendientes de ejecuciones anteriores del test.
+	if ( function_exists( 'as_unschedule_all_actions' ) ) {
+		as_unschedule_all_actions( 'velocita_process_form_integrations' );
+	}
+	wp_clear_scheduled_hook( 'velocita_process_form_integrations' );
+
 	WP_CLI::log( 'Envio publico: guarda y encola (sin HTTP sincrono)' );
 
 	$form = array(
@@ -191,7 +197,7 @@ try {
 	$payload = '' !== $job_id ? get_transient( velocita_builder_form_job_key( $job_id ) ) : array();
 	vb_q_t( 'payload con las claves del contrato', is_array( $payload ) && isset( $payload['form_data'], $payload['display_data'], $payload['files_data'], $payload['config'], $payload['submission_id'], $payload['captcha_ok'] ), wp_json_encode( is_array( $payload ) ? array_keys( $payload ) : $payload ) );
 	vb_q_t( 'payload enlaza la submission', is_array( $payload ) && (int) $payload['submission_id'] === (int) ( $response['data']['submission_id'] ?? -1 ) );
-	vb_q_t( 'cola via Action Scheduler o cron', function_exists( 'as_enqueue_async_action' ) || false !== wp_next_scheduled( 'velocita_process_form_integrations' ) );
+	vb_q_t( 'cola via Action Scheduler o cron', count( vb_q_pending_job_ids() ) >= 1 );
 
 	WP_CLI::log( 'Handler: ejecuta integraciones y limpia' );
 	$GLOBALS['vb_q_http'] = 0;
