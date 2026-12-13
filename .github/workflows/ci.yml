@@ -132,7 +132,16 @@ jobs:
           VB_E2E_BASE_URL: http://localhost:8888
           VB_E2E_USER: admin
           VB_E2E_PASS: password
-        run: npm run test:e2e
+        run: |
+          # Suite de humo en wp-env limpio. La suite completa de 43 tests se
+          # ejecuta contra staging en .github/workflows/e2e.yml.
+          npx playwright test --config tests/e2e/playwright.config.ts \
+            tests/e2e/regressions.spec.ts \
+            tests/e2e/starter-kits.spec.ts \
+            tests/e2e/dark-mode.spec.ts \
+            tests/e2e/mobile.spec.ts \
+            tests/e2e/a11y.spec.ts \
+            --reporter=list
 
       - name: Stop WordPress
         if: always()
