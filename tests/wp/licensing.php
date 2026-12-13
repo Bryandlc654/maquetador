@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests de integracion del cliente de licencias (2.4) en WordPress real.
+ * Tests de integracion del cliente de licencias (2.5) en WordPress real.
  *
  * Ejecutar SOLO en un sitio de pruebas:
  *   wp eval-file tests/wp/licensing.php --user=<id-admin>
@@ -51,9 +51,16 @@ function vb_lic_reset() {
 	remove_all_filters( 'velocita_license_store_url' );
 	remove_all_filters( 'velocita_license_item_id' );
 	remove_all_filters( 'velocita_license_dev_mode' );
+	remove_all_filters( 'velocita_license_grace_days' );
+	remove_all_filters( 'velocita_license_renew_url' );
+	remove_all_filters( 'velocita_license_update_max_bytes' );
+	remove_all_filters( 'velocita_license_api_base' );
+	remove_all_filters( 'velocita_builder_resolved_host_ips' );
 	delete_option( 'velocity_license' );
 	delete_option( 'velocity_license_update' );
 	unset( $GLOBALS['vb_lic_last_request'] );
+	unset( $GLOBALS['vb_lic_requests'] );
+	unset( $GLOBALS['velocita_license_temp_files'] );
 }
 
 /**
@@ -70,9 +77,7 @@ function vb_lic_configure( $store = 'https://licenses.test', $dev = false ) {
 	add_filter( 'velocita_license_item_id', function () {
 		return '42';
 	} );
-	if ( $dev ) {
-		add_filter( 'velocita_license_dev_mode', '__return_true' );
-	}
+	add_filter( 'velocita_license_dev_mode', $dev ? '__return_true' : '__return_false' );
 }
 
 /**
@@ -93,6 +98,105 @@ function vb_lic_mock_http( $body, $code = 200 ) {
 			'filename' => null,
 		);
 	}, 10, 3 );
+}
+
+/**
+ * Intercepta una descarga y devuelve un ZIP simulado.
+ *
+ * @param string $body Contenido binario.
+ * @param int    $code Codigo HTTP.
+ * @return void
+ */
+function vb_lic_mock_zip( $body, $code = 200 ) {
+	add_filter( 'pre_http_request', function ( $pre, $args, $url ) use ( $body, $code ) {
+		$GLOBALS['vb_lic_last_request'] = array( 'url' => $url, 'args' => $args );
+		return array(
+			'headers'  => array(
+				'content-type'   => 'application/zip',
+				'content-length' => (string) strlen( $body ),
+			),
+			'body'     => $body,
+			'response' => array( 'code' => $code, 'message' => 'OK' ),
+			'cookies'  => array(),
+			'filename' => null,
+		);
+	}, 10, 3 );
+}
+
+/**
+ * Simula un fallo de red.
+ *
+ * @param string $code    Codigo del WP_Error.
+ * @param string $message Mensaje.
+ * @return void
+ */
+function vb_lic_mock_http_error( $code = 'http_request_failed', $message = 'cURL error 28: Operation timed out after 15001 milliseconds' ) {
+	add_filter( 'pre_http_request', function () use ( $code, $message ) {
+		return new WP_Error( $code, $message );
+	}, 10, 3 );
+}
+
+/**
+ * Responde en cola y registra todas las peticiones (para probar el fallback).
+ *
+ * @param array $responses Lista de array{code:int,body:array}.
+ * @return void
+ */
+function vb_lic_mock_queue( $responses ) {
+	$GLOBALS['vb_lic_requests'] = array();
+	add_filter( 'pre_http_request', function ( $pre, $args, $url ) use ( &$responses ) {
+		$GLOBALS['vb_lic_requests'][]   = array( 'url' => $url, 'args' => $args );
+		$GLOBALS['vb_lic_last_request'] = array( 'url' => $url, 'args' => $args );
+		$next                           = array_shift( $responses );
+		$code                           = isset( $next['code'] ) ? (int) $next['code'] : 200;
+		$body                           = isset( $next['body'] ) ? $next['body'] : array( 'success' => true, 'license' => 'valid' );
+		return array(
+			'headers'  => array( 'content-type' => 'application/json' ),
+			'body'     => wp_json_encode( $body ),
+			'response' => array( 'code' => $code, 'message' => 'OK' ),
+			'cookies'  => array(),
+			'filename' => null,
+		);
+	}, 10, 3 );
+}
+
+/**
+ * Guarda una licencia de prueba.
+ *
+ * @param array $args Campos.
+ * @return void
+ */
+function vb_lic_set_license( $args ) {
+	update_option( 'velocity_license', array_merge( velocita_license_defaults(), $args ), false );
+}
+
+/**
+ * Guarda la cache de actualizacion de prueba.
+ *
+ * @param array $args Campos.
+ * @return void
+ */
+function vb_lic_set_update( $args = array() ) {
+	$base = array(
+		'fetched'       => time(),
+		'new_version'   => '99.0.0',
+		'package'       => 'https://licenses.test/velocity-builder.zip',
+		'download_link' => 'https://licenses.test/velocity-builder.zip',
+		'tested'        => '7.0',
+		'requires'      => '6.0',
+	);
+	update_option( 'velocity_license_update', array_merge( $base, $args ), false );
+}
+
+/**
+ * Permite resolver cualquier host a una IP publica en tests sin red.
+ *
+ * @return void
+ */
+function vb_lic_allow_public_host() {
+	add_filter( 'velocita_builder_resolved_host_ips', function () {
+		return array( '93.184.216.34' );
+	} );
 }
 
 $vb_lic_original_license = get_option( 'velocity_license', null );
@@ -135,8 +239,9 @@ $vb_lic_result = velocita_license_activate( $vb_lic_key );
 vb_lic_t( 'activate devuelve array', is_array( $vb_lic_result ) );
 vb_lic_t( 'status active (valid normalizado)', is_array( $vb_lic_result ) && 'active' === $vb_lic_result['status'] );
 vb_lic_t( 'is_active true', velocita_license_is_active() );
-vb_lic_t( 'endpoint activate', ! empty( $GLOBALS['vb_lic_last_request']['url'] ) && false !== strpos( $GLOBALS['vb_lic_last_request']['url'], '/edd-sl/activate' ) );
-vb_lic_t( 'body con edd_action', isset( $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] ) && 'activate' === $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] );
+vb_lic_t( 'endpoint activate en la raiz', ! empty( $GLOBALS['vb_lic_last_request']['url'] ) && 'http://licenses.test/' === $GLOBALS['vb_lic_last_request']['url'] );
+vb_lic_t( 'body con edd_action estandar', isset( $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] ) && 'activate_license' === $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] );
+vb_lic_t( 'no usa /edd-sl/activate', ! empty( $GLOBALS['vb_lic_last_request']['url'] ) && false === strpos( $GLOBALS['vb_lic_last_request']['url'], '/edd-sl/activate' ) );
 vb_lic_t( 'body con url del sitio', isset( $GLOBALS['vb_lic_last_request']['args']['body']['url'] ) );
 $vb_lic_mask = velocita_license_masked_key();
 vb_lic_t( 'mascara sin clave completa', false === strpos( $vb_lic_mask, $vb_lic_key ) );
@@ -151,6 +256,8 @@ $vb_lic_error = velocita_license_activate( 'CLAVE-INVALIDA' );
 vb_lic_t( 'activacion invalida devuelve WP_Error', is_wp_error( $vb_lic_error ) && 'activation_failed' === $vb_lic_error->get_error_code() );
 vb_lic_t( 'estado persistido invalid', 'invalid' === velocita_license_get_data()['status'] );
 vb_lic_t( 'is_active false tras error', false === velocita_license_is_active() );
+vb_lic_t( 'error usa la raiz', isset( $GLOBALS['vb_lic_last_request']['url'] ) && 'http://licenses.test/' === $GLOBALS['vb_lic_last_request']['url'] );
+vb_lic_t( 'error usa activate_license', isset( $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] ) && 'activate_license' === $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] );
 
 WP_CLI::log( 'Licencias: expiracion' );
 vb_lic_reset();
@@ -214,6 +321,319 @@ vb_lic_t( 'item con new_version', is_object( $vb_lic_item ) && '99.0.0' === $vb_
 vb_lic_t( 'item con package', is_object( $vb_lic_item ) && ! empty( $vb_lic_item->package ) );
 vb_lic_t( 'item con url/tested/requires', is_object( $vb_lic_item ) && ! empty( $vb_lic_item->url ) && '7.0' === $vb_lic_item->tested && '6.0' === $vb_lic_item->requires );
 vb_lic_t( 'activa permite auto-update', true === apply_filters( 'auto_update_plugin', true, (object) array( 'plugin' => 'velocity-builder/velocity-builder.php' ) ) );
+
+WP_CLI::log( 'Licencias: checksum y cache de actualizacion' );
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+	'last_check' => gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ),
+) );
+$vb_lic_sha = hash( 'sha256', "PK\x03\x04velocity-builder-test-package" );
+vb_lic_mock_http( array(
+	'success'   => true,
+	'license'   => 'valid',
+	'new_version' => '99.0.1',
+	'package'   => 'https://updates.velocity.example/vb.zip',
+	'checksum'  => $vb_lic_sha,
+	'sha256'    => $vb_lic_sha,
+	'signature' => 'firma-test',
+) );
+velocita_license_get_update_data( true );
+$vb_lic_cached = get_option( 'velocity_license_update', array() );
+vb_lic_t( 'get_version usa la raiz', isset( $GLOBALS['vb_lic_last_request']['url'] ) && 'https://licenses.test/' === $GLOBALS['vb_lic_last_request']['url'] );
+vb_lic_t( 'get_version usa accion estandar', isset( $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] ) && 'get_version' === $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] );
+vb_lic_t( 'get_version guarda checksum', is_array( $vb_lic_cached ) && $vb_lic_sha === $vb_lic_cached['checksum'] );
+vb_lic_t( 'get_version guarda sha256', is_array( $vb_lic_cached ) && $vb_lic_sha === $vb_lic_cached['sha256'] );
+vb_lic_t( 'get_version guarda signature', is_array( $vb_lic_cached ) && 'firma-test' === $vb_lic_cached['signature'] );
+
+WP_CLI::log( 'Licencias: contrato EDD' );
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+) );
+vb_lic_mock_http( array( 'success' => true, 'license' => 'valid', 'expires' => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ) ) );
+velocita_license_check( true );
+vb_lic_t( 'check_license usa la raiz', isset( $GLOBALS['vb_lic_last_request']['url'] ) && 'https://licenses.test/' === $GLOBALS['vb_lic_last_request']['url'] );
+vb_lic_t( 'check_license usa accion estandar', isset( $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] ) && 'check_license' === $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] );
+vb_lic_t( 'check_license no usa /edd-sl/check', isset( $GLOBALS['vb_lic_last_request']['url'] ) && false === strpos( $GLOBALS['vb_lic_last_request']['url'], '/edd-sl/check' ) );
+
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+) );
+vb_lic_mock_http( array( 'success' => true, 'license' => 'deactivated' ) );
+velocita_license_deactivate();
+vb_lic_t( 'deactivate_license usa la raiz', isset( $GLOBALS['vb_lic_last_request']['url'] ) && 'https://licenses.test/' === $GLOBALS['vb_lic_last_request']['url'] );
+vb_lic_t( 'deactivate_license usa accion estandar', isset( $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] ) && 'deactivate_license' === $GLOBALS['vb_lic_last_request']['args']['body']['edd_action'] );
+
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+) );
+add_filter( 'velocita_license_api_base', function () {
+	return 'https://api.velocity.example/v1/';
+} );
+vb_lic_mock_http( array( 'success' => true, 'license' => 'valid' ) );
+velocita_license_check( true );
+vb_lic_t( 'API base configurable', isset( $GLOBALS['vb_lic_last_request']['url'] ) && 'https://api.velocity.example/v1/' === $GLOBALS['vb_lic_last_request']['url'] );
+
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+) );
+vb_lic_mock_queue( array(
+	array( 'code' => 404, 'body' => array() ),
+	array( 'code' => 200, 'body' => array( 'success' => true, 'license' => 'valid', 'expires' => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ) ) ),
+) );
+$vb_lic_fallback = velocita_license_activate( 'CLAVE-FALLBACK-1234' );
+$vb_lic_calls    = isset( $GLOBALS['vb_lic_requests'] ) ? $GLOBALS['vb_lic_requests'] : array();
+vb_lic_t( 'fallback 404 activa la licencia', is_array( $vb_lic_fallback ) && 'active' === $vb_lic_fallback['status'] );
+vb_lic_t( 'primer intento en la raiz', isset( $vb_lic_calls[0] ) && 'https://licenses.test/' === $vb_lic_calls[0]['url'] );
+vb_lic_t( 'fallback en /edd-sl/activate_license', isset( $vb_lic_calls[1] ) && 'https://licenses.test/edd-sl/activate_license' === $vb_lic_calls[1]['url'] );
+vb_lic_t( 'fallback mantiene edd_action', isset( $vb_lic_calls[1]['args']['body']['edd_action'] ) && 'activate_license' === $vb_lic_calls[1]['args']['body']['edd_action'] );
+$vb_lic_legacy = false;
+foreach ( $vb_lic_calls as $vb_lic_call ) {
+	if ( isset( $vb_lic_call['url'] ) && 'https://licenses.test/edd-sl/activate' === $vb_lic_call['url'] ) {
+		$vb_lic_legacy = true;
+	}
+}
+vb_lic_t( 'nunca llama a /edd-sl/activate', false === $vb_lic_legacy );
+vb_lic_t( 'fallback hace un solo reintento', 2 === count( $vb_lic_calls ) );
+
+WP_CLI::log( 'Licencias: integridad del paquete' );
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_allow_public_host();
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+) );
+$vb_lic_zip = "PK\x03\x04velocity-builder-test-package";
+$vb_lic_sha = hash( 'sha256', $vb_lic_zip );
+vb_lic_set_update( array(
+	'package'       => 'https://updates.velocity.example/vb.zip',
+	'download_link' => 'https://updates.velocity.example/vb.zip',
+	'checksum'      => $vb_lic_sha,
+	'sha256'        => $vb_lic_sha,
+) );
+vb_lic_mock_zip( $vb_lic_zip );
+$vb_lic_path = apply_filters(
+	'upgrader_pre_download',
+	false,
+	'https://updates.velocity.example/vb.zip',
+	null,
+	array( 'plugin' => 'velocity-builder/velocity-builder.php', 'type' => 'plugin' )
+);
+vb_lic_t( 'checksum correcto devuelve ruta', is_string( $vb_lic_path ) && is_file( $vb_lic_path ) );
+vb_lic_t( 'temporal con sha256 correcto', is_string( $vb_lic_path ) && hash_file( 'sha256', $vb_lic_path ) === $vb_lic_sha );
+velocita_license_cleanup_temp_files();
+vb_lic_t( 'temporal limpiado tras upgrader', ! is_string( $vb_lic_path ) || ! file_exists( $vb_lic_path ) );
+
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_allow_public_host();
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+) );
+vb_lic_set_update( array(
+	'package'       => 'https://updates.velocity.example/vb.zip',
+	'download_link' => 'https://updates.velocity.example/vb.zip',
+	'checksum'      => str_repeat( '0', 64 ),
+) );
+vb_lic_mock_zip( $vb_lic_zip );
+$vb_lic_result = apply_filters(
+	'upgrader_pre_download',
+	false,
+	'https://updates.velocity.example/vb.zip',
+	null,
+	array( 'plugin' => 'velocity-builder/velocity-builder.php', 'type' => 'plugin' )
+);
+vb_lic_t( 'checksum incorrecto devuelve WP_Error', is_wp_error( $vb_lic_result ) && 'velocity_license_checksum' === $vb_lic_result->get_error_code() );
+vb_lic_t( 'checksum incorrecto no deja temporales', empty( $GLOBALS['velocita_license_temp_files'] ) );
+
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_allow_public_host();
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+) );
+vb_lic_set_update( array(
+	'package'       => 'https://updates.velocity.example/vb.zip',
+	'download_link' => 'https://updates.velocity.example/vb.zip',
+) );
+$vb_lic_result = apply_filters(
+	'upgrader_pre_download',
+	false,
+	'https://updates.velocity.example/vb.zip',
+	null,
+	array( 'plugin' => 'velocity-builder/velocity-builder.php', 'type' => 'plugin' )
+);
+vb_lic_t( 'sin checksum mantiene la descarga normal', false === $vb_lic_result );
+
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+) );
+vb_lic_set_update( array(
+	'package'       => 'http://updates.velocity.example/vb.zip',
+	'download_link' => 'http://updates.velocity.example/vb.zip',
+) );
+$vb_lic_result = apply_filters(
+	'upgrader_pre_download',
+	false,
+	'http://updates.velocity.example/vb.zip',
+	null,
+	array( 'plugin' => 'velocity-builder/velocity-builder.php', 'type' => 'plugin' )
+);
+vb_lic_t( 'package HTTP rechazado sin dev mode', is_wp_error( $vb_lic_result ) && 'velocity_license_insecure_package' === $vb_lic_result->get_error_code() );
+
+WP_CLI::log( 'Licencias: expiracion y gracia' );
+vb_lic_reset();
+vb_lic_set_license( array(
+	'key'     => $vb_lic_key,
+	'status'  => 'active',
+	'expires' => gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ),
+) );
+vb_lic_t( 'expirada sin gracia no esta activa', false === velocita_license_is_active() && 'expired' === velocita_license_effective_status() );
+$vb_lic_days = velocita_license_days_left();
+vb_lic_t( 'dias restantes negativos al caducar', is_int( $vb_lic_days ) && $vb_lic_days < 0 );
+add_filter( 'velocita_license_grace_days', function () {
+	return 5;
+} );
+vb_lic_t( 'gracia mantiene la licencia activa', true === velocita_license_is_active() && 'grace' === velocita_license_effective_status() );
+vb_lic_t( 'estado grace visible', false !== strpos( velocita_license_status_label( 'grace' ), 'gracia' ) );
+vb_lic_set_license( array(
+	'key'     => $vb_lic_key,
+	'status'  => 'expired',
+	'expires' => gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ),
+) );
+vb_lic_t( 'gracia cubre el estado expired de la tienda', true === velocita_license_is_active() && 'grace' === velocita_license_effective_status() );
+
+WP_CLI::log( 'Licencias: estados de la tienda' );
+foreach ( array( 'revoked', 'expired', 'disabled', 'site_inactive', 'item_name_mismatch', 'missing' ) as $vb_lic_state ) {
+	vb_lic_t( 'mensaje claro para ' . $vb_lic_state, '' !== velocita_license_status_message( $vb_lic_state ) );
+}
+
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+) );
+vb_lic_mock_http( array( 'success' => false, 'license' => 'revoked' ) );
+$vb_lic_checked = velocita_license_check( true );
+vb_lic_t( 'revocada desactiva la licencia', is_array( $vb_lic_checked ) && 'revoked' === $vb_lic_checked['status'] && false === velocita_license_is_active() );
+vb_lic_t( 'revocada con mensaje en espanol', is_array( $vb_lic_checked ) && false !== strpos( $vb_lic_checked['last_error'], 'revocada' ) );
+
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+) );
+vb_lic_mock_http( array( 'success' => false, 'license' => 'site_inactive' ) );
+$vb_lic_checked = velocita_license_check( true );
+vb_lic_t( 'site_inactive desactiva la licencia', is_array( $vb_lic_checked ) && 'site_inactive' === $vb_lic_checked['status'] && false === velocita_license_is_active() );
+
+WP_CLI::log( 'Licencias: errores transitorios' );
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+$vb_lic_expires = gmdate( 'Y-m-d H:i:s', time() + 20 * DAY_IN_SECONDS );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => $vb_lic_expires,
+) );
+vb_lic_mock_http_error();
+$vb_lic_result = velocita_license_check( true );
+$vb_lic_after  = velocita_license_get_data();
+vb_lic_t( 'timeout devuelve WP_Error', is_wp_error( $vb_lic_result ) );
+vb_lic_t( 'timeout conserva el ultimo estado valido', 'active' === $vb_lic_after['status'] && $vb_lic_expires === $vb_lic_after['expires'] );
+vb_lic_t( 'timeout marca last_error', '' !== (string) $vb_lic_after['last_error'] );
+
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => $vb_lic_expires,
+) );
+vb_lic_mock_http( array( 'success' => false ) );
+$vb_lic_checked = velocita_license_check( true );
+$vb_lic_after   = velocita_license_get_data();
+vb_lic_t( 'respuesta vacia conserva el ultimo estado valido', is_array( $vb_lic_checked ) && 'active' === $vb_lic_after['status'] && $vb_lic_expires === $vb_lic_after['expires'] );
+vb_lic_t( 'respuesta vacia marca last_error', '' !== (string) $vb_lic_after['last_error'] );
+
+WP_CLI::log( 'Licencias: desactivacion' );
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ),
+) );
+vb_lic_set_update();
+vb_lic_mock_http_error();
+$vb_lic_deactivated = velocita_license_deactivate();
+vb_lic_t( 'deactivate no bloquea si la API falla', is_array( $vb_lic_deactivated ) && 'inactive' === $vb_lic_deactivated['status'] );
+vb_lic_t( 'deactivate limpia la cache de actualizacion', false === get_option( 'velocity_license_update', false ) );
+
+WP_CLI::log( 'Licencias: dias restantes y renovacion' );
+vb_lic_reset();
+vb_lic_configure( 'https://licenses.test', false );
+vb_lic_set_license( array(
+	'key'      => $vb_lic_key,
+	'status'   => 'active',
+	'expires'  => gmdate( 'Y-m-d H:i:s', time() + 10 * DAY_IN_SECONDS ),
+) );
+$vb_lic_days = velocita_license_days_left();
+vb_lic_t( 'dias restantes calculados', is_int( $vb_lic_days ) && $vb_lic_days >= 9 && $vb_lic_days <= 10 );
+vb_lic_t( 'sin URL de renovacion no se inventa', '' === velocita_license_renew_url() );
+add_filter( 'velocita_license_renew_url', function () {
+	return 'https://updates.velocity.example/renovar';
+} );
+vb_lic_t( 'renovacion desde filtro', 'https://updates.velocity.example/renovar' === velocita_license_renew_url() );
+ob_start();
+velocita_license_render_page();
+$vb_lic_html = ob_get_clean();
+vb_lic_t( 'pantalla muestra expira en dias', false !== strpos( (string) $vb_lic_html, 'expira en' ) );
+vb_lic_t( 'pantalla muestra enlace de renovacion', false !== strpos( (string) $vb_lic_html, 'Renovar licencia' ) && false !== strpos( (string) $vb_lic_html, 'updates.velocity.example/renovar' ) );
+remove_all_filters( 'velocita_license_renew_url' );
+add_filter( 'velocita_license_renew_url', function () {
+	return 'http://updates.velocity.example/renovar';
+} );
+vb_lic_t( 'renovacion HTTP rechazada sin dev mode', '' === velocita_license_renew_url() );
+vb_lic_set_license( array(
+	'key'     => $vb_lic_key,
+	'status'  => 'active',
+	'expires' => 'lifetime',
+) );
+vb_lic_t( 'licencia vitalicia sin dias restantes', null === velocita_license_days_left() );
 
 WP_CLI::log( 'Licencias: capability' );
 wp_set_current_user( 0 );

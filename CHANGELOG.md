@@ -3,6 +3,32 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [2.5.0] — 2026-12-13
+
+### Arquitectura
+
+- `App.tsx` dividido en hooks/módulos de persistencia, import/export, acciones
+  de página, portapapeles y modales.
+- Sin cambios de comportamiento; tests Vitest, principios y E2E intactos.
+
+### Licencias y actualizaciones
+
+- Contrato EDD estándar (`activate_license`, `deactivate_license`,
+  `check_license`, `get_version`) con fallback `/edd-sl/`.
+- Verificación de checksum SHA-256 del paquete antes de instalar.
+- Periodo de gracia, revocación, errores transitorios y días restantes.
+- Pruebas con tienda EDD simulada, sin red real.
+
+### Calidad y release
+
+- Plugin Check bloqueante, PHPCS/PHPStan para código nuevo y auditoría de
+  dependencias.
+- Workflow de release por tag con validación de versión, ZIP, SHA-256 y GitHub
+  Release.
+- `plugin-check.yml`, `multisite.yml`, upgrade 2.3→2.5 y desinstalación real en
+  wp-env desechable.
+- Documentación comercial, checklist de release, WordPress.org y migración 3.0.
+
 ## [2.4.0] — 2026-12-13
 
 ### Licencias y distribución

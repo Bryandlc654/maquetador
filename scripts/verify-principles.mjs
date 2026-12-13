@@ -53,7 +53,13 @@ function check(name, fn) {
 const SPLIT_MODULES = {
   "src/components/Sidebar.tsx": ["src/components/sidebar"],
   "src/components/Canvas.tsx": ["src/components/canvas", "src/components/canvas/renderers"],
-  "src/App.tsx": ["src/utils/elementTree.ts", "src/utils/htmlToVelocity.ts", "src/utils/editorUrl.ts"],
+  "src/App.tsx": [
+    "src/utils/elementTree.ts",
+    "src/utils/htmlToVelocity.ts",
+    "src/utils/editorUrl.ts",
+    "src/hooks/editor",
+    "src/components/editor",
+  ],
 };
 function readSourceGroup(rel) {
   const parts = [fs.readFileSync(path.join(root, rel), "utf8")];

@@ -3,7 +3,7 @@
  * Plugin Name: Velocity Builder
  * Plugin URI: https://velocitybuilder.com
  * Description: Maquetador visual de paginas de alto rendimiento para WordPress. Editor propio y frontend HTML/CSS sin JavaScript.
- * Version: 2.4.0
+ * Version: 2.5.0
  * Author: Velocity Core Team
  * Author URI: https://velocitybuilder.com
  * License: GPLv2 or later
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! defined( 'VELOCITY_BUILDER_DIR' ) ) {
 	define( 'VELOCITY_BUILDER_DIR', plugin_dir_path( __FILE__ ) );
 	define( 'VELOCITY_BUILDER_URL', plugin_dir_url( __FILE__ ) );
-	define( 'VELOCITY_BUILDER_VERSION', '2.4.0' );
+	define( 'VELOCITY_BUILDER_VERSION', '2.5.0' );
 }
 
 // Aliases legacy para extensiones que aun usan las constantes Velocita.
@@ -102,6 +102,7 @@ add_action( 'init', function () {
 
 register_activation_hook( __FILE__, 'velocita_builder_activate' );
 register_deactivation_hook( __FILE__, 'velocita_builder_deactivate' );
+
 
 
 

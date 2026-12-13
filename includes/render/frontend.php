@@ -302,7 +302,7 @@ function velocita_builder_enqueue_public_assets() {
 	// La capa base (tokens + Theme Style + clases globales) se encola ANTES
 	// del CSS de la pagina para que los estilos locales del elemento ganen en
 	// el orden de cascada y las clases actuen como capa intermedia.
-	wp_register_style( 'velocita-base', false );
+	wp_register_style( 'velocita-base', false, array(), VELOCITY_BUILDER_VERSION );
 	wp_enqueue_style( 'velocita-base' );
 	velocita_builder_add_base_inline_css();
 

@@ -1,0 +1,212 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "20"
+  PHP_VERSION: "8.2"
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: npm audit (produccion, high)
+        run: npm audit --omit=dev --audit-level=high
+
+      # `npm test` incluye los tests PHP, asi que PHP debe existir antes.
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer
+
+      # Bloquea la publicacion si el tag no coincide con el manifiesto del
+      # plugin. Un release con versiones descuadradas rompe las actualizaciones
+      # de WordPress, asi que se valida antes de construir nada.
+      - name: Validate tag against plugin version
+        id: meta
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          echo "Tag: $TAG"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::El tag '$TAG' no tiene el formato vX.Y.Z."
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+
+          PLUGIN_VERSION=$(grep -m1 -E '^[[:space:]]*\*[[:space:]]*Version:' velocity-builder.php | sed -E 's/.*Version:[[:space:]]*//' | tr -d '\r[:space:]')
+          CONST_VERSION=$(grep -m1 -E "VELOCITY_BUILDER_VERSION',[[:space:]]*'" velocity-builder.php | sed -E "s/.*VELOCITY_BUILDER_VERSION',[[:space:]]*'([^']+)'.*/\1/" | tr -d '\r[:space:]')
+          STABLE_TAG=$(grep -m1 -E '^Stable tag:' readme.txt | sed -E 's/^Stable tag:[[:space:]]*//' | tr -d '\r[:space:]')
+
+          echo "Version del tag:      $VERSION"
+          echo "Version del plugin:   $PLUGIN_VERSION"
+          echo "Constante del plugin: $CONST_VERSION"
+          echo "Stable tag readme:    $STABLE_TAG"
+
+          FAILED=0
+          if [ "$VERSION" != "$PLUGIN_VERSION" ]; then
+            echo "::error::Version del plugin ($PLUGIN_VERSION) != tag ($VERSION). Actualiza el header 'Version:' de velocity-builder.php."
+            FAILED=1
+          fi
+          if [ -n "$CONST_VERSION" ] && [ "$VERSION" != "$CONST_VERSION" ]; then
+            echo "::error::VELOCITY_BUILDER_VERSION ($CONST_VERSION) != tag ($VERSION)."
+            FAILED=1
+          fi
+          if [ "$VERSION" != "$STABLE_TAG" ]; then
+            echo "::error::Stable tag de readme.txt ($STABLE_TAG) != tag ($VERSION)."
+            FAILED=1
+          fi
+          if [ "$FAILED" -ne 0 ]; then
+            exit 1
+          fi
+
+          {
+            echo "version=$VERSION"
+            echo "tag=$TAG"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check changelog mentions the version
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          if ! grep -qF "$VERSION" CHANGELOG.md; then
+            echo "::warning::CHANGELOG.md no menciona $VERSION; revisa las notas antes de publicar."
+          fi
+
+      - name: Build editor assets
+        run: npm run build:wp
+
+      - name: Lint JS quality layer
+        run: npm run lint:js:gate
+
+      - name: Check formatting (quality layer)
+        run: npm run format:check
+
+      - name: Run JS/PHP unit tests and quality gates
+        run: npm test
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Composer validate (strict)
+        run: composer validate --strict --no-interaction
+
+      - name: Composer audit
+        run: composer audit --locked --no-interaction --format=summary
+
+      - name: PHPCS (codigo nuevo, bloqueante)
+        run: vendor/bin/phpcs -q --report=summary --warning-severity=0
+
+      - name: PHPStan (codigo nuevo, bloqueante)
+        run: vendor/bin/phpstan analyse --no-progress
+
+      - name: Package plugin
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zip
+          npm run package:wp
+
+      - name: Generate SHA-256 checksum
+        run: |
+          set -euo pipefail
+          cd dist-plugin
+          sha256sum velocity-builder.zip > velocity-builder.zip.sha256
+          sha256sum -c velocity-builder.zip.sha256
+          cat velocity-builder.zip.sha256
+
+      - name: Generate budget report
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          npm run budget | tee "build/budget-${VERSION}.txt"
+
+      - name: Assemble release notes
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          NOTES="build/release-notes-${VERSION}.md"
+          {
+            echo "## Velocity Builder ${VERSION}"
+            echo
+            echo "Build reproducible desde el tag \`${RELEASE_TAG}\` (commit \`${GITHUB_SHA}\`)."
+            echo
+            echo "### Artefactos"
+            echo
+            echo "- \`velocity-builder.zip\`: plugin instalable (cabecera + \`dist-wp/\`)."
+            echo "- \`velocity-builder.zip.sha256\`: checksum para verificar la descarga."
+            echo "- \`budget-${VERSION}.txt\`: informe de presupuesto del build."
+            echo
+            echo "### Gates ejecutados"
+            echo
+            echo "- \`npm test\` (TypeScript, tests JS/PHP, principios, catalogo, presupuesto)."
+            echo "- \`npm run lint:js:gate\` y formato de la capa de calidad."
+            echo "- \`composer validate --strict\` y \`composer audit\`."
+            echo "- PHPCS y PHPStan sobre el codigo nuevo."
+            echo "- \`npm run package:wp\` con validacion de contenido, portable ZIP y tamano."
+            echo
+            echo "### Presupuesto del build"
+            echo
+            echo '```'
+            cat "build/budget-${VERSION}.txt"
+            echo '```'
+          } > "$NOTES"
+          cat "$NOTES"
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: velocity-builder-${{ steps.meta.outputs.version }}
+          path: |
+            dist-plugin/velocity-builder.zip
+            dist-plugin/velocity-builder.zip.sha256
+            build/budget-${{ steps.meta.outputs.version }}.txt
+            build/release-notes-${{ steps.meta.outputs.version }}.md
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release create "$RELEASE_TAG" \
+            "dist-plugin/velocity-builder.zip" \
+            "dist-plugin/velocity-builder.zip.sha256" \
+            "build/budget-${VERSION}.txt" \
+            --verify-tag \
+            --title "Velocity Builder ${VERSION}" \
+            --notes-file "build/release-notes-${VERSION}.md"

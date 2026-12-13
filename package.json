@@ -1,7 +1,7 @@
 {
   "name": "velocity-builder",
   "private": true,
-  "version": "2.4.0",
+  "version": "2.5.0",
   "type": "module",
   "scripts": {
     "build:wp": "vite build --config vite.wp.config.ts",
@@ -17,6 +17,10 @@
     "verify": "npm run lint && npm run test:php && npm run test:js && npm run verify:principles && npm run catalog:check && npm run budget",
     "package:wp": "npm run build:wp && node scripts/package-wp.mjs",
     "test": "npm run verify",
+    "audit": "npm audit --audit-level=high",
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
+    "lint:php": "composer lint:php",
+    "lint:php:all": "composer lint:php:all",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "test:e2e:list": "playwright test --config tests/e2e/playwright.config.ts --list",
     "i18n:pot": "node scripts/make-pot.mjs",
@@ -48,6 +52,7 @@
     "vitest": "^3.2.7"
   }
 }
+
 
 
 

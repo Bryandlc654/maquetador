@@ -2,7 +2,7 @@
 # Generado con npm run i18n:pot. No editar a mano.
 msgid ""
 msgstr ""
-"Project-Id-Version: Velocity Builder 2.4.0\n"
+"Project-Id-Version: Velocity Builder 2.5.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -73,6 +73,10 @@ msgstr ""
 
 #: src/components/canvas/renderers/woocommerce.tsx:50
 msgid "(12 valoraciones de clientes)"
+msgstr ""
+
+#: includes/admin/license.php:219
+msgid "(en periodo de gracia)"
 msgstr ""
 
 #: includes/admin/performance.php:696
@@ -171,7 +175,7 @@ msgstr ""
 msgid "Acción"
 msgstr ""
 
-#: includes/features/licensing.php:311
+#: includes/features/licensing.php:604
 msgid "Accion de licencia no valida."
 msgstr ""
 
@@ -195,7 +199,7 @@ msgstr ""
 msgid "ACF / Campo personalizado"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:495
+#: includes/features/licensing.php:322 src/components/PageManagerModal.tsx:495
 msgid "Activa"
 msgstr ""
 
@@ -215,7 +219,7 @@ msgstr ""
 msgid "Activar experimento A/B"
 msgstr ""
 
-#: includes/admin/license.php:239
+#: includes/admin/license.php:345
 msgid "Activar licencia"
 msgstr ""
 
@@ -243,7 +247,7 @@ msgstr ""
 msgid "ActiveCampaign responde correctamente."
 msgstr ""
 
-#: includes/admin/license.php:280
+#: includes/admin/license.php:386
 msgid "activo"
 msgstr ""
 
@@ -251,7 +255,7 @@ msgstr ""
 msgid "Activo"
 msgstr ""
 
-#: includes/admin/license.php:216
+#: includes/admin/license.php:316
 msgid "Actualizacion disponible"
 msgstr ""
 
@@ -699,7 +703,7 @@ msgstr ""
 msgid "Background image"
 msgstr ""
 
-#: src/App.tsx:892
+#: src/hooks/editor/usePagePersistence.ts:293
 msgid "Backup restaurado con"
 msgstr ""
 
@@ -911,6 +915,16 @@ msgstr ""
 msgid "Cada N items"
 msgstr ""
 
+#: includes/features/licensing.php:324
+msgid "Caducada"
+msgstr ""
+
+#. translators: %d: dias desde la expiracion.
+#: includes/admin/license.php:214
+#, php-format
+msgid "caduco hace %d dias"
+msgstr ""
+
 #: src/components/inspector/ContainerPanel.tsx:137 src/components/inspector/SectionPanel.tsx:114
 msgid "Caja"
 msgstr ""
@@ -1003,7 +1017,7 @@ msgstr ""
 msgid "Capturar estilos"
 msgstr ""
 
-#: src/App.tsx:2283
+#: src/App.tsx:524
 msgid "Cargando página…"
 msgstr ""
 
@@ -1119,12 +1133,16 @@ msgstr ""
 msgid "classes debe ser una lista."
 msgstr ""
 
-#: includes/admin/license.php:197
+#: includes/admin/license.php:280
 msgid "Clave"
 msgstr ""
 
-#: includes/admin/license.php:233
+#: includes/admin/license.php:339
 msgid "Clave de licencia"
+msgstr ""
+
+#: includes/features/licensing.php:329
+msgid "Clave no encontrada"
 msgstr ""
 
 #: includes/features/forms.php:1882
@@ -1247,7 +1265,7 @@ msgstr ""
 msgid "Comportamiento movil"
 msgstr ""
 
-#: includes/admin/license.php:249
+#: includes/admin/license.php:355
 msgid "Comprobar ahora"
 msgstr ""
 
@@ -1303,7 +1321,7 @@ msgstr ""
 msgid "Conserva el destino y añade lo nuevo. Los conflictos usan -copy-2 y remapean referencias."
 msgstr ""
 
-#: includes/admin/license.php:267
+#: includes/admin/license.php:373
 msgid "Constantes de wp-config.php"
 msgstr ""
 
@@ -1311,7 +1329,7 @@ msgstr ""
 msgid "Constructor de formulario"
 msgstr ""
 
-#: includes/features/licensing.php:599
+#: includes/features/licensing.php:1222
 msgid "Constructor visual de paginas con frontend HTML/CSS generado en el servidor."
 msgstr ""
 
@@ -1327,7 +1345,7 @@ msgstr ""
 msgid "Contener"
 msgstr ""
 
-#: src/App.tsx:901
+#: src/hooks/editor/usePagePersistence.ts:302
 msgid "Contenido"
 msgstr ""
 
@@ -1488,7 +1506,7 @@ msgstr ""
 msgid "Ctrl/Cmd+C copiar · Ctrl/Cmd+V pegar · Alt+↑/↓ mover · Ctrl+Mayús+←/→ mover dentro/fuera de un contenedor · Supr eliminar"
 msgstr ""
 
-#: src/App.tsx:2228
+#: src/App.tsx:469
 msgid "Ctrl+Mayús+→ mover dentro del contenedor anterior · Ctrl+Mayús+← mover fuera al siguiente contenedor"
 msgstr ""
 
@@ -1520,7 +1538,7 @@ msgstr ""
 msgid "data-* / aria-*"
 msgstr ""
 
-#: includes/admin/license.php:194
+#: includes/admin/license.php:277
 msgid "Datos de la licencia"
 msgstr ""
 
@@ -1548,7 +1566,7 @@ msgstr ""
 msgid "Decoración"
 msgstr ""
 
-#: includes/admin/license.php:224
+#: includes/admin/license.php:330
 msgid "Define VELOCITY_LICENSE_STORE_URL y VELOCITY_LICENSE_ITEM_ID en wp-config.php para activar el cliente. Sin esos valores no se realiza ninguna peticion externa."
 msgstr ""
 
@@ -1595,7 +1613,7 @@ msgstr ""
 msgid "Desactivar en el sitio quita el widget de la paleta y suprime su HTML publicado. Las instancias conservan su JSON."
 msgstr ""
 
-#: includes/admin/license.php:255
+#: includes/admin/license.php:361
 msgid "Desactivar en este sitio"
 msgstr ""
 
@@ -1603,7 +1621,7 @@ msgstr ""
 msgid "Desactivar igualmente"
 msgstr ""
 
-#: includes/admin/license.php:258
+#: includes/admin/license.php:364
 msgid "Desactivar libera la licencia de este sitio. La clave se conserva enmascarada para poder reactivarla; el borrado definitivo ocurre al desinstalar el plugin."
 msgstr ""
 
@@ -1669,6 +1687,10 @@ msgstr ""
 
 #: src/components/sidebar/AdvancedTab.tsx:890 src/components/SiteSettingsPanel.tsx:504
 msgid "Desenfoque"
+msgstr ""
+
+#: includes/features/licensing.php:326
+msgid "Deshabilitada"
 msgstr ""
 
 #: src/components/Header.tsx:283
@@ -1859,11 +1881,11 @@ msgstr ""
 msgid "Duración (ms)"
 msgstr ""
 
-#: src/App.tsx:2138
+#: src/components/editor/EditingBanners.tsx:17
 msgid "Editando componente"
 msgstr ""
 
-#: src/App.tsx:2168
+#: src/components/editor/EditingBanners.tsx:58
 msgid "Editando plantilla"
 msgstr ""
 
@@ -2067,12 +2089,20 @@ msgstr ""
 msgid "El endpoint solo acepta Application Password (Basic); nunca cookies. HTTPS obligatorio salvo local/development."
 msgstr ""
 
+#: includes/admin/license.php:389
+msgid "El enlace de renovacion solo aparece si defines VELOCITY_LICENSE_RENEW_URL o usas el filtro velocita_license_renew_url; el plugin nunca inventa una URL. El periodo de gracia se configura con el filtro velocita_license_grace_days (0 por defecto)."
+msgstr ""
+
 #: src/components/sidebar/ContentTab.tsx:1014
 msgid "El frontend excluye paginas y entradas marcadas como noindex."
 msgstr ""
 
 #: includes/editor/ajax-design-kit.php:228
 msgid "El hash del manifiesto no es texto."
+msgstr ""
+
+#: includes/features/licensing.php:770
+msgid "El host del paquete de actualizacion no es publico o no se pudo validar."
 msgstr ""
 
 #: includes/editor/ajax-design.php:300
@@ -2095,7 +2125,7 @@ msgstr ""
 msgid "El iframe se inserta en el frontend."
 msgstr ""
 
-#: src/App.tsx:913
+#: src/hooks/editor/usePagePersistence.ts:314
 msgid "El JSON debe ser un array de elementos."
 msgstr ""
 
@@ -2117,6 +2147,22 @@ msgstr ""
 
 #: src/components/ClassManagerModal.tsx:289
 msgid "El orden define la prioridad: las clases mas abajo sobrescriben a las anteriores."
+msgstr ""
+
+#: includes/features/licensing.php:761
+msgid "El paquete de actualizacion debe usar HTTP o HTTPS."
+msgstr ""
+
+#: includes/features/licensing.php:764
+msgid "El paquete de actualizacion debe usar HTTPS. Activa VELOCITY_LICENSE_DEV_MODE solo en desarrollo."
+msgstr ""
+
+#: includes/features/licensing.php:926
+msgid "El paquete de actualizacion esta vacio."
+msgstr ""
+
+#: includes/features/licensing.php:921 includes/features/licensing.php:929
+msgid "El paquete de actualizacion supera el limite permitido."
 msgstr ""
 
 #: includes/admin/mcp.php:357
@@ -2173,11 +2219,11 @@ msgstr ""
 msgid "Elemento"
 msgstr ""
 
-#: src/App.tsx:675
+#: src/hooks/editor/useElementActions.ts:229
 msgid "Elemento movido dentro de"
 msgstr ""
 
-#: src/App.tsx:676
+#: src/hooks/editor/useElementActions.ts:230
 msgid "Elemento movido fuera de"
 msgstr ""
 
@@ -2197,7 +2243,7 @@ msgstr ""
 msgid "Elementos no válidos."
 msgstr ""
 
-#: src/App.tsx:892
+#: src/hooks/editor/usePagePersistence.ts:293
 msgid "elementos."
 msgstr ""
 
@@ -2257,7 +2303,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: includes/admin/license.php:210
+#: includes/admin/license.php:310
 msgid "Email de la licencia"
 msgstr ""
 
@@ -2299,6 +2345,10 @@ msgstr ""
 
 #: src/components/sidebar/ContentTab.tsx:964
 msgid "En movil, la orientacion horizontal pasa a vertical."
+msgstr ""
+
+#: includes/features/licensing.php:323
+msgid "En periodo de gracia"
 msgstr ""
 
 #: includes/features/woocommerce.php:383 includes/features/woocommerce.php:395 includes/render/dynamic.php:56 includes/render/dynamic.php:150
@@ -2397,7 +2447,7 @@ msgstr ""
 msgid "Error al guardar"
 msgstr ""
 
-#: src/App.tsx:893
+#: src/hooks/editor/usePagePersistence.ts:294
 msgid "Error al restaurar el backup."
 msgstr ""
 
@@ -2445,7 +2495,7 @@ msgstr ""
 msgid "Esta revisión no contiene datos del builder."
 msgstr ""
 
-#: includes/admin/license.php:176 includes/admin/mcp.php:243 includes/admin/performance.php:614 src/components/PageManagerModal.tsx:377 src/components/PageSettingsModal.tsx:248
+#: includes/admin/license.php:251 includes/admin/mcp.php:243 includes/admin/performance.php:614 src/components/PageManagerModal.tsx:377 src/components/PageSettingsModal.tsx:248
 msgid "Estado"
 msgstr ""
 
@@ -2453,8 +2503,14 @@ msgstr ""
 msgid "Estado de la licencia actualizado."
 msgstr ""
 
-#: includes/admin/license.php:161
+#: includes/admin/license.php:236
 msgid "Estado de la licencia, expiracion y actualizaciones del plugin. La clave se guarda enmascarada y nunca se muestra completa."
+msgstr ""
+
+#. translators: %s: estado de licencia.
+#: includes/features/licensing.php:364
+#, php-format
+msgid "Estado de licencia: %s."
 msgstr ""
 
 #: src/components/sidebar/StyleTab.tsx:90
@@ -2466,7 +2522,7 @@ msgstr ""
 msgid "Estado general: %s"
 msgstr ""
 
-#: includes/admin/license.php:187
+#: includes/admin/license.php:264
 #, php-format
 msgid "Estado: %s"
 msgstr ""
@@ -2487,7 +2543,7 @@ msgstr ""
 msgid "Este formulario no está disponible."
 msgstr ""
 
-#: src/App.tsx:1114
+#: src/hooks/editor/useInsertActions.ts:89
 msgid "este kit necesita WooCommerce activo para insertar sus widgets de producto."
 msgstr ""
 
@@ -2599,8 +2655,22 @@ msgstr ""
 msgid "Experimento A/B"
 msgstr ""
 
-#: includes/admin/license.php:201
+#: includes/admin/license.php:284
 msgid "Expira"
+msgstr ""
+
+#. translators: %d: dias restantes.
+#: includes/admin/license.php:204
+#, php-format
+msgid "expira en %d dias"
+msgstr ""
+
+#: includes/admin/license.php:208
+msgid "expira en 1 dia"
+msgstr ""
+
+#: includes/admin/license.php:210
+msgid "expira hoy"
 msgstr ""
 
 #: src/components/StarterKits.tsx:39
@@ -2651,7 +2721,7 @@ msgstr ""
 msgid "Falta la API Key de Mailchimp."
 msgstr ""
 
-#: includes/features/licensing.php:325 includes/features/licensing.php:455
+#: includes/features/licensing.php:624 includes/features/licensing.php:1057
 msgid "Falta la clave de licencia."
 msgstr ""
 
@@ -2747,7 +2817,7 @@ msgstr ""
 msgid "Fondo hover"
 msgstr ""
 
-#: src/App.tsx:927
+#: src/hooks/editor/usePagePersistence.ts:322
 msgid "Formato inválido. Pega JSON o HTML."
 msgstr ""
 
@@ -2907,7 +2977,7 @@ msgstr ""
 msgid "Guardar como plantilla"
 msgstr ""
 
-#: src/App.tsx:2151
+#: src/components/editor/EditingBanners.tsx:30
 msgid "Guardar componente"
 msgstr ""
 
@@ -2927,7 +2997,7 @@ msgstr ""
 msgid "Guardar global"
 msgstr ""
 
-#: src/App.tsx:2181
+#: src/components/editor/EditingBanners.tsx:71
 msgid "Guardar plantilla"
 msgstr ""
 
@@ -3119,7 +3189,7 @@ msgstr ""
 msgid "Imágenes base64 incrustadas"
 msgstr ""
 
-#: src/App.tsx:902 src/components/DesignKitModal.tsx:469
+#: src/components/DesignKitModal.tsx:469 src/hooks/editor/usePagePersistence.ts:303
 msgid "Importar"
 msgstr ""
 
@@ -3127,7 +3197,7 @@ msgstr ""
 msgid "Importar JSON / Kit"
 msgstr ""
 
-#: src/App.tsx:899
+#: src/hooks/editor/usePagePersistence.ts:300
 msgid "Importar JSON o HTML"
 msgstr ""
 
@@ -3147,7 +3217,15 @@ msgstr ""
 msgid "impresiones por sesión"
 msgstr ""
 
-#: includes/admin/license.php:280
+#: includes/features/licensing.php:331
+msgid "Inactiva"
+msgstr ""
+
+#: includes/features/licensing.php:327
+msgid "Inactiva en este sitio"
+msgstr ""
+
+#: includes/admin/license.php:386
 msgid "inactivo"
 msgstr ""
 
@@ -3243,7 +3321,7 @@ msgstr ""
 msgid "Interruptor maestro y modo de seguridad para las tools de escritura."
 msgstr ""
 
-#: includes/admin/license.php:44 includes/features/licensing.php:376
+#: includes/admin/license.php:44 includes/features/licensing.php:970
 msgid "Introduce una clave de licencia."
 msgstr ""
 
@@ -3308,7 +3386,7 @@ msgstr ""
 msgid "Justificar ítems"
 msgstr ""
 
-#: src/App.tsx:1126
+#: src/hooks/editor/useInsertActions.ts:101
 msgid "Kit insertado"
 msgstr ""
 
@@ -3318,6 +3396,10 @@ msgstr ""
 
 #: src/components/canvas/renderers/woocommerce.tsx:73
 msgid "L — Grande"
+msgstr ""
+
+#: includes/features/licensing.php:751
+msgid "La actualizacion no incluye una URL de paquete."
 msgstr ""
 
 #: src/components/inspector/QueryBuilderPanel.tsx:428
@@ -3346,16 +3428,26 @@ msgstr ""
 msgid "La clase %s tiene %s no valido."
 msgstr ""
 
-#: includes/admin/license.php:237
+#: includes/features/licensing.php:352
+msgid "La clave de licencia no es valida."
+msgstr ""
+
+#: includes/admin/license.php:343
 msgid "La clave se esta leyendo de VELOCITY_LICENSE_KEY en wp-config.php; para cambiarla edita esa constante."
 msgstr ""
 
-#: includes/admin/license.php:282
+#: includes/admin/license.php:388
 msgid "La comprobacion automatica es diaria (cron velocity_license_daily_check). No se llama a la tienda en cada carga del admin. La respuesta se cachea 12 horas."
 msgstr ""
 
 #: includes/features/element-manager.php:272
 msgid "La configuracion de widgets no es valida."
+msgstr ""
+
+#. translators: %d: codigo HTTP.
+#: includes/features/licensing.php:913
+#, php-format
+msgid "La descarga del paquete devolvio un error HTTP (%d)."
 msgstr ""
 
 #: includes/editor/ajax-design.php:170
@@ -3368,13 +3460,39 @@ msgstr ""
 msgid "La importacion fallo y se restauro el estado anterior. Detalle: %s"
 msgstr ""
 
-#. translators: %s: estado devuelto por la tienda.
-#: includes/features/licensing.php:404
-#, php-format
-msgid "La licencia no se pudo activar (estado: %s)."
+#: includes/features/licensing.php:348
+msgid "La licencia esta deshabilitada en la tienda."
 msgstr ""
 
-#: includes/admin/license.php:177
+#: includes/features/licensing.php:354
+msgid "La licencia ha caducado y esta en periodo de gracia."
+msgstr ""
+
+#: includes/features/licensing.php:347
+msgid "La licencia ha caducado. Renueva para seguir recibiendo actualizaciones."
+msgstr ""
+
+#: includes/features/licensing.php:346
+msgid "La licencia ha sido revocada. Contacta con la tienda o renueva tu licencia."
+msgstr ""
+
+#: includes/features/licensing.php:349
+msgid "La licencia no esta activa para este sitio. Reactívala o revisa el limite de sitios."
+msgstr ""
+
+#: includes/features/licensing.php:877
+msgid "La licencia no esta activa; no se descarga la actualizacion."
+msgstr ""
+
+#: includes/features/licensing.php:353
+msgid "La licencia no esta activa."
+msgstr ""
+
+#: includes/features/licensing.php:350
+msgid "La licencia pertenece a otro producto y no es valida para Velocity Builder."
+msgstr ""
+
+#: includes/admin/license.php:252
 msgid "La licencia se valida en la tienda configurada mediante EDD Software Licensing."
 msgstr ""
 
@@ -3402,11 +3520,11 @@ msgstr ""
 msgid "La pagina se crea en el editor. Pulsa Publicar/Actualizar para guardarla en WordPress."
 msgstr ""
 
-#: src/App.tsx:671
+#: src/hooks/editor/useElementActions.ts:225
 msgid "la raíz"
 msgstr ""
 
-#: includes/features/licensing.php:361
+#: includes/features/licensing.php:679
 msgid "La respuesta de la tienda no es JSON valido."
 msgstr ""
 
@@ -3414,15 +3532,23 @@ msgstr ""
 msgid "La revisión no pertenece a esta página."
 msgstr ""
 
-#: includes/features/licensing.php:214
+#: includes/features/licensing.php:444
 msgid "La tienda de licencias debe usar HTTP o HTTPS."
 msgstr ""
 
-#: includes/features/licensing.php:217
+#: includes/features/licensing.php:447
 msgid "La tienda de licencias debe usar HTTPS. Activa VELOCITY_LICENSE_DEV_MODE solo en desarrollo."
 msgstr ""
 
-#: includes/features/licensing.php:314 includes/features/licensing.php:379 includes/features/licensing.php:451
+#: includes/features/licensing.php:388
+msgid "La tienda de licencias devolvio un error HTTP. Se conserva el ultimo estado valido."
+msgstr ""
+
+#: includes/features/licensing.php:391
+msgid "La tienda de licencias devolvio una respuesta no valida. Se conserva el ultimo estado valido."
+msgstr ""
+
+#: includes/features/licensing.php:607 includes/features/licensing.php:973 includes/features/licensing.php:1053
 msgid "La tienda de licencias no esta configurada."
 msgstr ""
 
@@ -3430,20 +3556,46 @@ msgstr ""
 msgid "La tienda de licencias no esta configurada. Define las constantes en wp-config.php."
 msgstr ""
 
-#: includes/features/licensing.php:356
-msgid "La tienda de licencias respondio con un error HTTP."
+#: includes/features/licensing.php:685
+msgid "La tienda de licencias no respondio al endpoint configurado."
+msgstr ""
+
+#. translators: %d: codigo HTTP.
+#: includes/features/licensing.php:671
+#, php-format
+msgid "La tienda de licencias respondio con un error HTTP (%d)."
+msgstr ""
+
+#: includes/features/licensing.php:383
+msgid "La tienda de licencias tardo demasiado en responder. Se conserva el ultimo estado valido."
 msgstr ""
 
 #: includes/admin/license.php:46
 msgid "La tienda debe usar HTTPS. VELOCITY_LICENSE_DEV_MODE solo se permite en desarrollo."
 msgstr ""
 
+#: includes/features/licensing.php:1079
+msgid "La tienda devolvio una respuesta vacia o incompleta. Se conserva el ultimo estado valido."
+msgstr ""
+
+#: includes/features/licensing.php:351
+msgid "La tienda no reconoce esta clave de licencia."
+msgstr ""
+
 #: includes/core/security.php:229
 msgid "La URL de destino no es segura o no se pudo validar."
 msgstr ""
 
-#: includes/features/licensing.php:208
+#: includes/features/licensing.php:438
 msgid "La URL de la tienda de licencias no es valida."
+msgstr ""
+
+#: includes/features/licensing.php:755
+msgid "La URL del paquete de actualizacion no es valida."
+msgstr ""
+
+#: includes/features/licensing.php:890
+msgid "La URL del paquete no coincide con la publicada por la tienda."
 msgstr ""
 
 #: src/components/sidebar/ContentTab.tsx:1095
@@ -3456,6 +3608,10 @@ msgstr ""
 
 #: includes/features/forms.php:835 includes/features/forms.php:839
 msgid "La verificacion anti-spam ha fallado. Intenta de nuevo."
+msgstr ""
+
+#: includes/features/licensing.php:953
+msgid "La verificacion de integridad del paquete ha fallado. No se ha instalado nada."
 msgstr ""
 
 #. translators: %d: kit version
@@ -3496,7 +3652,7 @@ msgstr ""
 msgid "Las métricas de esta pantalla son presupuestos del plugin, no una auditoría Lighthouse. Para el dato real de campo usa Search Console o CrUX."
 msgstr ""
 
-#: src/App.tsx:2172
+#: src/components/editor/EditingBanners.tsx:62
 msgid "Las plantillas enlazadas se actualizan al guardar."
 msgstr ""
 
@@ -3528,7 +3684,7 @@ msgstr ""
 msgid "Licencia"
 msgstr ""
 
-#: includes/admin/dashboard.php:157 includes/admin/license.php:183
+#: includes/admin/dashboard.php:157 includes/admin/license.php:260
 msgid "Licencia activa"
 msgstr ""
 
@@ -3536,15 +3692,23 @@ msgstr ""
 msgid "Licencia activada. Las actualizaciones ya pueden descargarse."
 msgstr ""
 
+#: includes/features/licensing.php:328
+msgid "Licencia de otro producto"
+msgstr ""
+
 #: includes/admin/license.php:41
 msgid "Licencia desactivada en este sitio."
 msgstr ""
 
-#: includes/admin/dashboard.php:159 includes/admin/license.php:185
+#: includes/admin/license.php:258
+msgid "Licencia en periodo de gracia"
+msgstr ""
+
+#: includes/admin/dashboard.php:159 includes/admin/license.php:262
 msgid "Licencia inactiva"
 msgstr ""
 
-#: includes/admin/license.php:21 includes/admin/license.php:160
+#: includes/admin/license.php:21 includes/admin/license.php:235
 msgid "Licencia y actualizaciones"
 msgstr ""
 
@@ -3624,7 +3788,7 @@ msgstr ""
 msgid "Los buscadores no la mostraran en resultados. La pagina sigue accesible por su URL."
 msgstr ""
 
-#: src/App.tsx:2142
+#: src/components/editor/EditingBanners.tsx:21
 msgid "Los cambios se aplican a todas las instancias al guardar."
 msgstr ""
 
@@ -3858,12 +4022,12 @@ msgstr ""
 msgid "Modo de la barra lateral"
 msgstr ""
 
-#: includes/admin/license.php:280
+#: includes/admin/license.php:386
 #, php-format
 msgid "Modo desarrollo: %s. HTTPS es obligatorio en produccion."
 msgstr ""
 
-#: includes/admin/license.php:168
+#: includes/admin/license.php:243
 msgid "Modo no configurado."
 msgstr ""
 
@@ -4036,7 +4200,7 @@ msgstr ""
 msgid "No contiene"
 msgstr ""
 
-#: includes/admin/license.php:198
+#: includes/admin/license.php:281
 msgid "No definida"
 msgstr ""
 
@@ -4064,7 +4228,7 @@ msgstr ""
 msgid "No has seleccionado página. Se mostrará un mensaje genérico."
 msgstr ""
 
-#: src/App.tsx:887
+#: src/hooks/editor/usePagePersistence.ts:288
 msgid "No hay backup guardado para esta página."
 msgstr ""
 
@@ -4080,7 +4244,7 @@ msgstr ""
 msgid "No hay contenido publicado."
 msgstr ""
 
-#: includes/admin/license.php:268
+#: includes/admin/license.php:374
 msgid "No hay credenciales incluidas en el plugin. La clave puede vivir en la opcion o en una constante."
 msgstr ""
 
@@ -4132,7 +4296,7 @@ msgstr ""
 msgid "No hay secciones con estos filtros."
 msgstr ""
 
-#: includes/admin/license.php:168
+#: includes/admin/license.php:243
 msgid "No hay tienda de licencias definida. El plugin funciona con normalidad, pero no comprueba licencias ni recibe actualizaciones automaticas."
 msgstr ""
 
@@ -4168,7 +4332,7 @@ msgstr ""
 msgid "No se encontraron abilities de Velocity. Comprueba que WordPress 6.9+ esté activo."
 msgstr ""
 
-#: src/App.tsx:910
+#: src/hooks/editor/usePagePersistence.ts:311
 msgid "No se encontraron elementos HTML válidos."
 msgstr ""
 
@@ -4188,6 +4352,10 @@ msgstr ""
 msgid "No se pudo activar la licencia."
 msgstr ""
 
+#: includes/admin/license.php:56
+msgid "No se pudo actualizar el estado; se conserva el ultimo estado valido."
+msgstr ""
+
 #: src/components/DesignKitModal.tsx:413
 msgid "No se pudo aplicar el design kit. No se escribió nada."
 msgstr ""
@@ -4196,7 +4364,7 @@ msgstr ""
 msgid "No se pudo calcular el uso de widgets."
 msgstr ""
 
-#: src/App.tsx:2288
+#: src/App.tsx:529
 msgid "No se pudo cargar la página"
 msgstr ""
 
@@ -4204,8 +4372,20 @@ msgstr ""
 msgid "No se pudo comprobar la licencia."
 msgstr ""
 
+#: includes/features/licensing.php:385
+msgid "No se pudo conectar con la tienda de licencias. Se conserva el ultimo estado valido."
+msgstr ""
+
 #: includes/features/forms.php:1840
 msgid "No se pudo conectar: URL no válida o sin respuesta."
+msgstr ""
+
+#: includes/features/licensing.php:941
+msgid "No se pudo crear el archivo temporal de la actualizacion."
+msgstr ""
+
+#: includes/features/licensing.php:904
+msgid "No se pudo descargar el paquete de actualizacion. Comprueba la conexion con la tienda."
 msgstr ""
 
 #: src/components/DesignKitModal.tsx:572
@@ -4222,6 +4402,10 @@ msgstr ""
 
 #: src/components/ElementManagerModal.tsx:393 src/store/widgetVisibilityStore.ts:231 src/store/widgetVisibilityStore.ts:242
 msgid "No se pudo guardar el catálogo de widgets."
+msgstr ""
+
+#: includes/features/licensing.php:948
+msgid "No se pudo guardar el paquete de actualizacion."
 msgstr ""
 
 #: includes/editor/ajax-design.php:326
@@ -4246,6 +4430,10 @@ msgstr ""
 
 #: src/components/DesignKitModal.tsx:304
 msgid "No se pudo leer el design kit."
+msgstr ""
+
+#: includes/features/licensing.php:936
+msgid "No se pudo preparar un archivo temporal para la actualizacion."
 msgstr ""
 
 #: includes/features/forms.php:858
@@ -4289,7 +4477,7 @@ msgstr ""
 msgid "No tienes permiso para generar una contraseña de aplicación."
 msgstr ""
 
-#: includes/admin/license.php:72
+#: includes/admin/license.php:103
 msgid "No tienes permiso para gestionar la licencia."
 msgstr ""
 
@@ -4307,6 +4495,10 @@ msgstr ""
 
 #: src/components/DesignKitModal.tsx:77
 msgid "No toca esta sección en el destino."
+msgstr ""
+
+#: includes/features/licensing.php:330
+msgid "No valida"
 msgstr ""
 
 #: src/components/inspector/ContainerPanel.tsx:309 src/components/inspector/SectionPanel.tsx:265
@@ -4405,7 +4597,7 @@ msgstr ""
 msgid "Número de pasos"
 msgstr ""
 
-#: includes/admin/license.php:206
+#: includes/admin/license.php:300
 msgid "Nunca"
 msgstr ""
 
@@ -4651,7 +4843,7 @@ msgstr ""
 msgid "PASS por debajo del 90 % del límite, WARN hasta el límite y FAIL si se supera."
 msgstr ""
 
-#: src/App.tsx:900
+#: src/hooks/editor/usePagePersistence.ts:301
 msgid "Pega el JSON de Velocity Builder o HTML directo."
 msgstr ""
 
@@ -4916,7 +5108,7 @@ msgstr ""
 msgid "Preferencias"
 msgstr ""
 
-#: src/App.tsx:2284
+#: src/App.tsx:525
 msgid "Preparando los elementos del editor."
 msgstr ""
 
@@ -5227,7 +5419,7 @@ msgstr ""
 msgid "Rehacer (Ctrl+Y)"
 msgstr ""
 
-#: src/App.tsx:2297
+#: src/App.tsx:538
 msgid "Reintentar"
 msgstr ""
 
@@ -5237,6 +5429,10 @@ msgstr ""
 
 #: includes/admin/performance.php:473 includes/admin/performance.php:526
 msgid "Rendimiento"
+msgstr ""
+
+#: includes/admin/license.php:325
+msgid "Renovar licencia"
 msgstr ""
 
 #: src/components/inspector/ContainerPanel.tsx:435 src/components/inspector/ContainerPanel.tsx:439 src/components/inspector/SectionPanel.tsx:356 src/components/inspector/SectionPanel.tsx:357
@@ -5335,7 +5531,7 @@ msgstr ""
 msgid "Retardo tras carga (segundos)"
 msgstr ""
 
-#: src/App.tsx:2290
+#: src/App.tsx:531
 msgid "Revisa la conexión e inténtalo de nuevo."
 msgstr ""
 
@@ -5345,6 +5541,10 @@ msgstr ""
 
 #: src/components/RevisionsModal.tsx:224
 msgid "Revisiones oficiales de la base de datos de WordPress"
+msgstr ""
+
+#: includes/features/licensing.php:325
+msgid "Revocada"
 msgstr ""
 
 #: includes/admin/mcp.php:295
@@ -5392,7 +5592,7 @@ msgstr ""
 msgid "Salida"
 msgstr ""
 
-#: src/App.tsx:2158 src/App.tsx:2188
+#: src/components/editor/EditingBanners.tsx:37 src/components/editor/EditingBanners.tsx:78
 msgid "Salir sin guardar"
 msgstr ""
 
@@ -5468,7 +5668,7 @@ msgstr ""
 msgid "Sección"
 msgstr ""
 
-#: src/App.tsx:1142
+#: src/hooks/editor/useInsertActions.ts:117
 msgid "Seccion insertada"
 msgstr ""
 
@@ -5646,7 +5846,7 @@ msgstr ""
 msgid "Sin coincidencias"
 msgstr ""
 
-#: includes/admin/dashboard.php:160 includes/admin/license.php:189 includes/features/forms.php:1635
+#: includes/admin/dashboard.php:160 includes/admin/license.php:266 includes/features/forms.php:1635
 msgid "Sin configurar"
 msgstr ""
 
@@ -5658,7 +5858,7 @@ msgstr ""
 msgid "Sin elementos"
 msgstr ""
 
-#: includes/admin/license.php:202
+#: includes/admin/license.php:288
 msgid "Sin fecha"
 msgstr ""
 
@@ -6111,7 +6311,7 @@ msgstr ""
 msgid "Tienda"
 msgstr ""
 
-#: includes/admin/license.php:189
+#: includes/admin/license.php:266
 msgid "Tienda configurada"
 msgstr ""
 
@@ -6332,8 +6532,12 @@ msgstr ""
 msgid "Ubicacion del tema (fallback)"
 msgstr ""
 
-#: includes/admin/license.php:205
+#: includes/admin/license.php:299
 msgid "Ultima comprobacion"
+msgstr ""
+
+#: includes/admin/license.php:304
+msgid "Ultimo aviso"
 msgstr ""
 
 #: src/components/sidebar/AIPanel.tsx:68
@@ -6588,13 +6792,13 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: includes/admin/license.php:190
+#: includes/admin/license.php:267
 #, php-format
 msgid "Version %s"
 msgstr ""
 
 #. translators: %s: version.
-#: includes/features/licensing.php:602
+#: includes/features/licensing.php:1225
 #, php-format
 msgid "Version %s disponible para licencias activas."
 msgstr ""

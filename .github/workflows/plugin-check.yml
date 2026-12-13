@@ -1,0 +1,115 @@
+name: Plugin Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20"
+  WP_ENV_VERSION: "10.0.0"
+  PLUGIN_CHECK_SEVERITY: "error"
+
+jobs:
+  plugin-check:
+    name: Plugin Check (bloqueante, errors only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build editor
+        run: npm run build:wp
+
+      # wp-env descarga WordPress y arranca contenedores; cachear ~/.wp-env
+      # ahorra la descarga del core entre ejecuciones del mismo .wp-env.json.
+      - name: Cache wp-env
+        uses: actions/cache@v4
+        with:
+          path: ~/.wp-env
+          key: wp-env-${{ runner.os }}-${{ env.WP_ENV_VERSION }}-${{ hashFiles('.wp-env.json') }}
+          restore-keys: |
+            wp-env-${{ runner.os }}-${{ env.WP_ENV_VERSION }}-
+
+      - name: Start WordPress environment
+        run: npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} start
+
+      - name: Detect plugin slug
+        run: |
+          SLUG=$(npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin list --field=name | grep -E '^(maquetador|velocity-builder|velocita-builder)$' | head -n1 | tr -d '\r')
+          if [ -z "$SLUG" ]; then
+            echo "::error::No se encontro el plugin montado en wp-env."
+            npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin list
+            exit 1
+          fi
+          echo "PLUGIN_SLUG=$SLUG" >> "$GITHUB_ENV"
+
+      - name: Activate plugin
+        run: npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin activate "$PLUGIN_SLUG"
+
+      - name: Install Plugin Check
+        run: |
+          npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin install plugin-check --activate
+
+      - name: Verify Plugin Check command is available
+        run: |
+          if ! npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp help plugin check > /dev/null 2>&1; then
+            echo "::error::El comando 'wp plugin check' no esta disponible. Revisa que el plugin 'plugin-check' se haya instalado y activado en wp-env."
+            npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin list
+            exit 1
+          fi
+
+      - name: Plugin Check (blocking, errors only)
+        run: |
+          npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin check "$PLUGIN_SLUG" \
+            --format=table \
+            --severity="$PLUGIN_CHECK_SEVERITY"
+
+      - name: Plugin Check full report (advisory)
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p build
+          npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin check "$PLUGIN_SLUG" \
+            --format=table > build/plugin-check-full.txt 2>&1 || true
+
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f build/plugin-check-full.txt ]; then
+            echo "### Plugin Check (informe completo)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 60 build/plugin-check-full.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Plugin Check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-check-report
+          path: build/plugin-check-full.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Stop WordPress
+        if: always()
+        run: npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} stop

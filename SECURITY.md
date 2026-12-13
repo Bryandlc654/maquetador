@@ -22,14 +22,20 @@ también al proyecto correspondiente.
 
 ## Cómo reportar
 
-El canal principal es el **aviso privado de seguridad del repositorio en
-GitHub**: **Security → Report a vulnerability**. No abras un issue público con
-detalles explotables.
+| Canal | Estado | Uso |
+|---|---|---|
+| **GitHub Security Advisory** (`Security → Report a vulnerability`) | **Activo; canal principal** | Vulnerabilidades con detalle explotable |
+| Buzón `security@...` | **Pendiente de configurar y atender** | No lo publiques ni lo uses todavía |
+| Issues públicos | No usar para vulnerabilidades | Solo dudas no sensibles |
 
-El correo de seguridad del proyecto está **pendiente de configurar**; no se
-publica una dirección que no esté atendida. Si el aviso privado de GitHub no
-está disponible en tu copia, contacta con el mantenedor del repositorio por el
-canal privado que indique el propio repositorio.
+El canal principal es el **aviso privado de seguridad del repositorio en
+GitHub**. No abras un issue público con detalles explotables.
+
+El correo de seguridad del proyecto está **pendiente**. No se publica una
+dirección que no esté atendida, y no se promete un SLA por un buzón que aún no
+existe. Mientras siga pendiente, GitHub Security Advisory es el único canal
+formal. Si el aviso privado de GitHub no está disponible en tu copia, contacta
+con el mantenedor por el canal privado que indique el propio repositorio.
 
 Incluye:
 
@@ -54,9 +60,19 @@ define( 'VELOCITY_LICENSE_ITEM_ID', '123' );
 define( 'VELOCITY_LICENSE_ITEM_NAME', 'Velocity Builder' );
 // Opcional: prioridad sobre la clave guardada en la opción.
 define( 'VELOCITY_LICENSE_KEY', 'tu-clave' );
+// Opcional: botón de renovación; URL estática sin clave por cliente.
+define( 'VELOCITY_LICENSE_RENEW_URL', 'https://tu-tienda.example/cuenta' );
 // Solo desarrollo/staging.
 define( 'VELOCITY_LICENSE_DEV_MODE', true );
 ```
+
+La tienda **no está configurada en este repositorio** y su operación requiere una
+cuenta externa de EDD con Software Licensing. La guía de producto, precios,
+pruebas, reembolsos y checklist legal está en
+[`docs/COMMERCIAL-SETUP.md`](docs/COMMERCIAL-SETUP.md). Ese documento también
+recoge un bloqueante conocido: a fecha de este documento, el cliente de 2.5 usa
+un contrato de endpoints distinto del estándar de EDD y debe corregirse o
+adaptarse antes de vender.
 
 Buenas prácticas:
 
@@ -70,6 +86,28 @@ Buenas prácticas:
 - Las claves de integraciones (reCAPTCHA, CRM, webhooks) se guardan en opciones
   del sitio; limítalas a administradores y no las incluyas en exportaciones.
 - Rota las Application Passwords de MCP cuando cambies de cliente o de equipo.
+
+## Servicios externos
+
+El plugin **no envía datos por defecto**. Las peticiones salientes solo existen
+si el administrador configura la integración correspondiente:
+
+| Servicio | Datos que salen | Cuándo | Políticas |
+|---|---|---|---|
+| Google reCAPTCHA v3 | Token, secreto e IP del visitante | Formulario con reCAPTCHA y claves | [Privacidad](https://policies.google.com/privacy) · [Términos](https://policies.google.com/terms) |
+| Mailchimp | Email, nombre y apellidos | Lista y API key configuradas | [Privacidad](https://mailchimp.com/legal/privacy/) · [Términos](https://mailchimp.com/legal/terms/) |
+| ConvertKit | Email y nombre | Formulario y API key | [Privacidad](https://convertkit.com/privacy) · [Términos](https://convertkit.com/terms) |
+| ActiveCampaign | Email, nombre y apellidos | API URL, key y lista | [Privacidad](https://www.activecampaign.com/privacy-policy/) · [Términos](https://www.activecampaign.com/terms/) |
+| Brevo | Email, nombre y apellidos | API key y lista | [Privacidad](https://www.brevo.com/legal/privacypolicy/) · [Términos](https://www.brevo.com/legal/termsofuse/) |
+| Tienda EDD | URL del sitio, clave, item ID/nombre, entorno | Constantes de licencia definidas | Políticas de la tienda configurada |
+| Webhook | Todos los campos del formulario | URL de webhook configurada | Políticas del destino |
+| Google Maps / embeds | Dirección/consulta e IP; el iframe lo carga el navegador | Widget de mapa o embed insertado | [Privacidad](https://policies.google.com/privacy) · [Términos](https://policies.google.com/terms) |
+
+El listado completo, con el detalle de qué se envía y cuándo, está en
+[`readme.txt`](readme.txt) (`== External services ==`) y en
+[`docs/WORDPRESS-ORG.md`](docs/WORDPRESS-ORG.md).
+El correo de formularios usa `wp_mail()` y el proveedor de correo del sitio; el
+plugin no envía nada a un CRM salvo que se configure.
 
 ## Cabeceras y CSP recomendadas
 

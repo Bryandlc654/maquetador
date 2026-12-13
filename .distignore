@@ -1,0 +1,83 @@
+# .distignore — que NO debe viajar en el ZIP de WordPress.
+#
+# Referencia: https://github.com/wp-cli/dist-archive
+# `scripts/package-wp.mjs` usa lista blanca (solo copia lo instalable), pero
+# valida el staging contra este archivo. Si alguien amplia la lista blanca con
+# algo listado aqui, `npm run package:wp` falla.
+#
+# Ojo: readme.txt, los template-velocity*.php, languages/ y assets/ SI se
+# distribuyen.
+
+# --- Control de versiones y CI ---
+/.git
+/.gitignore
+/.gitattributes
+/.github
+/.distignore
+
+# --- Herramientas de desarrollo y pruebas ---
+/agents
+/tests
+/docs
+/scripts
+/node_modules
+/vendor
+/.build
+/dist-plugin
+/coverage
+/test-results
+/playwright-report
+
+# --- Dependencias y configuracion de build ---
+composer.json
+composer.lock
+package.json
+package-lock.json
+phpcs.xml.dist
+phpstan.neon.dist
+eslint.config.js
+vite.wp.config.ts
+vitest.config.ts
+tsconfig.json
+.prettierrc
+.prettierignore
+.wp-env.json
+index.html
+
+# --- Documentacion interna ---
+*.md
+CHECKLIST-*
+DOCUMENTACION.md
+CHANGELOG.md
+RELEASE-NOTES.md
+PRINCIPIOS-DESARROLLO.md
+PLAN-ETAPAS.md
+SECURITY.md
+README.md
+
+# --- Credenciales, entorno y datos sensibles ---
+.env
+.env.*
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+auth.json
+credentials*.json
+secrets*.json
+service-account*.json
+*.secret
+*.sql
+*.sqlite
+*.db
+
+# --- Artefactos y basura del sistema ---
+*.zip
+*.log
+*.map
+.eslintcache
+.phpunit.result.cache
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -8,7 +8,9 @@ vendor/
 coverage/
 .build/
 plugin-test/
+.wp-env/
 *.zip
+*.sha256
 
 # Scripts temporales
 fix-*.cjs
@@ -16,6 +18,8 @@ test-converter.cjs
 
 # Logs y sistema
 *.log
+.eslintcache
+.phpunit.result.cache
 .DS_Store
 Thumbs.db
 desktop.ini

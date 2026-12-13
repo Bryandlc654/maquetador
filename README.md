@@ -96,6 +96,9 @@ y debe revisarse antes de publicar. Detalles en
    `wp plugin install dist-plugin/velocity-builder.zip --force --activate`.
 3. Verificar home, una página con Section/Container y la tienda (si WooCommerce).
 
+Checklist completo de build, pruebas, tag, staging y rollback en
+[`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md).
+
 ## Kits de arranque
 
 El lienzo vacío ofrece cuatro kits insertables en un clic: SaaS, Corporativo,
@@ -131,7 +134,9 @@ wp velocity keys rollback
 `migrate` copia opciones y post meta a las claves nuevas, mantiene las antiguas,
 activa la copia dual y guarda un backup JSON en
 `uploads/velocita-private/backups/`. No toca CPT ni tablas: solo las informa.
-Requiere PHP 8.0+ y WP-CLI; no se ejecuta al activar ni al actualizar.
+Requiere PHP 8.0+ y WP-CLI; no se ejecuta al activar ni al actualizar. El plan
+para migrar CPT, tablas y el resto de identificadores en 3.0 está en
+[`docs/MIGRATION-3.0.md`](docs/MIGRATION-3.0.md).
 
 ## MCP
 
@@ -165,6 +170,12 @@ El plugin es GPLv2 o posterior. El cliente de licencias sirve para recibir
 actualizaciones desde una tienda compatible con **EDD Software Licensing**; no
 incluye credenciales ni apunta a ninguna tienda real por defecto.
 
+> **Estado comercial:** este repositorio no incluye tienda, precios, claves ni
+> credenciales. Vender con EDD requiere una cuenta externa y verificar antes la
+> integración: a fecha de este documento, el cliente de 2.5 usa un contrato de
+> endpoints distinto del estándar de EDD. Consulta
+> [`docs/COMMERCIAL-SETUP.md`](docs/COMMERCIAL-SETUP.md) antes de abrir ventas.
+
 Configura en `wp-config.php`:
 
 ```php
@@ -173,13 +184,17 @@ define( 'VELOCITY_LICENSE_ITEM_ID', '123' );
 define( 'VELOCITY_LICENSE_ITEM_NAME', 'Velocity Builder' );
 // Opcional: tiene prioridad sobre la clave guardada en la opción.
 define( 'VELOCITY_LICENSE_KEY', 'tu-clave' );
+// Opcional: botón "Renovar licencia"; URL estática, sin clave por cliente.
+define( 'VELOCITY_LICENSE_RENEW_URL', 'https://tu-tienda.example/cuenta' );
 // Solo desarrollo/staging: permite una tienda sin HTTPS.
 define( 'VELOCITY_LICENSE_DEV_MODE', true );
 ```
 
 Sin `VELOCITY_LICENSE_STORE_URL` el plugin queda en modo **no configurado**:
 funciona con normalidad, no llama a ninguna API y no recibe actualizaciones
-automáticas.
+automáticas. La operación completa de la tienda (producto, precios, licencias,
+pruebas, reembolsos y checklist legal) está en
+[`docs/COMMERCIAL-SETUP.md`](docs/COMMERCIAL-SETUP.md).
 
 La pantalla **Velocity > Licencia** permite activar, desactivar y comprobar la
 licencia. La clave se guarda en la opción `velocity_license`, se muestra siempre
@@ -187,6 +202,30 @@ enmascarada y nunca se escribe en logs. Las actualizaciones se consultan como
 máximo una vez al día por cron (`velocity_license_daily_check`) y la respuesta
 se cachea 12 horas; el admin no llama a la tienda en cada carga. Sin licencia
 activa no se inyectan actualizaciones ni se habilita `auto_update_plugin`.
+
+## Servicios externos
+
+Velocity Builder **no envía datos a ningún servicio por defecto**. Solo hay
+peticiones salientes cuando el administrador configura una integración:
+
+- **Google reCAPTCHA v3** en formularios (token, secreto e IP del visitante).
+- **Mailchimp, ConvertKit, ActiveCampaign o Brevo** para altas de email marketing
+  (email y nombre).
+- **Tienda EDD** para licencias y actualizaciones (URL del sitio, clave e
+  identificador del producto).
+- **Webhooks** definidos por el administrador (todos los campos del formulario).
+- **Google Maps y embeds** de YouTube/Vimeo insertados en el contenido (el
+  navegador carga el iframe del proveedor).
+
+El detalle de qué se envía, cuándo y los enlaces legales está en
+[`readme.txt`](readme.txt) y en [`SECURITY.md`](SECURITY.md#servicios-externos).
+
+## Seguridad
+
+El canal principal para vulnerabilidades es el **aviso privado de GitHub**
+(`Security > Report a vulnerability`). El buzón de correo de seguridad está
+**pendiente de configurar**; no se publica una dirección sin atender. Consulta
+[`SECURITY.md`](SECURITY.md).
 
 ## Desinstalación
 
@@ -215,6 +254,10 @@ Más detalle en [`SECURITY.md`](SECURITY.md) y en el inventario de hooks
 - [`DOCUMENTACION.md`](DOCUMENTACION.md) — arquitectura, pipeline y referencias.
 - [`PRINCIPIOS-DESARROLLO.md`](PRINCIPIOS-DESARROLLO.md) — reglas no negociables.
 - [`docs/HOOKS.md`](docs/HOOKS.md) — API pública de hooks (2.4).
+- [`docs/COMMERCIAL-SETUP.md`](docs/COMMERCIAL-SETUP.md) — venta, licencias EDD, precios y checklist legal.
+- [`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md) — release 2.5.0, build, pruebas, tag y rollback.
+- [`docs/MIGRATION-3.0.md`](docs/MIGRATION-3.0.md) — plan de migración de identificadores internos.
+- [`docs/WORDPRESS-ORG.md`](docs/WORDPRESS-ORG.md) — requisitos y diferencias de WordPress.org.
 - [`CHECKLIST-PARIDAD.md`](CHECKLIST-PARIDAD.md) — estado funcional.
 - [`SECURITY.md`](SECURITY.md) — reporte, retención, desinstalación y backups.
 - [`agents/README.md`](agents/README.md) — equipo y etapas.

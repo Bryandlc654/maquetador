@@ -5,6 +5,21 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20"
+  PHP_VERSION: "8.2"
+  WP_ENV_VERSION: "10.0.0"
+  # Plugin Check es bloqueante: cualquier error (severity=error) rompe el job.
+  # Los warnings se reportan pero no bloquean.
+  PLUGIN_CHECK_SEVERITY: "error"
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -15,11 +30,35 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
       - name: Install dependencies
         run: npm ci
+
+      # Gate de dependencias de produccion: solo bloquea vulnerabilidades
+      # high/critical en lo que se distribuye (omitimos devDependencies).
+      - name: npm audit (produccion, high)
+        run: npm audit --omit=dev --audit-level=high
+
+      # Auditoria completa (incluye devDependencies). Se conserva como
+      # evidencia y no bloquea: las advisories actuales son de tooling de test
+      # (vitest/tinypool) y las actualiza Dependabot.
+      - name: npm audit (completa, advisory)
+        continue-on-error: true
+        run: |
+          mkdir -p build
+          npm audit --audit-level=high 2>&1 | tee build/npm-audit.txt || true
+          npm audit --json > build/npm-audit.json 2>/dev/null || true
+
+      - name: Upload npm audit report (advisory)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: build/npm-audit.*
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Build editor assets
         run: npm run build:wp
@@ -39,19 +78,32 @@ jobs:
           sudo apt-get install -y zip
           npm run package:wp
 
+      - name: Verify ZIP checksum helper
+        run: |
+          cd dist-plugin
+          sha256sum velocity-builder.zip > velocity-builder.zip.sha256
+          sha256sum -c velocity-builder.zip.sha256
+
       - name: Upload installable ZIP
         uses: actions/upload-artifact@v4
         with:
           name: velocity-builder
-          path: dist-plugin/velocity-builder.zip
+          path: |
+            dist-plugin/velocity-builder.zip
+            dist-plugin/velocity-builder.zip.sha256
           if-no-files-found: error
+          retention-days: 14
 
   php-lint:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.0', '8.1', '8.2', '8.3']
+        php: ['8.0', '8.1', '8.2', '8.3', '8.4']
+    # PHP 8.4 es solo lint sintactico (php -l): no ejecutamos la suite alli
+    # hasta validar el runtime completo. Si el parser falla, el job se marca
+    # en rojo sin bloquear la release.
+    continue-on-error: ${{ matrix.php == '8.4' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -62,10 +114,16 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
+      - name: Verify php -l works on this version
+        run: |
+          php -v
+          php -l velocity-builder.php
+
       - name: Lint all PHP files
         run: |
           find includes -name '*.php' -print0 | xargs -0 -n1 php -l
           php -l velocity-builder.php
+          php -l uninstall.php
 
   quality:
     runs-on: ubuntu-latest
@@ -76,21 +134,82 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: ${{ env.PHP_VERSION }}
           coverage: none
           tools: composer
 
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: PHPCS (WordPress Coding Standards)
+      - name: Composer validate (strict)
+        run: composer validate --strict --no-interaction
+
+      - name: Composer audit (produccion y dev)
+        run: composer audit --locked --no-interaction --format=summary
+
+      # Gate bloqueante para el codigo nuevo (lista de phpcs.xml.dist).
+      - name: PHPCS (WordPress Coding Standards, codigo nuevo)
         run: vendor/bin/phpcs -q --report=summary --warning-severity=0
 
-      - name: PHPStan
+      - name: PHPStan (codigo nuevo)
         run: vendor/bin/phpstan analyse --no-progress
+
+  # El legado de includes/ aun arrastra ~1.900 errores de estilo. Se mide y se
+  # publica como artefacto, pero NO bloquea: el objetivo es reducir la deuda
+  # sin congelar el pipeline ni exigir un big-bang de reformateo.
+  php-legacy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: PHPCS legacy include/ (advisory)
+        continue-on-error: true
+        run: |
+          mkdir -p build
+          vendor/bin/phpcs \
+            --report=full \
+            --report-file=build/phpcs-legacy.txt \
+            --warning-severity=0 \
+            --error-severity=1 \
+            --extensions=php \
+            includes
+
+      - name: Summarize legacy report
+        if: always()
+        run: |
+          if [ -f build/phpcs-legacy.txt ]; then
+            echo "### PHPCS legacy (advisory)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 25 build/phpcs-legacy.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 25 build/phpcs-legacy.txt
+          else
+            echo "No se genero el informe de PHPCS legacy."
+          fi
+
+      - name: Upload PHPCS legacy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpcs-legacy-report
+          path: build/phpcs-legacy.txt
+          if-no-files-found: warn
+          retention-days: 30
 
   wordpress:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -98,7 +217,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
       - name: Install dependencies
@@ -107,15 +226,23 @@ jobs:
       - name: Build editor
         run: npm run build:wp
 
+      - name: Cache wp-env
+        uses: actions/cache@v4
+        with:
+          path: ~/.wp-env
+          key: wp-env-${{ runner.os }}-${{ env.WP_ENV_VERSION }}-${{ hashFiles('.wp-env.json') }}
+          restore-keys: |
+            wp-env-${{ runner.os }}-${{ env.WP_ENV_VERSION }}-
+
       - name: Start WordPress test environment
-        run: npx --yes @wordpress/env@10.0.0 start
+        run: npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} start
 
       - name: Install Spanish locale for source-language tests
-        run: npx --yes @wordpress/env@10.0.0 run cli wp language core install es_ES --activate
+        run: npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp language core install es_ES --activate
 
       - name: Detect plugin slug
         run: |
-          SLUG=$(npx --yes @wordpress/env@10.0.0 run cli wp plugin list --field=name | grep -E '^(maquetador|velocity-builder|velocita-builder)$' | head -n1 | tr -d '\r')
+          SLUG=$(npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin list --field=name | grep -E '^(maquetador|velocity-builder|velocita-builder)$' | head -n1 | tr -d '\r')
           if [ -z "$SLUG" ]; then
             echo "No se encontro el plugin montado en wp-env" >&2
             exit 1
@@ -123,19 +250,19 @@ jobs:
           echo "PLUGIN_SLUG=$SLUG" >> "$GITHUB_ENV"
 
       - name: Activate plugin
-        run: npx --yes @wordpress/env@10.0.0 run cli wp plugin activate "$PLUGIN_SLUG"
+        run: npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin activate "$PLUGIN_SLUG"
 
       - name: Run WordPress integration tests
         run: |
           set -e
-          for file in smoke pages-lazy widgets landing seo shortcode-preserve design-kit element-manager cookies ab-testing backend-hardening editor-scale i18n ab-retention forms-dsar performance legacy-keys form-security forms-queue licensing uninstall element-index-scale css-regen-scale ab-cache; do
+          for file in smoke pages-lazy widgets landing seo shortcode-preserve design-kit element-manager cookies ab-testing backend-hardening editor-scale i18n ab-retention forms-dsar performance legacy-keys form-security forms-queue licensing uninstall element-index-scale css-regen-scale ab-cache upgrade-2.5; do
             echo "=== $file ==="
-            npx --yes @wordpress/env@10.0.0 run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/$file.php"
+            npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/$file.php"
           done
-          if npx --yes @wordpress/env@10.0.0 run cli wp eval 'echo function_exists("wp_get_abilities") ? "1" : "0";' | grep -q 1; then
+          if npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp eval 'echo function_exists("wp_get_abilities") ? "1" : "0";' | grep -q 1; then
             for file in mcp mcp-v3 mcp-server mcp-security; do
               echo "=== $file ==="
-              npx --yes @wordpress/env@10.0.0 run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/$file.php"
+              npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/$file.php"
             done
           else
             echo "Abilities API no disponible; se omiten los tests MCP."
@@ -143,8 +270,8 @@ jobs:
 
       - name: Install WooCommerce
         run: |
-          npx --yes @wordpress/env@10.0.0 run cli wp plugin install woocommerce --activate \
-            || echo "WooCommerce no disponible; los specs que no lo requieren continÃºan."
+          npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin install woocommerce --activate \
+            || echo "WooCommerce no disponible; los specs que no lo requieren continuan."
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
@@ -170,14 +297,52 @@ jobs:
             tests/e2e/a11y.spec.ts \
             --reporter=list
 
-      - name: Plugin Check (advisory)
+      - name: Install Plugin Check
+        run: |
+          npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin install plugin-check --activate
+
+      - name: Verify Plugin Check command is available
+        run: |
+          if ! npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp help plugin check > /dev/null 2>&1; then
+            echo "::error::El comando 'wp plugin check' no esta disponible. Revisa que el plugin 'plugin-check' se haya instalado y activado en wp-env."
+            npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin list --status=active
+            exit 1
+          fi
+
+      # BLOQUEANTE: falla el job ante cualquier error de Plugin Check.
+      # Los warnings (severity=warning) no rompen el pipeline.
+      - name: Plugin Check (blocking, errors only)
+        run: |
+          npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin check "$PLUGIN_SLUG" \
+            --format=table \
+            --severity="$PLUGIN_CHECK_SEVERITY"
+
+      - name: Plugin Check full report (advisory)
         if: always()
         continue-on-error: true
         run: |
-          npx --yes @wordpress/env@10.0.0 run cli wp plugin install plugin-check --activate || true
-          npx --yes @wordpress/env@10.0.0 run cli wp plugin check "$PLUGIN_SLUG" --format=table --severity=error || true
+          mkdir -p build
+          npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin check "$PLUGIN_SLUG" \
+            --format=table > build/plugin-check-full.txt 2>&1 || true
+          cat build/plugin-check-full.txt || true
+
+      - name: Upload Plugin Check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-check-report
+          path: build/plugin-check-full.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # Destructivo a propósito: el wp-env de este job es desechable y se
+      # detiene justo después. Nunca se ejecuta contra staging/producción.
+      - name: Real uninstall test (disposable wp-env)
+        run: |
+          npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli \
+            env VB_ALLOW_UNINSTALL=1 \
+            wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/uninstall-real.php"
 
       - name: Stop WordPress
         if: always()
-        run: npx --yes @wordpress/env@10.0.0 stop
-
+        run: npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} stop

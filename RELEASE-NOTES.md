@@ -1,6 +1,14 @@
-# Velocity Builder 2.4.0
+# Velocity Builder 2.5.0
 
 Fecha: 2026-12-13 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 2.5.0 — Release Candidate hardening
+
+- `App.tsx` dividido en módulos; menos monolito y mismo comportamiento.
+- Licencias EDD con contrato estándar, checksum SHA-256, gracia y revocación.
+- Plugin Check bloqueante, release por tag con SHA-256 y auditorías.
+- Pruebas reales de upgrade 2.3→2.5, desinstalación y multisite.
+- Documentación comercial, WordPress.org y plan de migración 3.0.
 
 ## Novedades 2.4.0 — Venta, seguridad y escala
 

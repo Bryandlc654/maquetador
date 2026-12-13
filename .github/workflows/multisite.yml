@@ -1,0 +1,47 @@
+name: Multisite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  multisite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      WP_ENV_CONFIG: .wp-env.multisite.json
+      # multisite se admite desde @wordpress/env 10.15 y --config desde 11.0.
+      # Se fija 12.3.0 (Node >= 22.13) para tener ambas funciones.
+      WP_ENV_VERSION: "12.3.0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Start multisite WordPress
+        run: npx --yes @wordpress/env@"$WP_ENV_VERSION" start --config="$WP_ENV_CONFIG"
+
+      - name: Detect plugin slug
+        run: |
+          SLUG=$(npx --yes @wordpress/env@"$WP_ENV_VERSION" run cli wp plugin list --field=name | grep -E '^(maquetador|velocity-builder|velocita-builder)$' | head -n1 | tr -d '\r')
+          if [ -z "$SLUG" ]; then
+            echo "No se encontro el plugin montado en wp-env" >&2
+            exit 1
+          fi
+          echo "PLUGIN_SLUG=$SLUG" >> "$GITHUB_ENV"
+
+      - name: Network activate plugin
+        run: npx --yes @wordpress/env@"$WP_ENV_VERSION" run cli wp plugin activate "$PLUGIN_SLUG" --network
+
+      - name: Run multisite integration tests
+        run: npx --yes @wordpress/env@"$WP_ENV_VERSION" run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/multisite.php"
+
+      - name: Stop WordPress
+        if: always()
+        run: npx --yes @wordpress/env@"$WP_ENV_VERSION" stop --config="$WP_ENV_CONFIG"

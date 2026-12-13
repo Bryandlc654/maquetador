@@ -1,6 +1,6 @@
 # Velocity Builder — Documentacion Tecnica Oficial
 
-> **Version:** 2.4.0  
+> **Version:** 2.5.0  
 > **Arquitectura:** React (Vite) + PHP Server-Side Rendering  
 > **Requisitos:** WordPress 6.0+ | PHP 8.0+ | Node 20+ (solo para desarrollo)  
 > **Licencia:** GPLv2 o posterior
@@ -2020,4 +2020,16 @@ checklist no entran en el paquete.
 
 ---
 
-*Documentacion actualizada el 13 de Diciembre de 2026. Velocity Builder v2.4.0*
+### 28. Release Candidate 2.5
+
+- `src/App.tsx` dividido en hooks de persistencia, acciones, import/export,
+  entidades enlazadas, Finder, atajos y modales; el archivo baja a ~700 líneas.
+- Licencias EDD con acciones estándar (`activate_license`, `check_license`),
+  checksum SHA-256 del paquete y periodo de gracia configurable.
+- CI bloqueante de Plugin Check, PHPCS/PHPStan del código nuevo, auditorías y
+  release por tag con ZIP + SHA-256.
+- Pruebas de upgrade 2.3→2.5, desinstalación real y multisite en wp-env.
+
+---
+
+*Documentacion actualizada el 13 de Diciembre de 2026. Velocity Builder v2.5.0*

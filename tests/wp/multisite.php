@@ -1,12 +1,17 @@
 <?php
 /**
- * Tests de integracion multisite + RTL (P2-05) en WordPress real.
+ * Tests de integracion multisite + RTL (P2-05) y 2.5 en WordPress real.
  *
- * Ejecutar SOLO en un sitio de pruebas:
+ * Ejecutar SOLO en un sitio de pruebas multisite con el plugin activo en red:
+ *   wp plugin activate <slug> --network
  *   wp eval-file tests/wp/multisite.php --user=<id-admin>
  *
- * Si no hay multisite o solo existe un sitio, las pruebas de aislamiento se
- * omiten limpiamente (exit 0); las comprobaciones de hooks/RTL siempre corren.
+ * Cubre: hooks/RTL, activacion en red, creacion de un subsitio, tabla de rate
+ * limits y opciones/indice aislados por sitio, y desinstalacion en dry-run
+ * recorriendo toda la red sin borrar datos. El subsitio creado se elimina al
+ * final; si la red ya tiene otros sitios se usa uno existente como fallback.
+ * Si no hay multisite, las pruebas de aislamiento se omiten limpiamente
+ * (exit 0); las comprobaciones de hooks/RTL siempre corren.
  * Restaura siempre el blog actual y los options que modifica.
  */
 
@@ -20,10 +25,22 @@ if ( ! current_user_can( 'manage_options' ) ) {
 	WP_CLI::error( 'Ejecuta con --user=<id de un administrador>.' );
 }
 
-$GLOBALS['vb_ms_ok']       = 0;
-$GLOBALS['vb_ms_fail']     = array();
-$GLOBALS['vb_ms_warnings'] = array();
-$GLOBALS['vb_ms_notes']    = array();
+$GLOBALS['vb_ms_ok']            = 0;
+$GLOBALS['vb_ms_fail']          = array();
+$GLOBALS['vb_ms_warnings']      = array();
+$GLOBALS['vb_ms_notes']         = array();
+$GLOBALS['vb_ms_created_site']  = 0;
+
+/**
+ * Existencia real de una tabla para el blog actual (sin cache estatica).
+ *
+ * @param string $table Nombre completo.
+ * @return bool
+ */
+function vb_ms_table_exists( $table ) {
+	global $wpdb;
+	return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) === $table;
+}
 
 function vb_ms_t( $name, $cond, $info = '' ) {
 	if ( $cond ) {
@@ -80,6 +97,10 @@ $marker_idx  = array( 'v' => 999, '__vb_ms' => $unique, 'form' => array(), 'loop
 $action    = 'vb_ms_' . strtolower( wp_generate_password( 8, false, false ) );
 $backups   = array();
 $audit_blog = 0;
+$rl_bucket  = 'vb-ms-rl-' . strtolower( wp_generate_password( 8, false, false ) );
+$rl_blog    = 0;
+$probe_key  = 'velocita_ms_uninstall_probe';
+$probe_post = 0;
 
 set_error_handler( function ( $errno, $errstr, $errfile, $errline ) {
 	if ( ! ( error_reporting() & $errno ) ) {
@@ -114,17 +135,46 @@ try {
 	if ( ! is_multisite() ) {
 		WP_CLI::log( 'SKIP: no es multisite; se omiten las pruebas de aislamiento.' );
 	} else {
-		$sites = get_sites( array(
-			'number'  => 20,
-			'orderby' => 'id',
-			'order'   => 'ASC',
-			'fields'  => 'ids',
-		) );
-		$ids = array_map( 'intval', (array) $sites );
-		foreach ( $ids as $id ) {
-			if ( $id !== $site_a ) {
-				$site_b = $id;
-				break;
+		WP_CLI::log( 'Activacion en red' );
+		$network_plugins = (array) get_site_option( 'active_sitewide_plugins', array() );
+		vb_ms_t( 'plugin activo en toda la red', velocita_builder_is_network_active() );
+		vb_ms_t( 'plugin en active_sitewide_plugins', isset( $network_plugins[ $plugin ] ), $plugin );
+
+		WP_CLI::log( 'Creacion de subsitio' );
+		$network = function_exists( 'get_network' ) ? get_network() : null;
+		if ( $network && function_exists( 'wpmu_create_blog' ) ) {
+			$new_slug = 'vb-ms-' . strtolower( wp_generate_password( 6, false, false ) );
+			$domain   = $network->domain;
+			$path     = trailingslashit( $network->path ) . $new_slug . '/';
+			if ( function_exists( 'is_subdomain_install' ) && is_subdomain_install() ) {
+				$domain = $new_slug . '.' . $network->domain;
+				$path   = '/';
+			}
+			$new_site = wpmu_create_blog( $domain, $path, 'VB MS ' . $new_slug, $admin_id, array(), (int) $network->id );
+			if ( is_wp_error( $new_site ) ) {
+				WP_CLI::warning( 'No se pudo crear el subsitio: ' . $new_site->get_error_message() );
+			} elseif ( $new_site ) {
+				$site_b                        = (int) $new_site;
+				$GLOBALS['vb_ms_created_site'] = $site_b;
+			}
+		}
+		vb_ms_t( 'subsitio de prueba creado', $GLOBALS['vb_ms_created_site'] > 0, (string) $GLOBALS['vb_ms_created_site'] );
+		vb_ms_t( 'subsitio visible en la red', $GLOBALS['vb_ms_created_site'] > 0 && (bool) get_site( $GLOBALS['vb_ms_created_site'] ) );
+
+		if ( ! $site_b ) {
+			// Fallback: usar otro sitio existente si la creacion no fue posible.
+			$sites = get_sites( array(
+				'number'  => 20,
+				'orderby' => 'id',
+				'order'   => 'ASC',
+				'fields'  => 'ids',
+			) );
+			$ids = array_map( 'intval', (array) $sites );
+			foreach ( $ids as $id ) {
+				if ( $id !== $site_a ) {
+					$site_b = $id;
+					break;
+				}
 			}
 		}
 
@@ -139,6 +189,37 @@ try {
 			$audit_b  = vb_ms_blog( $site_b, 'velocita_builder_audit_table' );
 			vb_ms_t( 'prefijos por sitio', $prefix_a && $prefix_b && $prefix_a !== $prefix_b );
 			vb_ms_t( 'tabla de auditoria con prefijo del sitio', $audit_a === $prefix_a . 'velocita_audit_log' && $audit_b === $prefix_b . 'velocita_audit_log', $audit_a . ' / ' . $audit_b );
+
+			WP_CLI::log( 'Rate limits por sitio' );
+			$rl_a = vb_ms_blog( $site_a, 'velocita_builder_rate_limits_table' );
+			$rl_b = vb_ms_blog( $site_b, 'velocita_builder_rate_limits_table' );
+			vb_ms_t( 'tabla rate limit con prefijo por sitio', $rl_a === $prefix_a . 'velocity_rate_limits' && $rl_b === $prefix_b . 'velocity_rate_limits', $rl_a . ' / ' . $rl_b );
+			$rl_exists_a = $rl_a && vb_ms_blog( $site_a, function () use ( $rl_a ) { return vb_ms_table_exists( $rl_a ); } );
+			$rl_exists_b = $rl_b && vb_ms_blog( $site_b, function () use ( $rl_b ) { return vb_ms_table_exists( $rl_b ); } );
+			vb_ms_t( 'cada sitio tiene su tabla rate limit', $rl_exists_a && $rl_exists_b, ( $rl_exists_a ? 'a:si' : 'a:no' ) . ' ' . ( $rl_exists_b ? 'b:si' : 'b:no' ) );
+
+			$rl_blog  = $site_b;
+			$inserted = vb_ms_blog( $site_b, function () use ( $rl_bucket ) {
+				global $wpdb;
+				return $wpdb->insert(
+					velocita_builder_rate_limits_table(),
+					array(
+						'bucket'  => $rl_bucket,
+						'count'   => 1,
+						'expires' => gmdate( 'Y-m-d H:i:s', time() + 60 ),
+					),
+					array( '%s', '%d', '%s' )
+				);
+			} );
+			$rl_count_b = vb_ms_blog( $site_b, function () use ( $rl_bucket ) {
+				global $wpdb;
+				return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . velocita_builder_rate_limits_table() . ' WHERE bucket = %s', $rl_bucket ) );
+			} );
+			$rl_count_a = vb_ms_blog( $site_a, function () use ( $rl_bucket ) {
+				global $wpdb;
+				return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . velocita_builder_rate_limits_table() . ' WHERE bucket = %s', $rl_bucket ) );
+			} );
+			vb_ms_t( 'contadores rate limit aislados', 1 === (int) $inserted && 1 === $rl_count_b && 0 === $rl_count_a, "b={$rl_count_b} a={$rl_count_a}" );
 
 			$backups['test_a'] = vb_ms_option_backup( $site_a, $test_key );
 			$backups['test_b'] = vb_ms_option_backup( $site_b, $test_key );
@@ -175,6 +256,34 @@ try {
 			$upload_a = vb_ms_blog( $site_a, function () { return wp_upload_dir( null, false, true ); } );
 			$upload_b = vb_ms_blog( $site_b, function () { return wp_upload_dir( null, false, true ); } );
 			vb_ms_t( 'uploads y CSS por sitio', is_array( $upload_a ) && is_array( $upload_b ) && $upload_a['basedir'] !== $upload_b['basedir'] && $upload_a['baseurl'] !== $upload_b['baseurl'] );
+
+			WP_CLI::log( 'Desinstalacion en red (solo dry-run)' );
+			$backups['probe_a'] = vb_ms_option_backup( $site_a, $probe_key );
+			$backups['probe_b'] = vb_ms_option_backup( $site_b, $probe_key );
+			vb_ms_blog( $site_a, function () use ( $probe_key, $unique ) { update_option( $probe_key, $unique, false ); } );
+			vb_ms_blog( $site_b, function () use ( $probe_key, $unique ) { update_option( $probe_key, $unique, false ); } );
+			$probe_post = vb_ms_blog( $site_b, function () use ( $unique ) {
+				return wp_insert_post(
+					array(
+						'post_type'   => 'velocita_layout',
+						'post_status' => 'draft',
+						'post_title'  => 'VB MS uninstall probe ' . $unique,
+					),
+					true
+				);
+			} );
+			if ( is_wp_error( $probe_post ) ) {
+				$probe_post = 0;
+			}
+
+			$net_counts = velocita_builder_uninstall_data( true );
+			vb_ms_t( 'dry_run marcado', ! empty( $net_counts['dry_run'] ) );
+			vb_ms_t( 'recorre al menos 2 sitios', (int) $net_counts['sites'] >= 2, (string) $net_counts['sites'] );
+			vb_ms_t( 'cuenta opciones de prueba', (int) $net_counts['options'] >= 2, (string) $net_counts['options'] );
+			vb_ms_t( 'dry-run conserva opcion en A', vb_ms_blog( $site_a, function () use ( $probe_key, $unique ) { return $unique === get_option( $probe_key, null ); } ) );
+			vb_ms_t( 'dry-run conserva opcion en B', vb_ms_blog( $site_b, function () use ( $probe_key, $unique ) { return $unique === get_option( $probe_key, null ); } ) );
+			vb_ms_t( 'dry-run conserva post del plugin', $probe_post > 0 && (bool) vb_ms_blog( $site_b, function () use ( $probe_post ) { return get_post( $probe_post ); } ) );
+			vb_ms_t( 'dry-run conserva tabla rate limit', $rl_b && vb_ms_blog( $site_b, function () use ( $rl_b ) { return vb_ms_table_exists( $rl_b ); } ) );
 		}
 	}
 
@@ -195,6 +304,7 @@ try {
 		vb_ms_option_restore( $blog_id, $test_key, $backups[ 'test_' . ( $blog_id === $site_a ? 'a' : 'b' ) ] ?? null );
 		vb_ms_option_restore( $blog_id, 'velocita_role_permissions', $backups[ 'role_' . ( $blog_id === $site_a ? 'a' : 'b' ) ] ?? null );
 		vb_ms_option_restore( $blog_id, VELOCITY_ELEMENT_INDEX_OPTION, $backups[ 'idx_' . ( $blog_id === $site_a ? 'a' : 'b' ) ] ?? null );
+		vb_ms_option_restore( $blog_id, $probe_key, $backups[ 'probe_' . ( $blog_id === $site_a ? 'a' : 'b' ) ] ?? null );
 	}
 
 	if ( $audit_blog ) {
@@ -202,6 +312,32 @@ try {
 			global $wpdb;
 			$wpdb->delete( velocita_builder_audit_table(), array( 'action' => $action ), array( '%s' ) );
 		} );
+	}
+
+	if ( $rl_blog && $rl_bucket ) {
+		vb_ms_blog( $rl_blog, function () use ( $rl_bucket ) {
+			global $wpdb;
+			$wpdb->delete( velocita_builder_rate_limits_table(), array( 'bucket' => $rl_bucket ), array( '%s' ) );
+		} );
+	}
+
+	if ( $probe_post ) {
+		vb_ms_blog( $site_b, function () use ( $probe_post ) {
+			wp_delete_post( (int) $probe_post, true );
+		} );
+	}
+
+	if ( ! empty( $GLOBALS['vb_ms_created_site'] ) ) {
+		$created_site = (int) $GLOBALS['vb_ms_created_site'];
+		$deleted      = false;
+		if ( function_exists( 'wp_delete_site' ) ) {
+			$deleted = wp_delete_site( $created_site );
+		} elseif ( function_exists( 'wpmu_delete_blog' ) ) {
+			$deleted = wpmu_delete_blog( $created_site, true );
+		}
+		if ( is_wp_error( $deleted ) || false === $deleted ) {
+			WP_CLI::warning( 'No se pudo eliminar el subsitio de prueba ' . $created_site . '; el entorno es desechable.' );
+		}
 	}
 
 	restore_error_handler();

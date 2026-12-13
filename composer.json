@@ -16,7 +16,10 @@
   },
   "scripts": {
     "lint:php": "phpcs -q --report=summary --warning-severity=0",
-    "analyse:php": "phpstan analyse --no-progress"
+    "lint:php:all": "phpcs -q --report=summary --warning-severity=0 --error-severity=1 includes",
+    "analyse:php": "phpstan analyse --no-progress",
+    "check:validate": "composer validate --strict --no-check-publish",
+    "check:audit": "composer audit --locked --format=summary"
   }
 }
 

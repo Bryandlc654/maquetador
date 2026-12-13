@@ -405,6 +405,12 @@ como el plan de consolidación. Qué pasó con cada workstream:
 | W5 Plantillas y kits | Sin round-trip verificado en sitio limpio | W1 de 1.9 |
 | W6 WooCommerce | Sin cambios; sigue condicionado | W4 de 1.9 (D9) |
 
+## Release 2.5.0 - Release Candidate hardening (2026-12-13)
+
+- App.tsx 2.465 -> 706 lineas con 9 hooks y 4 modulos.
+- EDD estandar, checksum SHA-256, gracia, revocacion y release por tag.
+- Plugin Check bloqueante, auditorias, upgrade/uninstall real y multisite.
+
 ## Release 2.4.0 - Venta, seguridad y escala (2026-12-13)
 
 - Licencias EDD, actualizaciones, desinstalacion y marca limpia.
@@ -568,7 +574,7 @@ runs de CI (1.0.0 a 1.8.0); la secuencia de 1.9 se añade como H12–H14.
 
 ## Supuestos de trabajo
 
-- Version publicada: **2.4.0**; siguiente planificada: **2.4.1** (los parches
+- Version publicada: **2.5.0**; siguiente planificada: **2.5.1** (los parches
   1.10.x se reservan a fixes, sin alcance nuevo).
   Licencia **GPLv2 or later** coherente en `package.json`, cabecera y `readme.txt`.
 - El WordPress de pruebas es staging (`darkblue-flamingo-706734`), con backup
