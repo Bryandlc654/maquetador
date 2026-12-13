@@ -71,7 +71,7 @@ jobs:
 
       - name: Verify Plugin Check command is available
         run: |
-          if ! npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp help plugin check > /dev/null 2>&1; then
+          if ! npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin check --help > /dev/null 2>&1; then
             echo "::error::El comando 'wp plugin check' no esta disponible. Revisa que el plugin 'plugin-check' se haya instalado y activado en wp-env."
             npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli wp plugin list
             exit 1
@@ -113,3 +113,4 @@ jobs:
       - name: Stop WordPress
         if: always()
         run: npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} stop
+
