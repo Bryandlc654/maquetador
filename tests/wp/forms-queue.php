@@ -107,7 +107,15 @@ try {
 	if ( function_exists( 'as_unschedule_all_actions' ) ) {
 		as_unschedule_all_actions( 'velocita_process_form_integrations' );
 	}
+	foreach ( vb_q_pending_job_ids() as $vb_q_old_job ) {
+		wp_clear_scheduled_hook( 'velocita_process_form_integrations', array( $vb_q_old_job ) );
+		if ( function_exists( 'as_unschedule_action' ) ) {
+			as_unschedule_action( 'velocita_process_form_integrations', array( $vb_q_old_job ), 'velocita-builder' );
+		}
+		delete_transient( velocita_builder_form_job_key( $vb_q_old_job ) );
+	}
 	wp_clear_scheduled_hook( 'velocita_process_form_integrations' );
+	$vb_q_before_jobs = vb_q_pending_job_ids();
 
 	WP_CLI::log( 'Envio publico: guarda y encola (sin HTTP sincrono)' );
 
@@ -184,7 +192,7 @@ try {
 	vb_q_t( 'se guarda la submission', ! empty( $response['data']['submission_id'] ) );
 	vb_q_t( 'el envio publico no hace ninguna peticion HTTP', 0 === $GLOBALS['vb_q_http'], 'peticiones: ' . $GLOBALS['vb_q_http'] );
 
-	$job_ids = array_values( array_filter( vb_q_pending_job_ids(), function ( $id ) {
+	$job_ids = array_values( array_filter( array_diff( vb_q_pending_job_ids(), $vb_q_before_jobs ), function ( $id ) {
 		return false !== get_transient( velocita_builder_form_job_key( $id ) );
 	} ) );
 	$job_id  = $job_ids ? end( $job_ids ) : '';
