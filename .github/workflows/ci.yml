@@ -103,7 +103,7 @@ jobs:
       - name: Run WordPress integration tests
         run: |
           set -e
-          for file in smoke pages-lazy widgets landing seo shortcode-preserve design-kit element-manager cookies ab-testing backend-hardening editor-scale i18n ab-retention forms-dsar; do
+          for file in smoke pages-lazy widgets landing seo shortcode-preserve design-kit element-manager cookies ab-testing backend-hardening editor-scale i18n ab-retention forms-dsar performance; do
             echo "=== $file ==="
             npx --yes @wordpress/env@10.0.0 run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/$file.php"
           done
