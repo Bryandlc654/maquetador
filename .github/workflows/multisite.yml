@@ -29,7 +29,7 @@ jobs:
 
       - name: Detect plugin slug
         run: |
-          SLUG=$(npx --yes @wordpress/env@"$WP_ENV_VERSION" run cli wp plugin list --field=name | grep -E '^(maquetador|velocity-builder|velocita-builder)$' | head -n1 | tr -d '\r')
+          SLUG=$(npx --yes @wordpress/env@"$WP_ENV_VERSION" run cli --config="$WP_ENV_CONFIG" wp plugin list --field=name | grep -E '^(maquetador|velocity-builder|velocita-builder)$' | head -n1 | tr -d '\r')
           if [ -z "$SLUG" ]; then
             echo "No se encontro el plugin montado en wp-env" >&2
             exit 1
@@ -37,10 +37,10 @@ jobs:
           echo "PLUGIN_SLUG=$SLUG" >> "$GITHUB_ENV"
 
       - name: Network activate plugin
-        run: npx --yes @wordpress/env@"$WP_ENV_VERSION" run cli wp plugin activate "$PLUGIN_SLUG" --network
+        run: npx --yes @wordpress/env@"$WP_ENV_VERSION" run cli --config="$WP_ENV_CONFIG" wp plugin activate "$PLUGIN_SLUG" --network
 
       - name: Run multisite integration tests
-        run: npx --yes @wordpress/env@"$WP_ENV_VERSION" run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/multisite.php"
+        run: npx --yes @wordpress/env@"$WP_ENV_VERSION" run cli --config="$WP_ENV_CONFIG" wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/multisite.php"
 
       - name: Stop WordPress
         if: always()
