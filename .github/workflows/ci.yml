@@ -227,7 +227,7 @@ jobs:
         run: npm run build:wp
 
       - name: Cache wp-env
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.wp-env
           key: wp-env-${{ runner.os }}-${{ env.WP_ENV_VERSION }}-${{ hashFiles('.wp-env.json') }}
