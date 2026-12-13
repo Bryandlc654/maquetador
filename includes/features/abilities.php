@@ -658,7 +658,26 @@ function velocita_mcp_rate_limit_consume( $kind = 'read' ) {
 	$ip     = function_exists( 'velocita_builder_client_ip' ) ? (string) velocita_builder_client_ip() : '';
 	$window = (int) floor( time() / 60 );
 	$key    = velocita_mcp_rate_limit_key( $kind, $user_id, $ip, $window );
-	$count  = (int) get_transient( $key );
+
+	if ( function_exists( 'velocita_builder_rate_limit_consume_key' ) ) {
+		$rate = velocita_builder_rate_limit_consume_key( $key, $limit, 60 );
+		if ( ! empty( $rate['allowed'] ) ) {
+			return true;
+		}
+		$retry_after = isset( $rate['retry_after'] ) ? (int) $rate['retry_after'] : ( 60 - ( time() % 60 ) );
+		if ( $retry_after <= 0 ) {
+			$retry_after = 60;
+		}
+		velocita_mcp_audit( 'denied', 0, 'rate_limit_' . $kind );
+		return new WP_Error(
+			'mcp_rate_limited',
+			'Rate limit exceeded.',
+			array( 'status' => 429, 'retry_after' => $retry_after )
+		);
+	}
+
+	// Fallback para instalaciones donde la tabla aun no existe.
+	$count = (int) get_transient( $key );
 
 	if ( $count >= $limit ) {
 		$retry_after = 60 - ( time() % 60 );

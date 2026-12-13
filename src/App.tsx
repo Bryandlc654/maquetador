@@ -33,6 +33,8 @@ import Sidebar from "./components/Sidebar";
 import { sanitizePageCss } from "./utils/customAttributes";
 import { registerPublishedPage, removeStoredElements, stableStringify } from "./utils/autosave";
 import { notify, notifyError, notifyWarning } from "./utils/notify";
+import { flushEditorBackup, readEditorBackup, saveEditorBackup } from "./utils/editorBackup";
+import { promptDialog } from "./utils/dialogs";
 import { StarterKits } from "./components/StarterKits";
 import Canvas from "./components/Canvas";
 import StructurePanel from "./components/StructurePanel";
@@ -134,6 +136,15 @@ function AppInner() {
   
   const { activeElement, selectedIds, setActiveElement, setSelectedIds } = useSelectionStore();
 
+  const canvasDesign = useThemeStore((s) => s.design);
+  const canvasClasses = useClassesStore((s) => s.classes);
+  const canvasVariables = useVariablesStore((s) => s.variables);
+  const canvasCss = useMemo(() => {
+    const pageCss =
+      pagesState.pages.find((page) => page.id === pagesState.activePageId)?.customCss || "";
+    return `${customFontsCSS(canvasDesign)}\n${themeVariablesCSS(canvasDesign, variablesDeclarations(canvasVariables))}\n${themeStyleCSS(canvasDesign, ".velocita-canvas-scope")}\n${globalClassesCSS(canvasClasses)}\n${siteGlobalCSS(canvasDesign)}\n${sanitizePageCss(pageCss)}`;
+  }, [canvasDesign, canvasClasses, canvasVariables, pagesState.pages, pagesState.activePageId]);
+
   const isWP = useMemo(
     () => typeof window !== "undefined" && (window as any).velocita_wp_config !== undefined,
     []
@@ -158,6 +169,18 @@ function AppInner() {
       templates: config.templates_can_edit !== false,
       export: config.export_can_use !== false,
       import: config.import_can_use !== false,
+    };
+  }, []);
+
+  // Copia local: al cerrar o desmontar el editor, vuelca el debounce pendiente
+  // para no perder la última edición.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleBeforeUnload = () => flushEditorBackup();
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      flushEditorBackup();
     };
   }, []);
 
@@ -475,9 +498,9 @@ function AppInner() {
         formSubmitLabel: "Enviar formulario",
         formSuccessMessage: "Gracias, hemos recibido tu mensaje.",
         formConfirmation: {
-          enabled: true,
+          enabled: false,
           subject: "Hemos recibido tu mensaje",
-          message: "Hola {name}, gracias por contactar con nosotros. Te responderemos lo antes posible.",
+          message: "Gracias por contactar con {site}. Te responderemos lo antes posible.",
         },
         formPopup: { enabled: false, title: "Mensaje enviado", message: "Gracias por contactarnos." },
         formRecaptcha: true,
@@ -510,7 +533,7 @@ function AppInner() {
   }, [activeElements, pushHistory, setElementsForActivePage, editorDispatch, capabilities.code]);
 
   const handleUpdateElement = useCallback((id: string, updated: Partial<PageElement>) => {
-    try { localStorage.setItem("velocita-backup", JSON.stringify(useCanvasStore.getState().elements)); } catch {}
+    saveEditorBackup(useCanvasStore.getState().elements, usePagesStore.getState().activePageId);
 
     // Capture the previous values of every updated key from the *live* tree,
     // including nested children (the old lookup only covered two levels).
@@ -527,7 +550,7 @@ function AppInner() {
   }, []);
 
   const handleDeleteElement = useCallback((id: string) => {
-    try { localStorage.setItem("velocita-backup", JSON.stringify(useCanvasStore.getState().elements)); } catch {}
+    saveEditorBackup(useCanvasStore.getState().elements, usePagesStore.getState().activePageId);
     pushHistory();
     setElementsForActivePage((prev) => deleteElementRecursive(prev, id));
     editorDispatch({ type: "DELETE_ELEMENT", id });
@@ -535,7 +558,7 @@ function AppInner() {
   }, [pushHistory, setElementsForActivePage, editorDispatch, setActiveElement]);
 
   const handleDuplicateElement = useCallback((id: string) => {
-    try { localStorage.setItem("velocita-backup", JSON.stringify(useCanvasStore.getState().elements)); } catch {}
+    saveEditorBackup(useCanvasStore.getState().elements, usePagesStore.getState().activePageId);
     const el = findElement(useCanvasStore.getState().elements, id);
     if (!el) return;
     const clone = cloneWithNewIds(el);
@@ -575,7 +598,7 @@ function AppInner() {
       }),
     );
     if (!deletable.size) return;
-    try { localStorage.setItem("velocita-backup", JSON.stringify(current)); } catch {}
+    saveEditorBackup(current, usePagesStore.getState().activePageId);
     pushHistory();
     setElementsForActivePage((prev) => deleteElementsRecursive(prev, deletable));
     deletable.forEach((id) => editorDispatch({ type: "DELETE_ELEMENT", id }));
@@ -790,7 +813,7 @@ function AppInner() {
       const result = insert(newList);
       // Safety: never allow a move that drops the whole tree.
       if (result.length === 0 && prev.length > 0) { console.error("[Velocity] handleMoveElementTo prevented data loss"); return prev; }
-      try { localStorage.setItem("velocita-elements-backup", JSON.stringify(prev)); } catch {}
+      saveEditorBackup(prev, usePagesStore.getState().activePageId);
       return result;
     });
     editorDispatch({ type: "SELECT_ELEMENT", element: source });
@@ -815,43 +838,79 @@ function AppInner() {
     try {
       const res = await fetch(wpConfig.ajax_url, { method: "POST", body: formData });
       const data = await res.json();
-      if (data.success) {
-        notify("CSS regenerado: " + data.data.deleted + " archivos eliminados, " + data.data.regenerated + " regenerados.", "success");
-      } else {
-        notifyError("No se pudo regenerar el CSS.");
+      if (!data.success) {
+        notifyError(data?.data?.message || "No se pudo regenerar el CSS.");
+        return;
       }
+      const job = data.data.job;
+      if (!job || job.status === "done") {
+        notify("CSS regenerado.", "success");
+        return;
+      }
+
+      notify("Regeneración de CSS en cola. Puedes seguir editando.", "info");
+      let attempts = 0;
+      const poll = async () => {
+        attempts += 1;
+        try {
+          const statusData = new FormData();
+          statusData.append("action", "velocita_regenerate_css_status");
+          statusData.append("nonce", wpConfig.nonce);
+          const statusRes = await fetch(wpConfig.ajax_url, { method: "POST", body: statusData });
+          const statusJson = await statusRes.json();
+          const current = statusJson?.data?.job;
+          if (!statusJson.success || !current) return;
+          if (current.status === "done") {
+            notify(`CSS regenerado: ${current.regenerated || 0} de ${current.total || 0} páginas.`, "success");
+            return;
+          }
+          if (current.status === "error") {
+            notifyError("La regeneración de CSS se detuvo. Revisa el registro del servidor.");
+            return;
+          }
+          if (attempts < 300) window.setTimeout(() => void poll(), 1500);
+        } catch {
+          if (attempts < 300) window.setTimeout(() => void poll(), 3000);
+        }
+      };
+      window.setTimeout(() => void poll(), 1200);
     } catch { notifyError("Error al regenerar CSS."); }
   }, [editorDispatch]);
 
   const handleRestoreBackup = useCallback(() => {
     if (!capabilities.import) return;
     try {
-      const backup = localStorage.getItem("velocita-backup");
-      if (backup) {
-        const elements = JSON.parse(backup);
-        if (Array.isArray(elements) && elements.length > 0) {
-          pushHistory(activeElements);
-          setElementsForActivePage(elements);
-          notify("Backup restaurado con " + elements.length + " elementos.", "success");
-          return;
-        }
+      // Incluye la última edición aún en debounce antes de leer.
+      flushEditorBackup();
+      const elements = readEditorBackup(pagesState.activePageId);
+      if (!elements) {
+        notifyWarning(__("No hay backup guardado para esta página."));
+        return;
       }
-      notifyWarning("No hay backup disponible.");
-    } catch { notifyError("Error al restaurar backup."); }
-  }, [activeElements, pushHistory, setElementsForActivePage, capabilities.import]);
+      pushHistory(activeElements);
+      setElementsForActivePage(elements);
+      notify(`${__("Backup restaurado con")} ${elements.length} ${__("elementos.")}`, "success");
+    } catch { notifyError(__("Error al restaurar el backup.")); }
+  }, [activeElements, pushHistory, setElementsForActivePage, capabilities.import, pagesState.activePageId]);
 
-  const handleImportJson = useCallback(() => {
+  const handleImportJson = useCallback(async () => {
     if (!capabilities.import) return;
-    const raw = prompt("Pega el JSON de Velocity Builder o HTML directo:");
+    const raw = await promptDialog({
+      title: __("Importar JSON o HTML"),
+      message: __("Pega el JSON de Velocity Builder o HTML directo."),
+      label: __("Contenido"),
+      confirmLabel: __("Importar"),
+      required: true,
+    });
     if (!raw) return;
     try {
       let elements: any[];
       if (raw.trim().startsWith("<")) {
         elements = convertHtmlToVelocity(raw);
-        if (!elements.length) { notifyWarning("No se encontraron elementos HTML validos."); return; }
+        if (!elements.length) { notifyWarning(__("No se encontraron elementos HTML válidos.")); return; }
       } else {
         elements = JSON.parse(raw);
-        if (!Array.isArray(elements)) { notifyWarning("El JSON debe ser un array de elementos."); return; }
+        if (!Array.isArray(elements)) { notifyWarning(__("El JSON debe ser un array de elementos.")); return; }
       }
       function mergeDefaults(el: any) {
         el.style = { ...getDefaultStyle(), ...(el.style || {}) };
@@ -865,8 +924,8 @@ function AppInner() {
       setElementsForActivePage(cleaned);
       // Force ensure first element is selected so user sees the structure
       if (cleaned.length > 0) editorDispatch({ type: "SELECT_ELEMENT", element: cleaned[0] });
-    } catch { notifyError("Formato invalido. Pega JSON o HTML."); }
-  }, [activeElements, pushHistory, setElementsForActivePage, capabilities.import]);
+    } catch { notifyError(__("Formato inválido. Pega JSON o HTML.")); }
+  }, [activeElements, pushHistory, setElementsForActivePage, capabilities.import, editorDispatch]);
 
   const handleCopyStyle = useCallback(() => {
     const el = editorState.activeElement;
@@ -1084,13 +1143,6 @@ function AppInner() {
     });
     window.setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 2600);
   }, [pushHistory, setElementsForActivePage, setSelectedIds, editorDispatch]);
-
-  const handleGenerateAIBlock = useCallback((_prompt: string, _type: string) => {
-    editorDispatch({
-      type: "SET_AI_REPORT",
-      message: "La generacion con IA no esta disponible en esta version. Anade bloques desde el panel izquierdo.",
-    });
-  }, [editorDispatch]);
 
   const activePage = pagesState.pages.find((p) => p.id === pagesState.activePageId);
   const pageLoadError = pageLoad?.status === "error" && pageLoad.pageId === pagesState.activePageId;
@@ -2149,9 +2201,6 @@ function AppInner() {
           onMoveElement={handleMoveElement}
           onDuplicateElement={handleDuplicateElement}
           onImportTemplate={handleImportTemplate}
-          onGenerateAIBlock={handleGenerateAIBlock}
-          isGeneratingAI={!!editorState.isGeneratingAI}
-          aiMessage={editorState.aiReportMessage}
           onConfigurePopup={() => setShowPopupTriggers(true)}
           onManageClasses={() => setShowClasses(true)}
           onManageVariables={() => setShowVariables(true)}
@@ -2179,13 +2228,10 @@ function AppInner() {
             title={__("Ctrl+Mayús+→ mover dentro del contenedor anterior · Ctrl+Mayús+← mover fuera al siguiente contenedor")}
           >
           {(() => {
-            const design = useThemeStore((s) => s.design);
-            const globalClasses = useClassesStore((s) => s.classes);
-            const variables = useVariablesStore((s) => s.variables);
             return (
               <style
                 dangerouslySetInnerHTML={{
-                  __html: `${customFontsCSS(design)}\n${themeVariablesCSS(design, variablesDeclarations(variables))}\n${themeStyleCSS(design, ".velocita-canvas-scope")}\n${globalClassesCSS(globalClasses)}\n${siteGlobalCSS(design)}\n${sanitizePageCss(activePage?.customCss || "")}`,
+                  __html: canvasCss,
                 }}
               />
             );

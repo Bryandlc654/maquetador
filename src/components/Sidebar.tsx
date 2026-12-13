@@ -7,7 +7,6 @@ import { SidebarHeader } from "./sidebar/SidebarHeader";
 import { WidgetsPanel } from "./sidebar/WidgetsPanel";
 import { ArrowDown, ArrowUp, ClipboardPaste, Copy, Layers, Trash2 } from "lucide-react";
 import { InspectorPanel } from "./sidebar/InspectorPanel";
-import { AIPanel } from "./sidebar/AIPanel";
 import { __ } from "../i18n";
 
 interface SidebarProps {
@@ -17,9 +16,6 @@ interface SidebarProps {
   onDeleteElement: (id: string) => void;
   onMoveElement: (id: string, direction: "up" | "down") => void;
   onDuplicateElement?: (id: string) => void;
-  onGenerateAIBlock: (prompt: string, type: string) => void;
-  isGeneratingAI: boolean;
-  aiMessage?: string | null;
   onImportTemplate: (name: string) => void;
   onConfigurePopup?: () => void;
   onManageClasses?: () => void;
@@ -47,9 +43,6 @@ function Sidebar({
   onDeleteElement,
   onMoveElement,
   onDuplicateElement,
-  onGenerateAIBlock,
-  isGeneratingAI,
-  aiMessage,
   onImportTemplate,
   onConfigurePopup,
   onManageClasses,
@@ -82,8 +75,6 @@ function Sidebar({
     effects: false,
     layout: false,
   });
-  const [aiPrompt, setAiPrompt] = useState("");
-  const [aiBlockType, setAiBlockType] = useState("hero");
   const [showTemplates, setShowTemplates] = useState(false);
   const selectedIds = useSelectionStore((s: any) => s.selectedIds);
 
@@ -253,18 +244,6 @@ function Sidebar({
         }
         return null;
       })()}
-
-      {sidebarMode === "ai" && (
-        <AIPanel
-          prompt={aiPrompt}
-          setPrompt={setAiPrompt}
-          blockType={aiBlockType}
-          setBlockType={setAiBlockType}
-          onGenerate={onGenerateAIBlock}
-          isGenerating={isGeneratingAI}
-          message={aiMessage}
-        />
-      )}
       </div>
     </div>
   );

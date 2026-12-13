@@ -14,7 +14,7 @@ export const IconMap: Record<string, React.ElementType> = {
 };
 
 export type InspectorTab = "content" | "style" | "advanced" | "interactions";
-export type SidebarMode = "widgets" | "inspector" | "ai";
+export type SidebarMode = "widgets" | "inspector";
 
 type ContentFieldKey = keyof PageElement["content"];
 

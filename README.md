@@ -20,7 +20,7 @@ npm run package:wp   # compila y genera dist-plugin/velocity-builder.zip
 ```
 
 El ZIP de `dist-plugin/` es el único artefacto instalable. No se versiona
-ninguna copia del plugin.
+ninguna copia del plugin. `dist-wp/` no se versiona: tras clonar ejecuta `npm ci && npm run build:wp`.
 
 ### Tests
 
@@ -30,6 +30,8 @@ ninguna copia del plugin.
 | Integración WordPress | `wp eval-file tests/wp/smoke.php --user=<id>` | WP-CLI + staging |
 | Widgets en WordPress | `wp eval-file tests/wp/widgets.php --user=<id>` | WP-CLI + staging |
 | MCP | `wp eval-file tests/wp/mcp-server.php --user=<id>` + `tests/wp/mcp-security.php` | WP-CLI + staging |
+| Licencias | `wp eval-file tests/wp/licensing.php --user=<id>` | WP-CLI + staging |
+| Desinstalación (dry-run) | `wp eval-file tests/wp/uninstall.php --user=<id> -- --dry-run` | WP-CLI + staging |
 | i18n + RTL | `wp eval-file tests/wp/i18n.php --user=<id>` | WP-CLI + staging |
 
 Más detalle en [`tests/README.md`](tests/README.md).
@@ -58,7 +60,7 @@ src/                       Editor React/TypeScript
   state/                   Tipos y helpers de estado
   core/                    Registry, comandos, clipboard
 assets/                    JS vanilla de frontend
-dist-wp/                   Build del editor (se versiona para el ZIP)
+dist-wp/                   Build del editor (se compila; no se versiona)
 tests/                     PHP unit + integración WordPress
 agents/                    Charter del equipo de trabajo por etapas
 scripts/                   Verificación y empaquetado
@@ -157,11 +159,64 @@ escrituras por minuto, solo tipos de documento de Velocity, `html_block` /
 `shortcode` requieren permiso `code` y las operaciones destructivas exigen
 `confirm=true`.
 
+## Licencia y actualizaciones
+
+El plugin es GPLv2 o posterior. El cliente de licencias sirve para recibir
+actualizaciones desde una tienda compatible con **EDD Software Licensing**; no
+incluye credenciales ni apunta a ninguna tienda real por defecto.
+
+Configura en `wp-config.php`:
+
+```php
+define( 'VELOCITY_LICENSE_STORE_URL', 'https://tu-tienda.example' );
+define( 'VELOCITY_LICENSE_ITEM_ID', '123' );
+define( 'VELOCITY_LICENSE_ITEM_NAME', 'Velocity Builder' );
+// Opcional: tiene prioridad sobre la clave guardada en la opción.
+define( 'VELOCITY_LICENSE_KEY', 'tu-clave' );
+// Solo desarrollo/staging: permite una tienda sin HTTPS.
+define( 'VELOCITY_LICENSE_DEV_MODE', true );
+```
+
+Sin `VELOCITY_LICENSE_STORE_URL` el plugin queda en modo **no configurado**:
+funciona con normalidad, no llama a ninguna API y no recibe actualizaciones
+automáticas.
+
+La pantalla **Velocity > Licencia** permite activar, desactivar y comprobar la
+licencia. La clave se guarda en la opción `velocity_license`, se muestra siempre
+enmascarada y nunca se escribe en logs. Las actualizaciones se consultan como
+máximo una vez al día por cron (`velocity_license_daily_check`) y la respuesta
+se cachea 12 horas; el admin no llama a la tienda en cada carga. Sin licencia
+activa no se inyectan actualizaciones ni se habilita `auto_update_plugin`.
+
+## Desinstalación
+
+Al desinstalar desde WordPress se eliminan opciones, transients, post meta, los
+CPT del plugin (con revisiones), sus tablas, los directorios
+`uploads/velocita*` y los eventos cron propios, en todos los sitios de una red
+multisite. No se toca contenido de usuarios ni de otros plugins.
+
+Para conservar los datos antes de reinstalar o migrar:
+
+```php
+define( 'VELOCITY_KEEP_DATA_ON_UNINSTALL', true );
+```
+
+Puedes auditar el alcance sin borrar nada:
+
+```bash
+wp eval-file tests/wp/uninstall.php --user=<id> -- --dry-run
+```
+
+Más detalle en [`SECURITY.md`](SECURITY.md) y en el inventario de hooks
+[`docs/HOOKS.md`](docs/HOOKS.md).
+
 ## Documentación
 
 - [`DOCUMENTACION.md`](DOCUMENTACION.md) — arquitectura, pipeline y referencias.
 - [`PRINCIPIOS-DESARROLLO.md`](PRINCIPIOS-DESARROLLO.md) — reglas no negociables.
-- [`CHECKLIST-PARIDAD-ELEMENTOR.txt`](CHECKLIST-PARIDAD-ELEMENTOR.txt) — estado funcional.
+- [`docs/HOOKS.md`](docs/HOOKS.md) — API pública de hooks (2.4).
+- [`CHECKLIST-PARIDAD.md`](CHECKLIST-PARIDAD.md) — estado funcional.
+- [`SECURITY.md`](SECURITY.md) — reporte, retención, desinstalación y backups.
 - [`agents/README.md`](agents/README.md) — equipo y etapas.
 
 ## Licencia

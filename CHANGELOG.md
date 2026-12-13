@@ -3,6 +3,44 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [2.4.0] — 2026-12-13
+
+### Licencias y distribución
+
+- Cliente EDD Software Licensing con activación/desactivación, actualizaciones
+  firmadas por licencia activa y pantalla **Velocity > Licencia**.
+- `uninstall.php` limpia opciones, meta, CPT, tablas, archivos privados y cron,
+  con dry-run y `VELOCITY_KEEP_DATA_ON_UNINSTALL`.
+- Descripción del plugin sin marcas ajenas; el ZIP excluye agentes, tests,
+  documentación interna y herramientas de desarrollo.
+
+### Seguridad
+
+- SSRF: validación IPv4/IPv6, `wp_safe_remote_post` con `redirection=0` y
+  `reject_unsafe_urls` en formularios y licencias.
+- Email de confirmación desactivado por defecto; exige captcha y no interpola
+  texto libre del visitante.
+- Secretos enmascarados, constantes de `wp-config.php` y checkbox de borrado.
+- `{custom_field:_clave}` bloquea metadatos protegidos.
+- Archivos privados servidos por PHP con comprobación de permisos y aviso de
+  Site Health en Nginx.
+- Rate limit atómico en tabla propia; MCP y formularios lo comparten.
+
+### Escalabilidad
+
+- Cola de integraciones de formularios (Action Scheduler o cron).
+- Índice de elementos incremental, lock y reconstrucción en segundo plano.
+- Regeneración de CSS por lotes con progreso y reintento.
+- A/B testing con `DONOTCACHEPAGE`, cabeceras `no-store`, `Vary: Cookie` y
+  muestreo configurable.
+
+### Editor y calidad
+
+- Backup local por sitio/usuario/página, debounce y límite de 4 MB.
+- Diálogos accesibles propios; se eliminan `prompt()`/`confirm()` nativos.
+- Panel de IA oculto y textos corregidos.
+- PHPCS/WPCS, PHPStan y Plugin Check en CI; `dist-wp` deja de versionarse.
+
 ## [2.3.0] — 2026-12-13
 
 ### Biblioteca de secciones

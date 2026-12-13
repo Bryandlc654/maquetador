@@ -21,6 +21,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build editor assets
+        run: npm run build:wp
+
       - name: Unit tests, types and principles
         run: npm test
 
@@ -63,6 +66,28 @@ jobs:
         run: |
           find includes -name '*.php' -print0 | xargs -0 -n1 php -l
           php -l velocity-builder.php
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: PHPCS (WordPress Coding Standards)
+        run: vendor/bin/phpcs -q --report=summary --warning-severity=0
+
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress
 
   wordpress:
     runs-on: ubuntu-latest
@@ -119,7 +144,7 @@ jobs:
       - name: Install WooCommerce
         run: |
           npx --yes @wordpress/env@10.0.0 run cli wp plugin install woocommerce --activate \
-            || echo "WooCommerce no disponible; los specs que no lo requieren continúan."
+            || echo "WooCommerce no disponible; los specs que no lo requieren continÃºan."
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
@@ -144,6 +169,14 @@ jobs:
             tests/e2e/a11y.spec.ts \
             --reporter=list
 
+      - name: Plugin Check (advisory)
+        if: always()
+        continue-on-error: true
+        run: |
+          npx --yes @wordpress/env@10.0.0 run cli wp plugin install plugin-check --activate || true
+          npx --yes @wordpress/env@10.0.0 run cli wp plugin check "$PLUGIN_SLUG" --format=table --severity=error || true
+
       - name: Stop WordPress
         if: always()
         run: npx --yes @wordpress/env@10.0.0 stop
+

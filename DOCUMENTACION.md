@@ -1,6 +1,6 @@
 # Velocity Builder — Documentacion Tecnica Oficial
 
-> **Version:** 2.3.0  
+> **Version:** 2.4.0  
 > **Arquitectura:** React (Vite) + PHP Server-Side Rendering  
 > **Requisitos:** WordPress 6.0+ | PHP 8.0+ | Node 20+ (solo para desarrollo)  
 > **Licencia:** GPLv2 o posterior
@@ -35,6 +35,7 @@
 24. [MCP (Abilities API)](#24-mcp-abilities-api)
 25. [Internacionalizacion](#25-internacionalizacion)
 26. [Biblioteca de secciones y compatibilidad](#26-biblioteca-de-secciones-y-compatibilidad)
+27. [Licencias, seguridad y escala 2.4](#27-licencias-seguridad-y-escala-24)
 25. [Internacionalizacion (i18n) y RTL](#25-internacionalizacion-i18n-y-rtl)
 
 ---
@@ -1980,4 +1981,43 @@ Accesos: botón **Explorar biblioteca de secciones** en el lienzo vacío y
 
 ---
 
-*Documentacion actualizada el 13 de Diciembre de 2026. Velocity Builder v2.3.0*
+## 27. Licencias, seguridad y escala 2.4
+
+### 27.1 Licencias y actualizaciones
+
+Cliente EDD Software Licensing en `includes/features/licensing.php`. Constantes
+en `wp-config.php`: `VELOCITY_LICENSE_STORE_URL`, `VELOCITY_LICENSE_ITEM_ID`,
+`VELOCITY_LICENSE_ITEM_NAME`, `VELOCITY_LICENSE_KEY` (opcional) y
+`VELOCITY_LICENSE_DEV_MODE`. Sin tienda configurada no hay llamadas ni
+actualizaciones. La pantalla **Velocity > Licencia** activa, desactiva y
+comprueba; las actualizaciones se inyectan solo con licencia activa y caché de
+12 horas.
+
+### 27.2 Seguridad
+
+- SSRF: `velocita_builder_safe_remote_post/get()` valida IPv4/IPv6, usa
+  `reject_unsafe_urls` y `redirection=0`.
+- Secretos: `velocita_builder_secret()` prioriza constantes y el admin muestra
+  valores enmascarados.
+- Confirmación de formularios desactivada por defecto, exige captcha y no
+  interpola texto libre.
+- `{custom_field:_clave}` bloquea metadatos protegidos.
+- Archivos privados por PHP; Site Health avisa en Nginx.
+- Rate limit en tabla `{prefix}velocity_rate_limits`.
+
+### 27.3 Escala
+
+- Integraciones de formularios en cola (Action Scheduler o cron).
+- Índice de elementos incremental + rebuild con lock en segundo plano.
+- CSS por lotes con progreso (`velocita_regenerate_css_status`).
+- A/B con `DONOTCACHEPAGE`, `no-store`, `Vary: Cookie` y muestreo.
+
+### 27.4 Distribución
+
+`uninstall.php` limpia datos, tablas, CPT, archivos y cron; `dist-wp/` no se
+versiona y el ZIP se genera en CI. `agents/`, tests, docs internas y el
+checklist no entran en el paquete.
+
+---
+
+*Documentacion actualizada el 13 de Diciembre de 2026. Velocity Builder v2.4.0*

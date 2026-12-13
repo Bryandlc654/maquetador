@@ -1,8 +1,10 @@
-# Dependencias y builds
+﻿# Dependencias y builds
 node_modules/
 build/
 dist/
 dist-plugin/
+dist-wp/
+vendor/
 coverage/
 .build/
 plugin-test/
@@ -54,3 +56,4 @@ service-account*.json
 # Playwright (artefactos locales)
 test-results/
 playwright-report/
+

@@ -179,6 +179,31 @@ function velocita_builder_submission_file_abspath( $file ) {
 }
 
 /**
+ * Cabeceras de una descarga privada. Devuelve una lista de lineas
+ * "Nombre: valor" (facil de testear sin enviar cabeceras reales).
+ */
+function velocita_builder_private_download_headers( $abs, $file = array() ) {
+	$type     = wp_check_filetype( $abs );
+	$filename = str_replace( array( '"', "\r", "\n" ), '', sanitize_file_name( (string) ( $file['name'] ?? basename( $abs ) ) ) );
+	if ( '' === $filename ) {
+		$filename = 'archivo';
+	}
+	$size = is_file( $abs ) ? (int) filesize( $abs ) : 0;
+
+	return array(
+		'Content-Type: ' . ( ! empty( $type['type'] ) ? $type['type'] : 'application/octet-stream' ),
+		'Content-Disposition: attachment; filename="' . $filename . '"',
+		'Content-Length: ' . $size,
+		'X-Content-Type-Options: nosniff',
+		'Cache-Control: private, no-store, max-age=0, must-revalidate',
+		'Pragma: no-cache',
+		'X-Robots-Tag: noindex, nofollow',
+		'Referrer-Policy: no-referrer',
+		"Content-Security-Policy: default-src 'none'; sandbox",
+	);
+}
+
+/**
  * Descarga protegida desde el admin: admin-post.php?action=velocita_submission_file
  */
 function velocita_builder_download_submission_file() {
@@ -197,12 +222,19 @@ function velocita_builder_download_submission_file() {
 	if ( '' === $abs ) {
 		wp_die( esc_html__( 'Archivo no encontrado.', 'velocity-builder' ), 404 );
 	}
-	$type = wp_check_filetype( $abs );
+	// Defensa en profundidad: el archivo debe estar realmente dentro de
+	// uploads/velocita-private (realpath ya resuelto por el helper).
+	$uploads    = trailingslashit( wp_upload_dir( null, false )['basedir'] );
+	$private    = wp_normalize_path( (string) realpath( $uploads . 'velocita-private' ) );
+	$abs_norm   = wp_normalize_path( $abs );
+	if ( '' === $private || 0 !== strpos( $abs_norm, trailingslashit( $private ) ) || ! is_file( $abs ) ) {
+		wp_die( esc_html__( 'Archivo no encontrado.', 'velocity-builder' ), 404 );
+	}
+
 	nocache_headers();
-	header( 'Content-Type: ' . ( $type['type'] ? $type['type'] : 'application/octet-stream' ) );
-	header( 'Content-Disposition: attachment; filename="' . str_replace( '"', '', sanitize_file_name( $file['name'] ?? basename( $abs ) ) ) . '"' );
-	header( 'Content-Length: ' . filesize( $abs ) );
-	header( 'X-Content-Type-Options: nosniff' );
+	foreach ( velocita_builder_private_download_headers( $abs, is_array( $file ) ? $file : array() ) as $header ) {
+		header( $header );
+	}
 	readfile( $abs );
 	exit;
 }
@@ -737,18 +769,26 @@ function velocita_builder_submit_form() {
 		wp_send_json_success( array( 'message' => __( 'Formulario enviado correctamente.', 'velocity-builder' ) ) );
 	}
 
-	// 2. IP Rate Limiting (Máx 5 envíos por minuto por IP)
-	$ip       = velocita_builder_client_ip();
-	$rl_key   = 'velocita_form_rl_' . md5( $ip );
-	// Ventana fija de 60 s desde el primer envio (set_transient renovaba el
-	// plazo en cada intento y alargaba el bloqueo indefinidamente).
-	$rl       = get_transient( $rl_key );
-	$rl       = is_array( $rl ) ? $rl : array( 'count' => 0, 'start' => time() );
-	$rl_count = (int) $rl['count'];
-	if ( $rl_count >= 5 ) {
-		wp_send_json_error( array( 'message' => __( 'Demasiados envíos desde tu IP. Por favor espera un minuto antes de reintentar.', 'velocity-builder' ) ), 429 );
+	// 2. IP Rate Limiting (max. 5 envios por minuto por IP) sobre la tabla
+	// atomica velocity_rate_limits. El transient del mismo nombre actua como
+	// testigo de ventana: si desaparece (expira o se reinicia en un test), el
+	// bucket se reinicia; el conteo real es atomico en la base de datos.
+	$ip     = velocita_builder_client_ip();
+	$rl_key = 'velocita_form_rl_' . md5( $ip );
+	if ( false === get_transient( $rl_key ) ) {
+		velocita_builder_rate_limit_reset( $rl_key );
 	}
-	set_transient( $rl_key, array( 'count' => $rl_count + 1, 'start' => (int) $rl['start'] ), max( 1, 60 - ( time() - (int) $rl['start'] ) ) );
+	$rl = velocita_builder_rate_limit_consume_key( $rl_key, 5, 60 );
+	set_transient( $rl_key, 1, 60 );
+	if ( empty( $rl['allowed'] ) ) {
+		wp_send_json_error(
+			array(
+				'message'     => __( 'Demasiados envíos desde tu IP. Por favor espera un minuto antes de reintentar.', 'velocity-builder' ),
+				'retry_after' => (int) $rl['retry_after'],
+			),
+			429
+		);
+	}
 
 	$element_id = isset( $_POST['vb_element_id'] ) ? sanitize_text_field( wp_unslash( $_POST['vb_element_id'] ) ) : '';
 	$post_id    = isset( $_POST['vb_post_id'] ) ? intval( $_POST['vb_post_id'] ) : 0;
@@ -762,16 +802,19 @@ function velocita_builder_submit_form() {
 
 	$fields = velocita_builder_sanitize_form_fields( isset( $config['formFields'] ) ? $config['formFields'] : array() );
 
-	// P0-08: reCAPTCHA v3 (solo si hay claves configuradas).
+	// P0-08: reCAPTCHA v3 (solo si hay claves configuradas). Esta verificacion
+	// sigue siendo sincrona: es la barrera anti-spam y debe rechazar antes de
+	// guardar nada. El resto de llamadas salientes va a la cola.
+	$captcha_ok        = false;
 	$recaptcha_enabled = ! isset( $config['formRecaptcha'] ) || false !== $config['formRecaptcha'];
-	$recaptcha_secret  = get_option( 'velocita_recaptcha_secret_key', '' );
-	$recaptcha_site    = get_option( 'velocita_recaptcha_site_key', '' );
+	$recaptcha_secret  = velocita_builder_secret( 'velocita_recaptcha_secret_key' );
+	$recaptcha_site    = velocita_builder_secret( 'velocita_recaptcha_site_key' );
 	if ( $recaptcha_enabled && $recaptcha_secret !== '' && $recaptcha_site !== '' ) {
 		$token = isset( $_POST['vb_recaptcha'] ) ? sanitize_text_field( wp_unslash( $_POST['vb_recaptcha'] ) ) : '';
 		if ( $token === '' ) {
 			wp_send_json_error( array( 'message' => __( 'No se pudo verificar el captcha. Recarga la pagina e intenta de nuevo.', 'velocity-builder' ) ) );
 		}
-		$verify = wp_remote_post(
+		$verify = velocita_builder_safe_remote_post(
 			'https://www.google.com/recaptcha/api/siteverify',
 			array(
 				'body'    => array(
@@ -795,6 +838,7 @@ function velocita_builder_submit_form() {
 		if ( isset( $verify_body['action'] ) && 'velocita_form' !== $verify_body['action'] ) {
 			wp_send_json_error( array( 'message' => __( 'La verificacion anti-spam ha fallado. Intenta de nuevo.', 'velocity-builder' ) ) );
 		}
+		$captcha_ok = true;
 	}
 
 	// Archivos (si hay campos de tipo file).
@@ -918,136 +962,20 @@ function velocita_builder_submit_form() {
 	$form_name = isset( $config['text'] ) ? sanitize_text_field( $config['text'] ) : 'Formulario';
 	$submission_id = velocita_builder_insert_submission( $element_id, $post_id, $form_name, array( 'fields' => $fields, 'values' => $display_data, 'raw' => $form_data ), $files_data, $form_email );
 
-	// 3. Webhook (Zapier/Make) con prevención SSRF
-	$webhook_url = ! empty( $config['webhookUrl'] ) ? esc_url_raw( $config['webhookUrl'] ) : '';
-	if ( $webhook_url && velocita_builder_validate_external_url( $webhook_url ) ) {
-		wp_remote_post( $webhook_url, array( 'body' => $form_data, 'timeout' => 10 ) );
-	}
-
-	// Email notification
-	$email_to = ! empty( $config['emailTo'] ) ? sanitize_email( $config['emailTo'] ) : get_option( 'admin_email' );
-	if ( $email_to ) {
-		$subject = ! empty( $config['emailSubject'] ) ? sanitize_text_field( $config['emailSubject'] ) : 'Nuevo formulario de ' . get_bloginfo( 'name' );
-		$body = '';
-		foreach ( $display_data as $k => $v ) { $body .= $k . ': ' . $v . "\n"; }
-		$attachments = array();
-		foreach ( $files_data as $file ) {
-			$abs = velocita_builder_submission_file_abspath( $file );
-			if ( $abs ) {
-				$attachments[] = $abs;
-			}
-		}
-		if ( $attachments ) {
-			$body .= "\nLos archivos van adjuntos. Tambien puedes descargarlos en: " . admin_url( 'admin.php?page=velocity-form-submissions' ) . "\n";
-		}
-		wp_mail( $email_to, $subject, $body, '', $attachments );
-	}
-
-	// Email de confirmacion al usuario.
-	if ( $form_email && ( ! isset( $config['formConfirmation']['enabled'] ) || false !== $config['formConfirmation']['enabled'] ) ) {
-		$confirmation = isset( $config['formConfirmation'] ) && is_array( $config['formConfirmation'] ) ? $config['formConfirmation'] : array();
-		$name_value = '';
-		foreach ( $fields as $field ) {
-			if ( in_array( $field['type'], array( 'text' ), true ) && ! empty( $form_data[ $field['name'] ] ) ) {
-				$name_value = $form_data[ $field['name'] ];
-				break;
-			}
-		}
-		$subject = ! empty( $confirmation['subject'] ) ? sanitize_text_field( $confirmation['subject'] ) : 'Hemos recibido tu mensaje';
-		$message = ! empty( $confirmation['message'] ) ? wp_kses_post( $confirmation['message'] ) : 'Hola {name}, gracias por contactar con ' . get_bloginfo( 'name' ) . '.';
-		$message = str_replace(
-			array( '{name}', '{email}', '{site}' ),
-			array( $name_value, $form_email, get_bloginfo( 'name' ) ),
-			$message
-		);
-		wp_mail( $form_email, $subject, wp_strip_all_tags( $message ) );
-	}
-
-	// Mailchimp integration
-	$mc_api   = get_option( 'velocita_mailchimp_api_key', '' );
-	$mc_list  = ! empty( $config['mailchimpList'] ) ? sanitize_text_field( $config['mailchimpList'] ) : '';
-	$form_email = isset( $form_data['email'] ) ? $form_data['email'] : ( isset( $form_data['correo'] ) ? $form_data['correo'] : '' );
-
-	if ( $mc_api && $mc_list && $form_email ) {
-		$dc = explode( '-', $mc_api ); $dc = end( $dc );
-		wp_remote_post( 'https://' . $dc . '.api.mailchimp.com/3.0/lists/' . $mc_list . '/members', array(
-			'headers' => array( 'Authorization' => 'apikey ' . $mc_api, 'Content-Type' => 'application/json' ),
-			'body'    => json_encode( array( 'email_address' => $form_email, 'status' => 'subscribed', 'merge_fields' => array( 'FNAME' => $form_data['nombre'] ?? '', 'LNAME' => $form_data['apellido'] ?? '' ) ) ),
-			'timeout' => 10,
-		) );
-	}
-
-	// ConvertKit integration
-	$ck_api     = get_option( 'velocita_convertkit_api_key', '' );
-	$ck_form_id = ! empty( $config['convertkitFormId'] ) ? sanitize_text_field( $config['convertkitFormId'] ) : '';
-	if ( $ck_api && $ck_form_id && $form_email ) {
-		wp_remote_post( 'https://api.convertkit.com/v3/forms/' . rawurlencode( $ck_form_id ) . '/subscribe', array(
-			'headers' => array( 'Content-Type' => 'application/json' ),
-			'body'    => json_encode( array(
-				'api_key'    => $ck_api,
-				'email'      => $form_email,
-				'first_name' => $form_data['nombre'] ?? '',
-			) ),
-			'timeout' => 10,
-		) );
-	}
-
-	// ActiveCampaign integration
-	$ac_url     = rtrim( get_option( 'velocita_ac_api_url', '' ), '/' );
-	$ac_key     = get_option( 'velocita_ac_api_key', '' );
-	$ac_list_id = ! empty( $config['activecampaignListId'] ) ? intval( $config['activecampaignListId'] ) : 0;
-	if ( $ac_url && $ac_key && $form_email ) {
-		$contact_res = wp_remote_post( $ac_url . '/api/3/contacts', array(
-			'headers' => array( 'Api-Token' => $ac_key, 'Content-Type' => 'application/json' ),
-			'body'    => json_encode( array(
-				'contact' => array(
-					'email'     => $form_email,
-					'firstName' => $form_data['nombre'] ?? '',
-					'lastName'  => $form_data['apellido'] ?? '',
-				),
-			) ),
-			'timeout' => 10,
-		) );
-		if ( $ac_list_id > 0 && ! is_wp_error( $contact_res ) ) {
-			$c_body = json_decode( wp_remote_retrieve_body( $contact_res ), true );
-			$cid    = $c_body['contact']['id'] ?? 0;
-			if ( $cid ) {
-				wp_remote_post( $ac_url . '/api/3/contactLists', array(
-					'headers' => array( 'Api-Token' => $ac_key, 'Content-Type' => 'application/json' ),
-					'body'    => json_encode( array(
-						'contactList' => array(
-							'list'    => $ac_list_id,
-							'contact' => $cid,
-							'status'  => 1,
-						),
-					) ),
-					'timeout' => 10,
-				) );
-			}
-		}
-	}
-
-	// Brevo (Sendinblue) integration
-	$brevo_key     = get_option( 'velocita_brevo_api_key', '' );
-	$brevo_list_id = ! empty( $config['brevoListId'] ) ? intval( $config['brevoListId'] ) : 0;
-	if ( $brevo_key && $form_email ) {
-		$brevo_body = array(
-			'email'         => $form_email,
-			'updateEnabled' => true,
-			'attributes'    => array(
-				'FIRSTNAME' => $form_data['nombre'] ?? '',
-				'LASTNAME'  => $form_data['apellido'] ?? '',
-			),
-		);
-		if ( $brevo_list_id > 0 ) {
-			$brevo_body['listIds'] = array( $brevo_list_id );
-		}
-		wp_remote_post( 'https://api.brevo.com/v3/contacts', array(
-			'headers' => array( 'api-key' => $brevo_key, 'Content-Type' => 'application/json' ),
-			'body'    => json_encode( $brevo_body ),
-			'timeout' => 10,
-		) );
-	}
+	// 3. Integraciones en cola. La peticion publica no hace llamadas salientes
+	// (webhook, email al admin, confirmacion, Mailchimp, ConvertKit,
+	// ActiveCampaign, Brevo): solo se guarda el envio y se encola un job.
+	velocita_builder_enqueue_form_integrations(
+		array(
+			'form_data'     => $form_data,
+			'display_data'  => $display_data,
+			'form_email'    => $form_email,
+			'files_data'    => $files_data,
+			'config'        => $config,
+			'submission_id' => $submission_id,
+			'captcha_ok'    => $captcha_ok,
+		)
+	);
 
 	// 4. Redirect URL seguro
 	$redirect_raw = ! empty( $config['redirectUrl'] ) ? esc_url_raw( $config['redirectUrl'] ) : '';
@@ -1104,23 +1032,34 @@ function velocita_builder_find_form_config( $element_id, $post_id ) {
 	return array();
 }
 
-// Mailchimp settings page
+/**
+ * Pantalla antigua "Velocity Forms" (Ajustes). En 2.4 las claves de
+ * integraciones viven solo en Integraciones CRM. Se conserva la entrada de
+ * menu para que los enlaces antiguos no den 404 y se redirige antes de que se
+ * envie ninguna cabecera.
+ */
+function velocita_builder_redirect_legacy_forms_page() {
+	if ( ! is_admin() || wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+	if ( 'velocity-forms' !== $page ) {
+		return;
+	}
+	wp_safe_redirect( admin_url( 'admin.php?page=velocity-crm-settings' ) );
+	exit;
+}
+add_action( 'admin_init', 'velocita_builder_redirect_legacy_forms_page', 1 );
+
 function velocita_builder_mailchimp_settings() {
 	add_options_page( __( 'Velocity Forms', 'velocity-builder' ), __( 'Velocity Forms', 'velocity-builder' ), 'manage_options', 'velocity-forms', function() {
-		$notice = '';
-		if ( isset( $_POST['velocita_mailchimp_api_key'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'velocita_forms_save' ) ) {
-			update_option( 'velocita_mailchimp_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_mailchimp_api_key'] ) ) );
-			$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Configuración guardada.</p></div>';
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
 		}
-		$api_key = get_option( 'velocita_mailchimp_api_key', '' );
-		echo '<main class="wrap velocita-admin">';
-		echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocity Builder</span><h1>Velocity Forms</h1><p class="vb-page-desc">Clave de Mailchimp usada por los formularios. Para el resto de integraciones, usa Integraciones CRM.</p></header>';
-		echo $notice;
-		echo '<form method="post"><div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-email-alt" aria-hidden="true"></span><div class="vb-card-heading"><h2>Mailchimp</h2><p>Clave de API para la integración de formularios.</p></div></div><div class="vb-card-body">';
-		echo '<div class="vb-form-grid"><div class="vb-field"><label class="vb-label" for="vb-forms-mailchimp">Mailchimp API Key</label><input id="vb-forms-mailchimp" type="text" name="velocita_mailchimp_api_key" value="' . esc_attr( $api_key ) . '" class="regular-text" placeholder="xxxxxxxx-usXX" autocomplete="off" /><p class="vb-help">Se usa para sincronizar los envíos con Mailchimp.</p></div></div>';
-		echo '</div></div>';
-		wp_nonce_field( 'velocita_forms_save' );
-		echo '<div class="vb-actions"><input type="submit" class="button button-primary" value="Guardar"></div></form></main>';
+		// Fallback si la redireccion temprana no se ejecuto: enlace, sin
+		// duplicar formularios de claves.
+		echo '<main class="wrap velocita-admin"><header class="vb-page-header"><span class="vb-eyebrow">Velocity Builder</span><h1>Velocity Forms</h1><p class="vb-page-desc">' . esc_html__( 'Las claves de integración se gestionan ahora en Integraciones CRM.', 'velocity-builder' ) . '</p></header>';
+		echo '<p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=velocity-crm-settings' ) ) . '">' . esc_html__( 'Ir a Integraciones CRM', 'velocity-builder' ) . '</a></p></main>';
 	} );
 }
 
@@ -1130,12 +1069,20 @@ add_action( 'admin_menu', 'velocita_builder_mailchimp_settings' );
 function velocita_builder_refresh_nonce() {
 	$ip  = velocita_builder_client_ip();
 	$key = 'velocita_refresh_nonce_rl_' . md5( $ip );
-	$rl  = get_transient( $key );
-	$rl  = is_array( $rl ) ? $rl : array( 'count' => 0, 'start' => time() );
-	if ( (int) $rl['count'] >= 60 ) {
-		wp_send_json_error( array( 'message' => __( 'Demasiadas solicitudes. Espera un minuto.', 'velocity-builder' ) ), 429 );
+	if ( false === get_transient( $key ) ) {
+		velocita_builder_rate_limit_reset( $key );
 	}
-	set_transient( $key, array( 'count' => (int) $rl['count'] + 1, 'start' => (int) $rl['start'] ), max( 1, 60 - ( time() - (int) $rl['start'] ) ) );
+	$rl = velocita_builder_rate_limit_consume_key( $key, 60, 60 );
+	set_transient( $key, 1, 60 );
+	if ( empty( $rl['allowed'] ) ) {
+		wp_send_json_error(
+			array(
+				'message'     => __( 'Demasiadas solicitudes. Espera un minuto.', 'velocity-builder' ),
+				'retry_after' => (int) $rl['retry_after'],
+			),
+			429
+		);
+	}
 
 	wp_send_json_success( array(
 		'nonces' => array(
@@ -1152,7 +1099,7 @@ function velocita_builder_form_script() {
 	// Only load the form handler when a Form widget can actually render.
 	if ( ! velocita_builder_context_has_widget( 'form' ) ) return;
 
-	$site_key = get_option( 'velocita_recaptcha_site_key', '' );
+	$site_key = velocita_builder_secret( 'velocita_recaptcha_site_key' );
 	if ( $site_key !== '' ) {
 		wp_enqueue_script(
 			'velocita-recaptcha',
@@ -1366,7 +1313,7 @@ function velocita_builder_render_form_widget( $el, $children_html, $base_class, 
 	$redirect_raw = ! empty( $content['redirectUrl'] ) ? esc_url_raw( $content['redirectUrl'] ) : '';
 	$redirect     = velocita_builder_is_safe_redirect_url( $redirect_raw ) ? $redirect_raw : '';
 	$honeypot     = ! isset( $content['formHoneypot'] ) || false !== $content['formHoneypot'];
-	$site_key     = get_option( 'velocita_recaptcha_site_key', '' );
+	$site_key     = velocita_builder_secret( 'velocita_recaptcha_site_key' );
 	$recaptcha    = ( ! isset( $content['formRecaptcha'] ) || false !== $content['formRecaptcha'] ) && $site_key !== '';
 	$popup        = array(
 		'enabled' => isset( $content['formPopup']['enabled'] ) && false !== $content['formPopup']['enabled'],
@@ -1679,6 +1626,53 @@ function velocita_builder_render_submissions_page() {
 	echo '</main>';
 }
 
+/**
+ * Estado "Configurado / Sin configurar" de una integracion.
+ */
+function velocita_builder_integration_badge( $configured ) {
+	return $configured
+		? '<span class="vb-badge is-success">' . esc_html__( 'Configurado', 'velocity-builder' ) . '</span>'
+		: '<span class="vb-badge is-neutral">' . esc_html__( 'Sin configurar', 'velocity-builder' ) . '</span>';
+}
+
+/**
+ * Campo de secreto enmascarado. Nunca se reenvia el valor guardado: el input
+ * va vacio con placeholder de "guardada". Si la constante esta definida en
+ * wp-config.php el campo se deshabilita y se explica.
+ */
+function velocita_builder_render_secret_field( $option, $label, $input_id, $placeholder = '', $help = '' ) {
+	$is_constant = velocita_builder_secret_is_constant( $option );
+	$stored      = (string) get_option( $option, '' );
+	$has_value   = '' !== $stored;
+	$constants   = velocita_builder_secret_constants();
+
+	echo '<div class="vb-field">';
+	echo '<label class="vb-label" for="' . esc_attr( $input_id ) . '">' . esc_html( $label ) . '</label>';
+	echo '<input id="' . esc_attr( $input_id ) . '" type="password" name="' . esc_attr( $option ) . '" value="" class="regular-text" autocomplete="new-password" spellcheck="false" placeholder="' . esc_attr( $has_value ? '•••••••• (guardada)' : $placeholder ) . '"' . ( $is_constant ? ' disabled aria-disabled="true"' : '' ) . '>';
+	if ( $is_constant ) {
+		echo '<p class="vb-help">' . esc_html( sprintf(
+			/* translators: %s: nombre de la constante */
+			__( 'Definida en wp-config.php como %s. No se puede editar aquí.', 'velocity-builder' ),
+			isset( $constants[ $option ] ) ? $constants[ $option ] : $option
+		) ) . '</p>';
+	} elseif ( $has_value ) {
+		echo '<label class="vb-help" style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="velocita_delete[' . esc_attr( $option ) . ']" value="1"> ' . esc_html__( 'Borrar clave', 'velocity-builder' ) . '</label>';
+	}
+	if ( '' !== $help ) {
+		echo '<p class="vb-help">' . esc_html( $help ) . '</p>';
+	}
+	echo '</div>';
+}
+
+/** Boton "Probar conexion" + zona de resultado. */
+function velocita_builder_render_integration_test( $integration, $label ) {
+	echo '<p style="margin:8px 0 0"><button type="button" class="button vb-test-integration" data-integration="' . esc_attr( $integration ) . '">' . esc_html( sprintf(
+		/* translators: %s: nombre de la integracion */
+		__( 'Probar conexión con %s', 'velocity-builder' ),
+		$label
+	) ) . '</button> <span class="vb-test-result" role="status" aria-live="polite"></span></p>';
+}
+
 function velocita_builder_crm_settings_menu() {
 	add_submenu_page(
 		'velocity-builder',
@@ -1692,54 +1686,270 @@ function velocita_builder_crm_settings_menu() {
 
 add_action( 'admin_menu', 'velocita_builder_crm_settings_menu', 25 );
 
-function velocita_builder_crm_settings_page() {
-	if ( ! current_user_can( 'manage_options' ) ) return;
+/**
+ * Guarda las claves de integracion.
+ *
+ * - Campo vacio: se conserva el valor existente.
+ * - Checkbox "Borrar clave": se elimina la opcion.
+ * - Constante definida en wp-config.php: no se modifica.
+ * - Sanitiza y guarda con autoload=false.
+ *
+ * @return array Opciones cuyo valor no se guardo por no ser una URL HTTPS valida.
+ */
+function velocita_builder_save_crm_settings() {
+	$invalid = array();
+	// Solo se aceptan arrays de borrado; un escalar manipulado no debe romper.
+	$delete = isset( $_POST['velocita_delete'] ) && is_array( $_POST['velocita_delete'] ) ? $_POST['velocita_delete'] : array();
 
-	$notice = '';
-	if ( isset( $_POST['velocita_save_crm'] ) && check_admin_referer( 'velocita_crm_settings_nonce' ) ) {
-		update_option( 'velocita_mailchimp_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_mailchimp_api_key'] ?? '' ) ), false );
-		update_option( 'velocita_convertkit_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_convertkit_api_key'] ?? '' ) ), false );
-		update_option( 'velocita_ac_api_url', esc_url_raw( wp_unslash( $_POST['velocita_ac_api_url'] ?? '' ) ), false );
-		update_option( 'velocita_ac_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_ac_api_key'] ?? '' ) ), false );
-		update_option( 'velocita_brevo_api_key', sanitize_text_field( wp_unslash( $_POST['velocita_brevo_api_key'] ?? '' ) ), false );
-		update_option( 'velocita_recaptcha_site_key', sanitize_text_field( wp_unslash( $_POST['velocita_recaptcha_site_key'] ?? '' ) ), false );
-		update_option( 'velocita_recaptcha_secret_key', sanitize_text_field( wp_unslash( $_POST['velocita_recaptcha_secret_key'] ?? '' ) ), false );
-		$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Claves API de CRM guardadas correctamente.</p></div>';
+	$text_options = array(
+		'velocita_mailchimp_api_key',
+		'velocita_convertkit_api_key',
+		'velocita_brevo_api_key',
+		'velocita_ac_api_key',
+		'velocita_recaptcha_secret_key',
+	);
+	$url_options = array(
+		'velocita_ac_api_url'       => 'https',
+		'velocita_recaptcha_site_key' => 'text',
+	);
+
+	foreach ( $text_options as $option ) {
+		if ( velocita_builder_secret_is_constant( $option ) ) {
+			continue;
+		}
+		if ( ! empty( $delete[ $option ] ) ) {
+			delete_option( $option );
+			continue;
+		}
+		$value = isset( $_POST[ $option ] ) && is_string( $_POST[ $option ] ) ? trim( (string) wp_unslash( $_POST[ $option ] ) ) : '';
+		if ( '' !== $value ) {
+			update_option( $option, sanitize_text_field( $value ), false );
+		}
 	}
 
-	$mc_key    = get_option( 'velocita_mailchimp_api_key', '' );
-	$ck_key    = get_option( 'velocita_convertkit_api_key', '' );
-	$ac_url    = get_option( 'velocita_ac_api_url', '' );
-	$ac_key    = get_option( 'velocita_ac_api_key', '' );
-	$brevo_key = get_option( 'velocita_brevo_api_key', '' );
-	$rc_site   = get_option( 'velocita_recaptcha_site_key', '' );
-	$rc_secret = get_option( 'velocita_recaptcha_secret_key', '' );
+	foreach ( $url_options as $option => $kind ) {
+		if ( velocita_builder_secret_is_constant( $option ) ) {
+			continue;
+		}
+		if ( ! empty( $delete[ $option ] ) ) {
+			delete_option( $option );
+			continue;
+		}
+		$value = isset( $_POST[ $option ] ) && is_string( $_POST[ $option ] ) ? trim( (string) wp_unslash( $_POST[ $option ] ) ) : '';
+		if ( '' === $value ) {
+			continue;
+		}
+		if ( 'https' === $kind ) {
+			$value = rtrim( (string) esc_url_raw( $value, array( 'http', 'https' ) ), '/' );
+			// ActiveCampaign debe ser HTTPS salvo desarrollo local.
+			if ( '' === velocita_builder_require_https_url( $value ) ) {
+				$invalid[] = $option;
+				continue; // no se guarda una URL no valida
+			}
+		} else {
+			$value = sanitize_text_field( $value );
+		}
+		update_option( $option, $value, false );
+	}
+
+	return $invalid;
+}
+
+/**
+ * Prueba una integracion con una operacion NO destructiva (lectura).
+ * Devuelve true o un WP_Error con mensaje apto para mostrar (sin secretos).
+ */
+function velocita_builder_test_integration( $integration ) {
+	$integration = sanitize_key( (string) $integration );
+
+	switch ( $integration ) {
+		case 'mailchimp':
+			$api = velocita_builder_secret( 'velocita_mailchimp_api_key' );
+			if ( '' === $api ) {
+				return new WP_Error( 'velocity_not_configured', __( 'Falta la API Key de Mailchimp.', 'velocity-builder' ) );
+			}
+			$parts = explode( '-', $api );
+			$dc    = strtolower( trim( (string) end( $parts ) ) );
+			if ( ! preg_match( '/^[a-z]{2,4}[0-9]{1,3}$/', $dc ) ) {
+				return new WP_Error( 'velocity_invalid_key', __( 'La API Key de Mailchimp no tiene un sufijo de datacenter válido.', 'velocity-builder' ) );
+			}
+			return velocita_builder_test_http_ok(
+				'https://' . $dc . '.api.mailchimp.com/3.0/ping',
+				array( 'Authorization' => 'apikey ' . $api ),
+				__( 'Mailchimp responde correctamente.', 'velocity-builder' )
+			);
+
+		case 'convertkit':
+			$api = velocita_builder_secret( 'velocita_convertkit_api_key' );
+			if ( '' === $api ) {
+				return new WP_Error( 'velocity_not_configured', __( 'Falta la API Key de ConvertKit.', 'velocity-builder' ) );
+			}
+			return velocita_builder_test_http_ok(
+				'https://api.convertkit.com/v3/account?api_key=' . rawurlencode( $api ),
+				array(),
+				__( 'ConvertKit responde correctamente.', 'velocity-builder' )
+			);
+
+		case 'brevo':
+			$api = velocita_builder_secret( 'velocita_brevo_api_key' );
+			if ( '' === $api ) {
+				return new WP_Error( 'velocity_not_configured', __( 'Falta la API Key de Brevo.', 'velocity-builder' ) );
+			}
+			return velocita_builder_test_http_ok(
+				'https://api.brevo.com/v3/account',
+				array( 'api-key' => $api ),
+				__( 'Brevo responde correctamente.', 'velocity-builder' )
+			);
+
+		case 'activecampaign':
+			$url = velocita_builder_require_https_url( (string) velocita_builder_secret( 'velocita_ac_api_url' ) );
+			$key = velocita_builder_secret( 'velocita_ac_api_key' );
+			if ( '' === $url || '' === $key ) {
+				return new WP_Error( 'velocity_not_configured', __( 'Faltan la URL o la API Key de ActiveCampaign.', 'velocity-builder' ) );
+			}
+			return velocita_builder_test_http_ok(
+				rtrim( $url, '/' ) . '/api/3/users/me',
+				array( 'Api-Token' => $key ),
+				__( 'ActiveCampaign responde correctamente.', 'velocity-builder' )
+			);
+
+		case 'recaptcha':
+			$site   = velocita_builder_secret( 'velocita_recaptcha_site_key' );
+			$secret = velocita_builder_secret( 'velocita_recaptcha_secret_key' );
+			if ( '' === $site || '' === $secret ) {
+				return new WP_Error( 'velocity_not_configured', __( 'Faltan la Site Key o la Secret Key de reCAPTCHA.', 'velocity-builder' ) );
+			}
+			return __( 'Claves de reCAPTCHA configuradas. La verificación real se comprueba en el próximo envío.', 'velocity-builder' );
+	}
+
+	return new WP_Error( 'velocity_unknown_integration', __( 'Integración desconocida.', 'velocity-builder' ) );
+}
+
+/**
+ * GET de comprobacion con el wrapper seguro. Nunca devuelve el cuerpo ni la
+ * clave: solo un mensaje ok o un error legible.
+ *
+ * @return string|WP_Error
+ */
+function velocita_builder_test_http_ok( $url, $headers, $ok_message ) {
+	$response = velocita_builder_safe_remote_get( $url, array(
+		'headers' => $headers,
+		'timeout' => 10,
+	) );
+	if ( is_wp_error( $response ) ) {
+		return new WP_Error( 'velocity_test_failed', __( 'No se pudo conectar: URL no válida o sin respuesta.', 'velocity-builder' ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $response );
+	if ( $code >= 200 && $code < 300 ) {
+		return $ok_message;
+	}
+	if ( 401 === $code || 403 === $code ) {
+		return new WP_Error( 'velocity_test_auth', __( 'Credenciales rechazadas (401/403).', 'velocity-builder' ) );
+	}
+	return new WP_Error( 'velocity_test_http', sprintf(
+		/* translators: %d: codigo HTTP */
+		__( 'El servicio respondió con HTTP %d.', 'velocity-builder' ),
+		$code
+	) );
+}
+
+/** AJAX: probar conexion. Capability + nonce; nunca devuelve secretos. */
+function velocita_builder_ajax_test_integration() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'velocity-builder' ) ), 403 );
+	}
+	check_ajax_referer( 'velocita_integration_test', 'nonce' );
+
+	$integration = isset( $_POST['integration'] ) ? sanitize_key( wp_unslash( $_POST['integration'] ) ) : '';
+	$result      = velocita_builder_test_integration( $integration );
+	if ( is_wp_error( $result ) ) {
+		wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+	}
+	wp_send_json_success( array( 'message' => (string) $result ) );
+}
+add_action( 'wp_ajax_velocita_builder_test_integration', 'velocita_builder_ajax_test_integration' );
+
+function velocita_builder_crm_settings_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	$notice = '';
+	if ( isset( $_POST['velocita_save_crm'] ) ) {
+		check_admin_referer( 'velocita_crm_settings_nonce' );
+		$invalid = velocita_builder_save_crm_settings();
+		if ( empty( $invalid ) ) {
+			$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>' . esc_html__( 'Claves de integración guardadas.', 'velocity-builder' ) . '</p></div>';
+		} else {
+			$notice = '<div class="notice notice-warning is-dismissible" role="status" aria-live="polite"><p>' . esc_html__( 'Algunos valores no se guardaron: la URL de ActiveCampaign debe usar HTTPS (HTTP solo en desarrollo local).', 'velocity-builder' ) . '</p></div>';
+		}
+	}
+
+	$mc_ok    = '' !== velocita_builder_secret( 'velocita_mailchimp_api_key' );
+	$ck_ok    = '' !== velocita_builder_secret( 'velocita_convertkit_api_key' );
+	$brevo_ok = '' !== velocita_builder_secret( 'velocita_brevo_api_key' );
+	$ac_ok    = '' !== velocita_builder_secret( 'velocita_ac_api_url' ) && '' !== velocita_builder_secret( 'velocita_ac_api_key' );
+	$rc_ok    = '' !== velocita_builder_secret( 'velocita_recaptcha_site_key' ) && '' !== velocita_builder_secret( 'velocita_recaptcha_secret_key' );
+	$ac_url   = (string) get_option( 'velocita_ac_api_url', '' );
+	$rc_site  = (string) get_option( 'velocita_recaptcha_site_key', '' );
+	$rc_site_constant = velocita_builder_secret_is_constant( 'velocita_recaptcha_site_key' );
 
 	echo '<main class="wrap velocita-admin">';
-	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocity Builder</span><h1>Integraciones CRM y email marketing</h1><p class="vb-page-desc">Conecta los formularios con tu CRM, email marketing y reCAPTCHA. Las claves se guardan como opciones de WordPress.</p></header>';
+	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocity Builder</span><h1>Integraciones CRM y email marketing</h1><p class="vb-page-desc">Conecta los formularios con tu CRM, email marketing y reCAPTCHA. Las claves nunca se muestran una vez guardadas. Si defines una constante en <code>wp-config.php</code>, tiene prioridad sobre la opción.</p></header>';
 	echo $notice;
 	echo '<form method="post" action="">';
 	wp_nonce_field( 'velocita_crm_settings_nonce' );
 
-	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-email" aria-hidden="true"></span><div class="vb-card-heading"><h2>Email marketing</h2><p>Claves de Mailchimp, ConvertKit y Brevo.</p></div></div><div class="vb-card-body">';
-	echo '<div class="vb-form-grid">';
-	echo '<div class="vb-field"><label class="vb-label" for="vb-mailchimp-key">Mailchimp API Key</label><input id="vb-mailchimp-key" type="text" name="velocita_mailchimp_api_key" value="' . esc_attr( $mc_key ) . '" class="regular-text" autocomplete="off"></div>';
-	echo '<div class="vb-field"><label class="vb-label" for="vb-convertkit-key">ConvertKit API Key</label><input id="vb-convertkit-key" type="text" name="velocita_convertkit_api_key" value="' . esc_attr( $ck_key ) . '" class="regular-text" autocomplete="off"></div>';
-	echo '<div class="vb-field"><label class="vb-label" for="vb-brevo-key">Brevo (Sendinblue) API Key</label><input id="vb-brevo-key" type="text" name="velocita_brevo_api_key" value="' . esc_attr( $brevo_key ) . '" class="regular-text" autocomplete="off"></div>';
-	echo '</div></div></div>';
+	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-email" aria-hidden="true"></span><div class="vb-card-heading"><h2>Email marketing</h2><p>Mailchimp, ConvertKit y Brevo.</p></div>' . velocita_builder_integration_badge( $mc_ok && $ck_ok && $brevo_ok ) . '</div><div class="vb-card-body"><div class="vb-form-grid">';
+	velocita_builder_render_secret_field( 'velocita_mailchimp_api_key', 'Mailchimp API Key', 'vb-mailchimp-key', 'xxxxxxxx-usXX', __( 'Sufijo de datacenter incluido (p. ej. us21).', 'velocity-builder' ) );
+	velocita_builder_render_secret_field( 'velocita_convertkit_api_key', 'ConvertKit API Key', 'vb-convertkit-key', 'API Key' );
+	velocita_builder_render_secret_field( 'velocita_brevo_api_key', 'Brevo (Sendinblue) API Key', 'vb-brevo-key', 'xkeysib-...' );
+	echo '</div>';
+	echo '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:8px">';
+	echo '<div><p style="margin:0 0 2px;font-size:11px;font-weight:600">Mailchimp ' . velocita_builder_integration_badge( $mc_ok ) . '</p>';
+	velocita_builder_render_integration_test( 'mailchimp', 'Mailchimp' );
+	echo '</div><div><p style="margin:0 0 2px;font-size:11px;font-weight:600">ConvertKit ' . velocita_builder_integration_badge( $ck_ok ) . '</p>';
+	velocita_builder_render_integration_test( 'convertkit', 'ConvertKit' );
+	echo '</div><div><p style="margin:0 0 2px;font-size:11px;font-weight:600">Brevo ' . velocita_builder_integration_badge( $brevo_ok ) . '</p>';
+	velocita_builder_render_integration_test( 'brevo', 'Brevo' );
+	echo '</div></div>';
+	echo '</div></div>';
 
-	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-networking" aria-hidden="true"></span><div class="vb-card-heading"><h2>ActiveCampaign</h2><p>URL de la cuenta y clave de API.</p></div></div><div class="vb-card-body">';
-	echo '<div class="vb-form-grid">';
-	echo '<div class="vb-field"><label class="vb-label" for="vb-ac-url">ActiveCampaign API URL</label><input id="vb-ac-url" type="url" name="velocita_ac_api_url" value="' . esc_attr( $ac_url ) . '" class="regular-text" placeholder="https://cuenta.api-us1.com"></div>';
-	echo '<div class="vb-field"><label class="vb-label" for="vb-ac-key">ActiveCampaign API Key</label><input id="vb-ac-key" type="text" name="velocita_ac_api_key" value="' . esc_attr( $ac_key ) . '" class="regular-text" autocomplete="off"></div>';
-	echo '</div></div></div>';
+	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-networking" aria-hidden="true"></span><div class="vb-card-heading"><h2>ActiveCampaign</h2><p>URL de la cuenta (HTTPS) y clave de API.</p></div>' . velocita_builder_integration_badge( $ac_ok ) . '</div><div class="vb-card-body"><div class="vb-form-grid">';
+	$ac_constant = velocita_builder_secret_is_constant( 'velocita_ac_api_url' );
+	echo '<div class="vb-field"><label class="vb-label" for="vb-ac-url">ActiveCampaign API URL</label><input id="vb-ac-url" type="url" name="velocita_ac_api_url" value="' . esc_attr( $ac_constant ? '' : $ac_url ) . '" class="regular-text" placeholder="https://cuenta.api-us1.com" autocomplete="off"' . ( $ac_constant ? ' disabled aria-disabled="true"' : '' ) . '>';
+	if ( $ac_constant ) {
+		$constants = velocita_builder_secret_constants();
+		echo '<p class="vb-help">' . esc_html( sprintf( __( 'Definida en wp-config.php como %s.', 'velocity-builder' ), $constants['velocita_ac_api_url'] ) ) . '</p>';
+	} else {
+		echo '<p class="vb-help">' . esc_html__( 'Solo HTTPS. HTTP se acepta únicamente en desarrollo local (VELOCITY_LICENSE_DEV_MODE o WP_DEBUG).', 'velocity-builder' ) . '</p>';
+	}
+	echo '</div>';
+	velocita_builder_render_secret_field( 'velocita_ac_api_key', 'ActiveCampaign API Key', 'vb-ac-key', 'API Key' );
+	echo '</div>';
+	velocita_builder_render_integration_test( 'activecampaign', 'ActiveCampaign' );
+	echo '</div></div>';
 
-	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-shield-alt" aria-hidden="true"></span><div class="vb-card-heading"><h2>reCAPTCHA v3</h2><p>Protección de los formularios con reCAPTCHA activado.</p></div></div><div class="vb-card-body">';
-	echo '<div class="vb-form-grid">';
-	echo '<div class="vb-field"><label class="vb-label" for="vb-recaptcha-site">Site Key</label><input id="vb-recaptcha-site" type="text" name="velocita_recaptcha_site_key" value="' . esc_attr( $rc_site ) . '" class="regular-text" placeholder="6Le..." autocomplete="off"><p class="vb-help">Se usa en los formularios con reCAPTCHA activado.</p></div>';
-	echo '<div class="vb-field"><label class="vb-label" for="vb-recaptcha-secret">Secret Key</label><input id="vb-recaptcha-secret" type="text" name="velocita_recaptcha_secret_key" value="' . esc_attr( $rc_secret ) . '" class="regular-text" placeholder="6Le..." autocomplete="off"><p class="vb-help">Verificación server-side en cada envío.</p></div>';
-	echo '</div></div></div>';
+	echo '<div class="vb-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-shield-alt" aria-hidden="true"></span><div class="vb-card-heading"><h2>reCAPTCHA v3</h2><p>Protección de los formularios con reCAPTCHA activado.</p></div>' . velocita_builder_integration_badge( $rc_ok ) . '</div><div class="vb-card-body"><div class="vb-form-grid">';
+	// La Site Key es publica (se imprime en el HTML del formulario): se muestra.
+	echo '<div class="vb-field"><label class="vb-label" for="vb-recaptcha-site">Site Key</label><input id="vb-recaptcha-site" type="text" name="velocita_recaptcha_site_key" value="' . esc_attr( $rc_site_constant ? '' : $rc_site ) . '" class="regular-text" placeholder="6Le..." autocomplete="off"' . ( $rc_site_constant ? ' disabled aria-disabled="true"' : '' ) . '>';
+	if ( $rc_site_constant ) {
+		$constants = velocita_builder_secret_constants();
+		echo '<p class="vb-help">' . esc_html( sprintf( __( 'Definida en wp-config.php como %s.', 'velocity-builder' ), $constants['velocita_recaptcha_site_key'] ) ) . '</p>';
+	} else {
+		echo '<p class="vb-help">' . esc_html__( 'Se usa en los formularios con reCAPTCHA activado.', 'velocity-builder' ) . '</p>';
+	}
+	echo '</div>';
+	velocita_builder_render_secret_field( 'velocita_recaptcha_secret_key', 'Secret Key', 'vb-recaptcha-secret', '6Le...', __( 'Verificación server-side en cada envío.', 'velocity-builder' ) );
+	echo '</div>';
+	velocita_builder_render_integration_test( 'recaptcha', 'reCAPTCHA' );
+	echo '<p class="vb-help">' . esc_html__( 'El email de confirmación al visitante permanece desactivado salvo que el formulario lo active explícitamente y reCAPTCHA esté verificado.', 'velocity-builder' ) . '</p>';
+	echo '</div></div>';
 
 	echo '<div class="vb-actions"><input type="submit" name="velocita_save_crm" class="button button-primary" value="Guardar ajustes CRM"></div>';
-	echo '</form></main>';
+	echo '</form>';
+
+	$test_nonce = wp_create_nonce( 'velocita_integration_test' );
+	echo '<script>(function(){var ajax=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',nonce=' . wp_json_encode( $test_nonce ) . ';document.querySelectorAll(".vb-test-integration").forEach(function(button){button.addEventListener("click",function(){var target=button.parentNode.querySelector(".vb-test-result");if(target){target.textContent="…";}button.disabled=true;var data=new FormData();data.append("action","velocita_builder_test_integration");data.append("nonce",nonce);data.append("integration",button.getAttribute("data-integration")||"");fetch(ajax,{method:"POST",body:data,credentials:"same-origin"}).then(function(r){return r.json();}).then(function(body){if(target){target.textContent=(body&&body.data&&body.data.message)||"Sin respuesta.";target.style.color=(body&&body.success)?"#065f46":"#991b1b";}}).catch(function(){if(target){target.textContent="Error de conexión.";target.style.color="#991b1b";}}).then(function(){button.disabled=false;});});});})();</script>';
+	echo '</main>';
 }

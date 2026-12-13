@@ -25,6 +25,7 @@ import { FormPreview } from "./widgets/FormPreview";
 import { MenuPreview, ThemePreview } from "./widgets/ThemePreviews";
 import { renderWidgetContent } from "./canvas/renderWidgetContent";
 import { __ } from "../i18n";
+import { promptDialog } from "../utils/dialogs";
 
 /** Serializes a partial element style into a CSS declaration block for
  *  editor-only pseudo-state previews (:hover / :active). */
@@ -628,12 +629,19 @@ function RenderElement({
   }, [commitRichText]);
 
   const handleRichLink = useCallback(() => {
-    const raw = window.prompt("URL del enlace", "https://");
-    if (raw === null) return;
-    const trimmed = raw.trim();
-    if (!trimmed) return;
-    const url = /^(https?:|mailto:|tel:|\/|#)/i.test(trimmed) ? trimmed : `https://${trimmed}`;
-    runRichCommand("createLink", url);
+    void promptDialog({
+      title: __("Insertar enlace"),
+      label: __("URL del enlace"),
+      defaultValue: "https://",
+      placeholder: "https://",
+      confirmLabel: __("Insertar"),
+    }).then((raw) => {
+      if (raw === null) return;
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      const url = /^(https?:|mailto:|tel:|\/|#)/i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      runRichCommand("createLink", url);
+    });
   }, [runRichCommand]);
 
   const handleRichPaste = useCallback((event: React.ClipboardEvent<HTMLElement>) => {
@@ -1004,8 +1012,15 @@ function ContextMenu({ x, y, element, onAction, onClose }: { x: number; y: numbe
   ];
   const handleAction = (action: string) => {
     if (action === "save_template") {
-      const name = prompt("Nombre de la plantilla:", element.type.replace(/_/g, " "));
-      if (name) { saveTemplate(name, [element]); onClose(); }
+      void promptDialog({
+        title: __("Guardar como plantilla"),
+        label: __("Nombre de la plantilla"),
+        defaultValue: element.type.replace(/_/g, " "),
+        required: true,
+        confirmLabel: __("Guardar"),
+      }).then((name) => {
+        if (name) { saveTemplate(name, [element]); onClose(); }
+      });
       return;
     }
     if (action === "make_global") {

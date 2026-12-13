@@ -1,5 +1,5 @@
 import { SidebarMode } from "./shared";
-import { LayoutGrid, SlidersHorizontal, Wand2 } from "lucide-react";
+import { LayoutGrid, SlidersHorizontal } from "lucide-react";
 import { __ } from "../../i18n";
 
 export function SidebarHeader({
@@ -11,7 +11,7 @@ export function SidebarHeader({
   setMode: (m: SidebarMode) => void;
   hasActive: boolean;
 }) {
-  const tabModes: SidebarMode[] = hasActive ? ["widgets", "inspector", "ai"] : ["widgets", "ai"];
+  const tabModes: SidebarMode[] = hasActive ? ["widgets", "inspector"] : ["widgets"];
   return (
     <div className="vbe-sidebar-tabs">
       <div
@@ -62,19 +62,6 @@ export function SidebarHeader({
         >
           <SlidersHorizontal aria-hidden="true" className="w-3.5 h-3.5" />
           {__("Inspector")}
-        </button>
-        <button
-          id="velocita-sidebar-tab-ai"
-          type="button"
-          role="tab"
-          aria-selected={mode === "ai"}
-          aria-controls="velocita-sidebar-panel"
-          tabIndex={mode === "ai" ? 0 : -1}
-          onClick={() => setMode("ai")}
-          className={`vbe-tab ${mode === "ai" ? "is-active" : ""}`}
-        >
-          <Wand2 aria-hidden="true" className="w-3.5 h-3.5" />
-          {__("IA")}
         </button>
       </div>
     </div>

@@ -20,6 +20,7 @@ import { buildInlineStyle } from "../utils/styleBuilder";
 import ClassStyleEditor, { type ClassStateName } from "./inspector/ClassStyleEditor";
 import { __ } from "../i18n";
 import { useModalA11y } from "./ui/useModalA11y";
+import { confirmDialog } from "../utils/dialogs";
 
 type Device = "desktop" | "tablet" | "mobile";
 
@@ -263,9 +264,14 @@ export function ClassManagerModal({
                       <button
                         type="button"
                         onClick={() => {
-                          if (window.confirm(`Eliminar la clase "${cls.name}"?`)) {
-                            deleteClass(cls.id);
-                          }
+                          void confirmDialog({
+                            title: __("Eliminar clase"),
+                            message: `${__("¿Eliminar la clase")} "${cls.name}"?`,
+                            confirmLabel: __("Eliminar"),
+                            danger: true,
+                          }).then((confirmed) => {
+                            if (confirmed) deleteClass(cls.id);
+                          });
                         }}
                         className="vbe-iconbtn vbe-iconbtn-sm is-danger"
                         title={__("Eliminar")}

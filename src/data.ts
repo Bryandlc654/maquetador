@@ -348,7 +348,7 @@ export const startingDemoElements: PageElement[] = [
         id: "hero-text",
         type: ElementType.PARAGRAPH,
         content: {
-          text: "Olvídate del código inflado de Elementor o Divi. Velocity Builder utiliza bloques nativos estructurados de WordPress con un peso pluma, garantizando un 100/100 constante en Google PageSpeed Insights.",
+          text: "Olvídate del código inflado de otros constructores. Velocity Builder utiliza bloques nativos estructurados de WordPress con un peso pluma, garantizando un 100/100 constante en Google PageSpeed Insights.",
         },
         style: getDefaultStyle({
           textColor: "#cbd5e1",

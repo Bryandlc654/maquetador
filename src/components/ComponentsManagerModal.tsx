@@ -16,6 +16,7 @@ import {
 import { useGlobalsStore } from "../store/globalsStore";
 import { __ } from "../i18n";
 import { useModalA11y } from "./ui/useModalA11y";
+import { confirmDialog } from "../utils/dialogs";
 
 function countInstances(elements: PageElement[], componentId: string): number {
   let total = 0;
@@ -224,7 +225,13 @@ export function ComponentsManagerModal({
                         <button
                           type="button"
                           onClick={async () => {
-                            if (window.confirm(`Eliminar el componente "${component.title}"? Las instancias quedaran sin origen.`)) {
+                            const confirmed = await confirmDialog({
+                              title: __("Eliminar componente"),
+                              message: `${__("¿Eliminar el componente")} "${component.title}"? ${__("Las instancias quedarán sin origen.")}`,
+                              confirmLabel: __("Eliminar"),
+                              danger: true,
+                            });
+                            if (confirmed) {
                               await deleteComponent(component.id);
                             }
                           }}

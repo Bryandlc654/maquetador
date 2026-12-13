@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NotifyHost } from './utils/notify';
+import { DialogHost } from './components/ui/DialogHost';
 import './index.css';
 import './editor-theme.css';
 import { initEditorTheme } from './hooks/useEditorTheme';
@@ -44,5 +45,6 @@ createRoot(container).render(
       <App />
     </ErrorBoundary>
     <NotifyHost />
+    <DialogHost />
   </StrictMode>,
 );

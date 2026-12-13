@@ -18,6 +18,7 @@ const outFile = join(outDir, "velocity-builder.zip");
 
 const entries = [
   "velocity-builder.php",
+  "uninstall.php",
   "includes",
   "assets",
   "dist-wp",
@@ -29,7 +30,7 @@ const entries = [
   "readme.txt",
 ];
 
-const required = ["velocity-builder.php", "includes", "dist-wp/velocity-builder.js", "dist-wp/velocity-builder.css"];
+const required = ["velocity-builder.php", "uninstall.php", "includes", "dist-wp/velocity-builder.js", "dist-wp/velocity-builder.css"];
 for (const entry of required) {
   if (!existsSync(join(root, entry))) {
     console.error(`Falta ${entry}. Ejecuta "npm run build:wp" antes de empaquetar.`);
@@ -85,6 +86,7 @@ if (zipText.includes("velocity-builder\\")) {
 }
 const entriesToCheck = [
   "velocity-builder/velocity-builder.php",
+  "velocity-builder/uninstall.php",
   "velocity-builder/includes/render/widgets.php",
   "velocity-builder/dist-wp/velocity-builder.js",
   "velocity-builder/dist-wp/velocity-builder.css",
@@ -92,6 +94,27 @@ const entriesToCheck = [
 for (const entry of entriesToCheck) {
   if (!zipText.includes(entry)) {
     console.error(`El ZIP no contiene ${entry}.`);
+    process.exit(1);
+  }
+}
+
+// Nunca distribuir desarrollo, agentes, tests, documentacion interna ni
+// credenciales. Se comprueba sobre el nombre de cada entrada del ZIP.
+const forbidden = [
+  "velocity-builder/agents/",
+  "velocity-builder/tests/",
+  "velocity-builder/docs/",
+  "velocity-builder/CHECKLIST-",
+  "velocity-builder/node_modules/",
+  "velocity-builder/vendor/",
+  "velocity-builder/.env",
+  "velocity-builder/composer.json",
+  "velocity-builder/phpcs.xml",
+  "velocity-builder/phpstan.neon",
+];
+for (const entry of forbidden) {
+  if (zipText.includes(entry)) {
+    console.error(`El ZIP contiene un archivo no distribuible: ${entry}`);
     process.exit(1);
   }
 }

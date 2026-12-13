@@ -471,6 +471,25 @@ function velocita_builder_render_site_settings_page() {
 
 
 
+			<div class="vb-card">
+				<div class="vb-card-header">
+					<span class="vb-card-icon dashicons dashicons-performance" aria-hidden="true"></span>
+					<div class="vb-card-heading">
+						<h2>CSS cacheado</h2>
+						<p>Regenera por lotes el CSS de todas las páginas con elementos.</p>
+					</div>
+				</div>
+				<div class="vb-card-body">
+					<div class="vb-media-row">
+						<button type="button" class="button" id="velocita-regenerate-css"
+							data-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
+							data-nonce="<?php echo esc_attr( wp_create_nonce( 'velocita_builder_action' ) ); ?>">Regenerar CSS</button>
+					</div>
+					<p class="vb-help">Se ejecuta en segundo plano: puedes seguir usando el sitio mientras avanza.</p>
+					<p id="velocita-regenerate-css-status" class="vb-help" role="status" aria-live="polite"></p>
+				</div>
+			</div>
+
 			<div class="vb-actions">
 				<?php submit_button( 'Guardar ajustes del sitio', 'primary', 'submit', false ); ?>
 			</div>
@@ -502,6 +521,88 @@ function velocita_builder_render_site_settings_page() {
 				preview.style.display = 'none';
 			});
 		});
+	})();
+
+	// Regeneracion de CSS con progreso (endpoint de estado, sin bloquear).
+	(function(){
+		var button = document.getElementById('velocita-regenerate-css');
+		var statusEl = document.getElementById('velocita-regenerate-css-status');
+		if (!button || !statusEl) { return; }
+
+		var ajaxUrl = button.getAttribute('data-ajax-url');
+		var nonce = button.getAttribute('data-nonce');
+		var timer = null;
+
+		function setStatus(text){ statusEl.textContent = text; }
+
+		function stop(){
+			if (timer) { clearInterval(timer); timer = null; }
+			button.disabled = false;
+		}
+
+		function render(job){
+			if (!job) { return; }
+			if (job.status === 'idle') {
+				setStatus('');
+				button.disabled = false;
+				return;
+			}
+			var total = parseInt(job.total, 10) || 0;
+			var processed = parseInt(job.processed, 10) || 0;
+			var pct = (typeof job.progress !== 'undefined' && job.progress !== null)
+				? (parseInt(job.progress, 10) || 0)
+				: (total > 0 ? Math.min(100, Math.floor(processed / total * 100)) : 0);
+			if (job.status === 'done') {
+				setStatus('CSS regenerado: ' + total + ' de ' + total + ' (100 %).');
+				stop();
+				return;
+			}
+			button.disabled = true;
+			if (!timer) { timer = setInterval(poll, 1500); }
+			setStatus('Regenerando CSS… ' + processed + ' de ' + total + ' (' + pct + ' %).');
+		}
+
+		function poll(){
+			var body = new FormData();
+			body.append('action', 'velocita_regenerate_css_status');
+			body.append('nonce', nonce);
+			fetch(ajaxUrl, { method: 'POST', body: body, credentials: 'same-origin' })
+				.then(function(response){ return response.json(); })
+				.then(function(data){
+					if (data && data.success && data.data && data.data.job) {
+						render(data.data.job);
+						if (data.data.job.status === 'done') { stop(); }
+					} else {
+						setStatus('No se pudo consultar el progreso.');
+						stop();
+					}
+				})
+				.catch(function(){ setStatus('No se pudo consultar el progreso.'); stop(); });
+		}
+
+		button.addEventListener('click', function(){
+			button.disabled = true;
+			setStatus('Preparando la regeneración…');
+			var body = new FormData();
+			body.append('action', 'velocita_regenerate_css');
+			body.append('nonce', nonce);
+			fetch(ajaxUrl, { method: 'POST', body: body, credentials: 'same-origin' })
+				.then(function(response){ return response.json(); })
+				.then(function(data){
+					if (!data || !data.success || !data.data || !data.data.job) {
+						setStatus('No se pudo iniciar la regeneración.');
+						stop();
+						return;
+					}
+					render(data.data.job);
+					if (data.data.job.status === 'done') { stop(); return; }
+					if (!timer) { timer = setInterval(poll, 1500); }
+				})
+				.catch(function(){ setStatus('Error al iniciar la regeneración.'); stop(); });
+		});
+
+		// Reflejar un job que ya estuviera en curso al abrir la pantalla.
+		poll();
 	})();
 	</script>
 	<?php

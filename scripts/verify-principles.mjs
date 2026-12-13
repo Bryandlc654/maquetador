@@ -782,8 +782,11 @@ check("20. P0-08 Form Builder está conectado", () => {
     if (!rendererBody.includes(token)) throw new Error(`el renderer del formulario no incluye ${token}`);
   }
   const handlerBody = functionBody(php, "velocita_builder_submit_form");
-  for (const token of ["sanitize_form_fields", "insert_submission", "is_email", "formConfirmation", "vb_recaptcha"]) {
+  for (const token of ["sanitize_form_fields", "insert_submission", "is_email", "vb_recaptcha"]) {
     if (!handlerBody.includes(token)) throw new Error(`el handler no incluye ${token}`);
+  }
+  if (!php.includes("velocita_builder_send_form_confirmation") || !php.includes("formConfirmation")) {
+    throw new Error("falta la confirmacion de formulario (form-queue)");
   }
   if (!php.includes("CREATE TABLE") || !php.includes("velocita_form_submissions")) {
     throw new Error("no se crea la tabla de submissions");

@@ -202,3 +202,149 @@ function velocita_builder_cli_migrate_media( $args, $assoc_args ) {
 WP_CLI::add_command( 'velocity migrate-media', 'velocita_builder_cli_migrate_media' );
 // Alias legacy para instalaciones que ya usaban el comando anterior.
 WP_CLI::add_command( 'velocita migrate-media', 'velocita_builder_cli_migrate_media' );
+
+/* -------------------------------------------------------------------------
+   Indice de elementos (2.4)
+   ------------------------------------------------------------------------- */
+
+/**
+ * Reconstruye el indice de formularios/loops por lotes.
+ *
+ * ## EXAMPLES
+ *
+ *     wp velocity index rebuild
+ *     wp velocita index rebuild
+ */
+function velocita_builder_cli_index_rebuild() {
+	if ( ! velocita_builder_acquire_element_index_lock() ) {
+		WP_CLI::warning( 'Otra reconstruccion del indice esta en curso (lock vigente). Intentalo mas tarde.' );
+		WP_CLI::halt( 1 );
+	}
+
+	$state     = null;
+	$index     = velocita_builder_empty_element_index();
+	$processed = 0;
+	$done      = false;
+
+	for ( $step = 0; $step < 500; $step++ ) {
+		$result    = velocita_builder_rebuild_element_index_step( $state, 10, 15 );
+		$state     = $result['state'];
+		$index     = $result['index'];
+		$processed = $result['processed'];
+
+		// Mantener el lock fresco mientras dure la reconstruccion.
+		update_option( VELOCITY_ELEMENT_INDEX_LOCK, time(), false );
+
+		if ( $result['done'] ) {
+			$done = true;
+			break;
+		}
+		WP_CLI::log( sprintf( '  %d posts procesados...', (int) $processed ) );
+	}
+
+	update_option( VELOCITY_ELEMENT_INDEX_OPTION, $index, false );
+	unset( $GLOBALS['velocita_element_index'] );
+
+	if ( ! $done ) {
+		// Contenido enorme: guardar el avance y dejar que el evento termine.
+		update_option( VELOCITY_ELEMENT_INDEX_STATE, $state, false );
+		wp_schedule_single_event( time() + 1, VELOCITY_ELEMENT_INDEX_EVENT );
+		WP_CLI::warning( 'Reconstruccion parcial guardada; el resto continua en segundo plano.' );
+		return;
+	}
+
+	delete_option( VELOCITY_ELEMENT_INDEX_STATE );
+	velocita_builder_release_element_index_lock();
+
+	WP_CLI::success( sprintf(
+		'Indice reconstruido: %d formularios, %d loops (%d posts procesados).',
+		count( $index['form'] ),
+		count( $index['loop_grid'] ),
+		(int) $processed
+	) );
+}
+
+/**
+ * Muestra el estado del indice de elementos.
+ *
+ * ## EXAMPLES
+ *
+ *     wp velocity index status
+ *     wp velocita index status
+ */
+function velocita_builder_cli_index_status() {
+	$status = velocita_builder_element_index_status();
+
+	WP_CLI::log( 'Indice: ' . ( $status['exists'] ? 'ok' : 'ausente u obsoleto (se reconstruye en segundo plano)' ) );
+	WP_CLI::log( sprintf( 'Version: %d (esperada %d)', $status['version'], VELOCITY_ELEMENT_INDEX_VERSION ) );
+	WP_CLI::log( sprintf( 'Entradas: %d formularios, %d loops', $status['form'], $status['loop_grid'] ) );
+	WP_CLI::log( 'Reconstruccion programada: ' . ( $status['scheduled'] ? 'si' : 'no' ) );
+	WP_CLI::log( 'Reconstruccion en progreso: ' . ( $status['rebuilding'] ? 'si' : 'no' ) );
+	WP_CLI::log( sprintf( 'Lock: %s (edad %ss, TTL %ss)', $status['locked'] ? 'activo' : 'libre', $status['lock_age'], $status['lock_ttl'] ) );
+}
+
+WP_CLI::add_command( 'velocity index rebuild', 'velocita_builder_cli_index_rebuild' );
+WP_CLI::add_command( 'velocity index status', 'velocita_builder_cli_index_status' );
+WP_CLI::add_command( 'velocita index rebuild', 'velocita_builder_cli_index_rebuild' );
+WP_CLI::add_command( 'velocita index status', 'velocita_builder_cli_index_status' );
+
+/* -------------------------------------------------------------------------
+   Regeneracion de CSS por lotes (2.4)
+   ------------------------------------------------------------------------- */
+
+/**
+ * Muestra el estado del job de regeneracion de CSS.
+ *
+ * ## EXAMPLES
+ *
+ *     wp velocity css status
+ */
+function velocita_builder_cli_css_status() {
+	$job = velocita_builder_get_css_regen_status();
+
+	WP_CLI::log( 'Job: ' . ( '' !== $job['id'] ? $job['id'] : '(ninguno)' ) );
+	WP_CLI::log( 'Estado: ' . $job['status'] );
+	WP_CLI::log( sprintf( 'Progreso: %d/%d (%d%%)', $job['processed'], $job['total'], $job['progress'] ) );
+	WP_CLI::log( sprintf( 'Hojas regeneradas: %d', $job['regenerated'] ) );
+}
+
+/**
+ * Regenera todo el CSS cacheado por lotes hasta terminar.
+ *
+ * ## OPTIONS
+ *
+ * [--batch=<n>]
+ * : Tamano de lote (1-200).
+ *
+ * ## EXAMPLES
+ *
+ *     wp velocity css regenerate
+ *     wp velocity css regenerate --batch=100
+ */
+function velocita_builder_cli_css_regenerate( $args, $assoc_args ) {
+	$batch = isset( $assoc_args['batch'] ) ? max( 1, min( 200, (int) $assoc_args['batch'] ) ) : 0;
+	if ( $batch > 0 ) {
+		add_filter( 'velocita_builder_css_regen_batch_size', function () use ( $batch ) {
+			return $batch;
+		} );
+	}
+
+	$job   = velocita_builder_start_css_regeneration();
+	$guard = 0;
+	while ( 'done' !== $job['status'] && $guard < 1000 ) {
+		$job = velocita_builder_process_css_regen_job();
+		WP_CLI::log( sprintf( '  %d/%d (%d%%)', $job['processed'], $job['total'], $job['progress'] ) );
+		$guard++;
+	}
+
+	if ( 'done' === $job['status'] ) {
+		WP_CLI::success( sprintf( 'CSS regenerado: %d hojas.', $job['regenerated'] ) );
+		return;
+	}
+	WP_CLI::warning( 'El job no termino; consulta `wp velocity css status`.' );
+}
+
+WP_CLI::add_command( 'velocity css regenerate', 'velocita_builder_cli_css_regenerate' );
+WP_CLI::add_command( 'velocity css status', 'velocita_builder_cli_css_status' );
+WP_CLI::add_command( 'velocita css regenerate', 'velocita_builder_cli_css_regenerate' );
+WP_CLI::add_command( 'velocita css status', 'velocita_builder_cli_css_status' );

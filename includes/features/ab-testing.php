@@ -514,6 +514,125 @@ function velocita_ab_visitor_is_editor() {
 	return (bool) apply_filters( 'velocita_ab_visitor_is_editor', current_user_can( 'edit_posts' ) );
 }
 
+/* -------------------------------------------------------------------------
+   Compatibilidad con cache y muestreo de impresiones
+   ------------------------------------------------------------------------- */
+
+/**
+ * Decide si esta visita escribe una impresion. Por defecto 100 (todas).
+ * Un valor menor reduce escrituras en base de datos; las impresiones quedan
+ * subestimadas de forma proporcional (documentado para el operador).
+ */
+function velocita_ab_should_record_impression() {
+	$sampling = (int) apply_filters( 'velocita_ab_impression_sampling', 100 );
+	$sampling = max( 0, min( 100, $sampling ) );
+
+	if ( 100 === $sampling ) {
+		return true;
+	}
+	if ( 0 === $sampling ) {
+		return false;
+	}
+	return wp_rand( 1, 100 ) <= $sampling;
+}
+
+/**
+ * Cabeceras que debe llevar cualquier respuesta con experimento (control o
+ * variante). Funcion pura: la usan el envio real y los tests.
+ *
+ * @param string $bucket     'a'|'b' (o 'control'|'variant').
+ * @param int    $control_id ID del experimento/pagina control.
+ * @return array<string,string>
+ */
+function velocita_ab_cache_headers_for_bucket( $bucket, $control_id ) {
+	$bucket = in_array( strtolower( (string) $bucket ), array( 'b', 'variant' ), true ) ? 'variant' : 'control';
+
+	return array(
+		'Cache-Control'            => 'private, no-cache, no-store, must-revalidate',
+		'Pragma'                   => 'no-cache',
+		'Vary'                     => 'Cookie',
+		'X-Velocity-AB'            => $bucket,
+		'X-Velocity-AB-Experiment' => (string) (int) $control_id,
+	);
+}
+
+/** Une valores Vary sin duplicados (comparacion case-insensitive). */
+function velocita_ab_merge_vary_values( $values ) {
+	$out = array();
+	foreach ( (array) $values as $value ) {
+		foreach ( explode( ',', (string) $value ) as $part ) {
+			$part = trim( $part );
+			if ( '' === $part ) {
+				continue;
+			}
+			$key = strtolower( $part );
+			if ( 'cookie' === $key ) {
+				$part = 'Cookie';
+			}
+			if ( ! isset( $out[ $key ] ) ) {
+				$out[ $key ] = $part;
+			}
+		}
+	}
+	return implode( ', ', array_values( $out ) );
+}
+
+/** Valores Vary ya enviados por otros plugins en esta respuesta. */
+function velocita_ab_sent_vary_values() {
+	$values = array();
+	if ( function_exists( 'headers_list' ) ) {
+		foreach ( (array) headers_list() as $header ) {
+			if ( 0 === stripos( (string) $header, 'vary:' ) ) {
+				$values[] = trim( substr( (string) $header, 5 ) );
+			}
+		}
+	}
+	return $values;
+}
+
+/**
+ * Envia las cabeceras del experimento. `Vary` se fusiona con lo que ya
+ * enviaron otros plugins para no duplicarlo.
+ */
+function velocita_ab_send_cache_headers( $bucket, $control_id ) {
+	if ( headers_sent() ) {
+		return false;
+	}
+
+	foreach ( velocita_ab_cache_headers_for_bucket( $bucket, $control_id ) as $name => $value ) {
+		if ( 'Vary' === $name ) {
+			$merged = velocita_ab_merge_vary_values( array_merge( velocita_ab_sent_vary_values(), array( $value ) ) );
+			header( 'Vary: ' . $merged, true );
+			continue;
+		}
+		header( $name . ': ' . $value, true );
+	}
+
+	return true;
+}
+
+/**
+ * Desactiva la cache de pagina para esta respuesta. Debe ejecutarse antes de
+ * que el plugin de cache guarde la salida (`send_headers`).
+ */
+function velocita_ab_disable_page_cache() {
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true );
+	}
+	if ( function_exists( 'nocache_headers' ) ) {
+		nocache_headers();
+	}
+}
+
+/** Cabeceras de la redireccion 302 a la variante: nunca cacheable. */
+function velocita_ab_redirect_cache_headers() {
+	return array(
+		'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
+		'Pragma'        => 'no-cache',
+		'Vary'          => 'Cookie',
+	);
+}
+
 function velocita_ab_bucket_from_roll( $roll, $split ) {
 	$roll  = (int) $roll;
 	$split = max( 1, min( 99, (int) $split ) );
@@ -570,11 +689,15 @@ function velocita_ab_decide_for_visitor( $control_id, $experiment ) {
 	if ( '' === $bucket ) {
 		$bucket = velocita_ab_random_bucket( isset( $experiment['split'] ) ? (int) $experiment['split'] : 50 );
 		velocita_ab_set_cookie( $cookie_name, $bucket );
-		velocita_ab_increment( $control_id, $bucket, 1, 0 );
+		if ( velocita_ab_should_record_impression() ) {
+			velocita_ab_increment( $control_id, $bucket, 1, 0 );
+		}
 		$assigned = true;
 	} elseif ( ! isset( $_COOKIE[ $cookie_name ] ) || strtolower( (string) $_COOKIE[ $cookie_name ] ) !== $bucket ) {
 		velocita_ab_set_cookie( $cookie_name, $bucket );
-		velocita_ab_increment( $control_id, $bucket, 1, 0 );
+		if ( velocita_ab_should_record_impression() ) {
+			velocita_ab_increment( $control_id, $bucket, 1, 0 );
+		}
 		$assigned = true;
 	}
 
@@ -818,6 +941,68 @@ function velocita_ab_context_allowed() {
 }
 
 /**
+ * Resuelve una sola vez por peticion el experimento aplicable. Devuelve null
+ * si la peticion no es una pagina control con experimento ejecutable. La
+ * decision se cachea para no duplicar cookies ni impresiones entre
+ * `send_headers` y `template_redirect`.
+ *
+ * @return array{control_id:int,experiment:array,decision:array}|null
+ */
+function velocita_ab_resolve_request() {
+	if ( array_key_exists( 'velocita_ab_resolved', $GLOBALS ) ) {
+		return $GLOBALS['velocita_ab_resolved'];
+	}
+	$GLOBALS['velocita_ab_resolved'] = null;
+
+	if ( ! velocita_ab_context_allowed() || ! velocita_ab_is_page_request() ) {
+		return null;
+	}
+
+	$control_id = (int) get_queried_object_id();
+	if ( $control_id <= 0 ) {
+		return null;
+	}
+
+	// La variante nunca vuelve a ejecutar un experimento (evita bucles).
+	if ( velocita_ab_is_variant_page( $control_id ) ) {
+		return null;
+	}
+
+	$experiment = velocita_ab_get_experiment( $control_id );
+	if ( ! velocita_ab_experiment_is_runnable( $control_id, $experiment ) ) {
+		return null;
+	}
+
+	$decision = velocita_ab_decide_for_visitor( $control_id, $experiment );
+	if ( ! is_array( $decision ) ) {
+		return null;
+	}
+
+	$GLOBALS['velocita_ab_resolved'] = array(
+		'control_id' => $control_id,
+		'experiment' => $experiment,
+		'decision'   => $decision,
+	);
+
+	return $GLOBALS['velocita_ab_resolved'];
+}
+
+/**
+ * `send_headers`: marca la respuesta como no cacheable antes de que los
+ * plugins de cache actuen, tanto si se sirve el control como si se redirige
+ * a la variante. Tambien envia las cabeceras X-Velocity-AB.
+ */
+function velocita_ab_send_headers() {
+	$resolved = velocita_ab_resolve_request();
+	if ( ! $resolved ) {
+		return;
+	}
+
+	velocita_ab_disable_page_cache();
+	velocita_ab_send_cache_headers( $resolved['decision']['bucket'], $resolved['control_id'] );
+}
+
+/**
  * Punto de entrada testeable: devuelve la URL de redireccion o ''.
  */
 function velocita_ab_handle_request() {
@@ -829,41 +1014,48 @@ function velocita_ab_handle_request() {
 	// pagina control: el objetivo puede ser otra pagina o entrada.
 	velocita_ab_maybe_count_conversion();
 
-	if ( ! velocita_ab_is_page_request() ) {
+	$resolved = velocita_ab_resolve_request();
+	if ( ! $resolved ) {
 		return '';
 	}
 
-	$control_id = (int) get_queried_object_id();
-	if ( $control_id <= 0 ) {
-		return '';
-	}
-
-	// La variante nunca vuelve a ejecutar un experimento (evita bucles).
-	if ( velocita_ab_is_variant_page( $control_id ) ) {
-		return '';
-	}
-
-	$experiment = velocita_ab_get_experiment( $control_id );
-	if ( ! velocita_ab_experiment_is_runnable( $control_id, $experiment ) ) {
-		return '';
-	}
-
-	$decision = velocita_ab_decide_for_visitor( $control_id, $experiment );
-	if ( ! is_array( $decision ) ) {
-		return '';
-	}
-	return isset( $decision['redirect'] ) ? (string) $decision['redirect'] : '';
+	return isset( $resolved['decision']['redirect'] ) ? (string) $resolved['decision']['redirect'] : '';
 }
 
 function velocita_ab_template_redirect() {
 	if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'GET' !== strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) ) {
 		return;
 	}
-	$redirect = velocita_ab_handle_request();
-	if ( '' !== $redirect ) {
-		wp_safe_redirect( $redirect, 302 );
-		exit;
+
+	velocita_ab_maybe_count_conversion();
+
+	$resolved = velocita_ab_resolve_request();
+	if ( ! $resolved ) {
+		return;
 	}
+
+	$control_id = (int) $resolved['control_id'];
+	$bucket     = (string) $resolved['decision']['bucket'];
+
+	// Idempotente: si send_headers ya se ejecuto, las cabeceras se reenvian
+	// con los mismos valores (Vary no se duplica).
+	velocita_ab_disable_page_cache();
+	velocita_ab_send_cache_headers( $bucket, $control_id );
+
+	$redirect = isset( $resolved['decision']['redirect'] ) ? (string) $resolved['decision']['redirect'] : '';
+	if ( '' === $redirect ) {
+		return; // Sirve el control (A) con las cabeceras anteriores.
+	}
+
+	// La redireccion 302 nunca se cachea.
+	if ( ! headers_sent() ) {
+		foreach ( velocita_ab_redirect_cache_headers() as $name => $value ) {
+			header( $name . ': ' . $value, true );
+		}
+	}
+
+	wp_safe_redirect( $redirect, 302 );
+	exit;
 }
 
 /* -------------------------------------------------------------------------
@@ -889,6 +1081,7 @@ function velocita_builder_ajax_ab_stats() {
 
 add_action( 'init', 'velocita_ab_maybe_install_table', 1 );
 add_action( 'init', 'velocita_ab_schedule_stats_cleanup', 2 );
+add_action( 'send_headers', 'velocita_ab_send_headers', 0 );
 add_action( 'template_redirect', 'velocita_ab_template_redirect', 20 );
 add_action( 'wp_ajax_velocita_ab_stats', 'velocita_builder_ajax_ab_stats' );
 add_action( 'velocita_builder_ab_stats_cleanup', 'velocita_ab_run_stats_cleanup' );

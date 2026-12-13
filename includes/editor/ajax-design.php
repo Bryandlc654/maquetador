@@ -9,23 +9,52 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// AJAX: Regenerate all cached CSS files
+// AJAX: Regenerate all cached CSS files.
+//
+// 2.4: ya no bloquea la peticion. Crea un job en segundo plano y devuelve su
+// estado; el panel consulta `velocita_regenerate_css_status` para el progreso.
+// Se conservan `deleted` y `regenerated` (a 0) por compatibilidad con clientes
+// antiguos que sumaban esos campos en la respuesta.
 function velocita_builder_ajax_regenerate_css() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
-	if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'velocity-builder' ) ) ); }
-	$upload_dir = wp_upload_dir();
-	$css_dir = $upload_dir['basedir'] . '/velocita/css';
-	$count = 0;
-	if ( is_dir( $css_dir ) ) {
-		$files = glob( $css_dir . '/post-*.css' );
-		foreach ( $files as $file ) { @unlink( $file ); $count++; }
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'velocity-builder' ) ) );
 	}
-	// Regenerate for all pages with Velocity elements (por lotes, sin tope 200).
-	$regen = velocita_builder_regenerate_all_css();
-	wp_send_json_success( array( 'deleted' => $count, 'regenerated' => $regen ) );
+	velocita_builder_check_authenticated_rate_limit( 'regenerate_css', 10, 60 );
+
+	$job = velocita_builder_start_css_regeneration();
+
+	wp_send_json_success(
+		array(
+			'queued'      => true,
+			'job'         => $job,
+			'deleted'     => 0,
+			'regenerated' => 0,
+			'message'     => __( 'Regeneracion de CSS en cola.', 'velocity-builder' ),
+		)
+	);
 }
 
 add_action( 'wp_ajax_velocita_regenerate_css', 'velocita_builder_ajax_regenerate_css' );
+
+/**
+ * AJAX: estado del job de regeneracion de CSS.
+ *
+ * Contrato: `{ success: true, data: { job: { id, offset, total, processed,
+ * status, started, updated, batch_size, regenerated, progress } } }`.
+ * `status` es idle|queued|running|done y `progress` es un porcentaje 0-100.
+ */
+function velocita_builder_ajax_regenerate_css_status() {
+	check_ajax_referer( 'velocita_builder_action', 'nonce' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'velocity-builder' ) ) );
+	}
+	velocita_builder_check_authenticated_rate_limit( 'regenerate_css_status', 120, 60 );
+
+	wp_send_json_success( array( 'job' => velocita_builder_get_css_regen_status() ) );
+}
+
+add_action( 'wp_ajax_velocita_regenerate_css_status', 'velocita_builder_ajax_regenerate_css_status' );
 
 function velocita_builder_ajax_save_design_system() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );

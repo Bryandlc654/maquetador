@@ -1,0 +1,22 @@
+{
+  "name": "velocity-builder/velocity-builder",
+  "description": "Velocity Builder: maquetador visual de paginas de WordPress.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "phpstan/phpstan": "^2.0",
+    "szepeviktor/phpstan-wordpress": "^2.0",
+    "wp-coding-standards/wpcs": "^3.1"
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
+  "scripts": {
+    "lint:php": "phpcs -q --report=summary --warning-severity=0",
+    "analyse:php": "phpstan analyse --no-progress"
+  }
+}
+

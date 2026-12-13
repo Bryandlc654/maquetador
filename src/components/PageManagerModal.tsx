@@ -16,6 +16,7 @@ import {
 import { Page, PageStatus } from "../types";
 import { __ } from "../i18n";
 import { useModalA11y } from "./ui/useModalA11y";
+import { confirmDialog } from "../utils/dialogs";
 
 export interface PageQueryParams {
   paged: number;
@@ -260,7 +261,12 @@ export function PageManagerModal({
       setError("No puedes enviar a la papelera la ultima pagina del editor.");
       return;
     }
-    if (!window.confirm(`Enviar "${page.title || page.slug || "esta pagina"}" a la papelera?`)) {
+    if (!(await confirmDialog({
+      title: __("Enviar a la papelera"),
+      message: `${__("¿Enviar")} "${page.title || page.slug || __("esta página")}" ${__("a la papelera?")}`,
+      confirmLabel: __("Enviar a papelera"),
+      danger: true,
+    }))) {
       return;
     }
     setBusyId(page.id);

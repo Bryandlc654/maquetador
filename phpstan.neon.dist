@@ -1,0 +1,19 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 4
+	bootstrapFiles:
+		- tests/php/phpstan-bootstrap.php
+	paths:
+		- uninstall.php
+		- includes/core/rate-limit.php
+		- includes/features/form-queue.php
+		- includes/features/licensing.php
+		- includes/features/uninstall.php
+		- includes/features/site-health.php
+	treatPhpDocTypesAsCertain: false
+	reportUnmatchedIgnoredErrors: false
+
+	ignoreErrors:
+		- '#Function (as_enqueue_async_action|as_next_scheduled_action|as_schedule_single_action) not found#'

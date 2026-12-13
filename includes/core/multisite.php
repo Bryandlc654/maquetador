@@ -39,6 +39,12 @@ function velocita_builder_initialize_site_data() {
 	if ( function_exists( 'velocita_builder_schedule_audit_purge' ) ) {
 		velocita_builder_schedule_audit_purge();
 	}
+	if ( function_exists( 'velocita_builder_rate_limits_install' ) ) {
+		velocita_builder_rate_limits_install();
+	}
+	if ( function_exists( 'velocita_license_schedule_cron' ) ) {
+		velocita_license_schedule_cron();
+	}
 }
 
 /**
@@ -85,6 +91,8 @@ function velocita_builder_activate( $network_wide = false ) {
  */
 function velocita_builder_deactivate( $network_wide = false ) {
 	wp_clear_scheduled_hook( 'velocita_builder_audit_purge' );
+	wp_clear_scheduled_hook( 'velocita_license_daily_check' );
+	wp_clear_scheduled_hook( 'velocita_rate_limits_cleanup' );
 	flush_rewrite_rules( false );
 	delete_option( 'velocita_rewrite_version' );
 }

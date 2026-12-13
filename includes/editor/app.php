@@ -176,6 +176,8 @@ function velocita_builder_enqueue_admin_assets( $hook ) {
 			'nonce'       => wp_create_nonce( 'velocita_builder_action' ),
 			'rest_nonce'  => wp_create_nonce( 'wp_rest' ),
 			'site_title'  => get_bloginfo( 'name' ),
+			'site_url'    => home_url( '/' ),
+			'user_id'     => get_current_user_id(),
 			'saved_pages' => $saved_pages,
 			'pages_total' => $saved_pages_page['total'],
 			'pages_total_pages' => $saved_pages_page['pages_total'],

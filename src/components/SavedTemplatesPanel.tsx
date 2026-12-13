@@ -22,6 +22,7 @@ import {
   useTemplatesStore,
 } from "../store/templatesStore";
 import { __ } from "../i18n";
+import { confirmDialog } from "../utils/dialogs";
 
 export { useSavedTemplates } from "../hooks/useSavedTemplates";
 
@@ -492,7 +493,14 @@ export function SavedTemplatesPanel({
                         <button
                           type="button"
                           onClick={() => {
-                            if (window.confirm(`Eliminar la plantilla "${template.name}"?`)) void deleteTemplate(template.id);
+                            void confirmDialog({
+                              title: __("Eliminar plantilla"),
+                              message: `${__("¿Eliminar la plantilla")} "${template.name}"?`,
+                              confirmLabel: __("Eliminar"),
+                              danger: true,
+                            }).then((confirmed) => {
+                              if (confirmed) void deleteTemplate(template.id);
+                            });
                           }}
                           className="rounded-lg border border-slate-200 p-1 text-slate-400 hover:border-red-200 hover:text-red-500"
                           title={__("Eliminar")}

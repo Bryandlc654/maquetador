@@ -284,7 +284,7 @@ php -l velocity-builder.php
 ```
 
 7. Actualizar `plugin-test/velocity-builder/` y el ZIP.
-8. Marcar el ítem en `CHECKLIST-PARIDAD-ELEMENTOR.txt`.
+8. Marcar el ítem en `CHECKLIST-PARIDAD.md`.
 
 ---
 

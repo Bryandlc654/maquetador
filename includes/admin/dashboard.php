@@ -40,6 +40,7 @@ function velocita_builder_reorder_admin_submenu() {
 		'velocity-roles',
 		'velocity-breakpoints',
 		'velocity-mcp',
+		'velocity-license',
 		'velocity-audit',
 	);
 	$known = array();
@@ -149,6 +150,20 @@ function velocita_builder_render_home() {
 			</div>
 			<div class="vb-cta"><a class="vb-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=velocity-performance' ) ); ?>">Ver rendimiento y Core Web Vitals</a></div>
 		</div>
+		<?php
+		$license_active     = function_exists( 'velocita_license_is_active' ) && velocita_license_is_active();
+		$license_configured = function_exists( 'velocita_license_is_configured' ) && velocita_license_is_configured();
+		$license_badge      = $license_active
+			? array( 'is-success', __( 'Licencia activa', 'velocity-builder' ) )
+			: ( $license_configured
+				? array( 'is-warning', __( 'Licencia inactiva', 'velocity-builder' ) )
+				: array( 'is-neutral', __( 'Sin configurar', 'velocity-builder' ) ) );
+		?>
+		<div class="vb-card"><div class="vb-section">
+			<h2>Licencia y actualizaciones <span class="vb-badge <?php echo esc_attr( $license_badge[0] ); ?>"><?php echo esc_html( $license_badge[1] ); ?></span></h2>
+			<p class="vb-muted">Consulta el estado de la licencia, la fecha de expiracion y las actualizaciones disponibles. La clave se muestra siempre enmascarada.</p>
+			<div class="vb-cta"><a class="vb-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=velocity-license' ) ); ?>">Gestionar licencia</a></div>
+		</div></div>
 		<div class="vb-card"><div class="vb-section">
 			<h2>Cómo funciona</h2>
 			<div class="vb-benefits">

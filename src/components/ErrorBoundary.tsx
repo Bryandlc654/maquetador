@@ -16,18 +16,23 @@ function readLocalBackup(): string | null {
     const storage = window.localStorage;
     const pagesState = storage.getItem(PAGES_STATE_KEY);
     const elements: Record<string, string> = {};
+    const editorBackups: Record<string, string> = {};
     for (let index = 0; index < storage.length; index += 1) {
       const key = storage.key(index);
-      if (key && key.startsWith(ELEMENTS_KEY_PREFIX)) {
+      if (!key) continue;
+      if (key.startsWith(ELEMENTS_KEY_PREFIX)) {
         elements[key] = storage.getItem(key) || "";
+      } else if (key.startsWith("velocita-backup:")) {
+        editorBackups[key] = storage.getItem(key) || "";
       }
     }
-    if (!pagesState && Object.keys(elements).length === 0) return null;
+    if (!pagesState && Object.keys(elements).length === 0 && Object.keys(editorBackups).length === 0) return null;
     return JSON.stringify(
       {
         exportedAt: new Date().toISOString(),
         pagesState: pagesState ? JSON.parse(pagesState) : null,
         elements,
+        editorBackups,
       },
       null,
       2,

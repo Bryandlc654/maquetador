@@ -59,14 +59,13 @@ test.describe("Editor en móvil", () => {
     await expect(search).toBeVisible();
     await expect(search).toBeEnabled();
     await expect(sidebar.getByRole("tab", { name: /bloques/i })).toBeVisible();
-    await expect(sidebar.getByRole("tab", { name: /ia/i })).toBeVisible();
+    await expect(sidebar.getByRole("tab", { name: /inspector/i })).toBeVisible();
+    await expect(sidebar.getByRole("tab", { name: /ia/i })).toHaveCount(0);
 
     await search.fill("precio");
     await expect(sidebar.getByText("Lista de precios", { exact: true })).toBeVisible();
     await search.fill("");
 
-    await sidebar.getByRole("tab", { name: /ia/i }).click();
-    await expect(sidebar.getByRole("tab", { name: /ia/i })).toHaveAttribute("aria-selected", "true");
     await sidebar.getByRole("tab", { name: /bloques/i }).click();
     await expect(sidebar.getByRole("tab", { name: /bloques/i })).toHaveAttribute("aria-selected", "true");
   });

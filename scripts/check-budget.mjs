@@ -23,6 +23,7 @@ const BUDGETS = {
   entry: 10 * KB,
   css: 120 * KB,
   appChunk: 700 * KB,
+  initial: 900 * KB,
 };
 
 function exists(path) {
@@ -71,8 +72,13 @@ const cssSize = exists(cssPath) ? statSync(cssPath).size : 0;
 const appChunks = files.filter((file) => /\/chunks\/app-[^/]+\.js$/.test(rel(file)));
 const appSize = appChunks.reduce((total, file) => total + statSync(file).size, 0);
 if (!appChunks.length) {
-  failures.push("No se encontró ningún chunk chunks/app-*.js en dist-wp/.");
+  failures.push("No se encontro ningun chunk chunks/app-*.js en dist-wp/.");
 }
+
+// Carga inicial real: entrada + app + vendor. Los modales son chunks lazy.
+const vendorChunks = files.filter((file) => /\/chunks\/vendor-[^/]+\.js$/.test(rel(file)));
+const vendorSize = vendorChunks.reduce((total, file) => total + statSync(file).size, 0);
+const initialSize = entrySize + appSize + vendorSize;
 
 const maps = files.filter((file) => file.endsWith(".map"));
 
@@ -91,6 +97,11 @@ if (appSize > BUDGETS.appChunk) {
     `App chunk ${format(appSize)} > presupuesto ${format(BUDGETS.appChunk)} (app-*.js).`,
   );
 }
+if (initialSize > BUDGETS.initial) {
+  failures.push(
+    `Carga inicial ${format(initialSize)} > presupuesto ${format(BUDGETS.initial)} (entry + app + vendor).`,
+  );
+}
 if (maps.length) {
   failures.push(`Source maps no permitidos: ${maps.map(rel).join(", ")}`);
 }
@@ -101,13 +112,18 @@ if (entrySize > BUDGETS.entry * 0.9)
 if (cssSize > BUDGETS.css * 0.9)
   warnings.push(`CSS al ${format(cssSize)} (límite ${format(BUDGETS.css)}).`);
 if (appSize > BUDGETS.appChunk * 0.9)
-  warnings.push(`App chunk al ${format(appSize)} (límite ${format(BUDGETS.appChunk)}).`);
+  warnings.push(`App chunk al ${format(appSize)} (limite ${format(BUDGETS.appChunk)}).`);
+if (initialSize > BUDGETS.initial * 0.9)
+  warnings.push(`Carga inicial al ${format(initialSize)} (limite ${format(BUDGETS.initial)}).`);
 
 console.log("Presupuesto del build (dist-wp):");
 console.log(`  velocity-builder.js   ${format(entrySize).padStart(10)} / ${format(BUDGETS.entry)}`);
 console.log(`  velocity-builder.css  ${format(cssSize).padStart(10)} / ${format(BUDGETS.css)}`);
 console.log(
   `  chunks/app-*.js       ${format(appSize).padStart(10)} / ${format(BUDGETS.appChunk)}`,
+);
+console.log(
+  `  inicial (app+vendor)  ${format(initialSize).padStart(10)} / ${format(BUDGETS.initial)}`,
 );
 console.log(`  source maps           ${String(maps.length).padStart(10)} / 0`);
 

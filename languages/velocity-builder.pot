@@ -2,7 +2,7 @@
 # Generado con npm run i18n:pot. No editar a mano.
 msgid ""
 msgstr ""
-"Project-Id-Version: Velocity Builder 2.3.0\n"
+"Project-Id-Version: Velocity Builder 2.4.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -14,7 +14,7 @@ msgstr ""
 msgid " · límite de 100 alcanzado"
 msgstr ""
 
-#: src/components/VariablesManagerModal.tsx:274
+#: src/components/VariablesManagerModal.tsx:275
 msgid ", usables en estilos y clases"
 msgstr ""
 
@@ -22,7 +22,43 @@ msgstr ""
 msgid "¿Cuándo debe mostrarse?"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:322
+#: src/components/ComponentsManagerModal.tsx:230
+msgid "¿Eliminar el componente"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:145
+msgid "¿Eliminar esta familia y sus archivos del CSS global?"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:178
+msgid "¿Eliminar este icono personalizado?"
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:269
+msgid "¿Eliminar la clase"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:498
+msgid "¿Eliminar la plantilla"
+msgstr ""
+
+#: src/components/VariablesManagerModal.tsx:433
+msgid "¿Eliminar la variable"
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:266
+msgid "¿Enviar"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:112
+msgid "¿Reemplazar el Loop Item"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:599
+msgid "¿Restablecer todo el diseño global a los valores por defecto?"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:323
 msgid "'MiFuente', sans-serif"
 msgstr ""
 
@@ -31,7 +67,7 @@ msgstr ""
 msgid "«%s» se usa en %d página(s). Si lo desactivas, su HTML dejará de mostrarse en el frontend, pero el JSON se conservará para reactivarlo."
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:137
+#: src/components/inspector/QueryBuilderPanel.tsx:149
 msgid "«Archivo / búsqueda actual» reutiliza la categoría, etiqueta, autor o término de búsqueda de la página."
 msgstr ""
 
@@ -115,7 +151,11 @@ msgstr ""
 msgid "A (control)"
 msgstr ""
 
-#: src/components/inspector/ContainerPanel.tsx:414 src/components/inspector/SectionPanel.tsx:340 src/components/inspector/SectionPanel.tsx:441 src/components/SiteSettingsPanel.tsx:784
+#: src/components/PageManagerModal.tsx:266
+msgid "a la papelera?"
+msgstr ""
+
+#: src/components/inspector/ContainerPanel.tsx:414 src/components/inspector/SectionPanel.tsx:340 src/components/inspector/SectionPanel.tsx:441 src/components/SiteSettingsPanel.tsx:797
 msgid "Abajo"
 msgstr ""
 
@@ -131,7 +171,11 @@ msgstr ""
 msgid "Acción"
 msgstr ""
 
-#: src/components/Canvas.tsx:1033
+#: includes/features/licensing.php:311
+msgid "Accion de licencia no valida."
+msgstr ""
+
+#: src/components/Canvas.tsx:1048
 msgid "Acciones del elemento"
 msgstr ""
 
@@ -139,15 +183,19 @@ msgstr ""
 msgid "Acento"
 msgstr ""
 
+#: src/utils/dialogs.ts:169
+msgid "Aceptar"
+msgstr ""
+
 #: includes/design/design-system.php:126
 msgid "Aceptar todo"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:248
+#: src/components/inspector/QueryBuilderPanel.tsx:260
 msgid "ACF / Campo personalizado"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:489
+#: src/components/PageManagerModal.tsx:495
 msgid "Activa"
 msgstr ""
 
@@ -159,7 +207,7 @@ msgstr ""
 msgid "Activado"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:691
+#: src/components/SiteSettingsPanel.tsx:704
 msgid "Activar banner de consentimiento"
 msgstr ""
 
@@ -167,7 +215,11 @@ msgstr ""
 msgid "Activar experimento A/B"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:584
+#: includes/admin/license.php:239
+msgid "Activar licencia"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:597
 msgid "Activar modo mantenimiento / próximamente"
 msgstr ""
 
@@ -179,7 +231,7 @@ msgstr ""
 msgid "Activar todos los widgets de la categoría"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:467
+#: src/components/SiteSettingsPanel.tsx:480
 msgid "Activar transiciones entre páginas"
 msgstr ""
 
@@ -187,8 +239,20 @@ msgstr ""
 msgid "Activar u ocultar widgets por sitio y rol"
 msgstr ""
 
+#: includes/features/forms.php:1813
+msgid "ActiveCampaign responde correctamente."
+msgstr ""
+
+#: includes/admin/license.php:280
+msgid "activo"
+msgstr ""
+
 #: includes/admin/mcp.php:310
 msgid "Activo"
+msgstr ""
+
+#: includes/admin/license.php:216
+msgid "Actualizacion disponible"
 msgstr ""
 
 #: src/components/ElementManagerModal.tsx:716
@@ -203,7 +267,7 @@ msgstr ""
 msgid "admin@misitio.com"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:126
+#: src/components/ClassManagerModal.tsx:127
 msgid "Administrador de clases"
 msgstr ""
 
@@ -227,12 +291,16 @@ msgstr ""
 msgid "Agrega elementos dentro del carrusel desde el panel de estructura. Arrastra widgets aqui."
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:335 src/components/inspector/GlobalDesignPanel.tsx:381
+#: src/components/inspector/GlobalDesignPanel.tsx:336 src/components/inspector/GlobalDesignPanel.tsx:382
 msgid "Agregar"
 msgstr ""
 
-#: src/components/canvas/renderers/layout.tsx:140 src/components/Canvas.tsx:1070 src/components/Canvas.tsx:1086
+#: src/components/canvas/renderers/layout.tsx:140 src/components/Canvas.tsx:1085 src/components/Canvas.tsx:1101
 msgid "Agregar seccion"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:286
+msgid "Ajustes de envío y post-envío"
 msgstr ""
 
 #: src/components/sidebar/ContentTab.tsx:243
@@ -247,7 +315,7 @@ msgstr ""
 msgid "Ajustes del Carrito Flotante (Mini-Cart)"
 msgstr ""
 
-#: includes/admin/site-settings.php:15 includes/admin/site-settings.php:16 src/components/Header.tsx:355 src/components/SiteSettingsPanel.tsx:187
+#: includes/admin/site-settings.php:15 includes/admin/site-settings.php:16 src/components/Header.tsx:355 src/components/SiteSettingsPanel.tsx:200
 msgid "Ajustes del sitio"
 msgstr ""
 
@@ -255,7 +323,7 @@ msgstr ""
 msgid "Alcance del catálogo"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:222
+#: src/components/inspector/QueryBuilderPanel.tsx:234
 msgid "Aleatorio"
 msgstr ""
 
@@ -269,6 +337,10 @@ msgstr ""
 
 #: src/components/ElementManagerModal.tsx:444 src/components/ElementManagerModal.tsx:449
 msgid "Algunos"
+msgstr ""
+
+#: includes/features/forms.php:1884
+msgid "Algunos valores no se guardaron: la URL de ActiveCampaign debe usar HTTPS (HTTP solo en desarrollo local)."
 msgstr ""
 
 #: src/components/inspector/ClassStyleEditor.tsx:172
@@ -291,7 +363,7 @@ msgstr ""
 msgid "Alinear contenido"
 msgstr ""
 
-#: src/components/Canvas.tsx:715
+#: src/components/Canvas.tsx:723
 msgid "Alinear derecha"
 msgstr ""
 
@@ -299,7 +371,7 @@ msgstr ""
 msgid "Alinear ítems"
 msgstr ""
 
-#: src/components/Canvas.tsx:713
+#: src/components/Canvas.tsx:721
 msgid "Alinear izquierda"
 msgstr ""
 
@@ -319,11 +391,11 @@ msgstr ""
 msgid "Altura"
 msgstr ""
 
-#: src/components/inspector/ClassStyleEditor.tsx:160 src/components/inspector/GlobalDesignPanel.tsx:423 src/components/inspector/GlobalDesignPanel.tsx:441
+#: src/components/inspector/ClassStyleEditor.tsx:160 src/components/inspector/GlobalDesignPanel.tsx:424 src/components/inspector/GlobalDesignPanel.tsx:442
 msgid "Altura de linea"
 msgstr ""
 
-#: src/components/sidebar/StyleTab.tsx:168 src/components/SiteSettingsPanel.tsx:300
+#: src/components/sidebar/StyleTab.tsx:168 src/components/SiteSettingsPanel.tsx:313
 msgid "Altura de línea"
 msgstr ""
 
@@ -333,10 +405,6 @@ msgstr ""
 
 #: src/components/inspector/ContainerPanel.tsx:153 src/components/inspector/SectionPanel.tsx:128 src/components/sidebar/StyleTab.tsx:410
 msgid "Altura mínima"
-msgstr ""
-
-#: src/components/inspector/FormBuilderPanel.tsx:155
-msgid "Anade el primer campo para empezar."
 msgstr ""
 
 #: src/components/PageSettingsModal.tsx:174
@@ -351,7 +419,7 @@ msgstr ""
 msgid "Anadir clase..."
 msgstr ""
 
-#: includes/features/cookie-consent.php:127 src/components/SiteSettingsPanel.tsx:824
+#: includes/features/cookie-consent.php:127 src/components/SiteSettingsPanel.tsx:837
 msgid "Analítica"
 msgstr ""
 
@@ -363,11 +431,11 @@ msgstr ""
 msgid "Ancho completo"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:584
+#: src/components/inspector/GlobalDesignPanel.tsx:585
 msgid "Ancho de contenido"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:270
+#: src/components/SiteSettingsPanel.tsx:283
 msgid "Ancho de contenido global"
 msgstr ""
 
@@ -379,7 +447,7 @@ msgstr ""
 msgid "Ancla o URL"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:448
+#: src/components/SiteSettingsPanel.tsx:461
 msgid "Anima la entrada y la salida al navegar entre páginas del sitio. Se respeta la preferencia del usuario de movimiento reducido."
 msgstr ""
 
@@ -391,7 +459,7 @@ msgstr ""
 msgid "Animación de entrada"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:547 src/components/widgets/FormPreview.tsx:141 src/components/widgets/ThemePreviews.tsx:133
+#: src/components/PageManagerModal.tsx:553 src/components/widgets/FormPreview.tsx:141 src/components/widgets/ThemePreviews.tsx:133
 msgid "Anterior"
 msgstr ""
 
@@ -401,6 +469,10 @@ msgstr ""
 
 #: src/components/sidebar/AdvancedTab.tsx:677
 msgid "Añade atributos de datos o accesibilidad. Se imprimen en el HTML del frontend y ayudan a integrar scripts, analítica o lectores de pantalla."
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:155
+msgid "Añade el primer campo para empezar."
 msgstr ""
 
 #: includes/features/woocommerce.php:438
@@ -499,7 +571,7 @@ msgstr ""
 msgid "Archivo"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:134
+#: src/components/inspector/QueryBuilderPanel.tsx:146
 msgid "Archivo / búsqueda actual"
 msgstr ""
 
@@ -507,7 +579,7 @@ msgstr ""
 msgid "Archivo no encontrado (build pendiente)"
 msgstr ""
 
-#: includes/features/forms.php:198
+#: includes/features/forms.php:223 includes/features/forms.php:231
 msgid "Archivo no encontrado."
 msgstr ""
 
@@ -519,15 +591,15 @@ msgstr ""
 msgid "Arrastra para seleccionar el area de recorte"
 msgstr ""
 
-#: src/components/Canvas.tsx:1090
+#: src/components/Canvas.tsx:1105
 msgid "Arrastra un widget aqui o elige una opcion"
 msgstr ""
 
-#: src/components/canvas/renderers/layout.tsx:236 src/components/Canvas.tsx:1071
+#: src/components/canvas/renderers/layout.tsx:236 src/components/Canvas.tsx:1086
 msgid "Arrastra widgets aqui"
 msgstr ""
 
-#: src/components/inspector/ContainerPanel.tsx:413 src/components/inspector/SectionPanel.tsx:339 src/components/inspector/SectionPanel.tsx:430 src/components/SiteSettingsPanel.tsx:785
+#: src/components/inspector/ContainerPanel.tsx:413 src/components/inspector/SectionPanel.tsx:339 src/components/inspector/SectionPanel.tsx:430 src/components/SiteSettingsPanel.tsx:798
 msgid "Arriba"
 msgstr ""
 
@@ -539,7 +611,7 @@ msgstr ""
 msgid "Arriba izquierda"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:237
+#: src/components/inspector/QueryBuilderPanel.tsx:249
 msgid "Ascendente"
 msgstr ""
 
@@ -552,7 +624,7 @@ msgid "Asunto"
 msgstr ""
 
 #: src/components/inspector/FormBuilderPanel.tsx:326
-msgid "Asunto del email de confirmacion"
+msgid "Asunto del email de confirmación"
 msgstr ""
 
 #: includes/editor/revisions.php:156
@@ -567,11 +639,11 @@ msgstr ""
 msgid "Auditoría"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:201
+#: src/components/ClassManagerModal.tsx:202
 msgid "Aun no hay clases. Crea la primera para reutilizar estilos entre elementos."
 msgstr ""
 
-#: src/components/ComponentsManagerModal.tsx:178
+#: src/components/ComponentsManagerModal.tsx:179
 msgid "Aun no hay componentes. Selecciona elementos y crea el primero."
 msgstr ""
 
@@ -579,7 +651,7 @@ msgstr ""
 msgid "Aún no hay un kit cargado. Elige un archivo para ver el resumen y la vista previa."
 msgstr ""
 
-#: src/components/VariablesManagerModal.tsx:358
+#: src/components/VariablesManagerModal.tsx:359
 msgid "Aun no hay variables. Crea una para usarla en estilos y clases."
 msgstr ""
 
@@ -627,7 +699,11 @@ msgstr ""
 msgid "Background image"
 msgstr ""
 
-#: src/components/inspector/FormBuilderPanel.tsx:170 src/components/inspector/HotspotItemsPanel.tsx:78 src/components/inspector/ListItemsPanel.tsx:84 src/components/inspector/PriceListItemsPanel.tsx:72 src/components/inspector/ProgressStepsPanel.tsx:67 src/components/inspector/TestimonialItemsPanel.tsx:76 src/components/VariablesManagerModal.tsx:406 src/components/VariablesManagerModal.tsx:407
+#: src/App.tsx:892
+msgid "Backup restaurado con"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:170 src/components/inspector/HotspotItemsPanel.tsx:78 src/components/inspector/ListItemsPanel.tsx:84 src/components/inspector/PriceListItemsPanel.tsx:72 src/components/inspector/ProgressStepsPanel.tsx:67 src/components/inspector/TestimonialItemsPanel.tsx:76 src/components/VariablesManagerModal.tsx:407 src/components/VariablesManagerModal.tsx:408
 msgid "Bajar"
 msgstr ""
 
@@ -643,7 +719,7 @@ msgstr ""
 msgid "Bajar paso"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:246 src/components/ClassManagerModal.tsx:247
+#: src/components/ClassManagerModal.tsx:247 src/components/ClassManagerModal.tsx:248
 msgid "Bajar prioridad"
 msgstr ""
 
@@ -655,11 +731,11 @@ msgstr ""
 msgid "Bajar testimonio"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:679
+#: src/components/SiteSettingsPanel.tsx:692
 msgid "Banner de consentimiento en el frontend. Guarda la elección en la cookie velocita_consent y activa solo los scripts opt-in marcados. No es un CMP certificado."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:492
+#: src/components/SiteSettingsPanel.tsx:505
 msgid "Barrido"
 msgstr ""
 
@@ -667,7 +743,7 @@ msgstr ""
 msgid "Base"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:333
+#: src/components/SavedTemplatesPanel.tsx:334
 msgid "Biblioteca de plantillas"
 msgstr ""
 
@@ -675,11 +751,11 @@ msgstr ""
 msgid "Biblioteca de plantillas guardadas"
 msgstr ""
 
-#: src/components/Header.tsx:371 src/components/TemplateMarketplace.tsx:424
+#: src/components/Header.tsx:371 src/components/TemplateMarketplace.tsx:463
 msgid "Biblioteca de secciones"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:295
+#: src/components/inspector/QueryBuilderPanel.tsx:307
 msgid "Binario"
 msgstr ""
 
@@ -691,7 +767,7 @@ msgstr ""
 msgid "Biografía del autor. Se sustituye automáticamente por la descripción del perfil de WordPress."
 msgstr ""
 
-#: src/components/Canvas.tsx:792
+#: src/components/Canvas.tsx:800
 msgid "bloqueado"
 msgstr ""
 
@@ -703,7 +779,7 @@ msgstr ""
 msgid "Bloquear elemento"
 msgstr ""
 
-#: src/components/TemplateMarketplace.tsx:535 src/components/TemplateMarketplace.tsx:611
+#: src/components/TemplateMarketplace.tsx:594 src/components/TemplateMarketplace.tsx:672
 msgid "bloques"
 msgstr ""
 
@@ -715,15 +791,19 @@ msgstr ""
 msgid "Borde"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:378 src/components/PageSettingsModal.tsx:256
+#: src/components/PageManagerModal.tsx:384 src/components/PageSettingsModal.tsx:256
 msgid "Borrador"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:717
+#: includes/features/forms.php:1659
+msgid "Borrar clave"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:730
 msgid "Botón aceptar"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:598
+#: src/components/inspector/QueryBuilderPanel.tsx:610
 msgid "Botón Cargar Más (AJAX)"
 msgstr ""
 
@@ -731,15 +811,15 @@ msgstr ""
 msgid "Botón Carrito"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:532
+#: src/components/inspector/GlobalDesignPanel.tsx:533
 msgid "Boton de ejemplo"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:729
+#: src/components/SiteSettingsPanel.tsx:742
 msgid "Botón rechazar"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:491
+#: src/components/inspector/GlobalDesignPanel.tsx:492
 msgid "Botones"
 msgstr ""
 
@@ -747,8 +827,12 @@ msgstr ""
 msgid "Breakpoint"
 msgstr ""
 
-#: includes/features/breakpoints.php:80 src/components/SiteSettingsPanel.tsx:427
+#: includes/features/breakpoints.php:80 src/components/SiteSettingsPanel.tsx:440
 msgid "Breakpoints"
+msgstr ""
+
+#: includes/features/forms.php:1801
+msgid "Brevo responde correctamente."
 msgstr ""
 
 #: src/components/Finder.tsx:104
@@ -759,11 +843,11 @@ msgstr ""
 msgid "Buscador global (Ctrl/Cmd + K)"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:458
+#: src/components/PageManagerModal.tsx:464
 msgid "Buscando en el servidor..."
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:463
+#: src/components/PageManagerModal.tsx:469
 msgid "Buscando..."
 msgstr ""
 
@@ -795,15 +879,15 @@ msgstr ""
 msgid "Buscar páginas, entradas, plantillas, widgets o ajustes..."
 msgstr ""
 
-#: src/components/TemplateMarketplace.tsx:449
+#: src/components/TemplateMarketplace.tsx:499
 msgid "Buscar por nombre, categoria o etiqueta..."
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:417
+#: src/components/PageManagerModal.tsx:423
 msgid "Buscar por titulo o slug..."
 msgstr ""
 
-#: src/components/TemplateMarketplace.tsx:450
+#: src/components/TemplateMarketplace.tsx:500
 msgid "Buscar secciones"
 msgstr ""
 
@@ -815,7 +899,7 @@ msgstr ""
 msgid "Buscar widget…"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:412
+#: src/components/SavedTemplatesPanel.tsx:413
 msgid "Buscar..."
 msgstr ""
 
@@ -823,7 +907,7 @@ msgstr ""
 msgid "Cabecera"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:392 src/components/inspector/QueryBuilderPanel.tsx:393
+#: src/components/inspector/QueryBuilderPanel.tsx:404 src/components/inspector/QueryBuilderPanel.tsx:405
 msgid "Cada N items"
 msgstr ""
 
@@ -859,7 +943,7 @@ msgstr ""
 msgid "Cambiar a"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:579 src/components/SiteSettingsPanel.tsx:265
+#: src/components/inspector/GlobalDesignPanel.tsx:580 src/components/SiteSettingsPanel.tsx:278
 msgid "Cambiar favicon"
 msgstr ""
 
@@ -867,7 +951,7 @@ msgstr ""
 msgid "Cambiar imagen"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:561 src/components/SiteSettingsPanel.tsx:247
+#: src/components/inspector/GlobalDesignPanel.tsx:562 src/components/SiteSettingsPanel.tsx:260
 msgid "Cambiar logo"
 msgstr ""
 
@@ -887,11 +971,11 @@ msgstr ""
 msgid "Campo"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:226
+#: src/components/inspector/QueryBuilderPanel.tsx:238
 msgid "Campo personalizado (número)"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:225
+#: src/components/inspector/QueryBuilderPanel.tsx:237
 msgid "Campo personalizado (texto)"
 msgstr ""
 
@@ -903,7 +987,7 @@ msgstr ""
 msgid "Campos, pasos y acciones."
 msgstr ""
 
-#: src/components/DesignKitModal.tsx:851 src/components/DisplayConditionsModal.tsx:336 src/components/ElementManagerModal.tsx:520 src/components/ElementManagerModal.tsx:595 src/components/ElementManagerModal.tsx:795 src/components/inspector/DynamicTagPicker.tsx:194 src/components/inspector/ImageCropper.tsx:107 src/components/PageManagerModal.tsx:393
+#: src/components/DesignKitModal.tsx:851 src/components/DisplayConditionsModal.tsx:336 src/components/ElementManagerModal.tsx:520 src/components/ElementManagerModal.tsx:595 src/components/ElementManagerModal.tsx:795 src/components/inspector/DynamicTagPicker.tsx:194 src/components/inspector/ImageCropper.tsx:107 src/components/PageManagerModal.tsx:399
 msgid "Cancelar"
 msgstr ""
 
@@ -911,7 +995,7 @@ msgstr ""
 msgid "Cantidad"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:455
+#: src/components/inspector/GlobalDesignPanel.tsx:456
 msgid "Capitalizar"
 msgstr ""
 
@@ -919,19 +1003,19 @@ msgstr ""
 msgid "Capturar estilos"
 msgstr ""
 
-#: src/App.tsx:2237
+#: src/App.tsx:2283
 msgid "Cargando página…"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:428
+#: src/components/SavedTemplatesPanel.tsx:429
 msgid "Cargando plantilla..."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:473
+#: src/components/SavedTemplatesPanel.tsx:474
 msgid "Cargando..."
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:609
+#: src/components/inspector/QueryBuilderPanel.tsx:621
 msgid "Cargar más entradas"
 msgstr ""
 
@@ -947,7 +1031,7 @@ msgstr ""
 msgid "carrusel"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:500
+#: src/components/inspector/QueryBuilderPanel.tsx:512
 msgid "Carrusel (Loop Carousel)"
 msgstr ""
 
@@ -955,7 +1039,7 @@ msgstr ""
 msgid "Catalogo de widgets guardado."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:377
+#: src/components/SavedTemplatesPanel.tsx:378
 msgid "Categoría"
 msgstr ""
 
@@ -967,11 +1051,11 @@ msgstr ""
 msgid "Categorías de Producto"
 msgstr ""
 
-#: includes/features/cookie-consent.php:125 src/components/SiteSettingsPanel.tsx:811
+#: includes/features/cookie-consent.php:125 src/components/SiteSettingsPanel.tsx:824
 msgid "Categorías opcionales"
 msgstr ""
 
-#: src/components/Canvas.tsx:714
+#: src/components/Canvas.tsx:722
 msgid "Centrar"
 msgstr ""
 
@@ -979,7 +1063,7 @@ msgstr ""
 msgid "Centro"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:159 src/components/ClassManagerModal.tsx:160 src/components/ComponentsManagerModal.tsx:108 src/components/ComponentsManagerModal.tsx:109 src/components/DesignKitModal.tsx:460 src/components/DesignKitModal.tsx:851 src/components/DisplayConditionsModal.tsx:197 src/components/DisplayConditionsModal.tsx:198
+#: src/components/ClassManagerModal.tsx:160 src/components/ClassManagerModal.tsx:161 src/components/ComponentsManagerModal.tsx:109 src/components/ComponentsManagerModal.tsx:110 src/components/DesignKitModal.tsx:460 src/components/DesignKitModal.tsx:851 src/components/DisplayConditionsModal.tsx:197 src/components/DisplayConditionsModal.tsx:198
 msgid "Cerrar"
 msgstr ""
 
@@ -995,7 +1079,7 @@ msgstr ""
 msgid "Cerrar recorte"
 msgstr ""
 
-#: src/components/TemplateMarketplace.tsx:600 src/components/TemplateMarketplace.tsx:601
+#: src/components/TemplateMarketplace.tsx:661 src/components/TemplateMarketplace.tsx:662
 msgid "Cerrar vista previa"
 msgstr ""
 
@@ -1027,12 +1111,28 @@ msgstr ""
 msgid "Clases globales"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:128
+#: src/components/ClassManagerModal.tsx:129
 msgid "Clases globales reutilizables, una sola emision de CSS por clase"
 msgstr ""
 
 #: includes/editor/ajax-design-kit.php:235
 msgid "classes debe ser una lista."
+msgstr ""
+
+#: includes/admin/license.php:197
+msgid "Clave"
+msgstr ""
+
+#: includes/admin/license.php:233
+msgid "Clave de licencia"
+msgstr ""
+
+#: includes/features/forms.php:1882
+msgid "Claves de integración guardadas."
+msgstr ""
+
+#: includes/features/forms.php:1822
+msgid "Claves de reCAPTCHA configuradas. La verificación real se comprueba en el próximo envío."
 msgstr ""
 
 #: includes/render/widgets.php:1544 src/components/canvas/renderers/text.tsx:290
@@ -1051,7 +1151,7 @@ msgstr ""
 msgid "color"
 msgstr ""
 
-#: src/components/inspector/ClassStyleEditor.tsx:272 src/components/inspector/ColorPicker.tsx:130 src/components/inspector/ColorPicker.tsx:164 src/components/inspector/ColorPicker.tsx:172 src/components/inspector/GlobalDesignPanel.tsx:228 src/components/inspector/GlobalDesignPanel.tsx:444 src/components/inspector/GlobalDesignPanel.tsx:472 src/components/inspector/SectionPanel.tsx:454
+#: src/components/inspector/ClassStyleEditor.tsx:272 src/components/inspector/ColorPicker.tsx:130 src/components/inspector/ColorPicker.tsx:164 src/components/inspector/ColorPicker.tsx:172 src/components/inspector/GlobalDesignPanel.tsx:229 src/components/inspector/GlobalDesignPanel.tsx:445 src/components/inspector/GlobalDesignPanel.tsx:473 src/components/inspector/SectionPanel.tsx:454
 msgid "Color"
 msgstr ""
 
@@ -1067,11 +1167,11 @@ msgstr ""
 msgid "Color de fondo"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:426 src/components/sidebar/StyleTab.tsx:219
+#: src/components/inspector/GlobalDesignPanel.tsx:427 src/components/sidebar/StyleTab.tsx:219
 msgid "Color de texto"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:473
+#: src/components/inspector/GlobalDesignPanel.tsx:474
 msgid "Color hover"
 msgstr ""
 
@@ -1079,7 +1179,7 @@ msgstr ""
 msgid "Colores"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:400
+#: src/components/SiteSettingsPanel.tsx:413
 msgid "Colores base"
 msgstr ""
 
@@ -1099,7 +1199,7 @@ msgstr ""
 msgid "Columnas del mega menu"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:505 src/components/inspector/QueryBuilderPanel.tsx:506
+#: src/components/inspector/QueryBuilderPanel.tsx:517 src/components/inspector/QueryBuilderPanel.tsx:518
 msgid "Columnas visibles"
 msgstr ""
 
@@ -1107,7 +1207,7 @@ msgstr ""
 msgid "Comentario de ejemplo pendiente de moderación."
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:224
+#: src/components/inspector/QueryBuilderPanel.tsx:236
 msgid "Comentarios"
 msgstr ""
 
@@ -1115,7 +1215,7 @@ msgstr ""
 msgid "Comentarios (2)"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:263 src/components/inspector/QueryBuilderPanel.tsx:264
+#: src/components/inspector/QueryBuilderPanel.tsx:275 src/components/inspector/QueryBuilderPanel.tsx:276
 msgid "Comparación"
 msgstr ""
 
@@ -1131,7 +1231,7 @@ msgstr ""
 msgid "Componentes"
 msgstr ""
 
-#: src/components/ComponentsManagerModal.tsx:98 src/components/ComponentsManagerModal.tsx:116
+#: src/components/ComponentsManagerModal.tsx:99 src/components/ComponentsManagerModal.tsx:117
 msgid "Componentes y widgets globales"
 msgstr ""
 
@@ -1145,6 +1245,14 @@ msgstr ""
 
 #: src/components/sidebar/ContentTab.tsx:367
 msgid "Comportamiento movil"
+msgstr ""
+
+#: includes/admin/license.php:249
+msgid "Comprobar ahora"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:112
+msgid "con el diseño interno actual?"
 msgstr ""
 
 #: src/components/Header.tsx:379
@@ -1171,12 +1279,20 @@ msgstr ""
 msgid "Configuración MCP guardada."
 msgstr ""
 
+#: includes/features/forms.php:1634
+msgid "Configurado"
+msgstr ""
+
 #: src/components/sidebar/ContentTab.tsx:1181
 msgid "Configurar disparadores"
 msgstr ""
 
 #: src/components/Header.tsx:232
 msgid "Configurar disparadores y targeting del popup"
+msgstr ""
+
+#: src/utils/dialogs.ts:169
+msgid "Confirmar"
 msgstr ""
 
 #: includes/features/cookie-consent.php:109
@@ -1187,11 +1303,19 @@ msgstr ""
 msgid "Conserva el destino y añade lo nuevo. Los conflictos usan -copy-2 y remapean referencias."
 msgstr ""
 
+#: includes/admin/license.php:267
+msgid "Constantes de wp-config.php"
+msgstr ""
+
 #: src/components/inspector/FormBuilderPanel.tsx:125
 msgid "Constructor de formulario"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:133
+#: includes/features/licensing.php:599
+msgid "Constructor visual de paginas con frontend HTML/CSS generado en el servidor."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:145
 msgid "Consulta personalizada"
 msgstr ""
 
@@ -1201,6 +1325,10 @@ msgstr ""
 
 #: src/components/inspector/ContainerPanel.tsx:430 src/components/inspector/SectionPanel.tsx:351
 msgid "Contener"
+msgstr ""
+
+#: src/App.tsx:901
+msgid "Contenido"
 msgstr ""
 
 #: src/components/inspector/SectionPanel.tsx:70
@@ -1219,7 +1347,7 @@ msgstr ""
 msgid "Contenido del kit"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:623
+#: src/components/SiteSettingsPanel.tsx:636
 msgid "Contenido por defecto"
 msgstr ""
 
@@ -1231,7 +1359,7 @@ msgstr ""
 msgid "Contiene"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:275
+#: src/components/inspector/QueryBuilderPanel.tsx:287
 msgid "Contiene (LIKE)"
 msgstr ""
 
@@ -1260,6 +1388,10 @@ msgstr ""
 msgid "Conversiones"
 msgstr ""
 
+#: includes/features/forms.php:1790
+msgid "ConvertKit responde correctamente."
+msgstr ""
+
 #: src/components/sidebar/AdvancedTab.tsx:290
 msgid "Convierte la instancia en elementos independientes"
 msgstr ""
@@ -1268,7 +1400,7 @@ msgstr ""
 msgid "Convierte toda la sección en un enlace sin afectar a los widgets internos."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:676
+#: src/components/SiteSettingsPanel.tsx:689
 msgid "Cookies"
 msgstr ""
 
@@ -1284,7 +1416,7 @@ msgstr ""
 msgid "Copiado"
 msgstr ""
 
-#: src/components/Canvas.tsx:897
+#: src/components/Canvas.tsx:905
 msgid "Copiar estilos (Ctrl+Shift+C)"
 msgstr ""
 
@@ -1304,24 +1436,28 @@ msgstr ""
 msgid "Correo electrónico"
 msgstr ""
 
-#: src/components/inspector/VariableApplier.tsx:64 src/components/PageManagerModal.tsx:327 src/components/sidebar/AdvancedTab.tsx:590
+#: src/components/inspector/VariableApplier.tsx:64 src/components/PageManagerModal.tsx:333 src/components/sidebar/AdvancedTab.tsx:590
 msgid "Crear"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:190 src/components/ClassManagerModal.tsx:191
+#: src/components/ClassManagerModal.tsx:191 src/components/ClassManagerModal.tsx:192
 msgid "Crear clase"
 msgstr ""
 
-#: src/components/ComponentsManagerModal.tsx:148
+#: src/components/ComponentsManagerModal.tsx:149
 msgid "Crear componente desde seleccion"
 msgstr ""
 
-#: src/components/VariablesManagerModal.tsx:346 src/components/VariablesManagerModal.tsx:347
+#: src/components/VariablesManagerModal.tsx:347 src/components/VariablesManagerModal.tsx:348
 msgid "Crear variable"
 msgstr ""
 
 #: src/components/sidebar/AdvancedTab.tsx:487
 msgid "Crear y asignar clase"
+msgstr ""
+
+#: includes/features/forms.php:1847
+msgid "Credenciales rechazadas (401/403)."
 msgstr ""
 
 #: src/components/PageSettingsModal.tsx:346
@@ -1336,7 +1472,7 @@ msgstr ""
 msgid "CSS generado"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:850
+#: src/components/SiteSettingsPanel.tsx:863
 msgid "CSS global"
 msgstr ""
 
@@ -1348,15 +1484,15 @@ msgstr ""
 msgid "CSS personalizado"
 msgstr ""
 
-#: src/components/Sidebar.tsx:224
+#: src/components/Sidebar.tsx:215
 msgid "Ctrl/Cmd+C copiar · Ctrl/Cmd+V pegar · Alt+↑/↓ mover · Ctrl+Mayús+←/→ mover dentro/fuera de un contenedor · Supr eliminar"
 msgstr ""
 
-#: src/App.tsx:2179
+#: src/App.tsx:2228
 msgid "Ctrl+Mayús+→ mover dentro del contenedor anterior · Ctrl+Mayús+← mover fuera al siguiente contenedor"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:153
+#: src/components/inspector/QueryBuilderPanel.tsx:165
 msgid "Cualquier tipo (Any)"
 msgstr ""
 
@@ -1368,11 +1504,11 @@ msgstr ""
 msgid "Cubrir"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:416
+#: src/components/inspector/GlobalDesignPanel.tsx:417
 msgid "Cuerpo"
 msgstr ""
 
-#: src/components/Canvas.tsx:700
+#: src/components/Canvas.tsx:708
 msgid "Cursiva (Ctrl+I)"
 msgstr ""
 
@@ -1384,11 +1520,15 @@ msgstr ""
 msgid "data-* / aria-*"
 msgstr ""
 
+#: includes/admin/license.php:194
+msgid "Datos de la licencia"
+msgstr ""
+
 #: includes/features/components.php:339
 msgid "Datos del widget global no validos."
 msgstr ""
 
-#: src/components/TemplateMarketplace.tsx:433
+#: src/components/TemplateMarketplace.tsx:474
 msgid "de"
 msgstr ""
 
@@ -1400,7 +1540,7 @@ msgstr ""
 msgid "Debe ser del dominio de este sitio o una ruta como /precios. Si lo dejas vacio se usa la URL de la pagina."
 msgstr ""
 
-#: src/components/inspector/ClassStyleEditor.tsx:199 src/components/inspector/GlobalDesignPanel.tsx:475
+#: src/components/inspector/ClassStyleEditor.tsx:199 src/components/inspector/GlobalDesignPanel.tsx:476
 msgid "Decoracion"
 msgstr ""
 
@@ -1408,15 +1548,30 @@ msgstr ""
 msgid "Decoración"
 msgstr ""
 
+#: includes/admin/license.php:224
+msgid "Define VELOCITY_LICENSE_STORE_URL y VELOCITY_LICENSE_ITEM_ID en wp-config.php para activar el cliente. Sin esos valores no se realiza ninguna peticion externa."
+msgstr ""
+
+#: includes/features/forms.php:1923 includes/features/forms.php:1938
+#, php-format
+msgid "Definida en wp-config.php como %s."
+msgstr ""
+
+#. translators: %s: nombre de la constante
+#: includes/features/forms.php:1655
+#, php-format
+msgid "Definida en wp-config.php como %s. No se puede editar aquí."
+msgstr ""
+
 #: src/components/sidebar/ContentTab.tsx:699
 msgid "Déjalo vacío en plantillas de producto para usar el producto que se está viendo."
 msgstr ""
 
-#: includes/features/forms.php:1136
+#: includes/features/forms.php:1080
 msgid "Demasiadas solicitudes. Espera un minuto."
 msgstr ""
 
-#: includes/features/forms.php:749
+#: includes/features/forms.php:786
 msgid "Demasiados envíos desde tu IP. Por favor espera un minuto antes de reintentar."
 msgstr ""
 
@@ -1440,8 +1595,16 @@ msgstr ""
 msgid "Desactivar en el sitio quita el widget de la paleta y suprime su HTML publicado. Las instancias conservan su JSON."
 msgstr ""
 
+#: includes/admin/license.php:255
+msgid "Desactivar en este sitio"
+msgstr ""
+
 #: src/components/ElementManagerModal.tsx:588
 msgid "Desactivar igualmente"
+msgstr ""
+
+#: includes/admin/license.php:258
+msgid "Desactivar libera la licencia de este sitio. La clave se conserva enmascarada para poder reactivarla; el borrado definitivo ocurre al desinstalar el plugin."
 msgstr ""
 
 #: src/components/EditorThemeToggle.tsx:43
@@ -1468,7 +1631,7 @@ msgstr ""
 msgid "Descargar la estructura de la página"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:236
+#: src/components/inspector/QueryBuilderPanel.tsx:248
 msgid "Descendente"
 msgstr ""
 
@@ -1488,7 +1651,7 @@ msgstr ""
 msgid "Descripcion"
 msgstr ""
 
-#: includes/admin/mcp.php:380 src/components/canvas/renderers/woocommerce.tsx:99 src/components/SavedTemplatesPanel.tsx:390 src/components/sidebar/AIPanel.tsx:61 src/components/sidebar/ContentTab.tsx:815 src/components/sidebar/ContentTab.tsx:819
+#: includes/admin/mcp.php:380 src/components/canvas/renderers/woocommerce.tsx:99 src/components/SavedTemplatesPanel.tsx:391 src/components/sidebar/AIPanel.tsx:61 src/components/sidebar/ContentTab.tsx:815 src/components/sidebar/ContentTab.tsx:819
 msgid "Descripción"
 msgstr ""
 
@@ -1504,7 +1667,7 @@ msgstr ""
 msgid "Descripcion del paso"
 msgstr ""
 
-#: src/components/sidebar/AdvancedTab.tsx:890 src/components/SiteSettingsPanel.tsx:491
+#: src/components/sidebar/AdvancedTab.tsx:890 src/components/SiteSettingsPanel.tsx:504
 msgid "Desenfoque"
 msgstr ""
 
@@ -1532,7 +1695,7 @@ msgstr ""
 msgid "Design system"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:146
+#: src/components/inspector/GlobalDesignPanel.tsx:147
 msgid "Design System, Theme Style y Site Settings"
 msgstr ""
 
@@ -1540,7 +1703,7 @@ msgstr ""
 msgid "designSystem debe ser un objeto."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:489
+#: src/components/SiteSettingsPanel.tsx:502
 msgid "Deslizar"
 msgstr ""
 
@@ -1564,6 +1727,10 @@ msgstr ""
 msgid "Detección secundaria de easy-mcp u otros adaptadores. El servidor propio no depende de ellos."
 msgstr ""
 
+#: includes/features/site-health.php:49
+msgid "Detectado Nginx: el archivo .htaccess de la carpeta privada no se aplica en Nginx, así que los adjuntos podrían descargarse directamente por URL. Añade una regla \"location ~ ^/wp-content/uploads/velocita-private/ { deny all; }\" (o equivalente) en la configuración del servidor. Los archivos siguen descargándose por PHP desde Envíos de formularios, con permiso y nonce."
+msgstr ""
+
 #: includes/render/widgets.php:1536
 msgid "diapositiva"
 msgstr ""
@@ -1576,7 +1743,7 @@ msgstr ""
 msgid "Dinámico"
 msgstr ""
 
-#: src/components/inspector/ContainerPanel.tsx:230 src/components/inspector/ContainerPanel.tsx:231 src/components/inspector/QueryBuilderPanel.tsx:230 src/components/inspector/QueryBuilderPanel.tsx:231 src/components/inspector/SectionPanel.tsx:180 src/components/inspector/SectionPanel.tsx:181
+#: src/components/inspector/ContainerPanel.tsx:230 src/components/inspector/ContainerPanel.tsx:231 src/components/inspector/QueryBuilderPanel.tsx:242 src/components/inspector/QueryBuilderPanel.tsx:243 src/components/inspector/SectionPanel.tsx:180 src/components/inspector/SectionPanel.tsx:181
 msgid "Dirección"
 msgstr ""
 
@@ -1588,15 +1755,15 @@ msgstr ""
 msgid "Directorio no encontrado"
 msgstr ""
 
-#: src/components/Canvas.tsx:1087
+#: src/components/Canvas.tsx:1102
 msgid "Diseno 2 columnas"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:145
+#: src/components/inspector/GlobalDesignPanel.tsx:146
 msgid "Diseno global"
 msgstr ""
 
-#: includes/editor/ajax-design.php:94
+#: includes/editor/ajax-design.php:123
 msgid "Diseno global guardado correctamente."
 msgstr ""
 
@@ -1608,7 +1775,7 @@ msgstr ""
 msgid "Diseño"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:489
+#: src/components/inspector/QueryBuilderPanel.tsx:501
 msgid "Diseño del Loop"
 msgstr ""
 
@@ -1616,7 +1783,7 @@ msgstr ""
 msgid "Diseño global"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:331
+#: src/components/inspector/QueryBuilderPanel.tsx:343
 msgid "Diseño interno del Loop Grid"
 msgstr ""
 
@@ -1644,7 +1811,7 @@ msgstr ""
 msgid "dist-wp/velocity-builder.js"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:270
+#: src/components/inspector/QueryBuilderPanel.tsx:282
 msgid "Distinto de"
 msgstr ""
 
@@ -1668,15 +1835,15 @@ msgstr ""
 msgid "Dónde se muestra esta plantilla"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:258 src/components/ClassManagerModal.tsx:259 src/components/sidebar/InspectorPanel.tsx:120 src/components/sidebar/InspectorPanel.tsx:121 src/components/VariablesManagerModal.tsx:418 src/components/VariablesManagerModal.tsx:419
+#: src/components/ClassManagerModal.tsx:259 src/components/ClassManagerModal.tsx:260 src/components/sidebar/InspectorPanel.tsx:120 src/components/sidebar/InspectorPanel.tsx:121 src/components/VariablesManagerModal.tsx:419 src/components/VariablesManagerModal.tsx:420
 msgid "Duplicar"
 msgstr ""
 
-#: src/components/Canvas.tsx:896
+#: src/components/Canvas.tsx:904
 msgid "Duplicar elemento"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:513 src/components/PageManagerModal.tsx:514
+#: src/components/PageManagerModal.tsx:519 src/components/PageManagerModal.tsx:520
 msgid "Duplicar pagina"
 msgstr ""
 
@@ -1684,19 +1851,19 @@ msgstr ""
 msgid "Duración"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:790
+#: src/components/SiteSettingsPanel.tsx:803
 msgid "Duración (días)"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:496
+#: src/components/SiteSettingsPanel.tsx:509
 msgid "Duración (ms)"
 msgstr ""
 
-#: src/App.tsx:2086
+#: src/App.tsx:2138
 msgid "Editando componente"
 msgstr ""
 
-#: src/App.tsx:2116
+#: src/App.tsx:2168
 msgid "Editando plantilla"
 msgstr ""
 
@@ -1704,7 +1871,7 @@ msgstr ""
 msgid "Editar"
 msgstr ""
 
-#: src/components/ComponentsManagerModal.tsx:219 src/components/ComponentsManagerModal.tsx:220 src/components/sidebar/AdvancedTab.tsx:284
+#: src/components/ComponentsManagerModal.tsx:220 src/components/ComponentsManagerModal.tsx:221 src/components/sidebar/AdvancedTab.tsx:284
 msgid "Editar componente"
 msgstr ""
 
@@ -1712,7 +1879,7 @@ msgstr ""
 msgid "Editar con Velocity"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:484
+#: src/components/SavedTemplatesPanel.tsx:485
 msgid "Editar original"
 msgstr ""
 
@@ -1732,7 +1899,7 @@ msgstr ""
 msgid "Efectos de scroll"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:305 src/components/sidebar/ContentTab.tsx:547
+#: src/components/inspector/QueryBuilderPanel.tsx:317 src/components/sidebar/ContentTab.tsx:547
 msgid "ej: 1"
 msgstr ""
 
@@ -1756,7 +1923,7 @@ msgstr ""
 msgid "ej: contenido (solo al editar un componente)"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:257
+#: src/components/inspector/QueryBuilderPanel.tsx:269
 msgid "ej: destacado o precio"
 msgstr ""
 
@@ -1764,7 +1931,7 @@ msgstr ""
 msgid "ej: mi_campo_personalizado"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:180
+#: src/components/inspector/QueryBuilderPanel.tsx:192
 msgid "ej: noticias"
 msgstr ""
 
@@ -1796,7 +1963,7 @@ msgstr ""
 msgid "El archivo no contiene un JSON válido."
 msgstr ""
 
-#: includes/editor/ajax-design.php:278
+#: includes/editor/ajax-design.php:307
 msgid "El archivo no contiene un SVG válido."
 msgstr ""
 
@@ -1808,12 +1975,12 @@ msgstr ""
 msgid "El archivo no es un kit de Velocity valido."
 msgstr ""
 
-#: includes/editor/ajax-design.php:149
+#: includes/editor/ajax-design.php:178
 msgid "El archivo no parece una fuente válida."
 msgstr ""
 
 #. translators: %d: tamano maximo en MB
-#: includes/features/forms.php:817
+#: includes/features/forms.php:861
 #, php-format
 msgid "El archivo supera el limite de %d MB."
 msgstr ""
@@ -1827,13 +1994,13 @@ msgid "El autoplay se pausa al pasar el raton o enfocar y respeta prefers-reduce
 msgstr ""
 
 #. translators: %s: nombre del campo
-#: includes/features/forms.php:886
+#: includes/features/forms.php:930
 #, php-format
 msgid "El campo \"%s\" debe ser numerico."
 msgstr ""
 
 #. translators: %s: nombre del campo
-#: includes/features/forms.php:876
+#: includes/features/forms.php:920
 #, php-format
 msgid "El campo \"%s\" es obligatorio."
 msgstr ""
@@ -1866,7 +2033,7 @@ msgstr ""
 msgid "El contenido del editor se guarda en _velocita_elements_json. Un JSON desmedido ralentiza el editor, no el frontend."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:89
+#: src/components/SavedTemplatesPanel.tsx:90
 msgid "El contenido se carga al abrir o insertar."
 msgstr ""
 
@@ -1884,11 +2051,15 @@ msgstr ""
 msgid "El design kit supera el limite de %s MB."
 msgstr ""
 
-#: includes/editor/ajax-design.php:41
+#: includes/editor/ajax-design.php:70
 msgid "El diseno global no es valido."
 msgstr ""
 
-#: includes/features/forms.php:880
+#: includes/features/forms.php:1946
+msgid "El email de confirmación al visitante permanece desactivado salvo que el formulario lo active explícitamente y reCAPTCHA esté verificado."
+msgstr ""
+
+#: includes/features/forms.php:924
 msgid "El email introducido no es valido."
 msgstr ""
 
@@ -1904,7 +2075,7 @@ msgstr ""
 msgid "El hash del manifiesto no es texto."
 msgstr ""
 
-#: includes/editor/ajax-design.php:271
+#: includes/editor/ajax-design.php:300
 msgid "El icono debe ser un archivo .svg."
 msgstr ""
 
@@ -1924,6 +2095,10 @@ msgstr ""
 msgid "El iframe se inserta en el frontend."
 msgstr ""
 
+#: src/App.tsx:913
+msgid "El JSON debe ser un array de elementos."
+msgstr ""
+
 #: src/components/DesignKitModal.tsx:82
 msgid "El kit reemplaza esta sección. Lo que no venga en el kit se elimina."
 msgstr ""
@@ -1940,7 +2115,7 @@ msgstr ""
 msgid "El manifiesto incluye esquema, versión, fecha, origen, conteos y hash. No se exportan páginas, plantillas, componentes, fuentes ni iconos."
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:283
+#: src/components/ClassManagerModal.tsx:289
 msgid "El orden define la prioridad: las clases mas abajo sobrescriben a las anteriores."
 msgstr ""
 
@@ -1952,23 +2127,29 @@ msgstr ""
 msgid "El precio se alinea al final de cada fila; en movil pasa debajo del nombre."
 msgstr ""
 
+#. translators: %d: codigo HTTP
+#: includes/features/forms.php:1851
+#, php-format
+msgid "El servicio respondió con HTTP %d."
+msgstr ""
+
 #: includes/admin/mcp.php:401
 msgid "El servidor propio usa Application Password (Basic) sobre HTTPS. La contraseña se muestra una vez y caduca en 5 minutos en esta pantalla; el prompt la convierte a base64. No se guarda en options."
 msgstr ""
 
-#: includes/editor/ajax-design.php:282
+#: includes/editor/ajax-design.php:311
 msgid "El SVG no contiene elementos permitidos."
 msgstr ""
 
-#: includes/editor/ajax-design.php:274
+#: includes/editor/ajax-design.php:303
 msgid "El SVG supera el límite de 512 KB."
 msgstr ""
 
-#: includes/features/forms.php:883
+#: includes/features/forms.php:927
 msgid "El telefono no es valido."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:422
+#: src/components/SiteSettingsPanel.tsx:435
 msgid "El texto y el fondo base también se aplican al Theme Style del body."
 msgstr ""
 
@@ -1988,15 +2169,15 @@ msgstr ""
 msgid "Elegir video"
 msgstr ""
 
-#: src/components/inspector/PriceListItemsPanel.tsx:66 src/components/SavedTemplatesPanel.tsx:372
+#: src/components/inspector/PriceListItemsPanel.tsx:66 src/components/SavedTemplatesPanel.tsx:373
 msgid "Elemento"
 msgstr ""
 
-#: src/App.tsx:652
+#: src/App.tsx:675
 msgid "Elemento movido dentro de"
 msgstr ""
 
-#: src/App.tsx:653
+#: src/App.tsx:676
 msgid "Elemento movido fuera de"
 msgstr ""
 
@@ -2004,7 +2185,7 @@ msgstr ""
 msgid "Elemento no valido."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:419
+#: src/components/SavedTemplatesPanel.tsx:420
 msgid "Elementos"
 msgstr ""
 
@@ -2016,7 +2197,11 @@ msgstr ""
 msgid "Elementos no válidos."
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:271 src/components/ClassManagerModal.tsx:272 src/components/inspector/FormBuilderPanel.tsx:173 src/components/SavedTemplatesPanel.tsx:498 src/components/sidebar/AdvancedTab.tsx:542 src/components/sidebar/InspectorPanel.tsx:129 src/components/sidebar/InspectorPanel.tsx:130 src/components/VariablesManagerModal.tsx:433
+#: src/App.tsx:892
+msgid "elementos."
+msgstr ""
+
+#: src/components/ClassManagerModal.tsx:270 src/components/ClassManagerModal.tsx:277 src/components/ClassManagerModal.tsx:278 src/components/ComponentsManagerModal.tsx:231 src/components/inspector/FormBuilderPanel.tsx:173 src/components/SavedTemplatesPanel.tsx:499 src/components/SavedTemplatesPanel.tsx:506 src/components/sidebar/AdvancedTab.tsx:542
 msgid "Eliminar"
 msgstr ""
 
@@ -2024,24 +2209,36 @@ msgstr ""
 msgid "Eliminar campo"
 msgstr ""
 
-#: src/components/ComponentsManagerModal.tsx:232 src/components/ComponentsManagerModal.tsx:233
+#: src/components/ClassManagerModal.tsx:268
+msgid "Eliminar clase"
+msgstr ""
+
+#: src/components/ComponentsManagerModal.tsx:229 src/components/ComponentsManagerModal.tsx:239 src/components/ComponentsManagerModal.tsx:240
 msgid "Eliminar componente"
 msgstr ""
 
-#: src/components/Canvas.tsx:899 src/components/StructurePanel.tsx:221 src/components/StructurePanel.tsx:222
+#: src/components/Canvas.tsx:907 src/components/StructurePanel.tsx:221 src/components/StructurePanel.tsx:222
 msgid "Eliminar elemento"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:348
+#: src/components/SiteSettingsPanel.tsx:144
+msgid "Eliminar familia tipográfica"
+msgstr ""
+
+#: src/components/SiteSettingsPanel.tsx:361
 msgid "Eliminar fuente"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:384
+#: src/components/SiteSettingsPanel.tsx:177 src/components/SiteSettingsPanel.tsx:397
 msgid "Eliminar icono"
 msgstr ""
 
 #: src/components/inspector/InteractionsPanel.tsx:242
 msgid "Eliminar interacción"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:497
+msgid "Eliminar plantilla"
 msgstr ""
 
 #: src/components/DisplayConditionsModal.tsx:306 src/components/DisplayConditionsModal.tsx:307
@@ -2052,19 +2249,27 @@ msgstr ""
 msgid "Eliminar seccion"
 msgstr ""
 
-#: includes/features/forms.php:1352
+#: src/components/VariablesManagerModal.tsx:430
+msgid "Eliminar variable"
+msgstr ""
+
+#: includes/features/forms.php:1299
 msgid "Email"
+msgstr ""
+
+#: includes/admin/license.php:210
+msgid "Email de la licencia"
 msgstr ""
 
 #: src/components/sidebar/ContentTab.tsx:581 src/components/sidebar/ContentTab.tsx:587
 msgid "Email Destino"
 msgstr ""
 
-#: src/components/inspector/FormBuilderPanel.tsx:347
-msgid "Email destino, webhook, redirect y CRM se configuran en la seccion CRM de abajo."
+#: src/components/inspector/FormBuilderPanel.tsx:352
+msgid "Email destino, webhook, redirect y CRM se configuran en la sección CRM de abajo."
 msgstr ""
 
-#: includes/features/forms.php:676
+#: includes/features/forms.php:708
 msgid "Email no valido."
 msgstr ""
 
@@ -2080,11 +2285,11 @@ msgstr ""
 msgid "Empieza con una plantilla"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:536
+#: src/components/inspector/QueryBuilderPanel.tsx:548
 msgid "Empty State"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:277
+#: src/components/inspector/QueryBuilderPanel.tsx:289
 msgid "En lista (coma)"
 msgstr ""
 
@@ -2108,7 +2313,7 @@ msgstr ""
 msgid "Endpoint propio sobre las abilities registradas; no necesita easy-mcp."
 msgstr ""
 
-#: src/components/Canvas.tsx:703
+#: src/components/Canvas.tsx:711
 msgid "Enlace"
 msgstr ""
 
@@ -2120,7 +2325,7 @@ msgstr ""
 msgid "Enlace de sección"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:470
+#: src/components/inspector/GlobalDesignPanel.tsx:471
 msgid "Enlaces"
 msgstr ""
 
@@ -2128,7 +2333,7 @@ msgstr ""
 msgid "Enlazar a la portada"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:532
+#: src/components/SiteSettingsPanel.tsx:545
 msgid "Entrada"
 msgstr ""
 
@@ -2164,12 +2369,16 @@ msgstr ""
 msgid "Entry JS (velocity-builder.js)"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:526
+#: src/components/PageManagerModal.tsx:265
+msgid "Enviar a la papelera"
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:267 src/components/PageManagerModal.tsx:532
 msgid "Enviar a papelera"
 msgstr ""
 
 #: src/components/inspector/FormBuilderPanel.tsx:322
-msgid "Enviar email de confirmacion al usuario"
+msgid "Enviar email de confirmación al usuario"
 msgstr ""
 
 #: src/components/inspector/FormBuilderPanel.tsx:293
@@ -2180,7 +2389,7 @@ msgstr ""
 msgid "Envío"
 msgstr ""
 
-#: includes/features/forms.php:1541
+#: includes/features/forms.php:1488
 msgid "Envíos de formularios"
 msgstr ""
 
@@ -2188,7 +2397,11 @@ msgstr ""
 msgid "Error al guardar"
 msgstr ""
 
-#: includes/editor/ajax-design.php:138
+#: src/App.tsx:893
+msgid "Error al restaurar el backup."
+msgstr ""
+
+#: includes/editor/ajax-design.php:167
 msgid "Error al subir el archivo de fuente."
 msgstr ""
 
@@ -2200,7 +2413,7 @@ msgstr ""
 msgid "Escala"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:490
+#: src/components/SiteSettingsPanel.tsx:503
 msgid "Escalar"
 msgstr ""
 
@@ -2224,12 +2437,24 @@ msgstr ""
 msgid "Esquema"
 msgstr ""
 
+#: src/components/PageManagerModal.tsx:266
+msgid "esta página"
+msgstr ""
+
 #: includes/editor/revisions.php:185
 msgid "Esta revisión no contiene datos del builder."
 msgstr ""
 
-#: includes/admin/mcp.php:243 includes/admin/performance.php:614 src/components/PageManagerModal.tsx:371 src/components/PageSettingsModal.tsx:248
+#: includes/admin/license.php:176 includes/admin/mcp.php:243 includes/admin/performance.php:614 src/components/PageManagerModal.tsx:377 src/components/PageSettingsModal.tsx:248
 msgid "Estado"
+msgstr ""
+
+#: includes/admin/license.php:42
+msgid "Estado de la licencia actualizado."
+msgstr ""
+
+#: includes/admin/license.php:161
+msgid "Estado de la licencia, expiracion y actualizaciones del plugin. La clave se guarda enmascarada y nunca se muestra completa."
 msgstr ""
 
 #: src/components/sidebar/StyleTab.tsx:90
@@ -2239,6 +2464,11 @@ msgstr ""
 #: includes/admin/performance.php:534
 #, php-format
 msgid "Estado general: %s"
+msgstr ""
+
+#: includes/admin/license.php:187
+#, php-format
+msgid "Estado: %s"
 msgstr ""
 
 #: src/components/sidebar/AIPanel.tsx:99
@@ -2253,19 +2483,19 @@ msgstr ""
 msgid "Este es el contenido dinámico de la entrada. En el frontend se sustituye por el contenido real de WordPress."
 msgstr ""
 
-#: includes/features/forms.php:760
+#: includes/features/forms.php:800
 msgid "Este formulario no está disponible."
 msgstr ""
 
-#: src/App.tsx:1055
+#: src/App.tsx:1114
 msgid "este kit necesita WooCommerce activo para insertar sus widgets de producto."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:901
+#: src/components/SiteSettingsPanel.tsx:914
 msgid "Este panel sustituye la configuración dispersa de identidad, tipografía, colores, breakpoints y CSS."
 msgstr ""
 
-#: src/components/inspector/ClassStyleEditor.tsx:264 src/components/SiteSettingsPanel.tsx:475
+#: src/components/inspector/ClassStyleEditor.tsx:264 src/components/SiteSettingsPanel.tsx:488
 msgid "Estilo"
 msgstr ""
 
@@ -2285,7 +2515,7 @@ msgstr ""
 msgid "Estirar"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:220
+#: src/components/inspector/GlobalDesignPanel.tsx:221
 msgid "Estos colores se usan con var(--velocita-...)."
 msgstr ""
 
@@ -2309,7 +2539,7 @@ msgstr ""
 msgid "Estructural · siempre disponible"
 msgstr ""
 
-#: src/components/inspector/FormBuilderPanel.tsx:181 src/components/inspector/HotspotItemsPanel.tsx:91 src/components/inspector/QueryBuilderPanel.tsx:460 src/components/inspector/QueryBuilderPanel.tsx:461 src/components/sidebar/ContentTab.tsx:417 src/components/sidebar/ContentTab.tsx:423
+#: src/components/inspector/FormBuilderPanel.tsx:181 src/components/inspector/HotspotItemsPanel.tsx:91 src/components/inspector/QueryBuilderPanel.tsx:472 src/components/inspector/QueryBuilderPanel.tsx:473 src/components/sidebar/ContentTab.tsx:417 src/components/sidebar/ContentTab.tsx:423
 msgid "Etiqueta"
 msgstr ""
 
@@ -2337,7 +2567,7 @@ msgstr ""
 msgid "Etiqueta opcional"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:386
+#: src/components/SavedTemplatesPanel.tsx:387
 msgid "Etiquetas (coma)"
 msgstr ""
 
@@ -2349,12 +2579,16 @@ msgstr ""
 msgid "Excluir"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:651
+#: src/components/SiteSettingsPanel.tsx:664
 msgid "Excluir administradores"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:279
+#: src/components/inspector/QueryBuilderPanel.tsx:291
 msgid "Existe"
+msgstr ""
+
+#: includes/features/site-health.php:74
+msgid "Existen .htaccess (deny from all) e index.php en uploads/velocita-private. En Apache el acceso directo queda bloqueado."
 msgstr ""
 
 #: includes/design/design-system.php:23
@@ -2363,6 +2597,10 @@ msgstr ""
 
 #: src/components/PageSettingsModal.tsx:660
 msgid "Experimento A/B"
+msgstr ""
+
+#: includes/admin/license.php:201
+msgid "Expira"
 msgstr ""
 
 #: src/components/StarterKits.tsx:39
@@ -2377,11 +2615,11 @@ msgstr ""
 msgid "Exportar HTML"
 msgstr ""
 
-#: src/components/Header.tsx:446 src/components/SavedTemplatesPanel.tsx:488
+#: src/components/Header.tsx:446 src/components/SavedTemplatesPanel.tsx:489
 msgid "Exportar JSON"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:515
+#: src/components/SavedTemplatesPanel.tsx:523
 msgid "Exportar kit completo"
 msgstr ""
 
@@ -2393,8 +2631,36 @@ msgstr ""
 msgid "Fade"
 msgstr ""
 
+#: includes/features/site-health.php:75
+msgid "Falta .htaccess o index.php en uploads/velocita-private. Se recrean al recibir el próximo envío con adjuntos, o puedes crearlos manualmente con un DENY. En Nginx estos archivos no se aplican: revisa la regla del servidor."
+msgstr ""
+
 #: includes/editor/ajax-design-kit.php:225
 msgid "Falta el manifiesto."
+msgstr ""
+
+#: includes/features/forms.php:1796
+msgid "Falta la API Key de Brevo."
+msgstr ""
+
+#: includes/features/forms.php:1785
+msgid "Falta la API Key de ConvertKit."
+msgstr ""
+
+#: includes/features/forms.php:1769
+msgid "Falta la API Key de Mailchimp."
+msgstr ""
+
+#: includes/features/licensing.php:325 includes/features/licensing.php:455
+msgid "Falta la clave de licencia."
+msgstr ""
+
+#: includes/features/forms.php:1820
+msgid "Faltan la Site Key o la Secret Key de reCAPTCHA."
+msgstr ""
+
+#: includes/features/forms.php:1808
+msgid "Faltan la URL o la API Key de ActiveCampaign."
 msgstr ""
 
 #: includes/editor/ajax-pages.php:114 includes/editor/ajax-pages.php:361
@@ -2405,15 +2671,15 @@ msgstr ""
 msgid "Familia"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:315
+#: src/components/SiteSettingsPanel.tsx:328
 msgid "Familia (ej. Mi Fuente)"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:565 src/components/SiteSettingsPanel.tsx:251
+#: src/components/inspector/GlobalDesignPanel.tsx:566 src/components/SiteSettingsPanel.tsx:264
 msgid "Favicon"
 msgstr ""
 
-#: src/components/DesignKitModal.tsx:556 src/components/DesignKitModal.tsx:672 src/components/inspector/QueryBuilderPanel.tsx:219 src/components/inspector/QueryBuilderPanel.tsx:292
+#: src/components/DesignKitModal.tsx:556 src/components/DesignKitModal.tsx:672 src/components/inspector/QueryBuilderPanel.tsx:231 src/components/inspector/QueryBuilderPanel.tsx:304
 msgid "Fecha"
 msgstr ""
 
@@ -2421,7 +2687,7 @@ msgstr ""
 msgid "Fecha objetivo"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:293
+#: src/components/inspector/QueryBuilderPanel.tsx:305
 msgid "Fecha y hora"
 msgstr ""
 
@@ -2441,15 +2707,15 @@ msgstr ""
 msgid "Fila y columna"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:465
+#: src/components/inspector/QueryBuilderPanel.tsx:477
 msgid "Filtrar por"
 msgstr ""
 
-#: src/components/TemplateMarketplace.tsx:454
+#: src/components/TemplateMarketplace.tsx:507
 msgid "Filtrar por categoria"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:426
+#: src/components/inspector/QueryBuilderPanel.tsx:438
 msgid "Filtros en frontend"
 msgstr ""
 
@@ -2473,23 +2739,27 @@ msgstr ""
 msgid "Flujo"
 msgstr ""
 
-#: includes/design/design-system.php:20 src/components/inspector/ClassStyleEditor.tsx:217 src/components/inspector/ContainerPanel.tsx:362 src/components/inspector/GlobalDesignPanel.tsx:427 src/components/inspector/GlobalDesignPanel.tsx:493 src/components/inspector/SectionPanel.tsx:295
+#: includes/design/design-system.php:20 src/components/inspector/ClassStyleEditor.tsx:217 src/components/inspector/ContainerPanel.tsx:362 src/components/inspector/GlobalDesignPanel.tsx:428 src/components/inspector/GlobalDesignPanel.tsx:494 src/components/inspector/SectionPanel.tsx:295
 msgid "Fondo"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:495
+#: src/components/inspector/GlobalDesignPanel.tsx:496
 msgid "Fondo hover"
 msgstr ""
 
-#: includes/editor/ajax-design.php:146
+#: src/App.tsx:927
+msgid "Formato inválido. Pega JSON o HTML."
+msgstr ""
+
+#: includes/editor/ajax-design.php:175
 msgid "Formato no permitido. Usa woff2, woff, ttf u otf."
 msgstr ""
 
-#: includes/features/forms.php:737
+#: includes/features/forms.php:769
 msgid "Formulario enviado correctamente."
 msgstr ""
 
-#: includes/features/forms.php:1542
+#: includes/features/forms.php:1489
 msgid "Formularios"
 msgstr ""
 
@@ -2497,27 +2767,27 @@ msgstr ""
 msgid "Frecuencia avanzada"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:127 src/components/inspector/QueryBuilderPanel.tsx:128
+#: src/components/inspector/QueryBuilderPanel.tsx:139 src/components/inspector/QueryBuilderPanel.tsx:140
 msgid "Fuente de la consulta"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:288
+#: src/components/inspector/GlobalDesignPanel.tsx:289
 msgid "Fuente de titulos"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:287
+#: src/components/SiteSettingsPanel.tsx:300
 msgid "Fuente de títulos"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:276 src/components/SiteSettingsPanel.tsx:279
+#: src/components/inspector/GlobalDesignPanel.tsx:277 src/components/SiteSettingsPanel.tsx:292
 msgid "Fuente del cuerpo"
 msgstr ""
 
-#: includes/editor/ajax-design.php:256
+#: includes/editor/ajax-design.php:285
 msgid "Fuente eliminada."
 msgstr ""
 
-#: includes/editor/ajax-design.php:225
+#: includes/editor/ajax-design.php:254
 msgid "Fuente subida correctamente."
 msgstr ""
 
@@ -2525,15 +2795,15 @@ msgstr ""
 msgid "Fuentes"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:311
+#: src/components/inspector/GlobalDesignPanel.tsx:312
 msgid "Fuentes disponibles"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:271
+#: src/components/inspector/GlobalDesignPanel.tsx:272
 msgid "Fuentes globales"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:309
+#: src/components/SiteSettingsPanel.tsx:322
 msgid "Fuentes personalizadas"
 msgstr ""
 
@@ -2541,7 +2811,7 @@ msgstr ""
 msgid "Full"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:488
+#: src/components/SiteSettingsPanel.tsx:501
 msgid "Fundido"
 msgstr ""
 
@@ -2585,8 +2855,12 @@ msgstr ""
 msgid "Gestor de elementos"
 msgstr ""
 
-#: src/components/Canvas.tsx:915 src/components/Header.tsx:294
+#: src/components/Canvas.tsx:923 src/components/Header.tsx:294
 msgid "Global"
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:327
+msgid "Gracias por contactar con {site}..."
 msgstr ""
 
 #: src/components/inspector/ContainerPanel.tsx:122 src/components/inspector/SectionPanel.tsx:98
@@ -2601,7 +2875,7 @@ msgstr ""
 msgid "Guardado"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:174
+#: src/components/inspector/GlobalDesignPanel.tsx:175
 msgid "Guardado local"
 msgstr ""
 
@@ -2617,7 +2891,7 @@ msgstr ""
 msgid "Guardando…"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:153 src/components/inspector/GlobalDesignPanel.tsx:169 src/components/SiteSettingsPanel.tsx:213 src/components/VariablesManagerModal.tsx:299
+#: src/components/Canvas.tsx:1020 src/components/ClassManagerModal.tsx:154 src/components/inspector/GlobalDesignPanel.tsx:170 src/components/inspector/QueryBuilderPanel.tsx:94 src/components/SiteSettingsPanel.tsx:226 src/components/VariablesManagerModal.tsx:300
 msgid "Guardar"
 msgstr ""
 
@@ -2629,11 +2903,11 @@ msgstr ""
 msgid "Guardar catálogo"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:366
+#: src/components/Canvas.tsx:1016 src/components/SavedTemplatesPanel.tsx:367
 msgid "Guardar como plantilla"
 msgstr ""
 
-#: src/App.tsx:2099
+#: src/App.tsx:2151
 msgid "Guardar componente"
 msgstr ""
 
@@ -2653,7 +2927,7 @@ msgstr ""
 msgid "Guardar global"
 msgstr ""
 
-#: src/App.tsx:2129
+#: src/App.tsx:2181
 msgid "Guardar plantilla"
 msgstr ""
 
@@ -2705,11 +2979,11 @@ msgstr ""
 msgid "Hay una variable sin valor."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:378
+#: src/components/SavedTemplatesPanel.tsx:379
 msgid "Hero, CTA..."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:387
+#: src/components/SavedTemplatesPanel.tsx:388
 msgid "hero, oscuro, landing"
 msgstr ""
 
@@ -2721,11 +2995,11 @@ msgstr ""
 msgid "Historial de Revisiones Nativas"
 msgstr ""
 
-#: src/components/inspector/FormBuilderPanel.tsx:339
+#: src/components/inspector/FormBuilderPanel.tsx:344
 msgid "Honeypot"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:294
+#: src/components/inspector/QueryBuilderPanel.tsx:306
 msgid "Hora"
 msgstr ""
 
@@ -2745,10 +3019,6 @@ msgstr ""
 msgid "HTTPS requerido"
 msgstr ""
 
-#: src/components/sidebar/SidebarHeader.tsx:77
-msgid "IA"
-msgstr ""
-
 #: src/components/inspector/ListItemsPanel.tsx:64 src/components/sidebar/ContentTab.tsx:86 src/components/sidebar/ContentTab.tsx:709
 msgid "Icono"
 msgstr ""
@@ -2757,15 +3027,15 @@ msgstr ""
 msgid "Icono del Carrito"
 msgstr ""
 
-#: includes/editor/ajax-design.php:331
+#: includes/editor/ajax-design.php:360
 msgid "Icono eliminado."
 msgstr ""
 
-#: includes/editor/ajax-design.php:311
+#: includes/editor/ajax-design.php:340
 msgid "Icono subido correctamente."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:360
+#: src/components/SiteSettingsPanel.tsx:373
 msgid "Iconos personalizados"
 msgstr ""
 
@@ -2789,7 +3059,7 @@ msgstr ""
 msgid "ID del producto"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:230
+#: src/components/SiteSettingsPanel.tsx:243
 msgid "Identidad"
 msgstr ""
 
@@ -2801,7 +3071,7 @@ msgstr ""
 msgid "Igual"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:269
+#: src/components/inspector/QueryBuilderPanel.tsx:281
 msgid "Igual a"
 msgstr ""
 
@@ -2849,7 +3119,7 @@ msgstr ""
 msgid "Imágenes base64 incrustadas"
 msgstr ""
 
-#: src/components/DesignKitModal.tsx:469
+#: src/App.tsx:902 src/components/DesignKitModal.tsx:469
 msgid "Importar"
 msgstr ""
 
@@ -2857,7 +3127,11 @@ msgstr ""
 msgid "Importar JSON / Kit"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:520
+#: src/App.tsx:899
+msgid "Importar JSON o HTML"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:528
 msgid "Importar kit"
 msgstr ""
 
@@ -2873,6 +3147,10 @@ msgstr ""
 msgid "impresiones por sesión"
 msgstr ""
 
+#: includes/admin/license.php:280
+msgid "inactivo"
+msgstr ""
+
 #: src/components/inspector/SectionPanel.tsx:436 src/components/inspector/SectionPanel.tsx:447
 msgid "Inclinado"
 msgstr ""
@@ -2885,7 +3163,7 @@ msgstr ""
 msgid "Incluir entradas"
 msgstr ""
 
-#: includes/editor/ajax-design.php:158
+#: includes/editor/ajax-design.php:187
 msgid "Indica un nombre de familia válido."
 msgstr ""
 
@@ -2901,15 +3179,19 @@ msgstr ""
 msgid "Inicio"
 msgstr ""
 
-#: src/components/ComponentsManagerModal.tsx:210 src/components/ComponentsManagerModal.tsx:280 src/components/inspector/DynamicTagPicker.tsx:147 src/components/TemplateMarketplace.tsx:554
+#: src/components/Canvas.tsx:637 src/components/ComponentsManagerModal.tsx:211 src/components/ComponentsManagerModal.tsx:287 src/components/inspector/DynamicTagPicker.tsx:147 src/components/TemplateMarketplace.tsx:613
 msgid "Insertar"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:572
+#: src/components/SavedTemplatesPanel.tsx:580
 msgid "Insertar copia"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:583
+#: src/components/Canvas.tsx:633
+msgid "Insertar enlace"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:591
 msgid "Insertar enlazada"
 msgstr ""
 
@@ -2917,11 +3199,11 @@ msgstr ""
 msgid "Insertar etiqueta de datos dinámicos"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:480
+#: src/components/SavedTemplatesPanel.tsx:481
 msgid "Insertar plantilla enlazada"
 msgstr ""
 
-#: src/components/TemplateMarketplace.tsx:551 src/components/TemplateMarketplace.tsx:620
+#: src/components/TemplateMarketplace.tsx:610 src/components/TemplateMarketplace.tsx:681
 msgid "Insertar seccion"
 msgstr ""
 
@@ -2933,7 +3215,7 @@ msgstr ""
 msgid "Instancia de componente"
 msgstr ""
 
-#: src/components/ComponentsManagerModal.tsx:100
+#: src/components/ComponentsManagerModal.tsx:101
 msgid "Instancias sincronizadas con overrides por instancia"
 msgstr ""
 
@@ -2941,7 +3223,11 @@ msgstr ""
 msgid "Integración de CRM / Email Marketing"
 msgstr ""
 
-#: includes/features/forms.php:1685 includes/features/forms.php:1686
+#: includes/features/forms.php:1825
+msgid "Integración desconocida."
+msgstr ""
+
+#: includes/features/forms.php:1679 includes/features/forms.php:1680
 msgid "Integraciones CRM"
 msgstr ""
 
@@ -2957,6 +3243,14 @@ msgstr ""
 msgid "Interruptor maestro y modo de seguridad para las tools de escritura."
 msgstr ""
 
+#: includes/admin/license.php:44 includes/features/licensing.php:376
+msgid "Introduce una clave de licencia."
+msgstr ""
+
+#: includes/features/forms.php:1062
+msgid "Ir a Integraciones CRM"
+msgstr ""
+
 #: src/components/canvas/renderers/text.tsx:324
 msgid "Ir al testimonio"
 msgstr ""
@@ -2966,7 +3260,7 @@ msgstr ""
 msgid "Ir al testimonio %d"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:324
+#: src/components/SiteSettingsPanel.tsx:337
 msgid "Italic"
 msgstr ""
 
@@ -2974,7 +3268,7 @@ msgstr ""
 msgid "Items"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:188 src/components/inspector/QueryBuilderPanel.tsx:189
+#: src/components/inspector/QueryBuilderPanel.tsx:200 src/components/inspector/QueryBuilderPanel.tsx:201
 msgid "Items por página"
 msgstr ""
 
@@ -2982,7 +3276,7 @@ msgstr ""
 msgid "Izquierda"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:866
+#: src/components/SiteSettingsPanel.tsx:879
 msgid "JavaScript global en el head"
 msgstr ""
 
@@ -3006,7 +3300,7 @@ msgstr ""
 msgid "JSON medio"
 msgstr ""
 
-#: src/components/Canvas.tsx:716 src/components/inspector/ContainerPanel.tsx:253 src/components/inspector/ContainerPanel.tsx:257 src/components/inspector/SectionPanel.tsx:208 src/components/inspector/SectionPanel.tsx:212
+#: src/components/Canvas.tsx:724 src/components/inspector/ContainerPanel.tsx:253 src/components/inspector/ContainerPanel.tsx:257 src/components/inspector/SectionPanel.tsx:208 src/components/inspector/SectionPanel.tsx:212
 msgid "Justificar"
 msgstr ""
 
@@ -3014,7 +3308,7 @@ msgstr ""
 msgid "Justificar ítems"
 msgstr ""
 
-#: src/App.tsx:1067
+#: src/App.tsx:1126
 msgid "Kit insertado"
 msgstr ""
 
@@ -3026,12 +3320,20 @@ msgstr ""
 msgid "L — Grande"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:416
+#: src/components/inspector/QueryBuilderPanel.tsx:428
 msgid "La alternativa se aplica en las posiciones indicadas (1-based) o cada N items. Continúa en Load More."
+msgstr ""
+
+#: includes/features/forms.php:1774
+msgid "La API Key de Mailchimp no tiene un sufijo de datacenter válido."
 msgstr ""
 
 #: src/components/canvas/renderers/woocommerce.tsx:196
 msgid "La cantidad solicitada supera el stock disponible."
+msgstr ""
+
+#: includes/features/site-health.php:67
+msgid "La carpeta privada de formularios tiene sus archivos de protección"
 msgstr ""
 
 #: src/components/ElementManagerModal.tsx:494
@@ -3044,11 +3346,19 @@ msgstr ""
 msgid "La clase %s tiene %s no valido."
 msgstr ""
 
+#: includes/admin/license.php:237
+msgid "La clave se esta leyendo de VELOCITY_LICENSE_KEY en wp-config.php; para cambiarla edita esa constante."
+msgstr ""
+
+#: includes/admin/license.php:282
+msgid "La comprobacion automatica es diaria (cron velocity_license_daily_check). No se llama a la tienda en cada carga del admin. La respuesta se cachea 12 horas."
+msgstr ""
+
 #: includes/features/element-manager.php:272
 msgid "La configuracion de widgets no es valida."
 msgstr ""
 
-#: includes/editor/ajax-design.php:141
+#: includes/editor/ajax-design.php:170
 msgid "La fuente supera el límite de 6 MB."
 msgstr ""
 
@@ -3058,11 +3368,21 @@ msgstr ""
 msgid "La importacion fallo y se restauro el estado anterior. Detalle: %s"
 msgstr ""
 
-#: includes/editor/ajax-design.php:347
+#. translators: %s: estado devuelto por la tienda.
+#: includes/features/licensing.php:404
+#, php-format
+msgid "La licencia no se pudo activar (estado: %s)."
+msgstr ""
+
+#: includes/admin/license.php:177
+msgid "La licencia se valida en la tienda configurada mediante EDD Software Licensing."
+msgstr ""
+
+#: includes/editor/ajax-design.php:376
 msgid "La lista de clases no es valida."
 msgstr ""
 
-#: includes/editor/ajax-design.php:378
+#: includes/editor/ajax-design.php:407
 msgid "La lista de variables no es valida."
 msgstr ""
 
@@ -3078,23 +3398,63 @@ msgstr ""
 msgid "La página original no existe o no tienes permisos."
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:385
+#: src/components/PageManagerModal.tsx:391
 msgid "La pagina se crea en el editor. Pulsa Publicar/Actualizar para guardarla en WordPress."
 msgstr ""
 
-#: src/App.tsx:648
+#: src/App.tsx:671
 msgid "la raíz"
+msgstr ""
+
+#: includes/features/licensing.php:361
+msgid "La respuesta de la tienda no es JSON valido."
 msgstr ""
 
 #: includes/editor/revisions.php:180
 msgid "La revisión no pertenece a esta página."
 msgstr ""
 
+#: includes/features/licensing.php:214
+msgid "La tienda de licencias debe usar HTTP o HTTPS."
+msgstr ""
+
+#: includes/features/licensing.php:217
+msgid "La tienda de licencias debe usar HTTPS. Activa VELOCITY_LICENSE_DEV_MODE solo en desarrollo."
+msgstr ""
+
+#: includes/features/licensing.php:314 includes/features/licensing.php:379 includes/features/licensing.php:451
+msgid "La tienda de licencias no esta configurada."
+msgstr ""
+
+#: includes/admin/license.php:45
+msgid "La tienda de licencias no esta configurada. Define las constantes en wp-config.php."
+msgstr ""
+
+#: includes/features/licensing.php:356
+msgid "La tienda de licencias respondio con un error HTTP."
+msgstr ""
+
+#: includes/admin/license.php:46
+msgid "La tienda debe usar HTTPS. VELOCITY_LICENSE_DEV_MODE solo se permite en desarrollo."
+msgstr ""
+
+#: includes/core/security.php:229
+msgid "La URL de destino no es segura o no se pudo validar."
+msgstr ""
+
+#: includes/features/licensing.php:208
+msgid "La URL de la tienda de licencias no es valida."
+msgstr ""
+
 #: src/components/sidebar/ContentTab.tsx:1095
 msgid "La URL no es valida. Se mostrara un estado vacio en el frontend."
 msgstr ""
 
-#: includes/features/forms.php:792 includes/features/forms.php:796
+#: src/components/VariablesManagerModal.tsx:432
+msgid "La variable"
+msgstr ""
+
+#: includes/features/forms.php:835 includes/features/forms.php:839
 msgid "La verificacion anti-spam ha fallado. Intenta de nuevo."
 msgstr ""
 
@@ -3112,12 +3472,20 @@ msgstr ""
 msgid "Las 16 abilities de Velocity con su nombre MCP y modo de acceso."
 msgstr ""
 
+#: includes/features/forms.php:1061
+msgid "Las claves de integración se gestionan ahora en Integraciones CRM."
+msgstr ""
+
 #: includes/features/cookie-consent.php:133
 msgid "Las cookies necesarias están siempre activas."
 msgstr ""
 
 #: src/components/sidebar/AdvancedTab.tsx:220
 msgid "Las instancias comparten este contenido. Edita aqui y sincroniza para actualizar todas."
+msgstr ""
+
+#: src/components/ComponentsManagerModal.tsx:230
+msgid "Las instancias quedarán sin origen."
 msgstr ""
 
 #: src/components/inspector/InteractionsPanel.tsx:440
@@ -3128,11 +3496,11 @@ msgstr ""
 msgid "Las métricas de esta pantalla son presupuestos del plugin, no una auditoría Lighthouse. Para el dato real de campo usa Search Console o CrUX."
 msgstr ""
 
-#: src/App.tsx:2120
+#: src/App.tsx:2172
 msgid "Las plantillas enlazadas se actualizan al guardar."
 msgstr ""
 
-#: src/components/TemplateMarketplace.tsx:569
+#: src/components/TemplateMarketplace.tsx:628
 msgid "Las secciones usan los tokens de tu tema: respetan modo claro/oscuro, RTL y movil."
 msgstr ""
 
@@ -3152,15 +3520,39 @@ msgstr ""
 msgid "Leer más"
 msgstr ""
 
-#: src/components/inspector/ClassStyleEditor.tsx:165 src/components/inspector/GlobalDesignPanel.tsx:446
+#: src/components/inspector/ClassStyleEditor.tsx:165 src/components/inspector/GlobalDesignPanel.tsx:447
 msgid "Letter spacing"
+msgstr ""
+
+#: includes/admin/license.php:22
+msgid "Licencia"
+msgstr ""
+
+#: includes/admin/dashboard.php:157 includes/admin/license.php:183
+msgid "Licencia activa"
+msgstr ""
+
+#: includes/admin/license.php:39
+msgid "Licencia activada. Las actualizaciones ya pueden descargarse."
+msgstr ""
+
+#: includes/admin/license.php:41
+msgid "Licencia desactivada en este sitio."
+msgstr ""
+
+#: includes/admin/dashboard.php:159 includes/admin/license.php:185
+msgid "Licencia inactiva"
+msgstr ""
+
+#: includes/admin/license.php:21 includes/admin/license.php:160
+msgid "Licencia y actualizaciones"
 msgstr ""
 
 #: src/components/sidebar/ContentTab.tsx:257
 msgid "Límite"
 msgstr ""
 
-#: includes/core/security.php:81
+#: includes/core/security.php:386
 msgid "Límite de solicitudes de edición excedido. Por favor espera un minuto."
 msgstr ""
 
@@ -3168,7 +3560,7 @@ msgstr ""
 msgid "Limpiar búsqueda"
 msgstr ""
 
-#: src/components/Canvas.tsx:708
+#: src/components/Canvas.tsx:716
 msgid "Lista con viñetas"
 msgstr ""
 
@@ -3180,7 +3572,7 @@ msgstr ""
 msgid "Lista de precios"
 msgstr ""
 
-#: src/components/Canvas.tsx:709
+#: src/components/Canvas.tsx:717
 msgid "Lista numerada"
 msgstr ""
 
@@ -3188,23 +3580,23 @@ msgstr ""
 msgid "Lista recortada; los conteos incluyen todos los elementos."
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:372 src/components/ComponentsManagerModal.tsx:294 src/components/inspector/GlobalDesignPanel.tsx:603 src/components/SavedTemplatesPanel.tsx:535 src/components/SiteSettingsPanel.tsx:904 src/components/VariablesManagerModal.tsx:541
+#: src/components/ClassManagerModal.tsx:378 src/components/ComponentsManagerModal.tsx:301 src/components/inspector/GlobalDesignPanel.tsx:611 src/components/SavedTemplatesPanel.tsx:543 src/components/SiteSettingsPanel.tsx:917 src/components/VariablesManagerModal.tsx:549
 msgid "Listo"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:233
+#: src/components/SiteSettingsPanel.tsx:246
 msgid "Logo"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:547
+#: src/components/inspector/GlobalDesignPanel.tsx:548
 msgid "Logo del sitio"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:543
+#: src/components/inspector/GlobalDesignPanel.tsx:544
 msgid "Logo, favicon y ancho global del contenido."
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:321
+#: src/components/inspector/QueryBuilderPanel.tsx:333
 msgid "Loop Item (plantilla)"
 msgstr ""
 
@@ -3216,8 +3608,12 @@ msgstr ""
 msgid "Loop no encontrado."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:654
+#: src/components/SiteSettingsPanel.tsx:667
 msgid "Los administradores seguirán viendo el sitio normal y podrán editar la página."
+msgstr ""
+
+#: includes/features/site-health.php:33
+msgid "Los archivos de formularios están en una carpeta privada"
 msgstr ""
 
 #: src/components/inspector/ContainerPanel.tsx:505
@@ -3228,7 +3624,7 @@ msgstr ""
 msgid "Los buscadores no la mostraran en resultados. La pagina sigue accesible por su URL."
 msgstr ""
 
-#: src/App.tsx:2090
+#: src/App.tsx:2142
 msgid "Los cambios se aplican a todas las instancias al guardar."
 msgstr ""
 
@@ -3256,7 +3652,7 @@ msgstr ""
 msgid "Los elementos no son válidos."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:842
+#: src/components/SiteSettingsPanel.tsx:855
 msgid "Los scripts de terceros solo se bloquean si llevan type=\"text/plain\" y data-vb-consent=\"analytics\" o \"marketing\". El resto se ejecuta siempre. API pública: window.VelocityConsent."
 msgstr ""
 
@@ -3264,12 +3660,20 @@ msgstr ""
 msgid "Los valores se interpolan según la posición del elemento en la ventana. Usa 0 para desactivar cada efecto."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:661
+#: src/components/SiteSettingsPanel.tsx:674
 msgid "Los visitantes verán la página seleccionada. Publica esa página para que sus cambios estén disponibles."
+msgstr ""
+
+#: src/components/VariablesManagerModal.tsx:432
+msgid "lugar(es). Al eliminarla, esas referencias quedarán sin valor."
 msgstr ""
 
 #: src/components/canvas/renderers/woocommerce.tsx:73
 msgid "M — Mediano"
+msgstr ""
+
+#: includes/features/forms.php:1779
+msgid "Mailchimp responde correctamente."
 msgstr ""
 
 #: src/components/DesignKitModal.tsx:660
@@ -3280,11 +3684,11 @@ msgstr ""
 msgid "Mantener"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:605
+#: src/components/SiteSettingsPanel.tsx:618
 msgid "Mantenimiento (503)"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:562
+#: src/components/SiteSettingsPanel.tsx:575
 msgid "Mantenimiento / Próximamente"
 msgstr ""
 
@@ -3316,7 +3720,7 @@ msgstr ""
 msgid "Margin superior"
 msgstr ""
 
-#: includes/features/cookie-consent.php:130 src/components/SiteSettingsPanel.tsx:837
+#: includes/features/cookie-consent.php:130 src/components/SiteSettingsPanel.tsx:850
 msgid "Marketing"
 msgstr ""
 
@@ -3346,11 +3750,11 @@ msgstr ""
 msgid "Mayor chunk de la app"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:272
+#: src/components/inspector/QueryBuilderPanel.tsx:284
 msgid "Mayor o igual"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:271
+#: src/components/inspector/QueryBuilderPanel.tsx:283
 msgid "Mayor que"
 msgstr ""
 
@@ -3362,7 +3766,7 @@ msgstr ""
 msgid "Mayores páginas por tamaño del JSON"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:453
+#: src/components/inspector/GlobalDesignPanel.tsx:454
 msgid "Mayusculas"
 msgstr ""
 
@@ -3378,15 +3782,15 @@ msgstr ""
 msgid "MCP habilitado"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:274
+#: src/components/inspector/QueryBuilderPanel.tsx:286
 msgid "Menor o igual"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:273
+#: src/components/inspector/QueryBuilderPanel.tsx:285
 msgid "Menor que"
 msgstr ""
 
-#: includes/features/forms.php:1354 src/components/SiteSettingsPanel.tsx:699
+#: includes/features/forms.php:1301 src/components/SiteSettingsPanel.tsx:712
 msgid "Mensaje"
 msgstr ""
 
@@ -3395,7 +3799,7 @@ msgid "Mensaje de exito"
 msgstr ""
 
 #: src/components/inspector/FormBuilderPanel.tsx:327
-msgid "Mensaje del email de confirmacion"
+msgid "Mensaje del email de confirmación"
 msgstr ""
 
 #: src/components/inspector/FormBuilderPanel.tsx:311
@@ -3410,11 +3814,11 @@ msgstr ""
 msgid "Meta descripcion"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:252 src/components/inspector/QueryBuilderPanel.tsx:253
+#: src/components/inspector/QueryBuilderPanel.tsx:264 src/components/inspector/QueryBuilderPanel.tsx:265
 msgid "Meta key / Campo ACF"
 msgstr ""
 
-#: includes/features/forms.php:698
+#: includes/features/forms.php:730
 msgid "Metodo no permitido."
 msgstr ""
 
@@ -3434,7 +3838,7 @@ msgstr ""
 msgid "Mi cuenta"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:454
+#: src/components/inspector/GlobalDesignPanel.tsx:455
 msgid "Minusculas"
 msgstr ""
 
@@ -3442,16 +3846,25 @@ msgstr ""
 msgid "Misma pestaña"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:221
+#: src/components/inspector/QueryBuilderPanel.tsx:233
 msgid "Modificado"
 msgstr ""
 
-#: includes/admin/mcp.php:381 src/components/inspector/QueryBuilderPanel.tsx:493 src/components/inspector/QueryBuilderPanel.tsx:494 src/components/SiteSettingsPanel.tsx:592
+#: includes/admin/mcp.php:381 src/components/inspector/QueryBuilderPanel.tsx:505 src/components/inspector/QueryBuilderPanel.tsx:506 src/components/SiteSettingsPanel.tsx:605
 msgid "Modo"
 msgstr ""
 
 #: src/components/sidebar/SidebarHeader.tsx:20
 msgid "Modo de la barra lateral"
+msgstr ""
+
+#: includes/admin/license.php:280
+#, php-format
+msgid "Modo desarrollo: %s. HTTPS es obligatorio en produccion."
+msgstr ""
+
+#: includes/admin/license.php:168
+msgid "Modo no configurado."
 msgstr ""
 
 #: src/components/sidebar/ContentTab.tsx:783 src/components/sidebar/ContentTab.tsx:784
@@ -3478,11 +3891,11 @@ msgstr ""
 msgid "Mostrar en la info"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:545
+#: src/components/inspector/QueryBuilderPanel.tsx:557
 msgid "Mostrar estado vacío"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:442
+#: src/components/inspector/QueryBuilderPanel.tsx:454
 msgid "Mostrar filtros de taxonomía"
 msgstr ""
 
@@ -3535,11 +3948,11 @@ msgstr ""
 msgid "Mover arriba"
 msgstr ""
 
-#: src/components/Canvas.tsx:895
+#: src/components/Canvas.tsx:903
 msgid "Mover elemento abajo"
 msgstr ""
 
-#: src/components/Canvas.tsx:894
+#: src/components/Canvas.tsx:902
 msgid "Mover elemento arriba"
 msgstr ""
 
@@ -3547,15 +3960,15 @@ msgstr ""
 msgid "Movil"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:434
+#: src/components/SiteSettingsPanel.tsx:447
 msgid "Móvil (px)"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:565
+#: src/components/SiteSettingsPanel.tsx:578
 msgid "Muestra una página creada con el builder a los visitantes mientras trabajas en el sitio."
 msgstr ""
 
-#: src/components/Sidebar.tsx:176
+#: src/components/Sidebar.tsx:167
 msgid "Múltiples elementos"
 msgstr ""
 
@@ -3587,7 +4000,7 @@ msgstr ""
 msgid "Necesitas los permisos de importación y diseño global para aplicar un design kit."
 msgstr ""
 
-#: src/components/Canvas.tsx:699
+#: src/components/Canvas.tsx:707
 msgid "Negrita (Ctrl+B)"
 msgstr ""
 
@@ -3595,7 +4008,7 @@ msgstr ""
 msgid "newsletter, facebook"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:452 src/components/inspector/GlobalDesignPanel.tsx:477 src/components/inspector/QueryBuilderPanel.tsx:165 src/components/sidebar/ContentTab.tsx:325
+#: src/components/inspector/GlobalDesignPanel.tsx:453 src/components/inspector/GlobalDesignPanel.tsx:478 src/components/inspector/QueryBuilderPanel.tsx:177 src/components/sidebar/ContentTab.tsx:325
 msgid "Ninguna"
 msgstr ""
 
@@ -3619,8 +4032,12 @@ msgstr ""
 msgid "No configurable"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:276 src/components/PopupTriggersModal.tsx:289 src/components/PopupTriggersModal.tsx:340
+#: src/components/inspector/QueryBuilderPanel.tsx:288 src/components/PopupTriggersModal.tsx:289 src/components/PopupTriggersModal.tsx:340
 msgid "No contiene"
+msgstr ""
+
+#: includes/admin/license.php:198
+msgid "No definida"
 msgstr ""
 
 #: includes/admin/mcp.php:310
@@ -3631,11 +4048,11 @@ msgstr ""
 msgid "No disponible"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:278
+#: src/components/inspector/QueryBuilderPanel.tsx:290
 msgid "No en lista"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:280
+#: src/components/inspector/QueryBuilderPanel.tsx:292
 msgid "No existe"
 msgstr ""
 
@@ -3643,8 +4060,12 @@ msgstr ""
 msgid "No había cambios que aplicar."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:665
+#: src/components/SiteSettingsPanel.tsx:678
 msgid "No has seleccionado página. Se mostrará un mensaje genérico."
+msgstr ""
+
+#: src/App.tsx:887
+msgid "No hay backup guardado para esta página."
 msgstr ""
 
 #: includes/editor/ajax-design-kit.php:1100
@@ -3659,11 +4080,15 @@ msgstr ""
 msgid "No hay contenido publicado."
 msgstr ""
 
+#: includes/admin/license.php:268
+msgid "No hay credenciales incluidas en el plugin. La clave puede vivir en la opcion o en una constante."
+msgstr ""
+
 #: includes/features/woocommerce.php:515
 msgid "No hay cross-sells configurados."
 msgstr ""
 
-#: includes/features/forms.php:903
+#: includes/features/forms.php:947
 msgid "No hay datos del formulario."
 msgstr ""
 
@@ -3687,7 +4112,7 @@ msgstr ""
 msgid "No hay páginas con JSON del editor."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:437
+#: src/components/SavedTemplatesPanel.tsx:438
 msgid "No hay plantillas con estos filtros."
 msgstr ""
 
@@ -3699,12 +4124,16 @@ msgstr ""
 msgid "No hay productos disponibles."
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:463
+#: src/components/PageManagerModal.tsx:469
 msgid "No hay resultados para este filtro."
 msgstr ""
 
-#: src/components/TemplateMarketplace.tsx:489
+#: src/components/TemplateMarketplace.tsx:543
 msgid "No hay secciones con estos filtros."
+msgstr ""
+
+#: includes/admin/license.php:168
+msgid "No hay tienda de licencias definida. El plugin funciona con normalidad, pero no comprueba licencias ni recibe actualizaciones automaticas."
 msgstr ""
 
 #: includes/features/woocommerce.php:531
@@ -3715,7 +4144,7 @@ msgstr ""
 msgid "No hay widgets disponibles"
 msgstr ""
 
-#: src/components/ComponentsManagerModal.tsx:251
+#: src/components/ComponentsManagerModal.tsx:258
 msgid "No hay widgets globales. Usa clic derecho → “Hacer widget global”."
 msgstr ""
 
@@ -3739,7 +4168,11 @@ msgstr ""
 msgid "No se encontraron abilities de Velocity. Comprueba que WordPress 6.9+ esté activo."
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:555
+#: src/App.tsx:910
+msgid "No se encontraron elementos HTML válidos."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:567
 msgid "No se encontraron publicaciones."
 msgstr ""
 
@@ -3751,6 +4184,10 @@ msgstr ""
 msgid "No se pudieron verificar los breakpoints."
 msgstr ""
 
+#: includes/admin/license.php:40
+msgid "No se pudo activar la licencia."
+msgstr ""
+
 #: src/components/DesignKitModal.tsx:413
 msgid "No se pudo aplicar el design kit. No se escribió nada."
 msgstr ""
@@ -3759,8 +4196,16 @@ msgstr ""
 msgid "No se pudo calcular el uso de widgets."
 msgstr ""
 
-#: src/App.tsx:2242
+#: src/App.tsx:2288
 msgid "No se pudo cargar la página"
+msgstr ""
+
+#: includes/admin/license.php:43
+msgid "No se pudo comprobar la licencia."
+msgstr ""
+
+#: includes/features/forms.php:1840
+msgid "No se pudo conectar: URL no válida o sin respuesta."
 msgstr ""
 
 #: src/components/DesignKitModal.tsx:572
@@ -3779,7 +4224,7 @@ msgstr ""
 msgid "No se pudo guardar el catálogo de widgets."
 msgstr ""
 
-#: includes/editor/ajax-design.php:297
+#: includes/editor/ajax-design.php:326
 msgid "No se pudo guardar el SVG."
 msgstr ""
 
@@ -3787,7 +4232,11 @@ msgstr ""
 msgid "No se pudo guardar en el servidor. Los cambios siguen en el editor y en la copia local."
 msgstr ""
 
-#: includes/editor/ajax-design.php:176
+#: src/utils/editorBackup.ts:105
+msgid "No se pudo guardar la copia local de esta página. Revisa el espacio disponible del navegador."
+msgstr ""
+
+#: includes/editor/ajax-design.php:205
 msgid "No se pudo guardar la fuente en uploads."
 msgstr ""
 
@@ -3799,7 +4248,7 @@ msgstr ""
 msgid "No se pudo leer el design kit."
 msgstr ""
 
-#: includes/features/forms.php:814
+#: includes/features/forms.php:858
 msgid "No se pudo subir el archivo. Intenta de nuevo."
 msgstr ""
 
@@ -3807,11 +4256,11 @@ msgstr ""
 msgid "No se pudo validar el kit"
 msgstr ""
 
-#: includes/features/forms.php:788
+#: includes/features/forms.php:831
 msgid "No se pudo verificar el captcha en este momento. Intenta de nuevo en unos segundos."
 msgstr ""
 
-#: includes/features/forms.php:772
+#: includes/features/forms.php:815
 msgid "No se pudo verificar el captcha. Recarga la pagina e intenta de nuevo."
 msgstr ""
 
@@ -3820,11 +4269,11 @@ msgstr ""
 msgid "No se pudo verificar el guardado de %s."
 msgstr ""
 
-#: includes/editor/ajax-design.php:133
+#: includes/editor/ajax-design.php:162
 msgid "No se recibió ningún archivo de fuente."
 msgstr ""
 
-#: includes/editor/ajax-design.php:267
+#: includes/editor/ajax-design.php:296
 msgid "No se recibió ningún SVG."
 msgstr ""
 
@@ -3838,6 +4287,10 @@ msgstr ""
 
 #: includes/admin/mcp.php:105
 msgid "No tienes permiso para generar una contraseña de aplicación."
+msgstr ""
+
+#: includes/admin/license.php:72
+msgid "No tienes permiso para gestionar la licencia."
 msgstr ""
 
 #: includes/editor/ajax-pages.php:89
@@ -3860,7 +4313,7 @@ msgstr ""
 msgid "No wrap"
 msgstr ""
 
-#: includes/features/forms.php:1351 src/components/inspector/GlobalDesignPanel.tsx:316 src/components/inspector/PriceListItemsPanel.tsx:85 src/components/SavedTemplatesPanel.tsx:382 src/components/VariablesManagerModal.tsx:485
+#: includes/features/forms.php:1298 src/components/inspector/GlobalDesignPanel.tsx:317 src/components/inspector/PriceListItemsPanel.tsx:85 src/components/inspector/QueryBuilderPanel.tsx:91 src/components/SavedTemplatesPanel.tsx:383 src/components/VariablesManagerModal.tsx:493
 msgid "Nombre"
 msgstr ""
 
@@ -3872,19 +4325,19 @@ msgstr ""
 msgid "Nombre de clase local"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:298
+#: src/components/ClassManagerModal.tsx:304
 msgid "Nombre de la clase"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:183
+#: src/components/ClassManagerModal.tsx:184
 msgid "Nombre de la nueva clase"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:383
+#: src/components/Canvas.tsx:1017 src/components/SavedTemplatesPanel.tsx:384
 msgid "Nombre de la plantilla"
 msgstr ""
 
-#: src/components/VariablesManagerModal.tsx:329
+#: src/components/VariablesManagerModal.tsx:330
 msgid "Nombre de la variable"
 msgstr ""
 
@@ -3892,7 +4345,7 @@ msgstr ""
 msgid "Nombre del atributo"
 msgstr ""
 
-#: src/components/ComponentsManagerModal.tsx:159
+#: src/components/ComponentsManagerModal.tsx:160
 msgid "Nombre del componente"
 msgstr ""
 
@@ -3900,19 +4353,23 @@ msgstr ""
 msgid "Nombre del elemento"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:366
+#: src/components/SiteSettingsPanel.tsx:379
 msgid "Nombre del icono (opcional)"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:90
+msgid "Nombre del Loop Item"
 msgstr ""
 
 #: src/components/inspector/FormBuilderPanel.tsx:185
 msgid "Nombre interno"
 msgstr ""
 
-#: includes/features/forms.php:669
+#: includes/features/forms.php:701
 msgid "Nonce invalido."
 msgstr ""
 
-#: src/components/inspector/ContainerPanel.tsx:217 src/components/inspector/ContainerPanel.tsx:292 src/components/inspector/ContainerPanel.tsx:456 src/components/inspector/SectionPanel.tsx:248 src/components/inspector/SectionPanel.tsx:367 src/components/SiteSettingsPanel.tsx:323
+#: src/components/inspector/ContainerPanel.tsx:217 src/components/inspector/ContainerPanel.tsx:292 src/components/inspector/ContainerPanel.tsx:456 src/components/inspector/SectionPanel.tsx:248 src/components/inspector/SectionPanel.tsx:367 src/components/SiteSettingsPanel.tsx:336
 msgid "Normal"
 msgstr ""
 
@@ -3924,7 +4381,7 @@ msgstr ""
 msgid "Nueva clase"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:311 src/components/PageManagerModal.tsx:354
+#: src/components/PageManagerModal.tsx:317 src/components/PageManagerModal.tsx:360
 msgid "Nueva pagina"
 msgstr ""
 
@@ -3936,16 +4393,20 @@ msgstr ""
 msgid "Nuevo"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:597
+#: src/components/inspector/QueryBuilderPanel.tsx:609
 msgid "Numérica (SSR)"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:291
+#: src/components/inspector/QueryBuilderPanel.tsx:303
 msgid "Número"
 msgstr ""
 
 #: src/components/inspector/FormBuilderPanel.tsx:260
-msgid "Numero de pasos"
+msgid "Número de pasos"
+msgstr ""
+
+#: includes/admin/license.php:206
+msgid "Nunca"
 msgstr ""
 
 #: src/components/inspector/FormBuilderPanel.tsx:250
@@ -3954,6 +4415,10 @@ msgstr ""
 
 #: src/components/RevisionsModal.tsx:164
 msgid "Obteniendo revisiones de WordPress..."
+msgstr ""
+
+#: src/components/inspector/FormBuilderPanel.tsx:286
+msgid "Ocultar ajustes de envío"
 msgstr ""
 
 #: src/components/StructurePanel.tsx:200 src/components/StructurePanel.tsx:201
@@ -3988,7 +4453,7 @@ msgstr ""
 msgid "Ocultar todos los widgets para este rol"
 msgstr ""
 
-#: src/components/Canvas.tsx:793
+#: src/components/Canvas.tsx:801
 msgid "oculto"
 msgstr ""
 
@@ -3996,7 +4461,7 @@ msgstr ""
 msgid "Oculto"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:199 src/components/inspector/QueryBuilderPanel.tsx:200
+#: src/components/inspector/QueryBuilderPanel.tsx:211 src/components/inspector/QueryBuilderPanel.tsx:212
 msgid "Offset"
 msgstr ""
 
@@ -4008,7 +4473,7 @@ msgstr ""
 msgid "Opacidad"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:470 src/components/inspector/QueryBuilderPanel.tsx:471
+#: src/components/inspector/QueryBuilderPanel.tsx:482 src/components/inspector/QueryBuilderPanel.tsx:483
 msgid "Opción «todas»"
 msgstr ""
 
@@ -4024,11 +4489,11 @@ msgstr ""
 msgid "Orden"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:223
+#: src/components/inspector/QueryBuilderPanel.tsx:235
 msgid "Orden de Menú"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:213 src/components/inspector/QueryBuilderPanel.tsx:214
+#: src/components/inspector/QueryBuilderPanel.tsx:225 src/components/inspector/QueryBuilderPanel.tsx:226
 msgid "Ordenar por"
 msgstr ""
 
@@ -4072,7 +4537,7 @@ msgstr ""
 msgid "Padding derecho"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:508
+#: src/components/inspector/GlobalDesignPanel.tsx:509
 msgid "Padding horizontal"
 msgstr ""
 
@@ -4088,11 +4553,11 @@ msgstr ""
 msgid "Padding superior"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:512
+#: src/components/inspector/GlobalDesignPanel.tsx:513
 msgid "Padding vertical"
 msgstr ""
 
-#: includes/admin/performance.php:684 src/components/PageManagerModal.tsx:333
+#: includes/admin/performance.php:684 src/components/PageManagerModal.tsx:339
 msgid "Página"
 msgstr ""
 
@@ -4100,15 +4565,15 @@ msgstr ""
 msgid "Pagina 404"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:373
+#: src/components/SavedTemplatesPanel.tsx:374
 msgid "Página completa"
 msgstr ""
 
-#: includes/editor/app.php:656 includes/editor/app.php:746
+#: includes/editor/app.php:658 includes/editor/app.php:748
 msgid "Pagina de Inicio Velocity"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:610
+#: src/components/SiteSettingsPanel.tsx:623
 msgid "Página del builder"
 msgstr ""
 
@@ -4128,15 +4593,15 @@ msgstr ""
 msgid "Pagina variante (B)"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:585
+#: src/components/inspector/QueryBuilderPanel.tsx:597
 msgid "Paginación"
 msgstr ""
 
-#: includes/render/widgets.php:1642 src/components/canvas/renderers/dynamic.tsx:124 src/components/canvas/renderers/dynamic.tsx:126 src/components/Header.tsx:200 src/components/PageManagerModal.tsx:299
+#: includes/render/widgets.php:1642 src/components/canvas/renderers/dynamic.tsx:124 src/components/canvas/renderers/dynamic.tsx:126 src/components/Header.tsx:200 src/components/PageManagerModal.tsx:305
 msgid "Paginas"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:417
+#: src/components/SavedTemplatesPanel.tsx:418
 msgid "Páginas"
 msgstr ""
 
@@ -4144,11 +4609,11 @@ msgstr ""
 msgid "Páginas con JSON"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:335
+#: src/components/SavedTemplatesPanel.tsx:336
 msgid "Páginas, secciones y elementos. Inserta una copia o una plantilla enlazada."
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:219
+#: src/components/inspector/GlobalDesignPanel.tsx:220
 msgid "Paleta global"
 msgstr ""
 
@@ -4160,7 +4625,7 @@ msgstr ""
 msgid "Parallax"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:353
+#: src/components/ClassManagerModal.tsx:359
 msgid "Parrafo de ejemplo con la clase aplicada."
 msgstr ""
 
@@ -4186,7 +4651,11 @@ msgstr ""
 msgid "PASS por debajo del 90 % del límite, WARN hasta el límite y FAIL si se supera."
 msgstr ""
 
-#: src/components/Canvas.tsx:898
+#: src/App.tsx:900
+msgid "Pega el JSON de Velocity Builder o HTML directo."
+msgstr ""
+
+#: src/components/Canvas.tsx:906
 msgid "Pegar estilos (Ctrl+Shift+V)"
 msgstr ""
 
@@ -4246,11 +4715,11 @@ msgstr ""
 msgid "Permisos insuficientes para gestionar widgets."
 msgstr ""
 
-#: includes/editor/ajax-design.php:341
+#: includes/editor/ajax-design.php:370
 msgid "Permisos insuficientes para guardar clases globales."
 msgstr ""
 
-#: includes/editor/ajax-design.php:35
+#: includes/editor/ajax-design.php:64
 msgid "Permisos insuficientes para guardar el diseno global."
 msgstr ""
 
@@ -4258,7 +4727,7 @@ msgstr ""
 msgid "Permisos insuficientes para guardar este componente."
 msgstr ""
 
-#: includes/editor/ajax-design.php:372
+#: includes/editor/ajax-design.php:401
 msgid "Permisos insuficientes para guardar variables globales."
 msgstr ""
 
@@ -4286,11 +4755,11 @@ msgstr ""
 msgid "Permisos insuficientes para sincronizar el widget global."
 msgstr ""
 
-#: includes/editor/ajax-design.php:130
+#: includes/editor/ajax-design.php:159
 msgid "Permisos insuficientes para subir fuentes."
 msgstr ""
 
-#: includes/editor/ajax-design.php:264
+#: includes/editor/ajax-design.php:293
 msgid "Permisos insuficientes para subir iconos."
 msgstr ""
 
@@ -4298,7 +4767,7 @@ msgstr ""
 msgid "Permisos insuficientes para ver el historial de revisiones."
 msgstr ""
 
-#: includes/features/ab-testing.php:879
+#: includes/features/ab-testing.php:1071
 msgid "Permisos insuficientes para ver las metricas."
 msgstr ""
 
@@ -4306,7 +4775,7 @@ msgstr ""
 msgid "Permisos insuficientes sobre este widget global."
 msgstr ""
 
-#: includes/editor/ajax-design.php:15 includes/editor/ajax-design.php:238 includes/editor/ajax-design.php:322 includes/editor/ajax-templates.php:262 includes/editor/ajax-templates.php:321 includes/editor/ajax-templates.php:418 includes/editor/ajax-templates.php:683 includes/editor/ajax-templates.php:702
+#: includes/editor/ajax-design.php:21 includes/editor/ajax-design.php:50 includes/editor/ajax-design.php:267 includes/editor/ajax-design.php:351 includes/editor/ajax-templates.php:262 includes/editor/ajax-templates.php:321 includes/editor/ajax-templates.php:418 includes/editor/ajax-templates.php:683
 msgid "Permisos insuficientes."
 msgstr ""
 
@@ -4314,7 +4783,7 @@ msgstr ""
 msgid "Permitir publicar (publish/private)"
 msgstr ""
 
-#: src/components/inspector/ClassStyleEditor.tsx:152 src/components/inspector/GlobalDesignPanel.tsx:435 src/components/inspector/GlobalDesignPanel.tsx:482 src/components/inspector/GlobalDesignPanel.tsx:502 src/components/sidebar/StyleTab.tsx:161
+#: src/components/inspector/ClassStyleEditor.tsx:152 src/components/inspector/GlobalDesignPanel.tsx:436 src/components/inspector/GlobalDesignPanel.tsx:483 src/components/inspector/GlobalDesignPanel.tsx:503 src/components/sidebar/StyleTab.tsx:161
 msgid "Peso"
 msgstr ""
 
@@ -4338,11 +4807,11 @@ msgstr ""
 msgid "Plantilla actualizada."
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:372 src/components/inspector/QueryBuilderPanel.tsx:373
+#: src/components/inspector/QueryBuilderPanel.tsx:384 src/components/inspector/QueryBuilderPanel.tsx:385
 msgid "Plantilla alternativa"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:325 src/components/inspector/QueryBuilderPanel.tsx:326
+#: src/components/inspector/QueryBuilderPanel.tsx:337 src/components/inspector/QueryBuilderPanel.tsx:338
 msgid "Plantilla base"
 msgstr ""
 
@@ -4350,7 +4819,7 @@ msgstr ""
 msgid "Plantilla de pagina"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:560 src/components/inspector/QueryBuilderPanel.tsx:561
+#: src/components/inspector/QueryBuilderPanel.tsx:572 src/components/inspector/QueryBuilderPanel.tsx:573
 msgid "Plantilla del estado vacío"
 msgstr ""
 
@@ -4358,7 +4827,7 @@ msgstr ""
 msgid "Plantilla eliminada."
 msgstr ""
 
-#: src/components/Canvas.tsx:1088 src/components/sidebar/WidgetsPanel.tsx:303
+#: src/components/Canvas.tsx:1103 src/components/sidebar/WidgetsPanel.tsx:303
 msgid "Plantillas"
 msgstr ""
 
@@ -4403,7 +4872,7 @@ msgstr ""
 msgid "Porcentaje de visitas nuevas que ven B. El resto ve A."
 msgstr ""
 
-#: src/components/inspector/ContainerPanel.tsx:405 src/components/inspector/ContainerPanel.tsx:409 src/components/inspector/SectionPanel.tsx:336 src/components/inspector/SectionPanel.tsx:337 src/components/sidebar/AdvancedTab.tsx:758 src/components/SiteSettingsPanel.tsx:774
+#: src/components/inspector/ContainerPanel.tsx:405 src/components/inspector/ContainerPanel.tsx:409 src/components/inspector/SectionPanel.tsx:336 src/components/inspector/SectionPanel.tsx:337 src/components/sidebar/AdvancedTab.tsx:758 src/components/SiteSettingsPanel.tsx:787
 msgid "Posición"
 msgstr ""
 
@@ -4427,7 +4896,7 @@ msgstr ""
 msgid "Posicion Y (0-100)"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:403 src/components/inspector/QueryBuilderPanel.tsx:404
+#: src/components/inspector/QueryBuilderPanel.tsx:415 src/components/inspector/QueryBuilderPanel.tsx:416
 msgid "Posiciones"
 msgstr ""
 
@@ -4447,7 +4916,7 @@ msgstr ""
 msgid "Preferencias"
 msgstr ""
 
-#: src/App.tsx:2238
+#: src/App.tsx:2284
 msgid "Preparando los elementos del editor."
 msgstr ""
 
@@ -4477,6 +4946,12 @@ msgstr ""
 
 #: src/components/PageSettingsModal.tsx:258
 msgid "Privada"
+msgstr ""
+
+#. translators: %s: nombre de la integracion
+#: includes/features/forms.php:1671
+#, php-format
+msgid "Probar conexión con %s"
 msgstr ""
 
 #: src/components/canvas/renderers/woocommerce.tsx:137
@@ -4527,7 +5002,7 @@ msgstr ""
 msgid "Propiedades definidas ("
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:606
+#: src/components/SiteSettingsPanel.tsx:619
 msgid "Próximamente (200)"
 msgstr ""
 
@@ -4543,7 +5018,7 @@ msgstr ""
 msgid "Prueba con una página, “sitio”, “popup” o el nombre de un widget."
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:379 src/components/PageSettingsModal.tsx:257
+#: src/components/PageManagerModal.tsx:385 src/components/PageSettingsModal.tsx:257
 msgid "Publicada"
 msgstr ""
 
@@ -4592,7 +5067,7 @@ msgstr ""
 msgid "Quitar elemento"
 msgstr ""
 
-#: src/components/Canvas.tsx:704
+#: src/components/Canvas.tsx:712
 msgid "Quitar enlace"
 msgstr ""
 
@@ -4600,7 +5075,7 @@ msgstr ""
 msgid "Quitar esta propiedad de la clase"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:255
+#: src/components/SiteSettingsPanel.tsx:268
 msgid "Quitar favicon"
 msgstr ""
 
@@ -4620,7 +5095,7 @@ msgstr ""
 msgid "Quitar la sobrescritura y dejar que la clase controle esta propiedad"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:237
+#: src/components/SiteSettingsPanel.tsx:250
 msgid "Quitar logo"
 msgstr ""
 
@@ -4640,7 +5115,7 @@ msgstr ""
 msgid "Quitar video"
 msgstr ""
 
-#: src/components/inspector/ClassStyleEditor.tsx:277 src/components/inspector/GlobalDesignPanel.tsx:516 src/components/sidebar/StyleTab.tsx:305
+#: src/components/inspector/ClassStyleEditor.tsx:277 src/components/inspector/GlobalDesignPanel.tsx:517 src/components/sidebar/StyleTab.tsx:305
 msgid "Radio"
 msgstr ""
 
@@ -4668,12 +5143,16 @@ msgstr ""
 msgid "Realizar el pedido"
 msgstr ""
 
-#: src/components/inspector/FormBuilderPanel.tsx:335
+#: src/components/inspector/FormBuilderPanel.tsx:340
 msgid "reCAPTCHA v3"
 msgstr ""
 
 #: includes/design/design-system.php:127
 msgid "Rechazar no esenciales"
+msgstr ""
+
+#: includes/features/site-health.php:46 includes/features/site-health.php:70
+msgid "Recomendación"
 msgstr ""
 
 #: src/components/PageSettingsModal.tsx:631
@@ -4716,8 +5195,20 @@ msgstr ""
 msgid "Reemplaza la pagina de resultados de busqueda."
 msgstr ""
 
+#: src/components/inspector/QueryBuilderPanel.tsx:113
+msgid "Reemplazar"
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:111
+msgid "Reemplazar Loop Item"
+msgstr ""
+
 #: src/components/PopupTriggersModal.tsx:336
 msgid "Referrer"
+msgstr ""
+
+#: includes/editor/ajax-design.php:33
+msgid "Regeneracion de CSS en cola."
 msgstr ""
 
 #: src/components/Header.tsx:430
@@ -4736,11 +5227,11 @@ msgstr ""
 msgid "Rehacer (Ctrl+Y)"
 msgstr ""
 
-#: src/App.tsx:2251
+#: src/App.tsx:2297
 msgid "Reintentar"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:499
+#: src/components/inspector/QueryBuilderPanel.tsx:511
 msgid "Rejilla (Grid)"
 msgstr ""
 
@@ -4768,7 +5259,7 @@ msgstr ""
 msgid "Reseñas (12)"
 msgstr ""
 
-#: src/components/Canvas.tsx:944
+#: src/components/Canvas.tsx:952
 msgid "Resp"
 msgstr ""
 
@@ -4784,12 +5275,16 @@ msgstr ""
 msgid "Respuesta no válida del servidor"
 msgstr ""
 
-#: src/components/sidebar/AdvancedTab.tsx:329
+#: src/components/inspector/GlobalDesignPanel.tsx:600 src/components/sidebar/AdvancedTab.tsx:329
 msgid "Restablecer"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:600
+#: src/components/inspector/GlobalDesignPanel.tsx:608
 msgid "Restablecer diseno"
+msgstr ""
+
+#: src/components/inspector/GlobalDesignPanel.tsx:598
+msgid "Restablecer diseño"
 msgstr ""
 
 #: src/components/RevisionsModal.tsx:146
@@ -4840,7 +5335,7 @@ msgstr ""
 msgid "Retardo tras carga (segundos)"
 msgstr ""
 
-#: src/App.tsx:2244
+#: src/App.tsx:2290
 msgid "Revisa la conexión e inténtalo de nuevo."
 msgstr ""
 
@@ -4893,11 +5388,11 @@ msgstr ""
 msgid "Saber Más"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:550
+#: src/components/SiteSettingsPanel.tsx:563
 msgid "Salida"
 msgstr ""
 
-#: src/App.tsx:2106 src/App.tsx:2136
+#: src/App.tsx:2158 src/App.tsx:2188
 msgid "Salir sin guardar"
 msgstr ""
 
@@ -4909,7 +5404,7 @@ msgstr ""
 msgid "Se aplica cuando el container está dentro de otro Flex o Grid."
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:272
+#: src/components/inspector/GlobalDesignPanel.tsx:273
 msgid "Se aplican al cuerpo y a los titulos del Theme Style."
 msgstr ""
 
@@ -4957,19 +5452,27 @@ msgstr ""
 msgid "Se muestran 3 puntos por defecto. Edita cualquier campo para personalizarlos."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:439
+#: src/components/SiteSettingsPanel.tsx:452
 msgid "Se sincronizan con los breakpoints de WordPress y el CSS generado."
 msgstr ""
 
-#: src/components/inspector/SectionPanel.tsx:38 src/components/SavedTemplatesPanel.tsx:371
+#: src/components/VariablesManagerModal.tsx:432
+msgid "se usa en"
+msgstr ""
+
+#: includes/features/forms.php:1940
+msgid "Se usa en los formularios con reCAPTCHA activado."
+msgstr ""
+
+#: src/components/inspector/SectionPanel.tsx:38 src/components/SavedTemplatesPanel.tsx:372
 msgid "Sección"
 msgstr ""
 
-#: src/App.tsx:1083
+#: src/App.tsx:1142
 msgid "Seccion insertada"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:418
+#: src/components/SavedTemplatesPanel.tsx:419
 msgid "Secciones"
 msgstr ""
 
@@ -4977,7 +5480,7 @@ msgstr ""
 msgid "Secciones listas para insertar en esta pagina"
 msgstr ""
 
-#: src/components/TemplateMarketplace.tsx:427
+#: src/components/TemplateMarketplace.tsx:466
 msgid "Secciones listas para insertar. Se copian en tu pagina y puedes deshacer con Ctrl+Z."
 msgstr ""
 
@@ -4993,7 +5496,7 @@ msgstr ""
 msgid "Segundos de inactividad"
 msgstr ""
 
-#: includes/admin/mcp.php:280
+#: includes/admin/mcp.php:280 includes/features/site-health.php:36 includes/features/site-health.php:70
 msgid "Seguridad"
 msgstr ""
 
@@ -5001,11 +5504,11 @@ msgstr ""
 msgid "Selecciona la versión a restaurar:"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:291
+#: src/components/ClassManagerModal.tsx:297
 msgid "Selecciona o crea una clase para editarla."
 msgstr ""
 
-#: src/components/VariablesManagerModal.tsx:477
+#: src/components/VariablesManagerModal.tsx:485
 msgid "Selecciona o crea una variable para editarla."
 msgstr ""
 
@@ -5041,7 +5544,7 @@ msgstr ""
 msgid "Selecciona una variante publicada para activar el reparto."
 msgstr ""
 
-#: src/components/Canvas.tsx:791
+#: src/components/Canvas.tsx:799
 msgid "seleccionado"
 msgstr ""
 
@@ -5073,7 +5576,7 @@ msgstr ""
 msgid "SEO de la pagina"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:519 src/components/inspector/QueryBuilderPanel.tsx:520
+#: src/components/inspector/QueryBuilderPanel.tsx:531 src/components/inspector/QueryBuilderPanel.tsx:532
 msgid "Separación (Gap)"
 msgstr ""
 
@@ -5113,11 +5616,11 @@ msgstr ""
 msgid "Sidebar izquierda"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:558 src/components/widgets/ThemePreviews.tsx:137
+#: src/components/PageManagerModal.tsx:564 src/components/widgets/ThemePreviews.tsx:137
 msgid "Siguiente"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:378
+#: src/components/inspector/QueryBuilderPanel.tsx:390
 msgid "Sin alternativa"
 msgstr ""
 
@@ -5143,12 +5646,20 @@ msgstr ""
 msgid "Sin coincidencias"
 msgstr ""
 
+#: includes/admin/dashboard.php:160 includes/admin/license.php:189 includes/features/forms.php:1635
+msgid "Sin configurar"
+msgstr ""
+
 #: src/components/PageSettingsModal.tsx:785
 msgid "Sin datos todavía. Las metricas aparecen con las primeras visitas."
 msgstr ""
 
 #: src/components/DesignKitModal.tsx:754
 msgid "Sin elementos"
+msgstr ""
+
+#: includes/admin/license.php:202
+msgid "Sin fecha"
 msgstr ""
 
 #: src/components/inspector/IconPicker.tsx:69
@@ -5167,7 +5678,7 @@ msgstr ""
 msgid "Sin items. Añade el primero."
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:596
+#: src/components/inspector/QueryBuilderPanel.tsx:608
 msgid "Sin Paginación"
 msgstr ""
 
@@ -5195,7 +5706,7 @@ msgstr ""
 msgid "Site Logo"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:542
+#: src/components/inspector/GlobalDesignPanel.tsx:543
 msgid "Site Settings"
 msgstr ""
 
@@ -5227,7 +5738,7 @@ msgstr ""
 msgid "Slot de componente"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:360
+#: src/components/PageManagerModal.tsx:366
 msgid "Slug"
 msgstr ""
 
@@ -5271,6 +5782,10 @@ msgstr ""
 msgid "Solo este elemento"
 msgstr ""
 
+#: includes/features/forms.php:1925
+msgid "Solo HTTPS. HTTP se acepta únicamente en desarrollo local (VELOCITY_LICENSE_DEV_MODE o WP_DEBUG)."
+msgstr ""
+
 #: includes/admin/mcp.php:250
 msgid "Solo lectura"
 msgstr ""
@@ -5283,19 +5798,19 @@ msgstr ""
 msgid "Solo logueados"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:169
+#: src/components/ClassManagerModal.tsx:170
 msgid "Solo los usuarios con permiso de edicion de tema pueden guardar clases globales."
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:189
+#: src/components/inspector/GlobalDesignPanel.tsx:190
 msgid "Solo los usuarios con permiso de edicion de tema pueden guardar el diseno global."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:223
+#: src/components/SiteSettingsPanel.tsx:236
 msgid "Solo los usuarios con permiso de edición de tema pueden guardar los ajustes del sitio."
 msgstr ""
 
-#: src/components/VariablesManagerModal.tsx:315
+#: src/components/VariablesManagerModal.tsx:316
 msgid "Solo los usuarios con permiso de edicion de tema pueden guardar variables globales."
 msgstr ""
 
@@ -5307,7 +5822,11 @@ msgstr ""
 msgid "Solo se aceptan nombres que empiecen por data- o aria-."
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:566
+#: src/components/inspector/FormBuilderPanel.tsx:332
+msgid "Solo se envía si el formulario supera el captcha y el visitante no puede inyectar texto libre."
+msgstr ""
+
+#: src/components/inspector/QueryBuilderPanel.tsx:578
 msgid "Solo texto"
 msgstr ""
 
@@ -5323,15 +5842,15 @@ msgstr ""
 msgid "Sticky"
 msgstr ""
 
-#: src/components/Canvas.tsx:884
+#: src/components/Canvas.tsx:892
 msgid "Su configuración se conserva. Reactívalo desde Más → Gestor de elementos."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:363
+#: src/components/SiteSettingsPanel.tsx:376
 msgid "Sube SVG limpios. El saneado elimina scripts, eventos y enlaces peligrosos. Podrás elegirlos en el widget Icono + Texto."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:312
+#: src/components/SiteSettingsPanel.tsx:325
 msgid "Sube woff2, woff, ttf u otf. Cada archivo representa un peso y estilo de la familia. La familia aparecerá automáticamente en los selectores."
 msgstr ""
 
@@ -5351,7 +5870,7 @@ msgstr ""
 msgid "Subir paso"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:236 src/components/ClassManagerModal.tsx:237
+#: src/components/ClassManagerModal.tsx:237 src/components/ClassManagerModal.tsx:238
 msgid "Subir prioridad"
 msgstr ""
 
@@ -5371,11 +5890,11 @@ msgstr ""
 msgid "Subnivel"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:478
+#: src/components/inspector/GlobalDesignPanel.tsx:479
 msgid "Subrayado"
 msgstr ""
 
-#: src/components/Canvas.tsx:701
+#: src/components/Canvas.tsx:709
 msgid "Subrayado (Ctrl+U)"
 msgstr ""
 
@@ -5389,6 +5908,10 @@ msgstr ""
 
 #: src/components/sidebar/ContentTab.tsx:444 src/components/sidebar/ContentTab.tsx:452
 msgid "Sufijo"
+msgstr ""
+
+#: includes/features/forms.php:1904
+msgid "Sufijo de datacenter incluido (p. ej. us21)."
 msgstr ""
 
 #: includes/design/design-system.php:21
@@ -5407,7 +5930,7 @@ msgstr ""
 msgid "Tablet"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:430
+#: src/components/SiteSettingsPanel.tsx:443
 msgid "Tablet (px)"
 msgstr ""
 
@@ -5415,23 +5938,19 @@ msgstr ""
 msgid "Talla"
 msgstr ""
 
-#: src/components/inspector/ClassStyleEditor.tsx:137 src/components/inspector/GlobalDesignPanel.tsx:419
+#: src/components/inspector/ClassStyleEditor.tsx:137 src/components/inspector/GlobalDesignPanel.tsx:420
 msgid "Tamano"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:498
+#: src/components/inspector/GlobalDesignPanel.tsx:499
 msgid "Tamano de fuente"
-msgstr ""
-
-#: src/components/inspector/FormBuilderPanel.tsx:343
-msgid "Tamano maximo de archivo (MB)"
 msgstr ""
 
 #: includes/admin/performance.php:613 src/components/inspector/ContainerPanel.tsx:422 src/components/inspector/ContainerPanel.tsx:426 src/components/inspector/SectionPanel.tsx:348 src/components/inspector/SectionPanel.tsx:349 src/components/sidebar/StyleTab.tsx:155 src/components/sidebar/StyleTab.tsx:373
 msgid "Tamaño"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:296
+#: src/components/SiteSettingsPanel.tsx:309
 msgid "Tamaño base"
 msgstr ""
 
@@ -5447,6 +5966,10 @@ msgstr ""
 msgid "Tamaño máximo 5 MB. Nada se escribe hasta pulsar Aplicar."
 msgstr ""
 
+#: src/components/inspector/FormBuilderPanel.tsx:348
+msgid "Tamaño máximo de archivo (MB)"
+msgstr ""
+
 #: includes/features/woocommerce.php:517 src/components/canvas/renderers/woocommerce.tsx:275
 msgid "También te puede interesar"
 msgstr ""
@@ -5459,15 +5982,15 @@ msgstr ""
 msgid "Targeting evaluado en servidor y navegador"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:159 src/components/inspector/QueryBuilderPanel.tsx:160
+#: src/components/inspector/QueryBuilderPanel.tsx:171 src/components/inspector/QueryBuilderPanel.tsx:172
 msgid "Taxonomía base"
 msgstr ""
 
-#: includes/features/forms.php:1353
+#: includes/features/forms.php:1300
 msgid "Telefono"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:175 src/components/inspector/QueryBuilderPanel.tsx:176
+#: src/components/inspector/QueryBuilderPanel.tsx:187 src/components/inspector/QueryBuilderPanel.tsx:188
 msgid "Término / Slug"
 msgstr ""
 
@@ -5496,7 +6019,7 @@ msgstr ""
 msgid "Testimonios"
 msgstr ""
 
-#: includes/design/design-system.php:18 src/components/inspector/ClassStyleEditor.tsx:222 src/components/inspector/GlobalDesignPanel.tsx:494 src/components/inspector/QueryBuilderPanel.tsx:290 src/components/inspector/QueryBuilderPanel.tsx:550 src/components/inspector/QueryBuilderPanel.tsx:551
+#: includes/design/design-system.php:18 src/components/inspector/ClassStyleEditor.tsx:222 src/components/inspector/GlobalDesignPanel.tsx:495 src/components/inspector/QueryBuilderPanel.tsx:302 src/components/inspector/QueryBuilderPanel.tsx:562 src/components/inspector/QueryBuilderPanel.tsx:563
 msgid "Texto"
 msgstr ""
 
@@ -5512,15 +6035,15 @@ msgstr ""
 msgid "Texto Botón \"Ver Carrito\""
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:352
+#: src/components/ClassManagerModal.tsx:358
 msgid "Texto de ejemplo"
 msgstr ""
 
-#: src/components/VariablesManagerModal.tsx:227
+#: src/components/VariablesManagerModal.tsx:228
 msgid "Texto de ejemplo con la variable tipografica."
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:306
+#: src/components/inspector/GlobalDesignPanel.tsx:307
 msgid "Texto de ejemplo para previsualizar la tipografia global."
 msgstr ""
 
@@ -5528,11 +6051,11 @@ msgstr ""
 msgid "Texto del boton"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:604 src/components/inspector/QueryBuilderPanel.tsx:605
+#: src/components/inspector/QueryBuilderPanel.tsx:616 src/components/inspector/QueryBuilderPanel.tsx:617
 msgid "Texto del botón"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:744
+#: src/components/SiteSettingsPanel.tsx:757
 msgid "Texto del enlace"
 msgstr ""
 
@@ -5548,7 +6071,7 @@ msgstr ""
 msgid "Texto del slot"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:496
+#: src/components/inspector/GlobalDesignPanel.tsx:497
 msgid "Texto hover"
 msgstr ""
 
@@ -5556,7 +6079,7 @@ msgstr ""
 msgid "Texto normal"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:710
+#: src/components/SiteSettingsPanel.tsx:723
 msgid "Texto plano, sin HTML."
 msgstr ""
 
@@ -5588,7 +6111,11 @@ msgstr ""
 msgid "Tienda"
 msgstr ""
 
-#: includes/admin/performance.php:685 src/components/inspector/FormBuilderPanel.tsx:189 src/components/SavedTemplatesPanel.tsx:369 src/components/sidebar/AdvancedTab.tsx:1017 src/components/VariablesManagerModal.tsx:495
+#: includes/admin/license.php:189
+msgid "Tienda configurada"
+msgstr ""
+
+#: includes/admin/performance.php:685 src/components/inspector/FormBuilderPanel.tsx:189 src/components/SavedTemplatesPanel.tsx:370 src/components/sidebar/AdvancedTab.tsx:1017 src/components/VariablesManagerModal.tsx:503
 msgid "Tipo"
 msgstr ""
 
@@ -5604,11 +6131,11 @@ msgstr ""
 msgid "Tipo de contenido"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:142 src/components/inspector/QueryBuilderPanel.tsx:143
+#: src/components/inspector/QueryBuilderPanel.tsx:154 src/components/inspector/QueryBuilderPanel.tsx:155
 msgid "Tipo de Contenido (Post Type)"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:590 src/components/inspector/QueryBuilderPanel.tsx:591
+#: src/components/inspector/QueryBuilderPanel.tsx:602 src/components/inspector/QueryBuilderPanel.tsx:603
 msgid "Tipo de Paginación"
 msgstr ""
 
@@ -5616,7 +6143,7 @@ msgstr ""
 msgid "Tipo de Plantilla (Theme Builder)"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:284 src/components/inspector/QueryBuilderPanel.tsx:285
+#: src/components/inspector/QueryBuilderPanel.tsx:296 src/components/inspector/QueryBuilderPanel.tsx:297
 msgid "Tipo de valor"
 msgstr ""
 
@@ -5632,7 +6159,7 @@ msgstr ""
 msgid "Tipografía"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:277
+#: src/components/SiteSettingsPanel.tsx:290
 msgid "Tipografía base"
 msgstr ""
 
@@ -5644,15 +6171,15 @@ msgstr ""
 msgid "Tipos aceptados (accept)"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:346 src/components/PageSettingsModal.tsx:236
+#: src/components/PageManagerModal.tsx:352 src/components/PageSettingsModal.tsx:236
 msgid "Titulo"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:220 src/components/sidebar/ContentTab.tsx:804 src/components/sidebar/ContentTab.tsx:809
+#: src/components/inspector/QueryBuilderPanel.tsx:232 src/components/sidebar/ContentTab.tsx:804 src/components/sidebar/ContentTab.tsx:809
 msgid "Título"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:303 src/components/VariablesManagerModal.tsx:224
+#: src/components/inspector/GlobalDesignPanel.tsx:304 src/components/VariablesManagerModal.tsx:225
 msgid "Titulo de ejemplo"
 msgstr ""
 
@@ -5688,11 +6215,11 @@ msgstr ""
 msgid "Titulo, URL, estado y presentacion"
 msgstr ""
 
-#: src/components/inspector/GlobalDesignPanel.tsx:432
+#: src/components/inspector/GlobalDesignPanel.tsx:433
 msgid "Titulos H1-H6"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:475 src/components/SavedTemplatesPanel.tsx:422 src/components/TemplateMarketplace.tsx:465
+#: src/components/inspector/QueryBuilderPanel.tsx:487 src/components/SavedTemplatesPanel.tsx:423 src/components/TemplateMarketplace.tsx:519
 msgid "Todas"
 msgstr ""
 
@@ -5724,7 +6251,7 @@ msgstr ""
 msgid "Todos los cambios están guardados."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:416
+#: src/components/SavedTemplatesPanel.tsx:417
 msgid "Todos los tipos"
 msgstr ""
 
@@ -5761,7 +6288,7 @@ msgstr ""
 msgid "Trafico a B (%)"
 msgstr ""
 
-#: src/components/inspector/ClassStyleEditor.tsx:184 src/components/inspector/GlobalDesignPanel.tsx:450
+#: src/components/inspector/ClassStyleEditor.tsx:184 src/components/inspector/GlobalDesignPanel.tsx:451
 msgid "Transformacion"
 msgstr ""
 
@@ -5769,7 +6296,7 @@ msgstr ""
 msgid "Transformación"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:446
+#: src/components/SiteSettingsPanel.tsx:459
 msgid "Transiciones de página"
 msgstr ""
 
@@ -5805,11 +6332,15 @@ msgstr ""
 msgid "Ubicacion del tema (fallback)"
 msgstr ""
 
+#: includes/admin/license.php:205
+msgid "Ultima comprobacion"
+msgstr ""
+
 #: src/components/sidebar/AIPanel.tsx:68
 msgid "Un hero section con fondo degradado oscuro, título grande, subtítulo y botón de acción verde..."
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:189
+#: src/components/SiteSettingsPanel.tsx:202
 msgid "Una sola pantalla alimenta el CSS global: identidad, tipografía, colores, breakpoints y CSS."
 msgstr ""
 
@@ -5843,7 +6374,7 @@ msgstr ""
 msgid "URL de la pagina"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:756
+#: src/components/SiteSettingsPanel.tsx:769
 msgid "URL de la política"
 msgstr ""
 
@@ -5859,6 +6390,10 @@ msgstr ""
 msgid "URL de Webhook (Zapier / Make)"
 msgstr ""
 
+#: src/components/Canvas.tsx:634
+msgid "URL del enlace"
+msgstr ""
+
 #: src/components/sidebar/ContentTab.tsx:117
 msgid "URL del Enlace"
 msgstr ""
@@ -5867,7 +6402,7 @@ msgstr ""
 msgid "URL exacta"
 msgstr ""
 
-#: src/components/SiteSettingsPanel.tsx:766
+#: src/components/SiteSettingsPanel.tsx:779
 msgid "URL http(s) o ruta del sitio. Si se deja vacía no se muestra el enlace."
 msgstr ""
 
@@ -5899,7 +6434,7 @@ msgstr ""
 msgid "Usa el nombre del sitio configurado en WordPress."
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:310
+#: src/components/inspector/QueryBuilderPanel.tsx:322
 msgid "Usa la meta key real del campo (ACF guarda los valores con el nombre del campo). Para ACF de relación usa el ID."
 msgstr ""
 
@@ -5936,7 +6471,7 @@ msgstr ""
 msgid "Vacío significa sin límite. Se evaluó en la zona horaria del sitio."
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:300 src/components/inspector/QueryBuilderPanel.tsx:301 src/components/sidebar/ContentTab.tsx:431 src/components/sidebar/ContentTab.tsx:437 src/components/VariablesManagerModal.tsx:160 src/components/VariablesManagerModal.tsx:169 src/components/VariablesManagerModal.tsx:186
+#: src/components/inspector/QueryBuilderPanel.tsx:312 src/components/inspector/QueryBuilderPanel.tsx:313 src/components/sidebar/ContentTab.tsx:431 src/components/sidebar/ContentTab.tsx:437 src/components/VariablesManagerModal.tsx:161 src/components/VariablesManagerModal.tsx:170 src/components/VariablesManagerModal.tsx:187
 msgid "Valor"
 msgstr ""
 
@@ -5980,7 +6515,11 @@ msgstr ""
 msgid "variables debe ser una lista."
 msgstr ""
 
-#: src/components/Header.tsx:328 src/components/VariablesManagerModal.tsx:272
+#: src/components/inspector/FormBuilderPanel.tsx:329
+msgid "Variables disponibles: {name}, {email}, {site}."
+msgstr ""
+
+#: src/components/Header.tsx:328 src/components/VariablesManagerModal.tsx:273
 msgid "Variables globales"
 msgstr ""
 
@@ -6000,8 +6539,20 @@ msgstr ""
 msgid "Velocity Builder - Rendimiento"
 msgstr ""
 
-#: includes/features/forms.php:1109
+#: includes/features/forms.php:1055
 msgid "Velocity Forms"
+msgstr ""
+
+#: includes/features/site-health.php:39
+msgid "Velocity guarda los adjuntos de los formularios en uploads/velocita-private y solo los sirve por PHP a administradores autenticados."
+msgstr ""
+
+#: includes/features/site-health.php:90
+msgid "Velocity: archivos de protección de la carpeta privada"
+msgstr ""
+
+#: includes/features/site-health.php:86
+msgid "Velocity: protección de archivos privados de formularios"
 msgstr ""
 
 #: src/components/Header.tsx:410
@@ -6017,6 +6568,10 @@ msgstr ""
 msgid "Ver carrito"
 msgstr ""
 
+#: includes/features/site-health.php:50 includes/features/site-health.php:76
+msgid "Ver envíos de formularios"
+msgstr ""
+
 #: includes/editor/revisions.php:36
 msgid "Ver historial de cambios de Velocity"
 msgstr ""
@@ -6025,8 +6580,23 @@ msgstr ""
 msgid "Ver página publicada"
 msgstr ""
 
+#: includes/features/forms.php:1943
+msgid "Verificación server-side en cada envío."
+msgstr ""
+
 #: src/components/PageSettingsModal.tsx:765
 msgid "Version"
+msgstr ""
+
+#: includes/admin/license.php:190
+#, php-format
+msgid "Version %s"
+msgstr ""
+
+#. translators: %s: version.
+#: includes/features/licensing.php:602
+#, php-format
+msgid "Version %s disponible para licencias activas."
 msgstr ""
 
 #: src/components/inspector/ContainerPanel.tsx:445 src/components/inspector/SectionPanel.tsx:286 src/components/inspector/SectionPanel.tsx:361 src/components/sidebar/AdvancedTab.tsx:850
@@ -6057,7 +6627,7 @@ msgstr ""
 msgid "Visitante"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:346 src/components/SavedTemplatesPanel.tsx:455 src/components/TemplateMarketplace.tsx:506 src/components/TemplateMarketplace.tsx:542 src/components/TemplateMarketplace.tsx:543 src/components/VariablesManagerModal.tsx:516
+#: src/components/ClassManagerModal.tsx:352 src/components/SavedTemplatesPanel.tsx:456 src/components/TemplateMarketplace.tsx:560 src/components/TemplateMarketplace.tsx:601 src/components/TemplateMarketplace.tsx:602 src/components/VariablesManagerModal.tsx:524
 msgid "Vista previa"
 msgstr ""
 
@@ -6097,7 +6667,7 @@ msgstr ""
 msgid "Volver a una copia o revisión anterior"
 msgstr ""
 
-#: src/components/Canvas.tsx:881
+#: src/components/Canvas.tsx:889
 msgid "Widget desactivado"
 msgstr ""
 
@@ -6125,7 +6695,7 @@ msgstr ""
 msgid "WordPress no está disponible para guardar."
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:122
+#: src/components/inspector/QueryBuilderPanel.tsx:134
 msgid "WP_Query Builder"
 msgstr ""
 

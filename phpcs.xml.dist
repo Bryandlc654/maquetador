@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<ruleset name="Velocity Builder (nuevo codigo)">
+	<description>PHPCS para el codigo nuevo y de seguridad de Velocity Builder.</description>
+
+	<file>uninstall.php</file>
+	<file>includes/core/rate-limit.php</file>
+	<file>includes/features/form-queue.php</file>
+	<file>includes/features/licensing.php</file>
+	<file>includes/features/uninstall.php</file>
+	<file>includes/features/site-health.php</file>
+	<file>includes/features/legacy-keys.php</file>
+	<file>includes/admin/license.php</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/dist-wp/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+	<arg name="colors"/>
+
+	<rule ref="WordPress-Core">
+		<!-- Los archivos nuevos usan docblocks propios; no exigimos el estilo
+		     completo de WordPress en todo el legado. -->
+		<exclude name="WordPress.NamingConventions.ValidVariableName"/>
+		<exclude name="WordPress.PHP.YodaConditions"/>
+		<exclude name="WordPress.DB.DirectDatabaseQuery"/>
+		<exclude name="WordPress.DB.PreparedSQL"/>
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+	</rule>
+	<rule ref="WordPress.WP.I18n"/>
+	<rule ref="WordPress.Security.EscapeOutput"/>
+	<rule ref="WordPress.Security.NonceVerification"/>
+	<rule ref="WordPress.Security.ValidatedSanitizedInput"/>
+
+	<config name="minimum_supported_wp_version" value="6.0"/>
+	<config name="testVersion" value="8.0-"/>
+</ruleset>

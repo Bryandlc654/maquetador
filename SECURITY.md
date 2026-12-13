@@ -1,12 +1,13 @@
 # Seguridad de Velocity Builder
 
 Este documento describe el alcance de seguridad del plugin, cómo reportar
-problemas, las cabeceras recomendadas y la retención de datos personales.
+problemas, las cabeceras recomendadas, la retención de datos y la limpieza al
+desinstalar.
 
 ## Alcance
 
 Aplica al código de este repositorio: plugin de WordPress `velocity-builder`
-(versión 2.0.0), su editor React en `src/`, los módulos PHP en `includes/` y
+(versión 2.4.0), su editor React en `src/`, los módulos PHP en `includes/` y
 los assets de `assets/`.
 
 Quedan fuera del alcance:
@@ -21,9 +22,16 @@ también al proyecto correspondiente.
 
 ## Cómo reportar
 
-No abras un issue público con detalles explotables. Usa el aviso privado de
-seguridad del repositorio en GitHub (**Security → Report a vulnerability**).
-Si no tienes acceso, escribe a **security@velocitybuilder.com** con:
+El canal principal es el **aviso privado de seguridad del repositorio en
+GitHub**: **Security → Report a vulnerability**. No abras un issue público con
+detalles explotables.
+
+El correo de seguridad del proyecto está **pendiente de configurar**; no se
+publica una dirección que no esté atendida. Si el aviso privado de GitHub no
+está disponible en tu copia, contacta con el mantenedor del repositorio por el
+canal privado que indique el propio repositorio.
+
+Incluye:
 
 - Versión del plugin y de WordPress/PHP.
 - Descripción del impacto y pasos de reproducción.
@@ -34,6 +42,34 @@ Acusaremos recibo en un plazo orientativo de 3 días laborables. Mantén la
 confidencialidad hasta que publiquemos una corrección. No realices pruebas
 contra sitios de terceros, no accedas a datos de otros usuarios y no ejecutes
 ataques de denegación de servicio.
+
+## Secretos y licencias
+
+Velocity Builder **no incluye credenciales, claves ni URLs de tienda reales**.
+La configuración de licencias vive en `wp-config.php`:
+
+```php
+define( 'VELOCITY_LICENSE_STORE_URL', 'https://tu-tienda.example' );
+define( 'VELOCITY_LICENSE_ITEM_ID', '123' );
+define( 'VELOCITY_LICENSE_ITEM_NAME', 'Velocity Builder' );
+// Opcional: prioridad sobre la clave guardada en la opción.
+define( 'VELOCITY_LICENSE_KEY', 'tu-clave' );
+// Solo desarrollo/staging.
+define( 'VELOCITY_LICENSE_DEV_MODE', true );
+```
+
+Buenas prácticas:
+
+- La clave de licencia **no es un secreto de API**, pero tampoco debe
+  publicarse. El admin la muestra siempre enmascarada y no se escribe en logs,
+  HTML ni URLs.
+- No guardes la clave en el repositorio ni en capturas. Si se filtra, desactiva
+  la licencia y solicita una nueva a la tienda.
+- Usa HTTPS en la tienda de licencias. `VELOCITY_LICENSE_DEV_MODE` desactiva esa
+  exigencia y solo debe estar activo en local/staging.
+- Las claves de integraciones (reCAPTCHA, CRM, webhooks) se guardan en opciones
+  del sitio; limítalas a administradores y no las incluyas en exportaciones.
+- Rota las Application Passwords de MCP cuando cambies de cliente o de equipo.
 
 ## Cabeceras y CSP recomendadas
 
@@ -102,7 +138,56 @@ Application Passwords (Basic Auth) o la sesión de WordPress. Buenas prácticas:
 - **Cookies A/B:** `vb_ab_*` y `vb_ab_conv_*` duran 30 días y solo se crean con
   consentimiento de analítica cuando el banner está activo.
 - **Log de auditoría:** 90 días por defecto (`velocita_audit_retention_days`).
+- **Licencia:** la opción `velocity_license` guarda la clave, estado, expiración,
+  fecha de activación, última comprobación y, si la tienda lo devuelve, el email
+  del cliente. No se envía a terceros; solo se consulta la tienda configurada.
 
 Para ejercer acceso, rectificación o supresión, usa la pantalla de envíos o
 contacta con el responsable del sitio. El plugin no envía datos a servicios
-externos salvo las integraciones que configures (reCAPTCHA, CRM, webhooks).
+externos salvo las integraciones que configures (reCAPTCHA, CRM, webhooks) y la
+tienda de licencias que definas.
+
+## Desinstalación y conservación de datos
+
+`uninstall.php` limpia por defecto **todos** los datos del plugin, en todos los
+sitios de una red multisite:
+
+- Opciones y transients `velocita_*` y `velocity_*` (incluidos
+  `_transient_*` y `_site_transient_*`).
+- Post meta `_velocita_*` y `_velocity_*`.
+- Posts de los CPT `velocita_layout`, `velocita_template`,
+  `velocita_loop_item`, `velocita_global`, `velocita_popup` y
+  `velocita_component`, con sus revisiones.
+- Tablas `velocita_audit_log`, `velocita_ab_stats`,
+  `velocita_form_submissions` y `velocity_rate_limits`.
+- Directorios `uploads/velocita` y `uploads/velocita-private` (borrado
+  recursivo sin seguir enlaces simbólicos).
+- Eventos cron propios.
+
+No se borra contenido de usuarios, páginas, entradas, medios ni opciones de
+otros plugins.
+
+Si necesitas conservar los datos (por ejemplo, para reinstalar o migrar),
+define antes de desinstalar:
+
+```php
+define( 'VELOCITY_KEEP_DATA_ON_UNINSTALL', true );
+```
+
+La rutina admite un modo de simulación (`--dry-run`) que cuenta lo que se
+borraría sin tocar nada. Úsalo para auditar una instalación antes de
+desinstalar.
+
+## Copias de seguridad
+
+Antes de actualizar, desinstalar o ejecutar una migración de claves:
+
+1. Copia la base de datos completa (o al menos `wp_options`, `wp_postmeta`,
+   `wp_posts` y las tablas `velocita_*`).
+2. Copia `wp-content/uploads/velocita` y `wp-content/uploads/velocita-private`.
+3. Guarda una exportación del design system y de las plantillas que necesites.
+4. Verifica la restauración en un entorno de staging.
+
+Las actualizaciones descargan el paquete desde la tienda de licencias
+configurada. Mantén HTTPS, revisa los avisos del actualizador y no instales
+paquetes de origen desconocido.

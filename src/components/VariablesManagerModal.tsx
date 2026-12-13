@@ -29,6 +29,7 @@ import FontSelector from "./inspector/FontSelector";
 import { __ } from "../i18n";
 import { useModalA11y } from "./ui/useModalA11y";
 import { notifyError } from "../utils/notify";
+import { confirmDialog } from "../utils/dialogs";
 
 const RADIUS_PRESETS = ["0px", "0.125rem", "0.25rem", "0.375rem", "0.5rem", "0.75rem", "1rem", "9999px"];
 
@@ -423,11 +424,18 @@ export function VariablesManagerModal({
                       <button
                         type="button"
                         onClick={() => {
-                          const usage = countVariableUsage(variable.id, elements, classes);
-                          const warning = usage
-                            ? `La variable "${variable.name}" se usa en ${usage} lugar(es). Al eliminarla esas referencias quedaran sin valor. Continuar?`
-                            : `Eliminar la variable "${variable.name}"?`;
-                          if (window.confirm(warning)) deleteVariable(variable.id);
+                          void (async () => {
+                            const usage = countVariableUsage(variable.id, elements, classes);
+                            const confirmed = await confirmDialog({
+                              title: __("Eliminar variable"),
+                              message: usage
+                                ? `${__("La variable")} "${variable.name}" ${__("se usa en")} ${usage} ${__("lugar(es). Al eliminarla, esas referencias quedarán sin valor.")}`
+                                : `${__("¿Eliminar la variable")} "${variable.name}"?`,
+                              confirmLabel: __("Eliminar"),
+                              danger: true,
+                            });
+                            if (confirmed) deleteVariable(variable.id);
+                          })();
                         }}
                         className="vbe-iconbtn vbe-iconbtn-sm is-danger"
                         title={__("Eliminar")}

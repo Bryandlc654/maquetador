@@ -1,6 +1,18 @@
-# Velocity Builder 2.3.0
+# Velocity Builder 2.4.0
 
 Fecha: 2026-12-13 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 2.4.0 — Venta, seguridad y escala
+
+- **Licencias y actualizaciones** con EDD Software Licensing, pantalla propia y
+  actualizaciones solo para licencias activas.
+- **Desinstalación completa**: opciones, meta, CPT, tablas, archivos y cron.
+- **SSRF cerrado** en IPv4/IPv6, secretos enmascarados, confirmación sin spam,
+  metadatos protegidos y archivos privados con aviso en Site Health.
+- **Cola de integraciones**, rate limit atómico, índice incremental, CSS por
+  lotes y A/B compatible con caché.
+- **Backup local scoped**, diálogos accesibles y panel de IA oculto.
+- CI con PHPCS/WPCS, PHPStan y Plugin Check; `dist-wp` fuera de git.
 
 ## Novedades 2.3.0 — Biblioteca y compatibilidad
 

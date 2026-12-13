@@ -1,14 +1,14 @@
 {
   "name": "velocity-builder",
   "private": true,
-  "version": "2.3.0",
+  "version": "2.4.0",
   "type": "module",
   "scripts": {
     "build:wp": "vite build --config vite.wp.config.ts",
     "build": "vite build --config vite.wp.config.ts",
     "lint": "tsc --noEmit",
     "lint:js": "eslint src tests/js scripts eslint.config.js vitest.config.ts",
-    "lint:js:gate": "eslint tests/js scripts/check-budget.mjs eslint.config.js vitest.config.ts",
+    "lint:js:gate": "eslint src tests/js scripts/check-budget.mjs eslint.config.js vitest.config.ts",
     "format:check": "prettier --check \"tests/js/**/*.ts\" \"scripts/check-budget.mjs\" eslint.config.js vitest.config.ts .prettierrc",
     "test:js": "vitest run",
     "budget": "node scripts/check-budget.mjs",
@@ -48,6 +48,8 @@
     "vitest": "^3.2.7"
   }
 }
+
+
 
 
 

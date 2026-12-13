@@ -33,8 +33,8 @@ if ( ! defined( 'VELOCITY_LEGACY_KEYS_LOCK' ) ) {
 }
 
 /* -------------------------------------------------------------------------
-   Registro de claves
-   ------------------------------------------------------------------------- */
+	Registro de claves
+	------------------------------------------------------------------------- */
 
 /**
  * Mapa de opciones legacy => nuevas.
@@ -176,8 +176,8 @@ function velocita_legacy_keys_normalize_map( $map, $kind ) {
 			continue;
 		}
 
-		$clean[ $old ]       = $new;
-		$targets[ $new ]     = true;
+		$clean[ $old ]   = $new;
+		$targets[ $new ] = true;
 	}
 
 	return $clean;
@@ -221,8 +221,8 @@ function velocita_legacy_keys_maybe_legacy_key( $key ) {
 }
 
 /* -------------------------------------------------------------------------
-   Flag, lock y utilidades
-   ------------------------------------------------------------------------- */
+	Flag, lock y utilidades
+	------------------------------------------------------------------------- */
 
 /**
  * Flag actual, o array vacio si no existe.
@@ -439,8 +439,8 @@ function velocita_legacy_keys_prepare_list( $sql, array $values ) {
 }
 
 /* -------------------------------------------------------------------------
-   Consultas de inventario
-   ------------------------------------------------------------------------- */
+	Consultas de inventario
+	------------------------------------------------------------------------- */
 
 /**
  * Existe una opcion (sin cargarla en memoria).
@@ -610,8 +610,8 @@ function velocita_legacy_keys_list_post_types() {
 }
 
 /* -------------------------------------------------------------------------
-   Inventario para status / plan (solo lectura)
-   ------------------------------------------------------------------------- */
+	Inventario para status / plan (solo lectura)
+	------------------------------------------------------------------------- */
 
 /**
  * Inventario completo sin escribir nada.
@@ -626,8 +626,8 @@ function velocita_legacy_keys_status_data() {
 
 	$options = array();
 	foreach ( $registry['options'] as $old => $new ) {
-		$old_row = $option_rows[ $old ] ?? null;
-		$new_row = $option_rows[ $new ] ?? null;
+		$old_row   = $option_rows[ $old ] ?? null;
+		$new_row   = $option_rows[ $new ] ?? null;
 		$options[] = array(
 			'legacy'          => $old,
 			'new'             => $new,
@@ -642,8 +642,14 @@ function velocita_legacy_keys_status_data() {
 	$meta_new_counts = velocita_legacy_keys_meta_counts( array_values( $registry['meta'] ) );
 	$meta            = array();
 	foreach ( $registry['meta'] as $old => $new ) {
-		$old_counts = $meta_old_counts[ $old ] ?? array( 'rows' => 0, 'posts' => 0 );
-		$new_counts = $meta_new_counts[ $new ] ?? array( 'rows' => 0, 'posts' => 0 );
+		$old_counts = $meta_old_counts[ $old ] ?? array(
+			'rows'  => 0,
+			'posts' => 0,
+		);
+		$new_counts = $meta_new_counts[ $new ] ?? array(
+			'rows'  => 0,
+			'posts' => 0,
+		);
 		$meta[]     = array(
 			'legacy'       => $old,
 			'new'          => $new,
@@ -654,23 +660,23 @@ function velocita_legacy_keys_status_data() {
 		);
 	}
 
-	$options_legacy = 0;
-	$options_new    = 0;
+	$options_legacy  = 0;
+	$options_new     = 0;
 	$options_pending = 0;
 	foreach ( $options as $item ) {
 		if ( $item['legacy_present'] ) {
-			$options_legacy++;
+			++$options_legacy;
 		}
 		if ( $item['new_present'] ) {
-			$options_new++;
+			++$options_new;
 		}
 		if ( $item['legacy_present'] && ! $item['new_present'] ) {
-			$options_pending++;
+			++$options_pending;
 		}
 	}
 
-	$meta_legacy_rows = 0;
-	$meta_new_rows    = 0;
+	$meta_legacy_rows  = 0;
+	$meta_new_rows     = 0;
 	$meta_legacy_posts = 0;
 	$meta_new_posts    = 0;
 	foreach ( $meta as $item ) {
@@ -681,19 +687,19 @@ function velocita_legacy_keys_status_data() {
 	}
 
 	return array(
-		'flag'    => velocita_legacy_keys_flag_info(),
-		'lock'    => velocita_legacy_keys_lock_info(),
-		'backup'  => velocita_legacy_keys_latest_backup(),
-		'options' => $options,
-		'meta'    => $meta,
-		'counts'  => array(
-			'options_legacy'   => $options_legacy,
-			'options_new'      => $options_new,
-			'options_pending'  => $options_pending,
-			'meta_legacy_rows' => $meta_legacy_rows,
-			'meta_new_rows'    => $meta_new_rows,
+		'flag'       => velocita_legacy_keys_flag_info(),
+		'lock'       => velocita_legacy_keys_lock_info(),
+		'backup'     => velocita_legacy_keys_latest_backup(),
+		'options'    => $options,
+		'meta'       => $meta,
+		'counts'     => array(
+			'options_legacy'    => $options_legacy,
+			'options_new'       => $options_new,
+			'options_pending'   => $options_pending,
+			'meta_legacy_rows'  => $meta_legacy_rows,
+			'meta_new_rows'     => $meta_new_rows,
 			'meta_legacy_posts' => $meta_legacy_posts,
-			'meta_new_posts'   => $meta_new_posts,
+			'meta_new_posts'    => $meta_new_posts,
 		),
 		'tables'     => velocita_legacy_keys_list_tables(),
 		'post_types' => velocita_legacy_keys_list_post_types(),
@@ -716,12 +722,12 @@ function velocita_legacy_keys_plan_data( $scope = null ) {
 	$options  = array();
 	$meta     = array();
 	$totals   = array(
-		'options_pending'   => 0,
-		'options_skipped'   => 0,
-		'options_missing'   => 0,
+		'options_pending'    => 0,
+		'options_skipped'    => 0,
+		'options_missing'    => 0,
 		'meta_pending_posts' => 0,
 		'meta_skipped_posts' => 0,
-		'meta_legacy_rows'  => 0,
+		'meta_legacy_rows'   => 0,
 	);
 
 	if ( in_array( 'options', $scope, true ) ) {
@@ -731,20 +737,20 @@ function velocita_legacy_keys_plan_data( $scope = null ) {
 			$new_present = isset( $rows[ $new ] );
 			if ( ! $old_present ) {
 				$state = 'sin-origen';
-				$totals['options_missing']++;
+				++$totals['options_missing'];
 			} elseif ( $new_present ) {
 				$state = 'omitir';
-				$totals['options_skipped']++;
+				++$totals['options_skipped'];
 			} else {
 				$state = 'copiar';
-				$totals['options_pending']++;
+				++$totals['options_pending'];
 			}
 			$options[] = array(
-				'legacy'       => $old,
-				'new'          => $new,
+				'legacy'         => $old,
+				'new'            => $new,
 				'legacy_present' => $old_present,
-				'new_present'  => $new_present,
-				'action'       => $state,
+				'new_present'    => $new_present,
+				'action'         => $state,
 			);
 		}
 	}
@@ -753,8 +759,14 @@ function velocita_legacy_keys_plan_data( $scope = null ) {
 		$old_counts = velocita_legacy_keys_meta_counts( array_keys( $registry['meta'] ) );
 		$new_counts = velocita_legacy_keys_meta_counts( array_values( $registry['meta'] ) );
 		foreach ( $registry['meta'] as $old => $new ) {
-			$old_stat = $old_counts[ $old ] ?? array( 'rows' => 0, 'posts' => 0 );
-			$new_stat = $new_counts[ $new ] ?? array( 'rows' => 0, 'posts' => 0 );
+			$old_stat = $old_counts[ $old ] ?? array(
+				'rows'  => 0,
+				'posts' => 0,
+			);
+			$new_stat = $new_counts[ $new ] ?? array(
+				'rows'  => 0,
+				'posts' => 0,
+			);
 			$overlap  = $old_stat['posts'] > 0 ? velocita_legacy_keys_meta_overlap_posts( $old, $new ) : 0;
 			$pending  = max( 0, (int) $old_stat['posts'] - $overlap );
 			$skipped  = (int) $new_stat['posts'] - $overlap;
@@ -765,15 +777,15 @@ function velocita_legacy_keys_plan_data( $scope = null ) {
 			$totals['meta_legacy_rows']   += (int) $old_stat['rows'];
 
 			$meta[] = array(
-				'legacy'       => $old,
-				'new'          => $new,
-				'legacy_rows'  => (int) $old_stat['rows'],
-				'legacy_posts' => (int) $old_stat['posts'],
-				'new_rows'     => (int) $new_stat['rows'],
-				'new_posts'    => (int) $new_stat['posts'],
+				'legacy'        => $old,
+				'new'           => $new,
+				'legacy_rows'   => (int) $old_stat['rows'],
+				'legacy_posts'  => (int) $old_stat['posts'],
+				'new_rows'      => (int) $new_stat['rows'],
+				'new_posts'     => (int) $new_stat['posts'],
 				'overlap_posts' => (int) $overlap,
 				'pending_posts' => (int) $pending,
-				'action'       => $pending > 0 ? 'copiar' : ( (int) $old_stat['rows'] > 0 ? 'omitir' : 'sin-origen' ),
+				'action'        => $pending > 0 ? 'copiar' : ( (int) $old_stat['rows'] > 0 ? 'omitir' : 'sin-origen' ),
 			);
 		}
 	}
@@ -787,8 +799,8 @@ function velocita_legacy_keys_plan_data( $scope = null ) {
 }
 
 /* -------------------------------------------------------------------------
-   Copia exacta por SQL y dual-write
-   ------------------------------------------------------------------------- */
+	Copia exacta por SQL y dual-write
+	------------------------------------------------------------------------- */
 
 /**
  * Copia una opcion antigua a la nueva con INSERT ... SELECT.
@@ -1122,8 +1134,8 @@ add_action( 'updated_post_meta', 'velocita_legacy_keys_updated_post_meta', 10, 4
 add_action( 'deleted_post_meta', 'velocita_legacy_keys_deleted_post_meta', 10, 4 );
 
 /* -------------------------------------------------------------------------
-   Backups
-   ------------------------------------------------------------------------- */
+	Backups
+	------------------------------------------------------------------------- */
 
 /**
  * Directorio de backups. Solo lo crea si $create es true.
@@ -1337,9 +1349,9 @@ function velocita_legacy_keys_create_backup( $scope, $force = false, $batch = 20
 		return new WP_Error( 'velocity_legacy_keys_backup_dir', 'No se pudo crear el directorio de backups.' );
 	}
 
-	$registry     = velocita_legacy_keys_registry();
-	$option_keys  = in_array( 'options', $scope, true ) ? array_keys( $registry['options'] ) : array();
-	$meta_keys    = in_array( 'meta', $scope, true ) ? array_keys( $registry['meta'] ) : array();
+	$registry    = velocita_legacy_keys_registry();
+	$option_keys = in_array( 'options', $scope, true ) ? array_keys( $registry['options'] ) : array();
+	$meta_keys   = in_array( 'meta', $scope, true ) ? array_keys( $registry['meta'] ) : array();
 
 	$present_options = array();
 	foreach ( $option_keys as $old ) {
@@ -1374,7 +1386,7 @@ function velocita_legacy_keys_create_backup( $scope, $force = false, $batch = 20
 	$index = 2;
 	while ( file_exists( $file ) ) {
 		$file = $dir . '/legacy-keys-' . $stamp . '-' . $index . '.json';
-		$index++;
+		++$index;
 	}
 
 	$tmp = $dir . '/.legacy-keys-' . wp_generate_password( 16, false, false ) . '.tmp';
@@ -1468,9 +1480,9 @@ function velocita_legacy_keys_create_backup( $scope, $force = false, $batch = 20
 
 	$first_key = true;
 	foreach ( $meta_keys as $old ) {
-		$new        = $registry['meta'][ $old ];
-		$first_id   = true;
-		$has_ids    = false;
+		$new      = $registry['meta'][ $old ];
+		$first_id = true;
+		$has_ids  = false;
 
 		foreach ( velocita_legacy_keys_planned_meta_post_ids( $old, $new, $force, $batch ) as $post_id ) {
 			if ( ! $has_ids ) {
@@ -1520,19 +1532,19 @@ function velocita_legacy_keys_create_backup( $scope, $force = false, $batch = 20
  * @return array{deleted:int,kept:int}
  */
 function velocita_legacy_keys_rotate_backups( $keep = 10 ) {
-	$keep  = max( 1, (int) $keep );
-	$files = velocita_legacy_keys_backup_files();
-	$kept  = 0;
+	$keep    = max( 1, (int) $keep );
+	$files   = velocita_legacy_keys_backup_files();
+	$kept    = 0;
 	$deleted = 0;
 
 	foreach ( $files as $file ) {
 		if ( $kept < $keep ) {
-			$kept++;
+			++$kept;
 			continue;
 		}
 		$real = realpath( $file );
 		if ( $real && is_file( $real ) && @unlink( $real ) ) {
-			$deleted++;
+			++$deleted;
 		}
 	}
 
@@ -1543,8 +1555,8 @@ function velocita_legacy_keys_rotate_backups( $keep = 10 ) {
 }
 
 /* -------------------------------------------------------------------------
-   Migracion de meta por lotes
-   ------------------------------------------------------------------------- */
+	Migracion de meta por lotes
+	------------------------------------------------------------------------- */
 
 /**
  * Copia una clave de post meta en lotes sin cargar valores grandes de golpe.
@@ -1599,7 +1611,7 @@ function velocita_legacy_keys_migrate_meta_key( $old, $new, $batch, $force, $dry
 		foreach ( $rows as $row ) {
 			$last_id = (int) $row['meta_id'];
 			$post_id = (int) $row['post_id'];
-			$stats['rows']++;
+			++$stats['rows'];
 
 			if ( ! $force && isset( $existing[ $post_id ] ) && ! isset( $copied_posts[ $post_id ] ) ) {
 				$skipped[ $post_id ] = true;
@@ -1607,7 +1619,7 @@ function velocita_legacy_keys_migrate_meta_key( $old, $new, $batch, $force, $dry
 			}
 
 			if ( $dry ) {
-				$stats['copied']++;
+				++$stats['copied'];
 				$copied_posts[ $post_id ] = true;
 				continue;
 			}
@@ -1619,10 +1631,10 @@ function velocita_legacy_keys_migrate_meta_key( $old, $new, $batch, $force, $dry
 				: velocita_legacy_keys_append_meta( $post_id, $new, $row['meta_value'] );
 
 			if ( $ok ) {
-				$stats['copied']++;
+				++$stats['copied'];
 				$copied_posts[ $post_id ] = true;
 			} else {
-				$stats['failed']++;
+				++$stats['failed'];
 				$stats['errors'][] = sprintf( 'No se pudo copiar el meta %s en el post %d.', $old, $post_id );
 			}
 		}
@@ -1635,8 +1647,8 @@ function velocita_legacy_keys_migrate_meta_key( $old, $new, $batch, $force, $dry
 }
 
 /* -------------------------------------------------------------------------
-   Migracion principal
-   ------------------------------------------------------------------------- */
+	Migracion principal
+	------------------------------------------------------------------------- */
 
 /**
  * Migra opciones y meta segun el alcance.
@@ -1686,8 +1698,8 @@ function velocita_legacy_keys_migrate( $args = array() ) {
 			'failed'        => 0,
 			'keys'          => array(),
 		),
-		'errors' => array(),
-		'flag'   => false,
+		'errors'  => array(),
+		'flag'    => false,
 	);
 
 	$lock_token = null;
@@ -1710,27 +1722,27 @@ function velocita_legacy_keys_migrate( $args = array() ) {
 		if ( in_array( 'options', $scope, true ) ) {
 			foreach ( $registry['options'] as $old => $new ) {
 				if ( ! velocita_legacy_keys_option_exists( $old ) ) {
-					$result['options']['missing']++;
+					++$result['options']['missing'];
 					continue;
 				}
 
 				$new_exists = velocita_legacy_keys_option_exists( $new );
 				if ( ! $force && $new_exists ) {
-					$result['options']['skipped']++;
+					++$result['options']['skipped'];
 					continue;
 				}
 
 				if ( $dry ) {
-					$result['options']['copied']++;
+					++$result['options']['copied'];
 					$result['options']['keys'][] = $old;
 					continue;
 				}
 
 				if ( velocita_legacy_keys_copy_option( $old, $new, $force ) ) {
-					$result['options']['copied']++;
+					++$result['options']['copied'];
 					$result['options']['keys'][] = $old;
 				} else {
-					$result['options']['failed']++;
+					++$result['options']['failed'];
 					$result['errors'][] = 'No se pudo copiar la opcion ' . $old . '.';
 				}
 			}
@@ -1740,7 +1752,7 @@ function velocita_legacy_keys_migrate( $args = array() ) {
 			foreach ( $registry['meta'] as $old => $new ) {
 				$stats = velocita_legacy_keys_migrate_meta_key( $old, $new, $batch, $force, $dry );
 				if ( is_wp_error( $stats ) ) {
-					$result['meta']['failed']++;
+					++$result['meta']['failed'];
 					$result['errors'][] = $stats->get_error_message();
 					continue;
 				}
@@ -1789,8 +1801,8 @@ function velocita_legacy_keys_migrate( $args = array() ) {
 }
 
 /* -------------------------------------------------------------------------
-   Rollback
-   ------------------------------------------------------------------------- */
+	Rollback
+	------------------------------------------------------------------------- */
 
 /**
  * Restaura opciones/meta antiguos desde un backup y elimina las claves nuevas
@@ -1862,7 +1874,7 @@ function velocita_legacy_keys_rollback( $backup_path = '', $dry_run = false ) {
 			$autoload = isset( $entry['autoload'] ) && is_string( $entry['autoload'] ) ? $entry['autoload'] : 'yes';
 
 			if ( $dry ) {
-				$result['options_restored']++;
+				++$result['options_restored'];
 				continue;
 			}
 
@@ -1882,7 +1894,7 @@ function velocita_legacy_keys_rollback( $backup_path = '', $dry_run = false ) {
 			if ( false === $ok ) {
 				$result['errors'][] = 'No se pudo restaurar la opcion ' . $old . '.';
 			} else {
-				$result['options_restored']++;
+				++$result['options_restored'];
 			}
 		}
 
@@ -1917,7 +1929,7 @@ function velocita_legacy_keys_rollback( $backup_path = '', $dry_run = false ) {
 						array( '%d', '%s', '%s' )
 					);
 					if ( false !== $ok ) {
-						$inserted++;
+						++$inserted;
 					}
 				}
 
@@ -1946,7 +1958,7 @@ function velocita_legacy_keys_rollback( $backup_path = '', $dry_run = false ) {
 			if ( ! $dry ) {
 				velocita_legacy_keys_delete_option_new( $old );
 			}
-			$result['new_options_deleted']++;
+			++$result['new_options_deleted'];
 		}
 
 		$written_meta = array();
@@ -1975,7 +1987,7 @@ function velocita_legacy_keys_rollback( $backup_path = '', $dry_run = false ) {
 				if ( ! $dry ) {
 					velocita_legacy_keys_delete_meta_new( (int) $post_id, $old );
 				}
-				$result['new_meta_deleted']++;
+				++$result['new_meta_deleted'];
 			}
 		}
 
@@ -1996,8 +2008,8 @@ function velocita_legacy_keys_rollback( $backup_path = '', $dry_run = false ) {
 }
 
 /* -------------------------------------------------------------------------
-   WP-CLI
-   ------------------------------------------------------------------------- */
+	WP-CLI
+	------------------------------------------------------------------------- */
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
@@ -2154,27 +2166,29 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				$rows = array();
 				foreach ( $data['meta'] as $item ) {
 					$rows[] = array(
-						'legacy'    => $item['legacy'],
-						'nueva'     => $item['new'],
-						'old_filas' => (string) $item['legacy_rows'],
-						'new_filas' => (string) $item['new_rows'],
+						'legacy'     => $item['legacy'],
+						'nueva'      => $item['new'],
+						'old_filas'  => (string) $item['legacy_rows'],
+						'new_filas'  => (string) $item['new_rows'],
 						'pendientes' => (string) $item['pending_posts'],
-						'accion'    => $item['action'],
+						'accion'     => $item['action'],
 					);
 				}
 				\WP_CLI\Utils\format_items( 'table', $rows, array( 'legacy', 'nueva', 'old_filas', 'new_filas', 'pendientes', 'accion' ) );
 			}
 
 			$totals = $data['totals'];
-			WP_CLI::log( sprintf(
-				'Totales: %d opciones pendientes, %d omitidas, %d sin origen; %d posts meta pendientes, %d omitidos; %d filas meta old.',
-				$totals['options_pending'],
-				$totals['options_skipped'],
-				$totals['options_missing'],
-				$totals['meta_pending_posts'],
-				$totals['meta_skipped_posts'],
-				$totals['meta_legacy_rows']
-			) );
+			WP_CLI::log(
+				sprintf(
+					'Totales: %d opciones pendientes, %d omitidas, %d sin origen; %d posts meta pendientes, %d omitidos; %d filas meta old.',
+					$totals['options_pending'],
+					$totals['options_skipped'],
+					$totals['options_missing'],
+					$totals['meta_pending_posts'],
+					$totals['meta_skipped_posts'],
+					$totals['meta_legacy_rows']
+				)
+			);
 		}
 
 		/**
@@ -2243,21 +2257,25 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				WP_CLI::log( 'Backup: ' . $result['backup'] );
 			}
 
-			WP_CLI::log( sprintf(
-				'Opciones: %d copiadas, %d omitidas, %d sin origen, %d fallidas.',
-				$result['options']['copied'],
-				$result['options']['skipped'],
-				$result['options']['missing'],
-				$result['options']['failed']
-			) );
-			WP_CLI::log( sprintf(
-				'Meta: %d filas copiadas en %d posts, %d posts omitidos, %d fallidas (leidas %d).',
-				$result['meta']['copied'],
-				$result['meta']['posts'],
-				$result['meta']['skipped_posts'],
-				$result['meta']['failed'],
-				$result['meta']['rows']
-			) );
+			WP_CLI::log(
+				sprintf(
+					'Opciones: %d copiadas, %d omitidas, %d sin origen, %d fallidas.',
+					$result['options']['copied'],
+					$result['options']['skipped'],
+					$result['options']['missing'],
+					$result['options']['failed']
+				)
+			);
+			WP_CLI::log(
+				sprintf(
+					'Meta: %d filas copiadas en %d posts, %d posts omitidos, %d fallidas (leidas %d).',
+					$result['meta']['copied'],
+					$result['meta']['posts'],
+					$result['meta']['skipped_posts'],
+					$result['meta']['failed'],
+					$result['meta']['rows']
+				)
+			);
 
 			if ( ! empty( $result['errors'] ) ) {
 				foreach ( array_slice( $result['errors'], 0, 10 ) as $error ) {
@@ -2307,16 +2325,20 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			if ( $result['dry_run'] ) {
 				WP_CLI::log( 'Dry-run: no se escribe nada.' );
 			}
-			WP_CLI::log( sprintf(
-				'Opciones restauradas: %d; filas meta restauradas: %d.',
-				$result['options_restored'],
-				$result['meta_rows_restored']
-			) );
-			WP_CLI::log( sprintf(
-				'Claves nuevas eliminadas: %d opciones, %d pares de meta.',
-				$result['new_options_deleted'],
-				$result['new_meta_deleted']
-			) );
+			WP_CLI::log(
+				sprintf(
+					'Opciones restauradas: %d; filas meta restauradas: %d.',
+					$result['options_restored'],
+					$result['meta_rows_restored']
+				)
+			);
+			WP_CLI::log(
+				sprintf(
+					'Claves nuevas eliminadas: %d opciones, %d pares de meta.',
+					$result['new_options_deleted'],
+					$result['new_meta_deleted']
+				)
+			);
 
 			if ( ! empty( $result['errors'] ) ) {
 				foreach ( $result['errors'] as $error ) {
@@ -2373,24 +2395,28 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			if ( ! $flag['present'] ) {
 				WP_CLI::log( 'Flag velocity_legacy_keys: no existe (migracion inactiva).' );
 			} elseif ( $flag['active'] ) {
-				WP_CLI::log( sprintf(
-					'Flag velocity_legacy_keys: ACTIVO (version %s, migrado %s, alcance %s).',
-					$flag['version'],
-					$flag['migrated_at'],
-					$flag['scope'] ? implode( ',', $flag['scope'] ) : '?'
-				) );
+				WP_CLI::log(
+					sprintf(
+						'Flag velocity_legacy_keys: ACTIVO (version %s, migrado %s, alcance %s).',
+						$flag['version'],
+						$flag['migrated_at'],
+						$flag['scope'] ? implode( ',', $flag['scope'] ) : '?'
+					)
+				);
 			} else {
 				WP_CLI::log( 'Flag velocity_legacy_keys: presente pero desactivado.' );
 			}
 
 			$lock = $data['lock'];
 			if ( ! empty( $lock['locked'] ) ) {
-				WP_CLI::log( sprintf(
-					'Lock: ocupado por "%s" (expira en %d s%s).',
-					$lock['command'],
-					$lock['expires_in'],
-					$lock['expired'] ? ', caducado' : ''
-				) );
+				WP_CLI::log(
+					sprintf(
+						'Lock: ocupado por "%s" (expira en %d s%s).',
+						$lock['command'],
+						$lock['expires_in'],
+						$lock['expired'] ? ', caducado' : ''
+					)
+				);
 			} else {
 				WP_CLI::log( 'Lock: libre.' );
 			}

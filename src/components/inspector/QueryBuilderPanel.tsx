@@ -3,6 +3,7 @@ import { PageElement } from "../../types";
 import { Database, Layers, LayoutGrid, Repeat, Filter, Inbox, ExternalLink, Save } from "lucide-react";
 import { useLoopItemsStore } from "../../store/loopItemsStore";
 import { __ } from "../../i18n";
+import { confirmDialog, promptDialog } from "../../utils/dialogs";
 
 interface QueryBuilderPanelProps {
   element: PageElement;
@@ -85,11 +86,17 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
       ? loopItems.find((item) => item.id === currentId)?.name || "Loop Item"
       : `Loop Item ${new Date().toLocaleDateString("es-ES")}`;
     if (mode === "new" && typeof window !== "undefined") {
-      const answer = window.prompt("Nombre del Loop Item", suggested);
+      const answer = await promptDialog({
+        title: __("Nombre del Loop Item"),
+        label: __("Nombre"),
+        defaultValue: suggested,
+        required: true,
+        confirmLabel: __("Guardar"),
+      });
       if (answer === null) return;
       setSavingItem(true);
       setItemMessage("");
-      const saved = await saveLoopItem({ name: answer || suggested, elements: children });
+      const saved = await saveLoopItem({ name: answer.trim() || suggested, elements: children });
       setSavingItem(false);
       if (saved) {
         updateContent({ loopTemplateId: saved.id });
@@ -100,7 +107,12 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({ element, u
       return;
     }
     if (mode === "update" && typeof window !== "undefined") {
-      const confirmed = window.confirm(`¿Reemplazar el Loop Item "${suggested}" con el diseño interno actual?`);
+      const confirmed = await confirmDialog({
+        title: __("Reemplazar Loop Item"),
+        message: `${__("¿Reemplazar el Loop Item")} "${suggested}" ${__("con el diseño interno actual?")}`,
+        confirmLabel: __("Reemplazar"),
+        danger: true,
+      });
       if (!confirmed) return;
     }
     setSavingItem(true);

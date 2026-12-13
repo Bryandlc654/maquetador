@@ -5,6 +5,7 @@ import type { CookieConsentSettings } from "../store/themeStore";
 import { usePagesStore } from "../store/pagesStore";
 import { useWpMedia } from "../hooks/useWpMedia";
 import { __ } from "../i18n";
+import { confirmDialog } from "../utils/dialogs";
 
 const fieldClass = "vbe-field";
 const labelClass = "vbe-label";
@@ -139,7 +140,13 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
   };
 
   const removeFont = async (fontId: string) => {
-    if (!window.confirm("¿Eliminar esta familia y sus archivos del CSS global?")) return;
+    const confirmed = await confirmDialog({
+      title: __("Eliminar familia tipográfica"),
+      message: __("¿Eliminar esta familia y sus archivos del CSS global?"),
+      confirmLabel: __("Eliminar"),
+      danger: true,
+    });
+    if (!confirmed) return;
     setAssetBusy(true);
     const formData = new FormData();
     formData.append("font_id", fontId);
@@ -166,7 +173,13 @@ export function SiteSettingsPanel({ onClose }: { onClose: () => void }) {
   };
 
   const removeIcon = async (iconId: string) => {
-    if (!window.confirm("¿Eliminar este icono personalizado?")) return;
+    const confirmed = await confirmDialog({
+      title: __("Eliminar icono"),
+      message: __("¿Eliminar este icono personalizado?"),
+      confirmLabel: __("Eliminar"),
+      danger: true,
+    });
+    if (!confirmed) return;
     setAssetBusy(true);
     const formData = new FormData();
     formData.append("icon_id", iconId);

@@ -9,61 +9,299 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/* -------------------------------------------------------------------------
+   Regeneracion por lotes con progreso (2.4)
+
+   El trabajo pesado ya no se ejecuta dentro de la peticion del editor: se
+   crea un job, se guarda su estado y un evento de fondo procesa lotes. El
+   panel consulta el estado para mostrar el progreso.
+   ------------------------------------------------------------------------- */
+
+const VELOCITY_CSS_REGEN_JOB      = 'velocita_css_regen_job';
+
+const VELOCITY_CSS_REGEN_LOCK     = 'velocita_css_regen_lock';
+
+const VELOCITY_CSS_REGEN_EVENT    = 'velocita_builder_css_regen_event';
+
+const VELOCITY_CSS_REGEN_LOCK_TTL = 900;
+
+/** Post types con CSS cacheado propio (los mismos de siempre). */
+function velocita_builder_css_regen_post_types() {
+	return array( 'page', 'post', 'velocita_layout' );
+}
+
+/** Total de posts con elementos que hay que regenerar. */
+function velocita_builder_count_css_posts() {
+	$query = new WP_Query(
+		array(
+			'post_type'        => velocita_builder_css_regen_post_types(),
+			'post_status'      => 'any',
+			'posts_per_page'   => 1,
+			'fields'           => 'ids',
+			'meta_key'         => '_velocita_elements_json',
+			'suppress_filters' => true,
+			'no_found_rows'    => false,
+			'orderby'          => 'ID',
+			'order'            => 'ASC',
+			'cache_results'    => false,
+		)
+	);
+	return (int) $query->found_posts;
+}
+
+/**
+ * Regenera un lote y devuelve el progreso.
+ *
+ * @param int $offset Offset en la lista ordenada por ID.
+ * @param int $limit  Posts por lote (1-200).
+ * @return array{processed:int,total:int,done:bool,regenerated:int,deleted:int}
+ */
+function velocita_builder_regenerate_css_batch( $offset = 0, $limit = 100 ) {
+	$offset = max( 0, (int) $offset );
+	$limit  = max( 1, min( 200, (int) $limit ) );
+
+	$ids = get_posts(
+		array(
+			'post_type'        => velocita_builder_css_regen_post_types(),
+			'post_status'      => 'any',
+			'posts_per_page'   => $limit,
+			'offset'           => $offset,
+			'fields'           => 'ids',
+			'meta_key'         => '_velocita_elements_json',
+			'suppress_filters' => true,
+			'no_found_rows'    => true,
+			'orderby'          => 'ID',
+			'order'            => 'ASC',
+			'cache_results'    => false,
+		)
+	);
+
+	$processed   = 0;
+	$regenerated = 0;
+
+	foreach ( (array) $ids as $post_id ) {
+		$post_id = (int) $post_id;
+		$processed++;
+		if ( $post_id <= 0 ) {
+			continue;
+		}
+		$elements_json = get_post_meta( $post_id, '_velocita_elements_json', true );
+		if ( empty( $elements_json ) ) {
+			continue;
+		}
+		$elements = velocita_builder_decode_json_value( $elements_json );
+		if ( is_array( $elements ) && ! empty( $elements ) ) {
+			velocita_builder_save_css_file( $post_id, $elements );
+			$regenerated++;
+		}
+	}
+
+	$total = velocita_builder_count_css_posts();
+
+	return array(
+		'processed'   => $processed,
+		'total'       => $total,
+		'done'        => $processed < $limit || ( $offset + $processed ) >= $total,
+		'regenerated' => $regenerated,
+		'deleted'     => 0,
+	);
+}
+
+/**
+ * Estado actual del job. Siempre devuelve la forma completa, aunque no haya
+ * job (status "idle"), para que el panel no tenga que distinguir null.
+ *
+ * @return array
+ */
+function velocita_builder_get_css_regen_status() {
+	$defaults = array(
+		'id'          => '',
+		'offset'      => 0,
+		'total'       => 0,
+		'processed'   => 0,
+		'status'      => 'idle',
+		'started'     => 0,
+		'updated'     => 0,
+		'batch_size'  => 0,
+		'regenerated' => 0,
+		'progress'    => 0,
+	);
+
+	$job = get_option( VELOCITY_CSS_REGEN_JOB );
+	if ( ! is_array( $job ) ) {
+		return $defaults;
+	}
+
+	$job = wp_parse_args( $job, $defaults );
+	$job['offset']      = max( 0, (int) $job['offset'] );
+	$job['total']       = max( 0, (int) $job['total'] );
+	$job['processed']   = max( 0, (int) $job['processed'] );
+	$job['started']     = max( 0, (int) $job['started'] );
+	$job['updated']     = max( 0, (int) $job['updated'] );
+	$job['batch_size']  = max( 0, (int) $job['batch_size'] );
+	$job['regenerated'] = max( 0, (int) $job['regenerated'] );
+
+	if ( 'done' === $job['status'] ) {
+		$job['progress'] = 100;
+	} elseif ( $job['total'] > 0 ) {
+		$job['progress'] = min( 99, (int) floor( ( $job['processed'] / $job['total'] ) * 100 ) );
+	} else {
+		$job['progress'] = 0;
+	}
+
+	return $job;
+}
+
+/** Programa el siguiente lote (Action Scheduler si esta disponible). */
+function velocita_builder_schedule_css_regen_event( $delay = 1 ) {
+	$delay = max( 1, (int) $delay );
+	if ( function_exists( 'as_schedule_single_action' ) && function_exists( 'as_next_scheduled_action' ) ) {
+		if ( ! as_next_scheduled_action( VELOCITY_CSS_REGEN_EVENT, array(), 'velocita-builder' ) ) {
+			as_schedule_single_action( time() + $delay, VELOCITY_CSS_REGEN_EVENT, array(), 'velocita-builder' );
+		}
+		return;
+	}
+	if ( ! wp_next_scheduled( VELOCITY_CSS_REGEN_EVENT ) ) {
+		wp_schedule_single_event( time() + $delay, VELOCITY_CSS_REGEN_EVENT );
+	}
+}
+
+/**
+ * Inicia un job de regeneracion. Si ya hay uno en curso devuelve su estado
+ * sin reiniciarlo (el panel sigue consultando el mismo job).
+ *
+ * @return array Estado del job (ver velocita_builder_get_css_regen_status()).
+ */
+function velocita_builder_start_css_regeneration() {
+	$now      = time();
+	$existing = velocita_builder_get_css_regen_status();
+
+	if ( ! add_option( VELOCITY_CSS_REGEN_LOCK, $now, '', false ) ) {
+		$locked_at = (int) get_option( VELOCITY_CSS_REGEN_LOCK, 0 );
+		$fresh     = $locked_at > 0 && ( $now - $locked_at ) < VELOCITY_CSS_REGEN_LOCK_TTL;
+		if ( $fresh && in_array( $existing['status'], array( 'queued', 'running' ), true ) ) {
+			return $existing; // Ya hay un job en curso: no se duplica.
+		}
+		// Lock abandonado o sin job valido: se reemplaza.
+		update_option( VELOCITY_CSS_REGEN_LOCK, $now, false );
+	}
+
+	$batch_size = max( 1, min( 200, (int) apply_filters( 'velocita_builder_css_regen_batch_size', 50 ) ) );
+	$total      = velocita_builder_count_css_posts();
+
+	$job = array(
+		'id'          => 'vb-css-' . $now . '-' . strtolower( wp_generate_password( 6, false, false ) ),
+		'offset'      => 0,
+		'total'       => $total,
+		'processed'   => 0,
+		'status'      => 'queued',
+		'started'     => $now,
+		'updated'     => $now,
+		'batch_size'  => $batch_size,
+		'regenerated' => 0,
+	);
+
+	if ( 0 === $total ) {
+		$job['status'] = 'done';
+		delete_option( VELOCITY_CSS_REGEN_LOCK );
+	} else {
+		velocita_builder_schedule_css_regen_event();
+	}
+
+	update_option( VELOCITY_CSS_REGEN_JOB, $job, false );
+	return velocita_builder_get_css_regen_status();
+}
+
+/**
+ * Handler del evento: procesa un lote, guarda el progreso, se reprograma si
+ * queda trabajo y libera el lock al terminar.
+ *
+ * @return array Estado del job tras el lote.
+ */
+function velocita_builder_process_css_regen_job() {
+	$job = get_option( VELOCITY_CSS_REGEN_JOB );
+
+	if ( ! is_array( $job ) ) {
+		delete_option( VELOCITY_CSS_REGEN_LOCK );
+		return velocita_builder_get_css_regen_status();
+	}
+	if ( isset( $job['status'] ) && in_array( $job['status'], array( 'done', 'error' ), true ) ) {
+		delete_option( VELOCITY_CSS_REGEN_LOCK );
+		return velocita_builder_get_css_regen_status();
+	}
+
+	$offset     = max( 0, (int) ( $job['offset'] ?? 0 ) );
+	$batch_size = max( 1, min( 200, (int) ( $job['batch_size'] ?? 50 ) ) );
+
+	$job['status']  = 'running';
+	$job['updated'] = time();
+
+	$result = velocita_builder_regenerate_css_batch( $offset, $batch_size );
+
+	$job['offset']      = $offset + (int) $result['processed'];
+	$job['processed']   = $job['offset'];
+	$job['total']       = (int) $result['total'];
+	$job['regenerated'] = (int) ( $job['regenerated'] ?? 0 ) + (int) $result['regenerated'];
+
+	if ( $result['done'] ) {
+		$job['status']   = 'done';
+		$job['finished'] = time();
+		delete_option( VELOCITY_CSS_REGEN_LOCK );
+	} else {
+		// Lock fresco: el job sigue vivo aunque otro operador pulse el boton.
+		update_option( VELOCITY_CSS_REGEN_LOCK, time(), false );
+		velocita_builder_schedule_css_regen_event();
+	}
+
+	update_option( VELOCITY_CSS_REGEN_JOB, $job, false );
+	return velocita_builder_get_css_regen_status();
+}
+
+add_action( VELOCITY_CSS_REGEN_EVENT, 'velocita_builder_process_css_regen_job' );
+
 /**
  * Regenera el CSS cacheado de TODAS las paginas que tengan elementos, por
- * lotes, para no cargar todo el sitio en memoria ni detenerse en las primeras
- * 200. Devuelve el numero real de hojas regeneradas.
+ * lotes, para no cargar todo el sitio en memoria. Se mantiene para CLI y
+ * compatibilidad; respeta un limite de tiempo para no agotar el host. Para
+ * trabajos grandes usa velocita_builder_start_css_regeneration().
  *
- * Limite de seguridad: 50 lotes x 200 = 10.000 posts por ejecucion.
+ * @return int Hojas regeneradas.
  */
 function velocita_builder_regenerate_all_css() {
-	$batch_size  = 200;
-	$max_batches = 50;
-	$paged       = 1;
+	$batch_size = max( 1, min( 200, (int) apply_filters( 'velocita_builder_css_regen_batch_size', 100 ) ) );
+	$time_limit = max( 1, (int) apply_filters( 'velocita_builder_css_regen_time_limit', 20 ) );
+
+	// Nunca comerse el tiempo maximo de PHP: se deja margen al host.
+	$php_limit = (int) ini_get( 'max_execution_time' );
+	if ( $php_limit > 0 ) {
+		$time_limit = min( $time_limit, max( 5, $php_limit - 5 ) );
+	}
+
+	$start       = microtime( true );
+	$offset      = 0;
 	$regenerated = 0;
-	$seen        = array();
+	$done        = false;
 
-	do {
-		$ids = get_posts(
-			array(
-				'post_type'        => array( 'page', 'post', 'velocita_layout' ),
-				'post_status'      => 'any',
-				'posts_per_page'   => $batch_size,
-				'paged'            => $paged,
-				'fields'           => 'ids',
-				'meta_key'         => '_velocita_elements_json',
-				'suppress_filters' => true,
-				'no_found_rows'    => true,
-				'orderby'          => 'ID',
-				'order'            => 'ASC',
-			)
-		);
+	for ( $guard = 0; $guard < 1000; $guard++ ) {
+		$batch        = velocita_builder_regenerate_css_batch( $offset, $batch_size );
+		$regenerated += (int) $batch['regenerated'];
+		$offset      += (int) $batch['processed'];
 
-		if ( empty( $ids ) ) {
+		if ( $batch['done'] || (int) $batch['processed'] <= 0 ) {
+			$done = true;
 			break;
 		}
-
-		foreach ( $ids as $post_id ) {
-			$post_id = intval( $post_id );
-			// Por si el orden cambiara entre lotes: no repetir trabajo.
-			if ( $post_id <= 0 || isset( $seen[ $post_id ] ) ) {
-				continue;
-			}
-			$seen[ $post_id ] = true;
-
-			$elements_json = get_post_meta( $post_id, '_velocita_elements_json', true );
-			if ( empty( $elements_json ) ) {
-				continue;
-			}
-			$elements = velocita_builder_decode_json_value( $elements_json );
-			if ( is_array( $elements ) && ! empty( $elements ) ) {
-				velocita_builder_save_css_file( $post_id, $elements );
-				$regenerated++;
-			}
+		if ( ( microtime( true ) - $start ) >= $time_limit ) {
+			break;
 		}
+	}
 
-		$paged++;
-	} while ( count( $ids ) === $batch_size && $paged <= $max_batches );
+	// Si el limite de tiempo corto el trabajo, el resto se termina en segundo
+	// plano: las paginas ya regeneradas conservan un CSS valido y el resto no
+	// se queda con una hoja obsoleta tras un cambio global.
+	if ( ! $done ) {
+		velocita_builder_start_css_regeneration();
+	}
 
 	return $regenerated;
 }

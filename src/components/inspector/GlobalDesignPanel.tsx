@@ -20,6 +20,7 @@ import {
 } from "../../store/themeStore";
 import { useWpMedia } from "../../hooks/useWpMedia";
 import { __ } from "../../i18n";
+import { confirmDialog } from "../../utils/dialogs";
 
 type Tab = "colors" | "typography" | "tokens" | "theme" | "site";
 
@@ -593,7 +594,14 @@ export function GlobalDesignPanel({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={() => {
-              if (window.confirm("Restablecer todo el diseno global a los valores por defecto?")) resetTheme();
+              void confirmDialog({
+                title: __("Restablecer diseño"),
+                message: __("¿Restablecer todo el diseño global a los valores por defecto?"),
+                confirmLabel: __("Restablecer"),
+                danger: true,
+              }).then((confirmed) => {
+                if (confirmed) resetTheme();
+              });
             }}
             className="text-[10px] font-medium text-slate-600 hover:text-red-500"
           >

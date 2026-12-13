@@ -152,7 +152,7 @@ export function FormBuilderPanel({
 
       {fields.length === 0 && (
         <p className="rounded-lg border border-dashed border-slate-200 p-3 text-center text-[10px] text-slate-600">
-          {__("Anade el primer campo para empezar.")}
+          {__("Añade el primer campo para empezar.")}
         </p>
       )}
 
@@ -257,7 +257,7 @@ export function FormBuilderPanel({
       <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{__("Pasos")}</span>
-          <select value={String(stepCount)} onChange={(event) => setStepCount(Number(event.target.value))} aria-label={__("Numero de pasos")} className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px]">
+          <select value={String(stepCount)} onChange={(event) => setStepCount(Number(event.target.value))} aria-label={__("Número de pasos")} className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px]">
             {[1, 2, 3, 4, 5, 6].map((value) => (
               <option key={value} value={String(value)}>{value} paso(s)</option>
             ))}
@@ -283,7 +283,7 @@ export function FormBuilderPanel({
         aria-controls={showSettings ? "vb-form-send-settings" : undefined}
         className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50"
       >
-        {showSettings ? "Ocultar ajustes de envio" : "Ajustes de envio y post-envio"}
+        {showSettings ? __("Ocultar ajustes de envío") : __("Ajustes de envío y post-envío")}
       </button>
 
       {showSettings && (
@@ -316,16 +316,21 @@ export function FormBuilderPanel({
             <label className="flex items-center gap-1 text-[10px] font-semibold text-slate-700">
               <input
                 type="checkbox"
-                checked={element.content.formConfirmation?.enabled !== false}
+                checked={element.content.formConfirmation?.enabled === true}
                 onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), enabled: event.target.checked } })}
               />
-              {__("Enviar email de confirmacion al usuario")}
+              {__("Enviar email de confirmación al usuario")}
             </label>
-            {element.content.formConfirmation?.enabled !== false && (
+            {element.content.formConfirmation?.enabled === true && (
               <div className="mt-1.5 space-y-1.5">
-                <input value={element.content.formConfirmation?.subject || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), subject: event.target.value } })} aria-label={__("Asunto del email de confirmacion")} className={inputClass} placeholder={__("Asunto")} />
-                <textarea value={element.content.formConfirmation?.message || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), message: event.target.value } })} aria-label={__("Mensaje del email de confirmacion")} aria-describedby="vb-form-confirmation-vars" rows={3} className={`${inputClass} resize-none`} placeholder="Hola {name}, gracias..." />
-                <p id="vb-form-confirmation-vars" className="text-[8px] text-slate-600">Variables: {"{name}"}, {"{email}"}, {"{site}"}.</p>
+                <input value={element.content.formConfirmation?.subject || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), subject: event.target.value } })} aria-label={__("Asunto del email de confirmación")} className={inputClass} placeholder={__("Asunto")} />
+                <textarea value={element.content.formConfirmation?.message || ""} onChange={(event) => updateContent({ formConfirmation: { ...(element.content.formConfirmation || {}), message: event.target.value } })} aria-label={__("Mensaje del email de confirmación")} aria-describedby="vb-form-confirmation-vars" rows={3} className={`${inputClass} resize-none`} placeholder={__("Gracias por contactar con {site}...")} />
+                <p id="vb-form-confirmation-vars" className="text-[8px] text-slate-600">
+                  {__("Variables disponibles: {name}, {email}, {site}.")}
+                </p>
+                <p className="text-[8px] leading-relaxed text-slate-600">
+                  {__("Solo se envía si el formulario supera el captcha y el visitante no puede inyectar texto libre.")}
+                </p>
               </div>
             )}
           </div>
@@ -340,11 +345,11 @@ export function FormBuilderPanel({
             </label>
           </div>
           <div>
-            <label htmlFor="vb-form-max-file-size" className={labelClass}>{__("Tamano maximo de archivo (MB)")}</label>
+            <label htmlFor="vb-form-max-file-size" className={labelClass}>{__("Tamaño máximo de archivo (MB)")}</label>
             <input id="vb-form-max-file-size" type="number" min={1} max={25} inputMode="numeric" value={element.content.formMaxFileSize || 5} onChange={(event) => updateContent({ formMaxFileSize: Number(event.target.value) })} className={inputClass} />
           </div>
           <p className="text-[9px] text-slate-500">
-            {__("Email destino, webhook, redirect y CRM se configuran en la seccion CRM de abajo.")}
+            {__("Email destino, webhook, redirect y CRM se configuran en la sección CRM de abajo.")}
           </p>
         </div>
       )}
