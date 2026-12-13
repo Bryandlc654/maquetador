@@ -128,7 +128,7 @@ jobs:
       - name: Run WordPress integration tests
         run: |
           set -e
-          for file in smoke pages-lazy widgets landing seo shortcode-preserve design-kit element-manager cookies ab-testing backend-hardening editor-scale i18n ab-retention forms-dsar performance legacy-keys; do
+          for file in smoke pages-lazy widgets landing seo shortcode-preserve design-kit element-manager cookies ab-testing backend-hardening editor-scale i18n ab-retention forms-dsar performance legacy-keys form-security forms-queue licensing uninstall element-index-scale css-regen-scale ab-cache; do
             echo "=== $file ==="
             npx --yes @wordpress/env@10.0.0 run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/$file.php"
           done
@@ -164,6 +164,7 @@ jobs:
             tests/e2e/regressions.spec.ts \
             tests/e2e/starter-kits.spec.ts \
             tests/e2e/marketplace.spec.ts \
+            tests/e2e/dialogs.spec.ts \
             tests/e2e/dark-mode.spec.ts \
             tests/e2e/mobile.spec.ts \
             tests/e2e/a11y.spec.ts \
