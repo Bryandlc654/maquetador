@@ -176,12 +176,15 @@ function velocita_mcp_server_tools_list() {
 	return array( 'tools' => $tools );
 }
 
-function velocita_mcp_server_tool_error( $code, $message, $status = 500 ) {
+function velocita_mcp_server_tool_error( $code, $message, $status = 500, $legacy_code = '' ) {
 	$error = array(
 		'code'    => (string) $code,
 		'message' => (string) $message,
 		'status'  => (int) $status,
 	);
+	if ( '' !== (string) $legacy_code && (string) $legacy_code !== (string) $code ) {
+		$error['legacy_code'] = (string) $legacy_code;
+	}
 	return array(
 		'content'           => array(
 			array(
@@ -210,7 +213,38 @@ function velocita_mcp_server_call_tool( $params ) {
 		return velocita_mcp_server_tool_error( 'unknown_tool', 'Tool not found.', 404 );
 	}
 
-	$kind = ! empty( $meta['annotations']['readonly'] ) ? 'read' : 'write';
+	$is_write = empty( $meta['annotations']['readonly'] );
+
+	// Errores claros antes de ejecutar: read-only, publicacion desactivada y
+	// permisos. Los codigos nuevos son estables; legacy_code conserva el
+	// codigo antiguo para clientes que ya lo consumian.
+	if ( $is_write ) {
+		if ( velocita_mcp_read_only() ) {
+			velocita_mcp_audit( 'denied', 0, 'read_only' );
+			return velocita_mcp_server_tool_error( 'mcp_read_only', 'MCP is read-only; writes are disabled.', 403, 'velocita_mcp_read_only' );
+		}
+		if ( 'velocita/publish-document' === $ability_name ) {
+			$requested_status = isset( $args['status'] ) ? sanitize_key( (string) $args['status'] ) : '';
+			if ( in_array( $requested_status, array( 'publish', 'private' ), true ) && ! velocita_mcp_allow_publish() ) {
+				velocita_mcp_audit( 'denied', 0, 'publish_disabled' );
+				return velocita_mcp_server_tool_error( 'mcp_publish_disabled', 'Publishing is disabled for this site.', 403, 'velocita_mcp_forbidden_publish' );
+			}
+		}
+		if ( method_exists( $ability, 'check_permissions' ) ) {
+			add_filter( 'velocita_mcp_skip_rate_limit', '__return_true' );
+			try {
+				$permission = $ability->check_permissions( $args );
+			} finally {
+				remove_filter( 'velocita_mcp_skip_rate_limit', '__return_true' );
+			}
+			if ( true !== $permission ) {
+				velocita_mcp_audit( 'denied', 0, 'permission_denied' );
+				return velocita_mcp_server_tool_error( 'permission_denied', 'Permission denied for this operation.', 403, 'ability_invalid_permissions' );
+			}
+		}
+	}
+
+	$kind = $is_write ? 'write' : 'read';
 	$rate = velocita_mcp_rate_limit_consume( $kind );
 	if ( is_wp_error( $rate ) ) {
 		return $rate;
@@ -228,16 +262,29 @@ function velocita_mcp_server_call_tool( $params ) {
 		$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 500;
 		$code   = $result->get_error_code();
 		$message = $result->get_error_message();
+		$legacy  = '';
 		// WP_Ability oculta los errores de permiso como
 		// `ability_invalid_permissions` sin status. Se traduce a un 403 claro
 		// para el cliente MCP sin filtrar detalles internos.
 		if ( 'ability_invalid_permissions' === $code ) {
+			$legacy  = 'ability_invalid_permissions';
+			$code    = 'permission_denied';
+			$status  = 403;
+			$message = 'Permission denied for this operation.';
+		} elseif ( 'velocita_mcp_read_only' === $code ) {
+			$legacy  = 'velocita_mcp_read_only';
+			$code    = 'mcp_read_only';
+			$status  = 403;
+			$message = 'MCP is read-only; writes are disabled.';
+		} elseif ( 'velocita_mcp_forbidden_publish' === $code ) {
+			$legacy  = 'velocita_mcp_forbidden_publish';
+			$code    = 'permission_denied';
 			$status  = 403;
 			$message = 'Permission denied for this operation.';
 		} elseif ( 'ability_invalid_input' === $code ) {
 			$status = 400;
 		}
-		return velocita_mcp_server_tool_error( $code, $message, $status );
+		return velocita_mcp_server_tool_error( $code, $message, $status, $legacy );
 	}
 	$structured = is_array( $result ) ? $result : array( 'result' => $result );
 	$text       = (string) wp_json_encode( $structured, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );

@@ -3,6 +3,42 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [2.1.0] — 2026-12-13
+
+### Escala del editor
+
+- Listado de páginas paginado con búsqueda en servidor; payload inicial máximo
+  100 summaries + `pages_total`.
+- Plantillas y loop items como summaries; carga del árbol bajo demanda.
+- Dashboard con contador SQL; límites explícitos/filtrables en popups,
+  componentes, site-settings, theme builder y sitemap.
+
+### i18n real
+
+- Inglés `en_US` con `.po`, `.mo` y JSON del editor (1.376/1.460 cadenas).
+- Compilador `.mo` propio y script de traducción reproducible.
+- Base RTL validada con locale `ar` cuando está disponible.
+
+### MCP v3
+
+- 16 tools: nueva `validate-document` con errores por path.
+- Errores claros `mcp_read_only`, `mcp_publish_disabled`, `permission_denied`.
+- `controlHints` por widget en `get-widget-schema`.
+- Compatibilidad con endpoint/tools `velocita-*` legacy.
+
+### Privacidad y accesibilidad
+
+- Limpieza/retención de estadísticas A/B y estadísticas huérfanas.
+- Exportación CSV y DSAR por email en formularios.
+- Matriz de Roles apilada en móvil con checkboxes de 24 px.
+- `SECURITY.md` y Dependabot.
+
+### Calidad
+
+- Vitest: 59 tests JS; presupuesto de bundle; ESLint/Prettier para la capa nueva.
+- CI ejecuta tests WordPress ampliados y E2E sobre `wp-env`.
+- 92 tests PHP, 59 JS, 43 E2E y 16 tools MCP.
+
 ## [2.0.0] — 2026-12-12
 
 ### Rebranding a Velocity Builder

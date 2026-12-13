@@ -30,14 +30,19 @@ function velocita_builder_get_active_popups() {
 		$popups = array();
 		return $popups;
 	}
+	// Limite explicito: los popups activos se resuelven en el footer. Sitios con
+	// mas popups pueden ampliarlo con el filtro; los que excedan el limite no
+	// se imprimen (evita cargar el sitio completo en cada request).
+	$popups_limit = max( 1, min( 200, (int) apply_filters( 'velocita_builder_active_popups_limit', 50 ) ) );
 	$popups = get_posts( array(
 		'post_type'      => 'velocita_popup',
-		'posts_per_page' => 50,
+		'posts_per_page' => $popups_limit,
 		'post_status'    => 'publish',
 		'meta_key'       => '_velocita_popup_enabled',
 		'meta_value'     => '1',
 		'orderby'        => 'date',
 		'order'          => 'DESC',
+		'no_found_rows'  => true,
 	) );
 	return $popups;
 }

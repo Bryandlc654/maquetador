@@ -15,7 +15,9 @@ require VB_ROOT . '/includes/features/ab-testing.php';
 require VB_ROOT . '/includes/features/breakpoints.php';
 require VB_ROOT . '/includes/features/forms.php';
 require VB_ROOT . '/includes/features/woocommerce.php';
+require VB_ROOT . '/includes/editor/app.php';
 require VB_ROOT . '/includes/editor/ajax-pages.php';
+require VB_ROOT . '/includes/editor/ajax-templates.php';
 
 /* ---------- JSON guardado ---------- */
 vb_test( 'decode: JSON corrupto devuelve [] (antes: recursion infinita)', function () {
@@ -966,6 +968,16 @@ vb_test( 'form field: id DOM estable sin cambiar el name', function () {
 	vb_eq( 'vb-field-campo', velocita_builder_form_field_dom_id( '' ) );
 	vb_eq( 'vb-field-datos_1', velocita_builder_form_field_dom_id( 'datos_1' ) );
 } );
+vb_test( 'csv: neutraliza formulas sin alterar texto normal', function () {
+	vb_eq( "'=cmd|' /C calc'!A0", velocita_builder_csv_cell( '=cmd|\' /C calc\'!A0' ) );
+	vb_eq( "'+1+1", velocita_builder_csv_cell( '+1+1' ) );
+	vb_eq( "'-2", velocita_builder_csv_cell( '-2' ) );
+	vb_eq( "'@SUM(A1)", velocita_builder_csv_cell( '@SUM(A1)' ) );
+	vb_eq( "'\tDDE", velocita_builder_csv_cell( "\tDDE" ) );
+	vb_eq( 'texto normal', velocita_builder_csv_cell( 'texto normal' ) );
+	vb_eq( '', velocita_builder_csv_cell( '' ) );
+	vb_eq( '0', velocita_builder_csv_cell( 0 ), 'entero 0' );
+} );
 vb_test( 'conflicto optimista: vacio no bloquea y compara instantes', function () {
 	$current = '2026-01-01T00:00:00+00:00';
 	vb_eq( false, velocita_builder_has_modified_conflict( '', $current ) );
@@ -980,6 +992,44 @@ vb_test( 'woo: lista de tipos Woo sin duplicados', function () {
 	vb_true( in_array( 'wc_product_title', $types, true ) );
 	vb_true( in_array( 'wc_menu_cart', $types, true ) );
 	vb_eq( count( $types ), count( array_unique( $types ) ) );
+} );
+
+/* ---------- 2.1: escala del editor ---------- */
+vb_test( 'listado de paginas: args normalizados y acotados', function () {
+	$out = velocita_builder_normalize_page_list_args( array(
+		'paged'    => -4,
+		'per_page' => 9999,
+		'search'   => '  <b>Hola</b>  ',
+		'type'     => 'Page <script>',
+	) );
+	vb_eq( 1, $out['paged'] );
+	vb_eq( 200, $out['per_page'], 'per_page debe acotarse' );
+	vb_eq( 'Hola', $out['search'], 'search sin HTML' );
+	vb_eq( 'pagescript', $out['type'], 'type saneado' );
+
+	$defaults = velocita_builder_normalize_page_list_args();
+	vb_eq( 1, $defaults['paged'] );
+	vb_eq( 100, $defaults['per_page'], 'el editor no debe pedir todo' );
+	vb_eq( '', $defaults['search'] );
+	vb_eq( '', $defaults['type'] );
+
+	$zero = velocita_builder_normalize_page_list_args( array( 'per_page' => 0 ) );
+	vb_eq( 100, $zero['per_page'], 'per_page 0 usa el valor seguro' );
+} );
+vb_test( 'plantillas: args de listado y detalle', function () {
+	$out = velocita_builder_normalize_template_list_args( array(
+		'paged'  => 0,
+		'per_page' => 0,
+		'id'     => '42',
+		'detail' => '1',
+		'search' => ' hero ',
+	) );
+	vb_eq( 1, $out['paged'] );
+	vb_eq( 100, $out['per_page'] );
+	vb_eq( 42, $out['id'] );
+	vb_eq( true, $out['detail'] );
+	vb_eq( 'hero', $out['search'] );
+	vb_eq( false, velocita_builder_normalize_template_list_args( array() )['detail'] );
 } );
 
 $r = $GLOBALS['vb_test_results'];

@@ -1,0 +1,29 @@
+# Builds y dependencias
+node_modules/
+dist-wp/
+dist-plugin/
+dist/
+build/
+coverage/
+.build/
+languages/
+
+# Datos generados y binarios
+package-lock.json
+assets/widget-catalog.json
+*.zip
+*.map
+
+# PHP, CSS global y docs de release (fuera del alcance de Prettier)
+includes/
+templates/
+*.php
+assets/admin-ui.css
+assets/velocity-rtl.css
+assets/widgets-p119.css
+CHANGELOG.md
+RELEASE-NOTES.md
+
+# WordPress y artefactos de test
+tests/e2e/test-results/
+playwright-report/

@@ -17,6 +17,21 @@ import { Page, PageStatus } from "../types";
 import { __ } from "../i18n";
 import { useModalA11y } from "./ui/useModalA11y";
 
+export interface PageQueryParams {
+  paged: number;
+  perPage: number;
+  search: string;
+  type: string;
+}
+
+export interface PageQueryResult {
+  pages: Page[];
+  total: number;
+  pagesTotal: number;
+  paged: number;
+  perPage: number;
+}
+
 interface PageManagerModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -26,9 +41,14 @@ interface PageManagerModalProps {
   onCreate: (data: { title: string; slug: string; status: PageStatus; type?: string }) => Promise<void> | void;
   onDuplicate: (pageId: string) => Promise<void> | void;
   onTrash: (pageId: string) => Promise<void> | void;
+  /** 2.1: consulta paginada/busqueda contra el servidor. */
+  onQueryPages?: (params: PageQueryParams) => Promise<PageQueryResult>;
 }
 
 type Filter = "all" | "page" | "post" | "velocita_layout" | "velocita_loop_item" | "velocita_popup";
+
+const PAGE_MANAGER_PER_PAGE = 50;
+const LOCAL_PAGE_ID = (id: string) => id.startsWith("page-") || id === "default-home";
 
 const TYPE_LABELS: Record<string, string> = {
   page: "Página",
@@ -79,9 +99,15 @@ export function PageManagerModal({
   onCreate,
   onDuplicate,
   onTrash,
+  onQueryPages,
 }: PageManagerModalProps) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [paged, setPaged] = useState(1);
+  const [remotePages, setRemotePages] = useState<Page[]>([]);
+  const [remoteMeta, setRemoteMeta] = useState({ total: 0, pagesTotal: 1, paged: 1, perPage: PAGE_MANAGER_PER_PAGE });
+  const [querying, setQuerying] = useState(false);
+  const [refreshToken, setRefreshToken] = useState(0);
   const [showCreate, setShowCreate] = useState(false);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -95,6 +121,10 @@ export function PageManagerModal({
   useEffect(() => {
     if (!isOpen) {
       setSearch("");
+      setFilter("all");
+      setPaged(1);
+      setRemotePages([]);
+      setRemoteMeta({ total: 0, pagesTotal: 1, paged: 1, perPage: PAGE_MANAGER_PER_PAGE });
       setShowCreate(false);
       setTitle("");
       setSlug("");
@@ -106,17 +136,88 @@ export function PageManagerModal({
     }
   }, [isOpen]);
 
-  const filtered = useMemo(() => {
+  // Paginacion/busqueda en servidor: el page manager no depende del payload
+  // inicial de 100 summaries. Las paginas locales se conservan en el cliente.
+  useEffect(() => {
+    if (!isOpen || !onQueryPages) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setQuerying(true);
+      setError("");
+      onQueryPages({
+        paged,
+        perPage: PAGE_MANAGER_PER_PAGE,
+        search: search.trim(),
+        type: filter === "all" ? "" : filter,
+      })
+        .then((result) => {
+          if (cancelled) return;
+          setRemotePages(result.pages);
+          setRemoteMeta({
+            total: result.total,
+            pagesTotal: Math.max(1, result.pagesTotal),
+            paged: result.paged,
+            perPage: result.perPage,
+          });
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          setRemotePages([]);
+          setRemoteMeta({ total: 0, pagesTotal: 1, paged: 1, perPage: PAGE_MANAGER_PER_PAGE });
+          setError(err?.message || "No se pudo consultar el listado de paginas.");
+        })
+        .finally(() => {
+          if (!cancelled) setQuerying(false);
+        });
+    }, search.trim() ? 300 : 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [isOpen, onQueryPages, paged, search, filter, refreshToken]);
+
+  const localPages = useMemo(
+    () => pages.filter((page) => LOCAL_PAGE_ID(page.id)),
+    [pages],
+  );
+
+  const localTotal = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return pages.filter((page) => {
+    return localPages.filter((page) => {
       if (filter !== "all" && page.type !== filter) return false;
       if (!query) return true;
       return (
         (page.title || "").toLowerCase().includes(query) ||
         (page.slug || "").toLowerCase().includes(query)
       );
-    });
-  }, [pages, filter, search]);
+    }).length;
+  }, [localPages, filter, search]);
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const matches = (page: Page) =>
+      filter === "all" || page.type === filter;
+    const matchesSearch = (page: Page) =>
+      !query ||
+      (page.title || "").toLowerCase().includes(query) ||
+      (page.slug || "").toLowerCase().includes(query);
+
+    if (!onQueryPages) {
+      return pages.filter((page) => matches(page) && matchesSearch(page));
+    }
+
+    // El servidor ya aplico type/search a `remotePages`; solo se filtra el
+    // subconjunto local para que no desaparezcan los borradores sin publicar.
+    const merged = new Map<string, Page>();
+    remotePages.filter(matches).forEach((page) => merged.set(page.id, page));
+    localPages.filter((page) => matches(page) && matchesSearch(page))
+      .forEach((page) => merged.set(page.id, page));
+    return Array.from(merged.values());
+  }, [pages, localPages, remotePages, filter, search, onQueryPages]);
+
+  const totalCount = onQueryPages
+    ? remoteMeta.total + localTotal
+    : pages.length;
 
   if (!isOpen) return null;
 
@@ -133,6 +234,7 @@ export function PageManagerModal({
       setStatus("draft");
       setCreateType("page");
       setShowCreate(false);
+      setRefreshToken((value) => value + 1);
     } catch (err: any) {
       setError(err?.message || "No se pudo crear la pagina.");
     } finally {
@@ -145,6 +247,7 @@ export function PageManagerModal({
     setError("");
     try {
       await onDuplicate(page.id);
+      setRefreshToken((value) => value + 1);
     } catch (err: any) {
       setError(err?.message || "No se pudo duplicar la pagina.");
     } finally {
@@ -153,7 +256,7 @@ export function PageManagerModal({
   };
 
   const handleTrash = async (page: Page) => {
-    if (pages.length <= 1) {
+    if (totalCount <= 1) {
       setError("No puedes enviar a la papelera la ultima pagina del editor.");
       return;
     }
@@ -164,6 +267,7 @@ export function PageManagerModal({
     setError("");
     try {
       await onTrash(page.id);
+      setRefreshToken((value) => value + 1);
     } catch (err: any) {
       setError(err?.message || "No se pudo enviar la pagina a la papelera.");
     } finally {
@@ -194,7 +298,7 @@ export function PageManagerModal({
             <div>
               <h2 id="vbe-pages-title" className="vbe-modal-title">{__("Paginas")}</h2>
               <p className="vbe-modal-sub">
-                {pages.length} elementos editables
+                {totalCount} elementos editables
               </p>
             </div>
           </div>
@@ -306,7 +410,10 @@ export function PageManagerModal({
               <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPaged(1);
+                }}
                 placeholder={__("Buscar por titulo o slug...")}
                 className="vbe-border-field w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 ps-8 pe-3 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
@@ -322,7 +429,10 @@ export function PageManagerModal({
               ] as Array<[Filter, string]>).map(([value, label]) => (
                 <button
                   key={value}
-                  onClick={() => setFilter(value)}
+                  onClick={() => {
+                    setFilter(value);
+                    setPaged(1);
+                  }}
                   aria-pressed={filter === value}
                   className={`min-h-6 rounded-md px-2 py-1 text-[11px] font-semibold ${
                     filter === value
@@ -343,9 +453,14 @@ export function PageManagerModal({
         </div>
 
         <div className="flex-1 overflow-y-auto p-2">
+          {querying && (
+            <div role="status" className="px-3 py-2 text-[11px] vbe-text-muted">
+              {__("Buscando en el servidor...")}
+            </div>
+          )}
           {filtered.length === 0 ? (
             <div className="p-8 text-center text-xs vbe-text-muted">
-              {__("No hay resultados para este filtro.")}
+              {querying ? __("Buscando...") : __("No hay resultados para este filtro.")}
             </div>
           ) : (
             filtered.map((page) => {
@@ -405,10 +520,10 @@ export function PageManagerModal({
                         e.stopPropagation();
                         handleTrash(page);
                       }}
-                      disabled={busy || pages.length <= 1}
+                      disabled={busy || totalCount <= 1}
                       className="vbe-iconbtn vbe-iconbtn-sm is-danger disabled:cursor-not-allowed"
-                      title={pages.length <= 1 ? "No puedes borrar la ultima pagina" : "Enviar a papelera"}
-                      aria-label={pages.length <= 1 ? "No puedes borrar la ultima pagina" : __("Enviar a papelera")}
+                      title={totalCount <= 1 ? "No puedes borrar la ultima pagina" : "Enviar a papelera"}
+                      aria-label={totalCount <= 1 ? "No puedes borrar la ultima pagina" : __("Enviar a papelera")}
                     >
                       <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                     </button>
@@ -420,7 +535,30 @@ export function PageManagerModal({
         </div>
 
         <div className="vbe-modal-footer">
-          <span className="vbe-help">{filtered.length} de {pages.length} elementos</span>
+          <span className="vbe-help">{filtered.length} de {totalCount} elementos</span>
+          {onQueryPages && remoteMeta.pagesTotal > 1 && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setPaged((value) => Math.max(1, value - 1))}
+                disabled={querying || paged <= 1}
+                className="vbe-btn vbe-btn-xs"
+              >
+                {__("Anterior")}
+              </button>
+              <span className="vbe-help px-1">
+                {paged} / {remoteMeta.pagesTotal}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPaged((value) => Math.min(remoteMeta.pagesTotal, value + 1))}
+                disabled={querying || paged >= remoteMeta.pagesTotal}
+                className="vbe-btn vbe-btn-xs"
+              >
+                {__("Siguiente")}
+              </button>
+            </div>
+          )}
           <button onClick={onClose} className="vbe-btn vbe-btn-sm">
             {__("Cerrar")}
           </button>

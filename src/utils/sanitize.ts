@@ -197,10 +197,18 @@ export function sanitizeHTML(html: string): string {  if (!html || typeof html !
     }
 
     const fullTag = decoded.substring(i, tagEnd + 1);
-    const isClosing = fullTag[1] === "/";
-    const isSelfClosing = fullTag[tagEnd - 1] === "/";
+    // `tagEnd` es un indice absoluto sobre `decoded`, no sobre `fullTag`: el
+    // contenido debe recortarse con la longitud del propio tag.
+    const innerTag = fullTag.substring(1, fullTag.length - 1);
+    const isClosing = innerTag.startsWith("/");
+    const isSelfClosing = innerTag.endsWith("/");
+    const rawTagContent = isClosing
+      ? innerTag.substring(1)
+      : isSelfClosing
+        ? innerTag.slice(0, -1)
+        : innerTag;
 
-    const tagContent = fullTag.substring(isClosing ? 2 : 1, isSelfClosing ? tagEnd : tagEnd).trim();
+    const tagContent = rawTagContent.trim();
     const spaceIdx = tagContent.search(/\s/);
     const tagName = (spaceIdx === -1 ? tagContent : tagContent.substring(0, spaceIdx)).toLowerCase();
     const attrStr = spaceIdx === -1 ? "" : tagContent.substring(spaceIdx);

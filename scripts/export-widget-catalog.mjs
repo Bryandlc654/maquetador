@@ -7,7 +7,8 @@
  * estable. No modifica src/ ni deja el entry temporal en el repositorio.
  *
  * schemaVersion 2 añade contentSchema (JSON Schema inferido de defaultContent),
- * requires y mantiene defaultContent/structural para get-widget-schema.
+ * controlHints (control/tipo/enum/min/max/format por clave), requires y
+ * mantiene defaultContent/structural para get-widget-schema.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -62,6 +63,151 @@ const STRING_ENUMS = {
 
 const HEADING_LEVEL_ENUM = ["h1", "h2", "h3", "h4", "h5", "h6"];
 const TOC_LEVEL_ENUM = [1, 2, 3];
+
+/** Controles reales del editor que se pueden inferir de defaultContent. */
+const CONTROL_ENUMS = {
+  orientation: ["horizontal", "vertical"],
+  postType: ["page", "post"],
+  orderBy: ["menu_order", "title"],
+};
+
+const TOGGLE_KEYS = new Set(["autoplay", "showDots", "showPosts", "linkHome", "showDividers"]);
+
+function isHexColor(value) {
+  return typeof value === "string" && /^#?[0-9a-fA-F]{6}$/.test(value.trim());
+}
+
+function inferControlHint(key, value, widgetType = "") {
+  if (Array.isArray(value)) {
+    const items = value.filter((item) => item !== undefined && item !== null);
+    const itemTypes = Array.from(new Set(items.map(jsonType)));
+    const hint = { control: "repeater", type: "array" };
+
+    if (itemTypes.length === 1) {
+      hint.itemType = itemTypes[0];
+    }
+
+    const objects = items.filter((item) => item && "object" === typeof item && !Array.isArray(item));
+    const keys = new Set();
+    objects.forEach((object) => Object.keys(object).forEach((itemKey) => keys.add(itemKey)));
+
+    const itemProperties = {};
+    Array.from(keys)
+      .sort()
+      .forEach((itemKey) => {
+        const values = objects
+          .map((object) => object[itemKey])
+          .filter((itemValue) => itemValue !== undefined);
+        const itemHint = inferControlHint(itemKey, values[0], widgetType);
+        if (itemHint) {
+          itemProperties[itemKey] = itemHint;
+        }
+      });
+    if (Object.keys(itemProperties).length > 0) {
+      hint.itemProperties = itemProperties;
+    }
+
+    return hint;
+  }
+
+  const type = jsonType(value);
+
+  if ("boolean" === type) {
+    return { control: "toggle", type: "boolean", responsive: false };
+  }
+
+  if ("number" === type) {
+    if ("height" === key && "soundcloud" === widgetType) {
+      return { control: "select", type: "integer", enum: [166, 300, 450], responsive: false };
+    }
+    if ("level" === key) {
+      return { control: "number", type: "number", enum: TOC_LEVEL_ENUM.slice(), minimum: 1, maximum: 3, responsive: false };
+    }
+    if ("depth" === key) {
+      return { control: "number", type: "integer", minimum: 0, maximum: 10, responsive: false };
+    }
+    if ("activeStep" === key) {
+      return { control: "number", type: "integer", minimum: 1, responsive: false };
+    }
+    return { control: "number", type: "number", responsive: false };
+  }
+
+  if ("null" === type) {
+    return { control: "text", type: "null", responsive: false };
+  }
+
+  if ("string" !== type) {
+    return null;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(CONTROL_ENUMS, key)) {
+    return { control: "select", type: "string", enum: CONTROL_ENUMS[key].slice(), responsive: false };
+  }
+
+  if ("level" === key) {
+    const enumValues = "site_title" === widgetType ? ["h1", "h2", "h3"] : HEADING_LEVEL_ENUM.slice();
+    return { control: "select", type: "string", enum: enumValues, responsive: false };
+  }
+
+  if ("height" === key && "soundcloud" === widgetType) {
+    return { control: "select", type: "integer", enum: [166, 300, 450], responsive: false };
+  }
+
+  if ("color" === key || /(color|background)/i.test(key)) {
+    const hint = {
+      control: "color",
+      type: "string",
+      pattern: "^#?[0-9a-fA-F]{6}$",
+      responsive: false,
+    };
+    if (isHexColor(value)) {
+      hint.format = "hex-color";
+    }
+    return hint;
+  }
+
+  if ("imageAlt" === key) {
+    return { control: "text", type: "string", responsive: false };
+  }
+
+  if (/image/i.test(key)) {
+    const hint = { control: "image", type: "string", responsive: false };
+    if (typeof value === "string" && value !== "") {
+      hint.format = isHttpUrl(value) ? "uri" : "uri-reference";
+    }
+    return hint;
+  }
+
+  if (/(url|link)/i.test(key)) {
+    const hint = { control: "url", type: "string", responsive: false };
+    if (typeof value === "string" && value !== "") {
+      hint.format = isHttpUrl(value) ? "uri" : "uri-reference";
+    }
+    return hint;
+  }
+
+  if (TOGGLE_KEYS.has(key)) {
+    return { control: "toggle", type: "boolean", responsive: false };
+  }
+
+  return { control: "text", type: "string", responsive: false };
+}
+
+function inferControlHints(defaultContent, widgetType) {
+  if (!defaultContent || "object" !== typeof defaultContent || Array.isArray(defaultContent)) {
+    return {};
+  }
+  const hints = {};
+  Object.keys(defaultContent)
+    .sort()
+    .forEach((key) => {
+      const hint = inferControlHint(key, defaultContent[key], widgetType);
+      if (hint) {
+        hints[key] = hint;
+      }
+    });
+  return hints;
+}
 
 function jsonType(value) {
   if (value === null) {
@@ -216,6 +362,7 @@ try {
         requires: widget.requires || "",
         defaultContent,
         contentSchema: inferContentSchema(defaultContent),
+        controlHints: inferControlHints(defaultContent, widget.type),
         structural: Boolean(widget.structural),
       };
     })

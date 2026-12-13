@@ -9,50 +9,234 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// AJAX: Save template
-function velocita_builder_get_templates_data() {
-	$posts = get_posts(
-		array(
-			'post_type'        => 'velocita_template',
-			'posts_per_page'   => 200,
-			'post_status'      => 'publish',
-			'orderby'          => 'date',
-			'order'            => 'DESC',
-			'suppress_filters' => true,
-		)
+/**
+ * Normaliza los parametros de listado de plantillas guardadas.
+ *
+ * `detail` devuelve el arbol completo (compatibilidad); sin el, solo
+ * summaries ligeros. `id` limita el detalle a una plantilla concreta.
+ */
+function velocita_builder_normalize_template_list_args( $input = array() ) {
+	$input    = is_array( $input ) ? $input : array();
+	$paged    = isset( $input['paged'] ) ? (int) $input['paged'] : 1;
+	$per_page = isset( $input['per_page'] ) ? (int) $input['per_page'] : 100;
+	$search   = isset( $input['search'] ) ? trim( sanitize_text_field( (string) $input['search'] ) ) : '';
+	$id       = isset( $input['id'] ) ? (int) $input['id'] : 0;
+	$detail   = ! empty( $input['detail'] ) || ! empty( $input['full'] );
+
+	if ( $paged < 1 ) {
+		$paged = 1;
+	}
+	if ( $per_page < 1 ) {
+		$per_page = 100;
+	}
+	$per_page = min( 200, $per_page );
+	if ( function_exists( 'mb_substr' ) ) {
+		$search = mb_substr( $search, 0, 100 );
+	} else {
+		$search = substr( $search, 0, 100 );
+	}
+
+	return array(
+		'paged'    => $paged,
+		'per_page' => $per_page,
+		'search'   => $search,
+		'id'       => $id,
+		'detail'   => $detail,
 	);
+}
+
+/**
+ * Metadatos ligeros de las plantillas (sin `_velocita_elements_json`).
+ */
+function velocita_builder_get_template_meta_map( array $post_ids ) {
+	global $wpdb;
+
+	$post_ids = array_values( array_unique( array_filter( array_map( 'intval', $post_ids ) ) ) );
+	$keys     = array(
+		'_velocita_element_count',
+		'_velocita_template_kind',
+		'_velocita_template_category',
+		'_velocita_template_description',
+		'_velocita_template_tags',
+	);
+	if ( empty( $post_ids ) ) {
+		return array();
+	}
+
+	$id_placeholders  = implode( ',', array_fill( 0, count( $post_ids ), '%d' ) );
+	$key_placeholders = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
+	$sql = "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta}"
+		. " WHERE post_id IN ({$id_placeholders}) AND meta_key IN ({$key_placeholders})";
+	$prepared = $wpdb->prepare( $sql, array_merge( $post_ids, $keys ) );
+	if ( false === $prepared || null === $prepared ) {
+		return array();
+	}
+
+	$map  = array();
+	$rows = $wpdb->get_results( $prepared, ARRAY_A );
+	foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+		$post_id = isset( $row['post_id'] ) ? (int) $row['post_id'] : 0;
+		$key     = isset( $row['meta_key'] ) ? (string) $row['meta_key'] : '';
+		if ( $post_id > 0 && in_array( $key, $keys, true ) ) {
+			$map[ $post_id ][ $key ] = isset( $row['meta_value'] ) ? $row['meta_value'] : '';
+		}
+	}
+	return $map;
+}
+
+/**
+ * Summary ligero de una plantilla guardada (sin arbol de elementos).
+ */
+function velocita_builder_build_template_summary( $post, $meta = null ) {
+	if ( ! $post instanceof WP_Post ) {
+		return null;
+	}
+	$meta = is_array( $meta ) ? $meta : array();
+	$tags = isset( $meta['_velocita_template_tags'] ) ? json_decode( (string) $meta['_velocita_template_tags'], true ) : array();
+	if ( ! is_array( $tags ) ) {
+		$tags = array();
+	}
+	$tags = array_values( array_filter( array_map( 'sanitize_text_field', $tags ) ) );
+
+	$element_count = isset( $meta['_velocita_element_count'] ) && is_numeric( $meta['_velocita_element_count'] )
+		? max( 0, (int) $meta['_velocita_element_count'] )
+		: velocita_builder_get_element_count_for_post( $post->ID );
+
+	$kind = isset( $meta['_velocita_template_kind'] ) ? (string) $meta['_velocita_template_kind'] : '';
+	if ( ! in_array( $kind, array( 'page', 'section', 'element' ), true ) ) {
+		$kind = 'section';
+	}
+
+	return array(
+		'id'             => (string) $post->ID,
+		'name'           => wp_kses_post( $post->post_title ),
+		'kind'           => $kind,
+		'category'       => isset( $meta['_velocita_template_category'] ) ? (string) $meta['_velocita_template_category'] : '',
+		'tags'           => $tags,
+		'description'    => isset( $meta['_velocita_template_description'] ) ? (string) $meta['_velocita_template_description'] : '',
+		'createdAt'      => $post->post_date,
+		'elementCount'   => $element_count,
+		'elementsLoaded' => false,
+	);
+}
+
+/**
+ * Detalle completo de una plantilla (con elementos) para carga bajo demanda.
+ */
+function velocita_builder_get_template_detail( $id ) {
+	$post = get_post( (int) $id );
+	if ( ! $post instanceof WP_Post || 'velocita_template' !== $post->post_type ) {
+		return null;
+	}
+	$meta  = array(
+		'_velocita_element_count'       => get_post_meta( $post->ID, '_velocita_element_count', true ),
+		'_velocita_template_kind'       => get_post_meta( $post->ID, '_velocita_template_kind', true ),
+		'_velocita_template_category'   => get_post_meta( $post->ID, '_velocita_template_category', true ),
+		'_velocita_template_description'=> get_post_meta( $post->ID, '_velocita_template_description', true ),
+		'_velocita_template_tags'       => get_post_meta( $post->ID, '_velocita_template_tags', true ),
+	);
+	$summary = velocita_builder_build_template_summary( $post, $meta );
+	if ( ! $summary ) {
+		return null;
+	}
+	$elements = velocita_builder_decode_json_value( (string) get_post_meta( $post->ID, '_velocita_elements_json', true ) );
+	$elements = is_array( $elements ) ? $elements : array();
+	$summary['elements']       = $elements;
+	$summary['elementCount']   = velocita_builder_count_elements( $elements );
+	$summary['elementsLoaded'] = true;
+	return $summary;
+}
+
+/**
+ * Plantillas guardadas: summaries por defecto, detalle completo con
+ * `detail`/`full` (compatibilidad con el payload antiguo).
+ */
+function velocita_builder_get_templates_data( $args = array() ) {
+	$args = velocita_builder_normalize_template_list_args( $args );
+
+	if ( $args['detail'] && $args['id'] > 0 ) {
+		$detail = velocita_builder_get_template_detail( $args['id'] );
+		return $detail ? array( $detail ) : array();
+	}
+
+	$query_args = array(
+		'post_type'              => 'velocita_template',
+		'posts_per_page'         => $args['per_page'],
+		'paged'                  => $args['paged'],
+		'post_status'            => 'publish',
+		'orderby'                => 'date',
+		'order'                  => 'DESC',
+		'suppress_filters'       => true,
+		'no_found_rows'          => true,
+		'update_post_meta_cache' => false,
+		'update_post_term_cache' => false,
+	);
+	if ( '' !== $args['search'] ) {
+		$query_args['s'] = $args['search'];
+	}
+
+	if ( $args['detail'] ) {
+		// Compatibilidad `full=1`: recorre todas las plantillas en lotes (sin
+		// una unica consulta gigante) y devuelve el arbol completo.
+		$templates = array();
+		$paged     = 1;
+		$max       = 100;
+		do {
+			$query_args['paged'] = $paged;
+			$posts = get_posts( $query_args );
+			foreach ( $posts as $post ) {
+				$detail = velocita_builder_get_template_detail( $post->ID );
+				if ( $detail ) {
+					$templates[] = $detail;
+				}
+			}
+			if ( count( $posts ) < (int) $query_args['posts_per_page'] ) {
+				break;
+			}
+			$paged++;
+		} while ( $paged <= $max );
+		return $templates;
+	}
+
+	$posts = get_posts( $query_args );
+	$meta_map  = velocita_builder_get_template_meta_map( wp_list_pluck( $posts, 'ID' ) );
 	$templates = array();
 	foreach ( $posts as $post ) {
-		$elements_json = get_post_meta( $post->ID, '_velocita_elements_json', true );
-		$elements = velocita_builder_decode_json_value( (string) $elements_json );
-		if ( ! is_array( $elements ) ) {
-			$elements = array();
-		}
-		$tags = get_post_meta( $post->ID, '_velocita_template_tags', true );
-		$tags = json_decode( (string) $tags, true );
-		$templates[] = array(
-			'id'          => (string) $post->ID,
-			'name'        => $post->post_title,
-			'elements'    => $elements,
-			'createdAt'   => $post->post_date,
-			'kind'        => get_post_meta( $post->ID, '_velocita_template_kind', true ) ?: 'section',
-			'category'    => get_post_meta( $post->ID, '_velocita_template_category', true ) ?: '',
-			'tags'        => is_array( $tags ) ? $tags : array(),
-			'description' => get_post_meta( $post->ID, '_velocita_template_description', true ) ?: '',
+		$summary = velocita_builder_build_template_summary(
+			$post,
+			isset( $meta_map[ $post->ID ] ) ? $meta_map[ $post->ID ] : array()
 		);
+		if ( $summary ) {
+			$templates[] = $summary;
+		}
 	}
 	return $templates;
 }
 
-function velocita_builder_get_loop_items_data() {
-	$posts = get_posts(
+/**
+ * Total de plantillas publicadas (para paginacion/UI).
+ */
+function velocita_builder_count_templates() {
+	$counts = wp_count_posts( 'velocita_template' );
+	return isset( $counts->publish ) ? (int) $counts->publish : 0;
+}
+
+function velocita_builder_get_loop_items_data( $args = array() ) {
+	// El Canvas necesita el arbol de cada Loop Item (no hay carga perezosa
+	// sin tocarlo). El limite es explicito y filtrable; por encima de el los
+	// elementos no se envian al editor.
+	$args     = is_array( $args ) ? $args : array();
+	$limit    = isset( $args['per_page'] ) ? (int) $args['per_page'] : 100;
+	$limit    = max( 1, min( 200, (int) apply_filters( 'velocita_builder_loop_items_limit', $limit ) ) );
+	$posts    = get_posts(
 		array(
 			'post_type'        => 'velocita_loop_item',
-			'posts_per_page'   => 200,
+			'posts_per_page'   => $limit,
 			'post_status'      => array( 'publish', 'draft', 'private' ),
 			'orderby'          => 'date',
 			'order'            => 'DESC',
 			'suppress_filters' => true,
+			'no_found_rows'    => true,
 		)
 	);
 	$items = array();
@@ -170,6 +354,9 @@ function velocita_builder_ajax_save_template() {
 		'tags'        => $tags,
 		'description' => $description,
 		'createdAt'   => current_time( 'mysql' ),
+		'elements'    => $decoded,
+		'elementCount' => velocita_builder_count_elements( $decoded ),
+		'elementsLoaded' => true,
 	) );
 }
 
@@ -229,7 +416,30 @@ add_action( 'wp_ajax_velocita_update_template', 'velocita_builder_ajax_update_te
 function velocita_builder_ajax_list_templates() {
 	check_ajax_referer( 'velocita_builder_action', 'nonce' );
 	if ( ! velocita_builder_user_can( 'builder' ) ) { wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'velocity-builder' ) ) ); }
-	wp_send_json_success( array( 'templates' => velocita_builder_get_templates_data() ) );
+
+	// detail=1/full=1 devuelve el arbol completo (compatibilidad). Con `id`
+	// devuelve solo esa plantilla, para la carga bajo demanda del panel.
+	$detail = ( isset( $_POST['detail'] ) && '1' === (string) wp_unslash( $_POST['detail'] ) )
+		|| ( isset( $_POST['full'] ) && '1' === (string) wp_unslash( $_POST['full'] ) );
+	$id     = isset( $_POST['id'] ) ? intval( $_POST['id'] ) : 0;
+
+	$args = array(
+		'paged'    => isset( $_POST['paged'] ) ? intval( $_POST['paged'] ) : 1,
+		'per_page' => isset( $_POST['per_page'] ) ? intval( $_POST['per_page'] ) : 100,
+		'search'   => isset( $_POST['search'] ) ? wp_unslash( $_POST['search'] ) : '',
+		'id'       => $id,
+		'detail'   => $detail,
+	);
+	$templates = velocita_builder_get_templates_data( $args );
+	$response  = array(
+		'templates' => $templates,
+		'detail'    => $detail,
+		'version'   => 2,
+	);
+	if ( $detail && $id > 0 && ! empty( $templates ) ) {
+		$response['template'] = $templates[0];
+	}
+	wp_send_json_success( $response );
 }
 
 add_action( 'wp_ajax_velocita_list_templates', 'velocita_builder_ajax_list_templates' );

@@ -33,6 +33,7 @@
 22. [Resolucion de Problemas](#22-resolucion-de-problemas)
 23. [A/B Testing](#23-ab-testing-p2-08)
 24. [MCP (Abilities API)](#24-mcp-abilities-api)
+25. [Internacionalizacion (i18n) y RTL](#25-internacionalizacion-i18n-y-rtl)
 
 ---
 
@@ -199,7 +200,7 @@ velocity-builder/
 ├── template-velocity-page-full.php   # Template de pagina completa
 ├── template-velocity-maintenance.php # Template standalone de mantenimiento
 ├── assets/                           # JS vanilla de frontend (motion, interactions, transitions)
-├── languages/                        # Catalogo .pot para traduccion
+├── languages/                        # Catalogo .pot/.po/.mo/.json de traduccion
 ├── tests/                            # PHP unit + integracion WordPress
 ├── agents/                           # Charters de los 5 roles y reportes
 ├── .github/workflows/ci.yml          # CI: tests + build + ZIP
@@ -1730,6 +1731,7 @@ Fase 2 del MCP de Velocity Builder. Incluye un **servidor MCP propio** sobre las
 | `velocita/get-design-system` | lectura |
 | `velocita/create-preview-link` | lectura |
 | `velocita/list-widgets` | lectura |
+| `velocita/validate-document` | lectura, valida un arbol y devuelve errores |
 | `velocita/list-widget-schemas` | lectura, 93 widgets con `schemaVersion`/`requires` y sin defaults |
 | `velocita/get-widget-schema` | lectura, `contentSchema`/defaults/`requires` por tipo; 404 si no existe |
 | `velocita/publish-document` | escritura, exige `publish_pages`/`publish_posts` + `allow_publish` |
@@ -1761,7 +1763,7 @@ Categoría `velocita`. Registro en `wp_abilities_api_init` y `abilities_api_init
 
 ### 24.3 Pantalla Velocity > MCP
 
-Requiere `manage_options`. Muestra el **Servidor MCP de Velocity** activo en `rest_url('velocity/v1/mcp')`, estado, versión de WordPress, toggles `velocita_mcp_enabled` / `velocita_mcp_read_only` / `velocita_mcp_allow_publish` (nonce + `admin_post`), panel de seguridad (HTTPS, Application Passwords, read-only, allow_publish, revoke de passwords de Velocity), prompt copiable con configuración JSON base64 y `claude mcp add`, tabla de las 15 tools con nombre MCP y modo, y un bloque avanzado para generar una Application Password (se muestra una vez, caduca a los 5 minutos y nunca se guarda en options). Si hay password en el transient, el prompt incluye el header Basic ya codificado en base64; si no, deja `<APP_PASSWORD_BASE64>`.
+Requiere `manage_options`. Muestra el **Servidor MCP de Velocity** activo en `rest_url('velocity/v1/mcp')`, estado, versión de WordPress, toggles `velocita_mcp_enabled` / `velocita_mcp_read_only` / `velocita_mcp_allow_publish` (nonce + `admin_post`), panel de seguridad (HTTPS, Application Passwords, read-only, allow_publish, revoke de passwords de Velocity), prompt copiable con configuración JSON base64 y `claude mcp add`, tabla de las 16 tools con nombre MCP y modo, y un bloque avanzado para generar una Application Password (se muestra una vez, caduca a los 5 minutos y nunca se guarda en options). Si hay password en el transient, el prompt incluye el header Basic ya codificado en base64; si no, deja `<APP_PASSWORD_BASE64>`.
 
 Ejemplo de configuración:
 
@@ -1810,6 +1812,119 @@ Los helpers puros (status, merge, IDs, conflicto, límites, tipos permitidos, c�
 `npm run catalog:widgets` genera `assets/widget-catalog.json` (schemaVersion 2, `contentSchema` y `requires`) desde `src/utils/initWidgets.ts` con esbuild y `initWidgetRegistry({ woocommerce: true })`; el JSON se versiona y es la fuente de `list-widget-schemas`/`get-widget-schema` (fallback al registro PHP si falta). `npm run catalog:check` verifica que el JSON esté sincronizado.
 
 Límites v1: solo POST JSON-RPC (sin SSE), una petición por llamada, sin batch y sin UI específica para multisite. Las escrituras están en read-only por defecto, `allow_publish` está apagado por defecto y `create-document` crea draft salvo que se pida publish con capacidad y allow_publish.
+
+---
+
+## 25. Internacionalizacion (i18n) y RTL
+
+El idioma de origen es el **espanol**. El plugin incluye una traduccion
+automatica al **ingles (`en_US`)** revisable y la infraestructura **RTL**, sin
+traduccion al arabe. Si falta una traduccion, WordPress muestra el texto
+original en espanol.
+
+### 25.1 Archivos
+
+| Archivo | Contenido |
+|---|---|
+| `languages/velocity-builder.pot` | Plantilla con los textos PHP y del editor. Se regenera con `npm run i18n:pot`. |
+| `languages/editor-strings.json` | Plantilla `{ "texto": "" }` de los textos del editor. |
+| `languages/velocity-builder-en_US.po` | Traduccion inglesa editable (fuente de la revision). |
+| `languages/velocity-builder-en_US.mo` | Binario gettext que carga WordPress. |
+| `languages/velocity-builder-en_US.json` | Diccionario del editor React (`window.velocitaI18n`). |
+
+### 25.2 Regenerar la plantilla POT
+
+```bash
+npm run i18n:pot
+```
+
+Recorre `velocity-builder.php`, `includes/**/*.php` (`__`, `_e`, `esc_html__`,
+etc. con el dominio `velocity-builder`) y los `__()`/`sprintf()` de `src/`.
+Regenera tambien `editor-strings.json`. No editar el `.pot` a mano.
+
+### 25.3 Traducir (ayuda automatica)
+
+```bash
+node scripts/translate-en.mjs          # solo traduce lo que falta
+node scripts/translate-en.mjs --force  # retraduce todo
+```
+
+El script es una **ayuda de traduccion**, no forma parte del build ni de CI.
+Usa el endpoint publico de Google Translate (sin claves ni API), en lotes, y
+genera los tres archivos `en_US`. Es reproducible:
+
+- reutiliza los `msgstr` no vacios del `.po` existente, de modo que las
+  correcciones manuales se conservan;
+- valida que cada traduccion mantiene `%s`, `%d`, `{name}`, `{email}`,
+  `{site}` y las etiquetas HTML; si no coinciden, deja el texto original;
+- si la red falla, conserva el original y continua.
+
+Es **traduccion automatica sin contexto de producto**: hay que revisarla antes
+de publicar. Para otro idioma, copia el `.po`, traduce y compila con el mismo
+compilador.
+
+### 25.4 Compilar `.po` a `.mo` sin gettext
+
+```bash
+node scripts/i18n-mo.mjs                                   # todos los languages/*.po
+node scripts/i18n-mo.mjs languages/velocity-builder-en_US.po
+node scripts/i18n-mo.mjs --verify languages/velocity-builder-en_US.mo
+```
+
+`scripts/i18n-mo.mjs` implementa el formato MO de GNU gettext (magic
+`0x950412de`, tablas de originales/traducciones, cabecera y cadenas UTF-8
+terminadas en NUL). No requiere `msgfmt` ni dependencias. El comando
+`--verify` relee el binario y resume cabecera y numero de entradas.
+
+### 25.5 Probar `en_US`
+
+```bash
+wp eval-file tests/wp/i18n.php --user=<id-admin>
+```
+
+El test (solo en un WordPress de pruebas) comprueba que el `.mo` existe y tiene
+cabecera, que `load_plugin_textdomain()` lo encuentra, que con
+`determine_locale()` en `en_US` se traducen al menos 10 cadenas y que el
+diccionario del editor tiene al menos 10 textos. Usa
+`switch_to_locale()`/`restore_previous_locale()`: no cambia el idioma global
+del sitio.
+
+Carga en runtime:
+
+- PHP: `load_plugin_textdomain( 'velocity-builder', false, 'velocity-builder/languages' )`
+  en `velocity-builder.php`; WordPress busca
+  `languages/velocity-builder-{locale}.mo`.
+- Editor: `includes/editor/app.php` lee
+  `languages/velocity-builder-{locale}.json` (primero el locale completo y
+  luego el idioma) y lo publica como `window.velocitaI18n`.
+
+### 25.6 RTL
+
+La direccion no se deduce del texto traducido, sino del locale de WordPress:
+
+- `includes/editor/app.php` publica `is_rtl()` en `velocita_wp_config` y pone
+  `dir="rtl"` en el contenedor `#root`;
+- el editor lee `is_rtl` en `src/hooks/useEditorDirection.ts` y aplica
+  `dir`/`data-vbe-dir` al shell;
+- `assets/velocity-rtl.css` cubre los detalles fisicos del **frontend**
+  (listas, blockquote, flechas de carrusel, popups) y solo se encola con
+  `is_rtl()` en `includes/render/frontend.php`;
+- `assets/admin-ui.css` tiene reglas `:root[dir="rtl"]` para las pantallas
+  propias del admin;
+- `src/editor-theme.css` incluye el bloque RTL del editor
+  (`[data-vbe-dir="rtl"]`), y el resto usa propiedades logicas.
+
+El test anterior tambien cambia a locale `ar` (sin traducir el plugin) y exige
+`is_rtl() === true` y direccion `rtl` en el editor.
+
+### 25.7 Limites conocidos
+
+- La traduccion `en_US` es automatica y revisable; los textos de marketing o
+  con mucho contexto pueden requerir ajuste manual.
+- Las cadenas con marcadores o HTML se protegen, pero no se valida el
+  significado ni la longitud (puede afectar a botones estrechos).
+- Quedan textos del editor sin envolver en `__()` (por ejemplo, algunos
+  mensajes de `alert()` o etiquetas dentro de arrays de opciones).
 
 ---
 

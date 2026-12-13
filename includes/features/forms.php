@@ -460,6 +460,273 @@ function velocita_builder_handle_migrate_submission_files() {
 }
 add_action( 'admin_post_velocita_migrate_submission_files', 'velocita_builder_handle_migrate_submission_files' );
 
+/* -------------------------------------------------------------------------
+   Exportacion CSV y derechos del interesado (DSAR)
+   ------------------------------------------------------------------------- */
+
+/**
+ * Neutraliza celdas que una hoja de calculo podria interpretar como formula
+ * (CSV injection). El contenido se conserva, solo se antepone un apostrofo.
+ */
+function velocita_builder_csv_cell( $value ) {
+	$value = (string) $value;
+	if ( '' !== $value && preg_match( '/^[=+\-@\t\r]/', $value ) ) {
+		return "'" . $value;
+	}
+	return $value;
+}
+
+/** Valores visibles de un envio: prefiere `data.values` y cae al JSON completo. */
+function velocita_builder_submission_values( $row ) {
+	$data = is_object( $row ) && isset( $row->data ) ? json_decode( (string) $row->data, true ) : array();
+	if ( ! is_array( $data ) ) {
+		return array();
+	}
+	if ( isset( $data['values'] ) && is_array( $data['values'] ) ) {
+		return $data['values'];
+	}
+	return $data;
+}
+
+/**
+ * Fila CSV de un envio. Columnas estables:
+ * id, formulario, pagina, email, fecha, IP, user agent, valores JSON.
+ */
+function velocita_builder_submission_csv_row( $row ) {
+	$post_id = isset( $row->post_id ) ? (int) $row->post_id : 0;
+	$page    = '';
+	if ( $post_id > 0 ) {
+		$title = get_the_title( $post_id );
+		$page  = '#' . $post_id . ( '' !== (string) $title ? ' ' . $title : '' );
+	}
+
+	$form_name = isset( $row->form_name ) && '' !== (string) $row->form_name
+		? (string) $row->form_name
+		: ( isset( $row->form_id ) ? (string) $row->form_id : '' );
+
+	$values = velocita_builder_submission_values( $row );
+
+	return array(
+		velocita_builder_csv_cell( isset( $row->id ) ? (int) $row->id : 0 ),
+		velocita_builder_csv_cell( $form_name ),
+		velocita_builder_csv_cell( $page ),
+		velocita_builder_csv_cell( isset( $row->email ) ? $row->email : '' ),
+		velocita_builder_csv_cell( isset( $row->created_at ) ? $row->created_at : '' ),
+		velocita_builder_csv_cell( isset( $row->ip ) ? $row->ip : '' ),
+		velocita_builder_csv_cell( isset( $row->user_agent ) ? $row->user_agent : '' ),
+		velocita_builder_csv_cell( wp_json_encode( $values, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ),
+	);
+}
+
+/** Envios de un email, comparando sin distinguir mayusculas. */
+function velocita_builder_submissions_by_email( $email, $limit = 200, $offset = 0 ) {
+	$email = is_scalar( $email ) ? sanitize_email( (string) $email ) : '';
+	if ( '' === $email || ! is_email( $email ) ) {
+		return array();
+	}
+	global $wpdb;
+	$table  = velocita_builder_submissions_table();
+	$limit  = max( 1, min( 500, (int) $limit ) );
+	$offset = max( 0, (int) $offset );
+	return $wpdb->get_results( $wpdb->prepare(
+		"SELECT * FROM {$table} WHERE LOWER(email) = %s ORDER BY id ASC LIMIT %d OFFSET %d",
+		strtolower( $email ),
+		$limit,
+		$offset
+	) );
+}
+
+/**
+ * Borra solo archivos privados (velocita-private). A diferencia del borrado
+ * individual, ignora a proposito las URLs publicas antiguas.
+ */
+function velocita_builder_delete_submission_files_private_only( $files ) {
+	if ( is_string( $files ) ) {
+		$files = json_decode( $files, true );
+	}
+	if ( ! is_array( $files ) ) {
+		return 0;
+	}
+
+	$deleted = 0;
+	foreach ( $files as $file ) {
+		if ( ! is_array( $file ) ) {
+			continue;
+		}
+		$abs = velocita_builder_submission_file_abspath( $file );
+		if ( '' !== $abs && is_file( $abs ) && @unlink( $abs ) ) {
+			$deleted++;
+		}
+	}
+	return $deleted;
+}
+
+/** Borra todos los envios de un email (filas y archivos privados). */
+function velocita_builder_delete_submissions_by_email( $email ) {
+	$email = is_scalar( $email ) ? sanitize_email( (string) $email ) : '';
+	if ( '' === $email || ! is_email( $email ) ) {
+		return 0;
+	}
+
+	global $wpdb;
+	$table = velocita_builder_submissions_table();
+	$total = 0;
+
+	do {
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT id, files FROM {$table} WHERE LOWER(email) = %s ORDER BY id ASC LIMIT 200",
+			strtolower( $email )
+		) );
+		if ( empty( $rows ) ) {
+			break;
+		}
+		$deleted_now = 0;
+		foreach ( $rows as $row ) {
+			velocita_builder_delete_submission_files_private_only( $row->files );
+			if ( $wpdb->delete( $table, array( 'id' => (int) $row->id ), array( '%d' ) ) ) {
+				$deleted_now++;
+			}
+		}
+		$total += $deleted_now;
+		if ( 0 === $deleted_now ) {
+			break; // evita un bucle infinito si la base de datos rechaza el borrado
+		}
+	} while ( count( $rows ) === 200 );
+
+	return $total;
+}
+
+/**
+ * Emite CSV a la respuesta. Sin filtro se exporta todo; con email, solo las
+ * filas de ese interesado. No escribe archivos ni expone URLs publicas.
+ */
+function velocita_builder_stream_submissions_csv( $email = '' ) {
+	$email = is_scalar( $email ) ? sanitize_email( (string) $email ) : '';
+	if ( '' !== $email && ! is_email( $email ) ) {
+		return false;
+	}
+
+	nocache_headers();
+	header( 'Content-Type: text/csv; charset=utf-8' );
+	header( 'Content-Disposition: attachment; filename="velocity-envios.csv"' );
+	header( 'X-Content-Type-Options: nosniff' );
+	header( 'Referrer-Policy: no-referrer' );
+
+	$output = fopen( 'php://output', 'w' );
+	if ( false === $output ) {
+		return false;
+	}
+
+	// BOM para que Excel respete UTF-8; el escape vacio evita el aviso de
+	// PHP 8.4 sobre el parametro por defecto.
+	fwrite( $output, "\xEF\xBB\xBF" );
+	fputcsv( $output, array( 'id', 'formulario', 'pagina', 'email', 'fecha', 'ip', 'user_agent', 'valores' ), ',', '"', '' );
+
+	global $wpdb;
+	$table = velocita_builder_submissions_table();
+	$batch = 200;
+	$offset = 0;
+
+	do {
+		if ( '' !== $email ) {
+			$rows = $wpdb->get_results( $wpdb->prepare(
+				"SELECT * FROM {$table} WHERE LOWER(email) = %s ORDER BY id ASC LIMIT %d OFFSET %d",
+				strtolower( $email ),
+				$batch,
+				$offset
+			) );
+		} else {
+			$rows = $wpdb->get_results( $wpdb->prepare(
+				"SELECT * FROM {$table} ORDER BY id ASC LIMIT %d OFFSET %d",
+				$batch,
+				$offset
+			) );
+		}
+
+		foreach ( (array) $rows as $row ) {
+			fputcsv( $output, velocita_builder_submission_csv_row( $row ), ',', '"', '' );
+		}
+		$offset += $batch;
+	} while ( count( (array) $rows ) === $batch );
+
+	fclose( $output );
+	return true;
+}
+
+/**
+ * admin-post: exportacion CSV de todos los envios o de un email (DSAR).
+ * Exige manage_options y nonce; no genera archivos publicos.
+ */
+function velocita_builder_handle_export_submissions() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Permisos insuficientes.', 'velocity-builder' ), '', array( 'response' => 403 ) );
+	}
+
+	$nonce = isset( $_REQUEST['_wpnonce'] ) && is_string( $_REQUEST['_wpnonce'] )
+		? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) )
+		: '';
+	if ( ! wp_verify_nonce( $nonce, 'velocita_export_submissions' ) ) {
+		wp_die( esc_html__( 'Nonce invalido.', 'velocity-builder' ), '', array( 'response' => 403 ) );
+	}
+
+	$email = isset( $_REQUEST['email'] ) && is_string( $_REQUEST['email'] )
+		? sanitize_email( wp_unslash( $_REQUEST['email'] ) )
+		: '';
+	if ( '' !== $email && ! is_email( $email ) ) {
+		wp_die( esc_html__( 'Email no valido.', 'velocity-builder' ), '', array( 'response' => 400 ) );
+	}
+
+	velocita_builder_log_audit(
+		'export_form_submissions',
+		0,
+		'' !== $email ? 'DSAR por email' : 'Todos los envios'
+	);
+	velocita_builder_stream_submissions_csv( $email );
+	exit;
+}
+add_action( 'admin_post_velocita_export_submissions', 'velocita_builder_handle_export_submissions' );
+
+/**
+ * admin-post: borrado por email (DSAR) con confirmacion explicita. Solo borra
+ * archivos dentro de velocita-private; las URLs publicas antiguas no se tocan.
+ */
+function velocita_builder_handle_delete_submissions_email() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Permisos insuficientes.', 'velocity-builder' ), '', array( 'response' => 403 ) );
+	}
+	if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) ) {
+		wp_die( esc_html__( 'Metodo no permitido.', 'velocity-builder' ), '', array( 'response' => 405 ) );
+	}
+	check_admin_referer( 'velocita_delete_submissions_email' );
+
+	$email    = isset( $_POST['email'] ) && is_string( $_POST['email'] )
+		? sanitize_email( wp_unslash( $_POST['email'] ) )
+		: '';
+	$redirect = admin_url( 'admin.php?page=velocity-form-submissions' );
+
+	if ( '' === $email || ! is_email( $email ) ) {
+		wp_safe_redirect( add_query_arg( 'vb_notice', 'dsar_invalid_email', $redirect ) );
+		exit;
+	}
+	if ( empty( $_POST['velocita_confirm'] ) ) {
+		wp_safe_redirect( add_query_arg( 'vb_notice', 'dsar_confirm', $redirect ) );
+		exit;
+	}
+
+	$deleted = velocita_builder_delete_submissions_by_email( $email );
+	velocita_builder_log_audit( 'delete_form_submissions_email', 0, $deleted . ' envios' );
+
+	wp_safe_redirect( add_query_arg(
+		array(
+			'vb_notice' => 'dsar_deleted',
+			'count'     => $deleted,
+		),
+		$redirect
+	) );
+	exit;
+}
+add_action( 'admin_post_velocita_delete_submissions_email', 'velocita_builder_handle_delete_submissions_email' );
+
 // AJAX: Process form submission
 function velocita_builder_submit_form() {
 	check_ajax_referer( 'velocita_form_action', 'vb_form_nonce' );
@@ -1308,6 +1575,12 @@ function velocita_builder_render_submissions_page() {
 			$notice = '<div class="notice notice-warning is-dismissible" role="status" aria-live="polite"><p>El envío ya no existe.</p></div>';
 		} elseif ( 'migrated' === $type ) {
 			$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Migración completada: ' . intval( $_GET['moved'] ?? 0 ) . ' archivos movidos, ' . intval( $_GET['missing'] ?? 0 ) . ' no encontrados.</p></div>';
+		} elseif ( 'dsar_deleted' === $type ) {
+			$notice = '<div class="notice notice-success is-dismissible" role="status" aria-live="polite"><p>Envíos eliminados: ' . intval( $_GET['count'] ?? 0 ) . '. Solo se borraron los archivos de la carpeta privada.</p></div>';
+		} elseif ( 'dsar_confirm' === $type ) {
+			$notice = '<div class="notice notice-warning is-dismissible" role="status" aria-live="polite"><p>Marca la casilla de confirmación para borrar los envíos del email.</p></div>';
+		} elseif ( 'dsar_invalid_email' === $type ) {
+			$notice = '<div class="notice notice-warning is-dismissible" role="status" aria-live="polite"><p>El email indicado no es válido.</p></div>';
 		}
 	}
 
@@ -1315,11 +1588,29 @@ function velocita_builder_render_submissions_page() {
 		admin_url( 'admin-post.php?action=velocita_migrate_submission_files' ),
 		'velocita_migrate_submission_files'
 	);
+	$export_url = wp_nonce_url(
+		admin_url( 'admin-post.php?action=velocita_export_submissions' ),
+		'velocita_export_submissions'
+	);
 
 	echo '<main class="wrap velocita-admin">';
 	echo '<header class="vb-page-header"><span class="vb-eyebrow">Velocity Builder</span><h1>Envíos de formularios</h1><p class="vb-page-desc">Registro de envíos guardados en la base de datos de WordPress. Retención: ' . intval( velocita_builder_forms_retention_days() ) . ' días.</p></header>';
 	echo $notice;
-	echo '<div class="vb-actions" style="margin-bottom:12px"><a class="button" href="' . esc_url( $migrate_url ) . '" onclick="return confirm(\'¿Mover los archivos públicos antiguos a la carpeta privada? No se borrará ningún envío.\');">Migrar archivos públicos antiguos</a></div>';
+	echo '<div class="vb-actions" style="margin-bottom:12px"><a class="button" href="' . esc_url( $migrate_url ) . '" onclick="return confirm(\'¿Mover los archivos públicos antiguos a la carpeta privada? No se borrará ningún envío.\');">Migrar archivos públicos antiguos</a> <a class="button" href="' . esc_url( $export_url ) . '">Exportar todos los envíos (CSV)</a></div>';
+
+	$admin_post_url = admin_url( 'admin-post.php' );
+	echo '<div class="vb-card vb-dsar-card"><div class="vb-card-header"><span class="vb-card-icon dashicons dashicons-privacy" aria-hidden="true"></span><div class="vb-card-heading"><h2>Privacidad y derechos del interesado</h2><p>Exporta o elimina los envíos asociados a un email. La exportación descarga un CSV privado; el borrado elimina filas y archivos de <code>velocita-private</code>.</p></div></div><div class="vb-card-body">';
+	echo '<div class="vb-dsar-grid">';
+	echo '<form method="get" action="' . esc_url( $admin_post_url ) . '" class="vb-dsar-form"><input type="hidden" name="action" value="velocita_export_submissions" />';
+	wp_nonce_field( 'velocita_export_submissions' );
+	echo '<label class="vb-label" for="vb-dsar-export-email">Exportar envíos de un email</label><input type="email" id="vb-dsar-export-email" name="email" class="regular-text" autocomplete="email" required /><button type="submit" class="button">Exportar CSV del email</button></form>';
+
+	echo '<form method="post" action="' . esc_url( $admin_post_url ) . '" class="vb-dsar-form" onsubmit="return confirm(\'¿Eliminar todos los envíos de este email y sus archivos privados? Esta acción no se puede deshacer.\');"><input type="hidden" name="action" value="velocita_delete_submissions_email" />';
+	wp_nonce_field( 'velocita_delete_submissions_email' );
+	echo '<label class="vb-label" for="vb-dsar-delete-email">Eliminar envíos de un email</label><input type="email" id="vb-dsar-delete-email" name="email" class="regular-text" autocomplete="email" required />';
+	echo '<label class="vb-dsar-confirm"><input type="checkbox" name="velocita_confirm" value="1" required /> Confirmo el borrado de los envíos de este email.</label>';
+	echo '<button type="submit" class="button button-link-delete">Eliminar envíos del email</button></form>';
+	echo '</div></div></div>';
 
 	if ( empty( $rows ) ) {
 		echo '<div class="vb-empty"><span class="vb-empty-icon" aria-hidden="true">&#9993;</span><h2>Aún no hay envíos registrados</h2><p>Cuando un formulario reciba su primer envío aparecerá aquí con sus campos, archivos y datos de contacto.</p></div></main>';

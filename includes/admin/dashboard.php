@@ -119,7 +119,17 @@ function velocita_builder_redirect_legacy_admin_slugs() {
 add_action( 'init', 'velocita_builder_redirect_legacy_admin_slugs', 1 );
 
 function velocita_builder_render_home() {
-	$total_pages = count( get_posts( array( 'post_type' => array( 'page', 'post' ), 'posts_per_page' => -1, 'meta_key' => '_velocita_elements_json', 'post_status' => 'any' ) ) );
+	global $wpdb;
+	// Recuento directo: evita cargar todas las paginas solo para contarlas.
+	$total_pages = (int) $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p
+			 INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = %s
+			 WHERE p.post_type IN ('page','post')
+			   AND p.post_status NOT IN ('trash','auto-draft','inherit')",
+			'_velocita_elements_json'
+		)
+	);
 	$widget_count = isset( $GLOBALS['velocita_widget_registry'] ) && is_array( $GLOBALS['velocita_widget_registry'] )
 		? count( $GLOBALS['velocita_widget_registry'] )
 		: 0;

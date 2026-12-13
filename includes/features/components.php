@@ -60,14 +60,19 @@ function velocita_builder_get_component_elements( $component_id ) {
 }
 
 function velocita_builder_get_components_data() {
+	// La paleta no tiene todavia paginacion propia: el limite es explicito y
+	// filtrable en lugar de silencioso. Para bibliotecas mayores, subir el
+	// filtro (max 500 por peticion).
+	$limit = max( 1, min( 500, (int) apply_filters( 'velocita_builder_components_limit', 100 ) ) );
 	$posts = get_posts(
 		array(
 			'post_type'        => 'velocita_component',
 			'post_status'      => 'publish',
-			'numberposts'      => 100,
+			'numberposts'      => $limit,
 			'orderby'          => 'title',
 			'order'            => 'ASC',
 			'suppress_filters' => true,
+			'no_found_rows'    => true,
 		)
 	);
 
@@ -89,28 +94,45 @@ function velocita_builder_get_global_widgets_map() {
 		return $GLOBALS['velocita_globals_map'];
 	}
 
-	$posts = get_posts(
-		array(
-			'post_type'        => 'velocita_global',
-			'post_status'      => 'publish',
-			'numberposts'      => 300,
-			'suppress_filters' => true,
-		)
-	);
-
-	$map = array();
-	foreach ( $posts as $post ) {
-		$raw = get_post_meta( $post->ID, '_velocita_global_element', true );
-		$element = velocita_builder_decode_json_value( (string) $raw );
-		if ( ! is_array( $element ) || empty( $element['globalId'] ) ) {
-			continue;
-		}
-		$map[ $element['globalId'] ] = array(
-			'id'      => (string) $post->ID,
-			'title'   => $post->post_title,
-			'element' => $element,
+	// El frontend necesita resolver cualquier instancia global: se recorren
+	// todos los widgets en lotes pequenos (sin limite silencioso y sin una
+	// unica consulta gigante).
+	$batch    = max( 1, min( 500, (int) apply_filters( 'velocita_builder_global_widgets_batch_size', 300 ) ) );
+	$paged    = 1;
+	$max      = 100;
+	$map      = array();
+	do {
+		$posts = get_posts(
+			array(
+				'post_type'        => 'velocita_global',
+				'post_status'      => 'publish',
+				'numberposts'      => $batch,
+				'paged'            => $paged,
+				'orderby'          => 'ID',
+				'order'            => 'ASC',
+				'suppress_filters' => true,
+				'no_found_rows'    => true,
+			)
 		);
-	}
+
+		foreach ( $posts as $post ) {
+			$raw = get_post_meta( $post->ID, '_velocita_global_element', true );
+			$element = velocita_builder_decode_json_value( (string) $raw );
+			if ( ! is_array( $element ) || empty( $element['globalId'] ) ) {
+				continue;
+			}
+			$map[ $element['globalId'] ] = array(
+				'id'      => (string) $post->ID,
+				'title'   => $post->post_title,
+				'element' => $element,
+			);
+		}
+
+		if ( count( $posts ) < $batch ) {
+			break;
+		}
+		$paged++;
+	} while ( $paged <= $max );
 
 	$GLOBALS['velocita_globals_map'] = $map;
 	return $map;

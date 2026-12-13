@@ -739,32 +739,48 @@ function velocita_builder_match_rule( $rule ) {
  * cuando ninguna plantilla con condiciones coincide.
  */
 function velocita_builder_find_matching_template( $type ) {
-	$posts = get_posts( array(
-		'post_type'      => 'velocita_layout',
-		'post_status'    => 'publish',
-		'posts_per_page' => -1,
-		'meta_key'       => '_velocita_template_type',
-		'meta_value'     => $type,
-		'orderby'        => 'date',
-		'order'          => 'ASC',
-	) );
-
+	// Recorre las plantillas por lotes (orden estable por fecha) en lugar de
+	// cargar todas con `posts_per_page => -1`. Se detiene al encontrar la
+	// primera coincidencia y conserva el fallback sin condiciones.
+	$batch    = max( 1, min( 200, (int) apply_filters( 'velocita_builder_matching_templates_batch', 100 ) ) );
+	$paged    = 1;
+	$max      = 100;
 	$fallback = null;
-	foreach ( $posts as $post ) {
-		$conditions_json = get_post_meta( $post->ID, '_velocita_template_conditions', true );
-		$conditions = json_decode( $conditions_json, true );
-		if ( ! is_array( $conditions ) || empty( $conditions ) ) {
-			// Sin condiciones = se muestra en todas partes, pero solo como
-			// ultimo recurso: una plantilla especifica tiene prioridad.
-			if ( null === $fallback ) {
-				$fallback = $post;
+
+	do {
+		$posts = get_posts( array(
+			'post_type'      => 'velocita_layout',
+			'post_status'    => 'publish',
+			'posts_per_page' => $batch,
+			'paged'          => $paged,
+			'meta_key'       => '_velocita_template_type',
+			'meta_value'     => $type,
+			'orderby'        => 'date ID',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+		) );
+
+		foreach ( $posts as $post ) {
+			$conditions_json = get_post_meta( $post->ID, '_velocita_template_conditions', true );
+			$conditions = json_decode( $conditions_json, true );
+			if ( ! is_array( $conditions ) || empty( $conditions ) ) {
+				// Sin condiciones = se muestra en todas partes, pero solo como
+				// ultimo recurso: una plantilla especifica tiene prioridad.
+				if ( null === $fallback ) {
+					$fallback = $post;
+				}
+				continue;
 			}
-			continue;
+			if ( velocita_builder_evaluate_template_conditions( $conditions ) ) {
+				return $post;
+			}
 		}
-		if ( velocita_builder_evaluate_template_conditions( $conditions ) ) {
-			return $post;
+
+		if ( count( $posts ) < $batch ) {
+			break;
 		}
-	}
+		$paged++;
+	} while ( $paged <= $max );
 
 	return $fallback;
 }

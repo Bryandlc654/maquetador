@@ -23,7 +23,7 @@ repositorio y la evidencia de cierre de 1.2–1.10.0.
 - Repositorio: fases **1.2 a 2.0.0 cerradas**; plantillas privadas, imágenes
   migradas y sin base64.
 - Documentación: `DOCUMENTACION.md`, `readme.txt`, `CHANGELOG.md`, checklist y
-  cabecera coinciden en **2.0.0 / 93 widgets / 89 tests**.
+  cabecera coinciden en **2.1.0 / 93 widgets / 92 tests PHP + 59 JS**.
 
 
 ## Roadmap y dependencias
@@ -405,6 +405,13 @@ como el plan de consolidación. Qué pasó con cada workstream:
 | W5 Plantillas y kits | Sin round-trip verificado en sitio limpio | W1 de 1.9 |
 | W6 WooCommerce | Sin cambios; sigue condicionado | W4 de 1.9 (D9) |
 
+## Release 2.1.0 - Escala, i18n y MCP v3 (2026-12-13)
+
+- Paginas paginadas, payload ≤100 y plantillas/loops bajo demanda.
+- Ingles en_US (.po/.mo/JSON) y RTL.
+- MCP v3: 16 tools, validate-document y controlHints.
+- A/B retention, CSV/DSAR, Roles movil, Vitest/CI/E2E.
+
 ## Release 2.0.0 - Rebranding Velocity Builder (2026-12-12)
 
 - Branding, slug, archivo, text domain, assets, admin y MCP a Velocity.
@@ -543,7 +550,7 @@ runs de CI (1.0.0 a 1.8.0); la secuencia de 1.9 se añade como H12–H14.
 
 ## Supuestos de trabajo
 
-- Version publicada: **2.0.0**; siguiente planificada: **2.0.1** (los parches
+- Version publicada: **2.1.0**; siguiente planificada: **2.1.1** (los parches
   1.10.x se reservan a fixes, sin alcance nuevo).
   Licencia **GPLv2 or later** coherente en `package.json`, cabecera y `readme.txt`.
 - El WordPress de pruebas es staging (`darkblue-flamingo-706734`), con backup

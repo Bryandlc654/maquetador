@@ -1,6 +1,21 @@
-# Velocity Builder 2.0.0
+# Velocity Builder 2.1.0
 
-Fecha: 2026-12-12 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+Fecha: 2026-12-13 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 2.1.0 — Escala, i18n y MCP v3
+
+- **Editor escalable**: páginas paginadas/buscables en servidor, payload inicial
+  ≤100 summaries, plantillas/loops bajo demanda y contadores SQL.
+- **Inglés real**: `.po/.mo/JSON` para `en_US`, 1.376 cadenas traducidas y base
+  RTL probada.
+- **MCP v3**: 16 tools con `validate-document`, errores claros y
+  `controlHints`; alias legacy intactos.
+- **Privacidad**: retención A/B, exportación CSV y DSAR por email en
+  formularios.
+- **Accesibilidad móvil**: matriz de Roles en tarjetas y targets de 24 px.
+- **Calidad**: Vitest (59), presupuesto de bundle, ESLint/Prettier, CI con
+  WordPress ampliado y E2E sobre `wp-env`.
+- **Seguridad operativa**: `SECURITY.md` y Dependabot.
 
 ## Rebranding 2.0.0 — Velocity Builder
 

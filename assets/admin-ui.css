@@ -1822,18 +1822,148 @@
 		width: 100%;
 		max-width: none;
 	}
+}
+
+/* Movil: la matriz de roles deja de ser una tabla con scroll horizontal y pasa
+   a tarjetas apiladas. Cada permiso muestra su etiqueta (data-label) junto al
+   checkbox, con objetivos de 24 px como minimo. */
+@media (max-width: 782px) {
+	.velocita-admin .vb-roles-table {
+		display: block;
+		width: 100% !important;
+		min-width: 0 !important;
+		background: transparent;
+		border: 0;
+	}
+
+	.velocita-admin .vb-roles-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.velocita-admin .vb-roles-table tbody {
+		display: block;
+	}
+
+	.velocita-admin .vb-roles-table tbody tr {
+		display: block;
+		margin: 0 0 var(--vb-space-4);
+		padding: 0;
+		background: var(--vb-surface, #fff);
+		border: 1px solid var(--vb-slate-200);
+		border-radius: 12px;
+		overflow: hidden;
+	}
+
+	.velocita-admin .vb-roles-table tbody tr:last-child {
+		margin-bottom: 0;
+	}
+
+	.velocita-admin .vb-roles-table tbody tr:hover {
+		background: var(--vb-surface, #fff);
+	}
 
 	.velocita-admin .vb-roles-table th:first-child,
 	.velocita-admin .vb-roles-table td:first-child {
-		position: sticky;
-		inset-inline-start: 0;
-		z-index: 2;
-		background: var(--vb-surface, #fff);
-		box-shadow: 1px 0 0 var(--vb-slate-200);
+		position: static;
+		inset-inline-start: auto;
+		z-index: auto;
+		min-width: 0;
+		box-shadow: none;
+	}
+
+	.velocita-admin .vb-roles-table tbody td {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--vb-space-3);
+		width: auto;
+		min-height: 44px;
+		padding: 10px var(--vb-space-4);
+		border-bottom: 1px solid var(--vb-slate-100);
+		text-align: start;
+	}
+
+	.velocita-admin .vb-roles-table tbody td:first-child {
+		display: block;
+		min-height: 0;
+		background: var(--vb-slate-50);
+		border-bottom: 1px solid var(--vb-slate-200);
 	}
 
 	.velocita-admin .vb-roles-table tbody tr:nth-child(odd) td:first-child {
 		background: var(--vb-slate-50);
+	}
+
+	.velocita-admin .vb-roles-table tbody td:last-child {
+		border-bottom: 0;
+	}
+
+	.velocita-admin .vb-roles-table tbody td:not(:first-child)::before {
+		content: attr(data-label);
+		flex: 1 1 auto;
+		min-width: 0;
+		color: var(--vb-slate-700);
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
+	.velocita-admin .vb-roles-table tbody td input[type="checkbox"] {
+		flex: 0 0 auto;
+		width: 24px;
+		height: 24px;
+		margin: 0;
+	}
+}
+
+/* Exportacion/DSAR en la pantalla de envios. */
+.velocita-admin .vb-dsar-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--vb-space-4);
+}
+
+.velocita-admin .vb-dsar-form {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	min-width: 0;
+}
+
+.velocita-admin .vb-dsar-form .regular-text {
+	width: 100%;
+	max-width: none;
+}
+
+.velocita-admin .vb-dsar-confirm {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	color: var(--vb-slate-700);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.velocita-admin .vb-dsar-confirm input[type="checkbox"] {
+	flex: 0 0 auto;
+	width: 24px;
+	height: 24px;
+	margin: 0;
+}
+
+@media (max-width: 960px) {
+	.velocita-admin .vb-dsar-grid {
+		grid-template-columns: 1fr;
 	}
 }
 

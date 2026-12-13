@@ -557,10 +557,35 @@ function velocita_builder_ajax_list_pages() {
 	// pide el detalle de una pagina concreta bajo demanda.
 	$full = isset( $_POST['full'] ) && '1' === (string) wp_unslash( $_POST['full'] );
 
+	if ( $full ) {
+		$pages = velocita_builder_get_saved_pages_data( true );
+		wp_send_json_success( array(
+			'pages'       => $pages,
+			'total'       => count( $pages ),
+			'pages_total' => 1,
+			'paged'       => 1,
+			'per_page'    => count( $pages ),
+			'full'        => true,
+			'version'     => 3,
+		) );
+	}
+
+	$args = velocita_builder_normalize_page_list_args( array(
+		'paged'    => isset( $_POST['paged'] ) ? intval( $_POST['paged'] ) : 1,
+		'per_page' => isset( $_POST['per_page'] ) ? intval( $_POST['per_page'] ) : 100,
+		'search'   => isset( $_POST['search'] ) ? wp_unslash( $_POST['search'] ) : '',
+		'type'     => isset( $_POST['type'] ) ? wp_unslash( $_POST['type'] ) : '',
+	) );
+	$page = velocita_builder_get_saved_pages_page( $args );
+
 	wp_send_json_success( array(
-		'pages'   => velocita_builder_get_saved_pages_data( $full ),
-		'full'    => $full,
-		'version' => 2,
+		'pages'       => $page['pages'],
+		'total'       => $page['total'],
+		'pages_total' => $page['pages_total'],
+		'paged'       => $page['paged'],
+		'per_page'    => $page['per_page'],
+		'full'        => false,
+		'version'     => 3,
 	) );
 }
 

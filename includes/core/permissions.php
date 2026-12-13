@@ -176,22 +176,22 @@ function velocita_builder_user_can( $permission, $post_id = 0 ) {
 				</div>
 				<div class="vb-card-body">
 					<div class="vb-table-wrap">
-						<table class="widefat striped vb-roles-table">
+						<table class="widefat striped vb-roles-table" role="table">
 							<caption class="screen-reader-text">Permisos por rol</caption>
 							<thead>
-								<tr>
-									<th scope="col">Rol</th>
+								<tr role="row">
+									<th scope="col" role="columnheader">Rol</th>
 									<?php foreach ( $labels as $label ) : ?>
-										<th scope="col"><?php echo esc_html( $label ); ?></th>
+										<th scope="col" role="columnheader"><?php echo esc_html( $label ); ?></th>
 									<?php endforeach; ?>
 								</tr>
 							</thead>
 							<tbody>
 								<?php foreach ( $roles as $role_slug => $role_data ) : ?>
-									<tr>
-										<td><span class="vb-badge is-neutral"><?php echo esc_html( $role_data['name'] ); ?></span><br><code><?php echo esc_html( $role_slug ); ?></code></td>
+									<tr role="row">
+										<td role="rowheader"><span class="vb-badge is-neutral"><?php echo esc_html( $role_data['name'] ); ?></span><br><code><?php echo esc_html( $role_slug ); ?></code></td>
 										<?php foreach ( $labels as $key => $label ) : ?>
-											<td>
+											<td role="cell" data-label="<?php echo esc_attr( $label ); ?>">
 												<input
 													type="checkbox"
 													name="roles[<?php echo esc_attr( $role_slug ); ?>][<?php echo esc_attr( $key ); ?>]"

@@ -4,7 +4,7 @@ Tags: page builder, visual builder, ssr, wordpress
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,13 @@ En `wp-content/uploads/velocita/css/`, con versionado por `filemtime`.
 
 == Changelog ==
 
+= 2.1.0 =
+* Editor paginado y plantillas/loops bajo demanda.
+* Ingles real (.po/.mo/JSON) y base RTL.
+* MCP v3 con validate-document (16 tools).
+* Retencion A/B, exportacion/DSAR y Roles movil.
+* Vitest, presupuesto, CI con WordPress y E2E wp-env.
+
 = 2.0.0 =
 * Rebranding completo a Velocity Builder: plugin, slug, textos, assets, admin y MCP.
 * Alias compatibles para endpoint/tools MCP, admin antiguo y comando WP-CLI.
@@ -83,3 +90,4 @@ En `wp-content/uploads/velocita/css/`, con versionado por `filemtime`.
 * Editor visual, Theme Builder, popups, formularios y WooCommerce.
 * Frontend SSR sin React y CSS cacheado por pagina.
 * Endurecimiento de guardado, redirects y permisos.
+

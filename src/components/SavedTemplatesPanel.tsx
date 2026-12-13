@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useModalA11y } from "./ui/useModalA11y";
 import {
   Copy,
@@ -66,6 +66,33 @@ function PreviewElement({ element, depth = 0 }: { element: PageElement; depth?: 
 
 function TemplatePreview({ template, large = false }: { template: SavedTemplate; large?: boolean }) {
   const elements = template.elements.slice(0, 6);
+  if (template.elementsLoaded === false) {
+    return (
+      <div
+        style={{
+          background: "#f8fafc",
+          border: "1px dashed #cbd5e1",
+          borderRadius: large ? "12px" : "8px",
+          padding: large ? "16px" : "6px",
+          height: large ? "120px" : "110px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "6px",
+          color: "#94a3b8",
+          fontSize: "10px",
+          textAlign: "center",
+        }}
+      >
+        <Layers aria-hidden="true" style={{ width: "18px", height: "18px" }} />
+        {__("El contenido se carga al abrir o insertar.")}
+        {typeof template.elementCount === "number" && (
+          <span>{template.elementCount} bloque(s)</span>
+        )}
+      </div>
+    );
+  }
   return (
     <div
       style={{
@@ -123,6 +150,9 @@ export function SavedTemplatesPanel({
   canExport?: boolean;
 }) {
   const templates = useTemplatesStore((state) => state.templates);
+  const loaded = useTemplatesStore((state) => state.loaded);
+  const loadTemplates = useTemplatesStore((state) => state.loadTemplates);
+  const loadTemplateDetail = useTemplatesStore((state) => state.loadTemplateDetail);
   const saveTemplate = useTemplatesStore((state) => state.saveTemplate);
   const deleteTemplate = useTemplatesStore((state) => state.deleteTemplate);
 
@@ -134,12 +164,27 @@ export function SavedTemplatesPanel({
   const { dialogRef } = useModalA11y({ onClose, open: !preview });
   const { dialogRef: previewRef } = useModalA11y({ open: !!preview, onClose: () => setPreview(null) });
   const [saving, setSaving] = useState(false);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
   const [saveKind, setSaveKind] = useState<TemplateKind>("section");
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [tags, setTags] = useState("");
   const [description, setDescription] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!loaded) void loadTemplates();
+  }, [loaded, loadTemplates]);
+
+  const ensureTemplateDetail = async (template: SavedTemplate): Promise<SavedTemplate | null> => {
+    if (template.elementsLoaded !== false) return template;
+    setLoadingId(template.id);
+    try {
+      return await loadTemplateDetail(template.id);
+    } finally {
+      setLoadingId(null);
+    }
+  };
 
   const categories = useMemo(
     () => Array.from(new Set(templates.map((template) => template.category || "").filter(Boolean))).sort(),
@@ -180,17 +225,60 @@ export function SavedTemplatesPanel({
     setDescription("");
   };
 
-  const handleExportTemplate = (template: SavedTemplate) => {
+  const handleExportTemplate = async (template: SavedTemplate) => {
+    const detailed = await ensureTemplateDetail(template);
+    if (!detailed || detailed.elementsLoaded === false) {
+      notifyError("No se pudo cargar la plantilla para exportarla.");
+      return;
+    }
     const blob = new Blob(
-      [JSON.stringify({ format: "velocita-template", version: 1, template }, null, 2)],
+      [JSON.stringify({ format: "velocita-template", version: 1, template: detailed }, null, 2)],
       { type: "application/json" },
     );
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `velocita-${template.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.json`;
+    anchor.download = `velocita-${detailed.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.json`;
     anchor.click();
     URL.revokeObjectURL(url);
+  };
+
+  const openPreview = async (template: SavedTemplate) => {
+    const detailed = await ensureTemplateDetail(template);
+    if (!detailed || detailed.elementsLoaded === false) {
+      notifyError("No se pudo cargar la vista previa de la plantilla.");
+      return;
+    }
+    setPreview(detailed);
+  };
+
+  const insertTemplateCopy = async (template: SavedTemplate) => {
+    const detailed = await ensureTemplateDetail(template);
+    if (!detailed || detailed.elementsLoaded === false) {
+      notifyError("No se pudo cargar la plantilla para insertarla.");
+      return;
+    }
+    onInsert(resolveTemplateElements(detailed));
+    onClose();
+  };
+
+  const insertLinkedTemplate = async (template: SavedTemplate) => {
+    const detailed = await ensureTemplateDetail(template);
+    if (!detailed) {
+      notifyError("No se pudo cargar la plantilla para enlazarla.");
+      return;
+    }
+    onInsertLinked?.(detailed);
+    onClose();
+  };
+
+  const editTemplate = async (template: SavedTemplate) => {
+    const detailed = await ensureTemplateDetail(template);
+    if (!detailed) {
+      notifyError("No se pudo cargar la plantilla para editarla.");
+      return;
+    }
+    onEditTemplate?.(detailed.id);
   };
 
   const handleImportTemplates = async (file: File | undefined) => {
@@ -336,6 +424,9 @@ export function SavedTemplatesPanel({
                 </select>
               </div>
               <p className="vbe-help">{filtered.length} de {templates.length} plantilla(s)</p>
+              {loadingId && (
+                <p role="status" className="vbe-help">{__("Cargando plantilla...")}</p>
+              )}
             </div>
           </div>
 
@@ -349,7 +440,7 @@ export function SavedTemplatesPanel({
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {filtered.map((template) => (
                   <div key={template.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                    <button type="button" onClick={() => setPreview(template)} className="block w-full text-left">
+                    <button type="button" onClick={() => void openPreview(template)} className="block w-full text-left">
                       <TemplatePreview template={template} />
                     </button>
                     <div className="space-y-1.5 p-2.5">
@@ -361,7 +452,7 @@ export function SavedTemplatesPanel({
                             {template.category ? ` · ${template.category}` : ""}
                           </div>
                         </div>
-                        <button type="button" onClick={() => setPreview(template)} className="vbe-iconbtn vbe-iconbtn-sm" title={__("Vista previa")} aria-label={__("Vista previa")}>
+                        <button type="button" onClick={() => void openPreview(template)} className="vbe-iconbtn vbe-iconbtn-sm" title={__("Vista previa")} aria-label={__("Vista previa")}>
                           <Eye className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -375,30 +466,26 @@ export function SavedTemplatesPanel({
                       <div className="flex flex-wrap items-center gap-1">
                         <button
                           type="button"
-                          onClick={() => {
-                            onInsert(resolveTemplateElements(template));
-                            onClose();
-                          }}
+                          onClick={() => void insertTemplateCopy(template)}
+                          disabled={loadingId === template.id}
                           className="vbe-btn vbe-btn-xs vbe-btn-primary"
                         >
-                          <Copy className="h-3 w-3" /> Insertar
+                          <Copy className="h-3 w-3" /> {loadingId === template.id ? __("Cargando...") : "Insertar"}
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            onInsertLinked?.(template);
-                            onClose();
-                          }}
+                          onClick={() => void insertLinkedTemplate(template)}
+                          disabled={loadingId === template.id}
                           className="vbe-btn vbe-btn-xs"
                           title={__("Insertar plantilla enlazada")}
                         >
                           <Link2 className="h-3 w-3" /> Enlazar
                         </button>
-                        <button type="button" onClick={() => onEditTemplate?.(template.id)} className="rounded-lg border border-slate-200 p-1 vbe-text-muted hover:border-indigo-300 hover:text-indigo-600" title={__("Editar original")}>
+                        <button type="button" onClick={() => void editTemplate(template)} disabled={loadingId === template.id} className="rounded-lg border border-slate-200 p-1 vbe-text-muted hover:border-indigo-300 hover:text-indigo-600" title={__("Editar original")}>
                           <Pencil className="h-3 w-3" />
                         </button>
                         {canExport && (
-                          <button type="button" onClick={() => handleExportTemplate(template)} className="rounded-lg border border-slate-200 p-1 vbe-text-muted hover:border-indigo-300 hover:text-indigo-600" title={__("Exportar JSON")}>
+                          <button type="button" onClick={() => void handleExportTemplate(template)} disabled={loadingId === template.id} className="rounded-lg border border-slate-200 p-1 vbe-text-muted hover:border-indigo-300 hover:text-indigo-600" title={__("Exportar JSON")}>
                             <Download className="h-3 w-3" />
                           </button>
                         )}

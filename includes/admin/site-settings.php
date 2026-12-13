@@ -152,13 +152,29 @@ function velocita_builder_render_site_settings_page() {
 	$cookie = isset( $design['site']['cookieConsent'] ) && is_array( $design['site']['cookieConsent'] )
 		? $design['site']['cookieConsent']
 		: velocita_builder_design_system_defaults()['site']['cookieConsent'];
+	$maintenance_pages_limit = max( 1, min( 1000, (int) apply_filters( 'velocita_builder_site_settings_pages_limit', 200 ) ) );
 	$maintenance_pages = get_posts( array(
 		'post_type'      => 'page',
 		'post_status'    => 'publish',
-		'posts_per_page' => 200,
+		'posts_per_page' => $maintenance_pages_limit,
 		'orderby'        => 'title',
 		'order'          => 'ASC',
+		'no_found_rows'  => true,
 	) );
+	$maintenance_pages_total = wp_count_posts( 'page' );
+	$maintenance_pages_total = isset( $maintenance_pages_total->publish ) ? (int) $maintenance_pages_total->publish : 0;
+	// La pagina ya seleccionada debe seguir apareciendo aunque quede fuera del
+	// limite visible del desplegable.
+	$maintenance_selected_id = (int) ( $maintenance['pageId'] ?? 0 );
+	if ( $maintenance_selected_id > 0 ) {
+		$selected_ids = wp_list_pluck( $maintenance_pages, 'ID' );
+		if ( ! in_array( $maintenance_selected_id, array_map( 'intval', $selected_ids ), true ) ) {
+			$selected_page = get_post( $maintenance_selected_id );
+			if ( $selected_page instanceof WP_Post && 'page' === $selected_page->post_type ) {
+				array_unshift( $maintenance_pages, $selected_page );
+			}
+		}
+	}
 
 	wp_enqueue_media();
 	?>
@@ -384,6 +400,9 @@ function velocita_builder_render_site_settings_page() {
 										<option value="<?php echo esc_attr( $maintenance_page->ID ); ?>" <?php selected( (int) ( $maintenance['pageId'] ?? 0 ), (int) $maintenance_page->ID ); ?>><?php echo esc_html( get_the_title( $maintenance_page ) ); ?></option>
 									<?php endforeach; ?>
 								</select>
+								<?php if ( $maintenance_pages_total > $maintenance_pages_limit ) : ?>
+									<p class="vb-help">Mostrando <?php echo esc_html( $maintenance_pages_limit ); ?> de <?php echo esc_html( $maintenance_pages_total ); ?> páginas publicadas. El filtro <code>velocita_builder_site_settings_pages_limit</code> permite ampliar el listado.</p>
+								<?php endif; ?>
 							</div>
 						</div>
 						<label class="vb-switch">

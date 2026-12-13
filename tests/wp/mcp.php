@@ -102,8 +102,53 @@ try {
 	vb_mcp_t( 'get-widget-schema heading schemaVersion 2', ! is_wp_error( $heading_schema ) && 2 === (int) $heading_schema['schemaVersion'] );
 	vb_mcp_t( 'get-widget-schema heading contentSchema text string', ! is_wp_error( $heading_schema ) && isset( $heading_schema['contentSchema']['properties']['text']['type'] ) && 'string' === $heading_schema['contentSchema']['properties']['text']['type'] );
 	vb_mcp_t( 'get-widget-schema heading requires', ! is_wp_error( $heading_schema ) && isset( $heading_schema['requires'] ) && '' === $heading_schema['requires'] );
+	vb_mcp_t( 'get-widget-schema heading controlHints text', ! is_wp_error( $heading_schema ) && isset( $heading_schema['controlHints']['text']['control'] ) && 'text' === $heading_schema['controlHints']['text']['control'] );
+	$tracker_schema = vb_mcp_exec( 'velocita/get-widget-schema', array( 'type' => 'progress_tracker' ) );
+	vb_mcp_t( 'get-widget-schema controlHints enum', ! is_wp_error( $tracker_schema ) && isset( $tracker_schema['controlHints']['orientation']['enum'] ) && in_array( 'vertical', $tracker_schema['controlHints']['orientation']['enum'], true ) );
+	vb_mcp_t( 'get-widget-schema controlHints min/max', ! is_wp_error( $tracker_schema ) && isset( $tracker_schema['controlHints']['activeStep']['minimum'] ) && 1 === (int) $tracker_schema['controlHints']['activeStep']['minimum'] );
+	$list_has_hints = false;
+	if ( ! is_wp_error( $schemas ) ) {
+		foreach ( $schemas['widgets'] as $widget ) {
+			if ( isset( $widget['controlHints'] ) ) {
+				$list_has_hints = true;
+				break;
+			}
+		}
+	}
+	vb_mcp_t( 'list-widget-schemas omite controlHints', ! $list_has_hints );
 	$bad_schema = vb_mcp_exec( 'velocita/get-widget-schema', array( 'type' => 'no_existe' ) );
 	vb_mcp_t( 'get-widget-schema invalido 404', is_wp_error( $bad_schema ) && 404 === vb_mcp_status( $bad_schema ) && 'velocita_mcp_widget_not_found' === $bad_schema->get_error_code() );
+
+	WP_CLI::log( 'validate-document' );
+	$valid_tree = vb_mcp_exec( 'velocita/validate-document', array(
+		'elements' => array(
+			array(
+				'id'       => 'val-sec',
+				'type'     => 'section',
+				'content'  => array(),
+				'children' => array(
+					array( 'id' => 'val-h1', 'type' => 'heading', 'content' => array( 'text' => 'Hola' ) ),
+				),
+			),
+		),
+	) );
+	vb_mcp_t( 'validate-document valido', ! is_wp_error( $valid_tree ) && true === $valid_tree['valid'] && 2 === (int) $valid_tree['count'] && 2 === (int) $valid_tree['maxDepth'] && array() === $valid_tree['errors'] );
+	$invalid_tree = vb_mcp_exec( 'velocita/validate-document', array(
+		'elements' => array(
+			array( 'id' => 'dup', 'type' => 'heading', 'content' => array() ),
+			array( 'id' => 'dup', 'type' => 'no_existe', 'content' => array() ),
+		),
+	) );
+	vb_mcp_t( 'validate-document invalido', ! is_wp_error( $invalid_tree ) && false === $invalid_tree['valid'] && ! empty( $invalid_tree['errors'] ) );
+	$invalid_codes = ! is_wp_error( $invalid_tree ) ? array_column( $invalid_tree['errors'], 'code' ) : array();
+	vb_mcp_t( 'validate-document errores con code/path', in_array( 'duplicate_id', $invalid_codes, true ) && in_array( 'unknown_type', $invalid_codes, true ) && isset( $invalid_tree['errors'][0]['path'], $invalid_tree['errors'][0]['message'] ) );
+	$strict_tree = vb_mcp_exec( 'velocita/validate-document', array(
+		'elements' => array( array( 'id' => 'warn', 'type' => 'heading', 'content' => 'no-objeto' ) ),
+		'strict'   => true,
+	) );
+	vb_mcp_t( 'validate-document strict convierte warnings', ! is_wp_error( $strict_tree ) && false === $strict_tree['valid'] && ! empty( $strict_tree['errors'] ) && 'content_not_array' === $strict_tree['errors'][0]['code'] );
+	$bad_validate = vb_mcp_exec( 'velocita/validate-document', array( 'elements' => 'no-json' ) );
+	vb_mcp_t( 'validate-document input invalido', is_wp_error( $bad_validate ) );
 
 	$design = vb_mcp_exec( 'velocita/get-design-system' );
 	vb_mcp_t( 'get-design-system', ! is_wp_error( $design ) && isset( $design['design_system'], $design['breakpoints'] ) );
@@ -233,6 +278,14 @@ try {
 
 	$list = vb_mcp_exec( 'velocita/list-documents', array( 'type' => 'page', 'per_page' => 5 ) );
 	vb_mcp_t( 'list-documents filtra paginas', ! is_wp_error( $list ) && $list['total'] >= 1 );
+	$list_invalid = vb_mcp_exec( 'velocita/list-documents', array( 'type' => 'page', 'per_page' => 0, 'page' => 0 ) );
+	vb_mcp_t( 'list-documents rechaza page/per_page 0', is_wp_error( $list_invalid ) );
+	$list_max = vb_mcp_exec( 'velocita/list-documents', array( 'per_page' => 500 ) );
+	vb_mcp_t( 'list-documents rechaza per_page >100', is_wp_error( $list_max ) );
+	$list_small = vb_mcp_exec( 'velocita/list-documents', array( 'type' => 'page', 'per_page' => 1, 'page' => 1 ) );
+	vb_mcp_t( 'list-documents pagina 1 con 1 item', ! is_wp_error( $list_small ) && 1 === (int) $list_small['page'] && 1 === (int) $list_small['per_page'] && count( $list_small['documents'] ) <= 1 );
+	$list_full = vb_mcp_exec( 'velocita/list-documents', array( 'per_page' => 100 ) );
+	vb_mcp_t( 'list-documents per_page 100', ! is_wp_error( $list_full ) && 100 === (int) $list_full['per_page'] && isset( $list_full['total'] ) && $list_full['total'] >= count( $list_full['documents'] ) );
 
 } catch ( Throwable $e ) {
 	$GLOBALS['vb_mcp_fail'][] = 'excepcion: ' . $e->getMessage();

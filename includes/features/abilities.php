@@ -489,6 +489,103 @@ function velocita_mcp_validate_element_tree( $elements, $allowed_types = array()
 	return null === $result ? true : $result;
 }
 
+/** Problema estable de validacion: {code,path,message}. */
+function velocita_mcp_element_issue( $code, $path, $message ) {
+	return array(
+		'code'    => (string) $code,
+		'path'    => (string) $path,
+		'message' => (string) $message,
+	);
+}
+
+/**
+ * Diagnostico completo de un arbol de elementos sin escribir nada.
+ * Usa velocita_mcp_validate_element_tree como veredicto y anade errores con
+ * path, count y maxDepth. `strict` convierte los warnings en errores.
+ */
+function velocita_mcp_inspect_element_tree( $elements, $allowed_types = array(), $max_depth = 10, $max_total = 2000, $strict = false ) {
+	$report = array(
+		'valid'    => false,
+		'errors'   => array(),
+		'count'    => 0,
+		'maxDepth' => 0,
+		'warnings' => array(),
+	);
+
+	if ( ! is_array( $elements ) ) {
+		$report['errors'][] = velocita_mcp_element_issue( 'not_array', '', 'Elements must be an array.' );
+		return $report;
+	}
+
+	$ids = array();
+	$walk = function ( $list, $depth, $path_prefix ) use ( &$walk, &$report, &$ids, $allowed_types, $max_depth, $max_total, $strict ) {
+		if ( $depth > $max_depth ) {
+			$report['errors'][] = velocita_mcp_element_issue( 'depth', $path_prefix, 'Maximum depth of ' . (int) $max_depth . ' exceeded.' );
+			return;
+		}
+		foreach ( $list as $index => $el ) {
+			$path = '[' . $index . ']';
+			$full = '' === $path_prefix ? $path : $path_prefix . $path;
+			if ( ! is_array( $el ) ) {
+				$report['errors'][] = velocita_mcp_element_issue( 'not_array', $full, 'Element must be an object.' );
+				continue;
+			}
+
+			$report['count']++;
+			$report['maxDepth'] = max( $report['maxDepth'], $depth );
+			if ( $report['count'] > $max_total ) {
+				$report['errors'][] = velocita_mcp_element_issue( 'total', $full, 'Maximum of ' . (int) $max_total . ' elements exceeded.' );
+				return;
+			}
+
+			$id = isset( $el['id'] ) ? (string) $el['id'] : '';
+			if ( '' === $id ) {
+				$report['errors'][] = velocita_mcp_element_issue( 'missing_id', $full, 'Element is missing an id.' );
+			} elseif ( isset( $ids[ $id ] ) ) {
+				$report['errors'][] = velocita_mcp_element_issue( 'duplicate_id', $full, 'Duplicate element id: ' . $id . '.' );
+			} else {
+				$ids[ $id ] = true;
+			}
+
+			$type = isset( $el['type'] ) ? sanitize_key( (string) $el['type'] ) : '';
+			if ( '' === $type || ( ! empty( $allowed_types ) && ! in_array( $type, $allowed_types, true ) ) ) {
+				$report['errors'][] = velocita_mcp_element_issue( 'unknown_type', $full, 'Unknown or disallowed widget type.' );
+			}
+
+			if ( array_key_exists( 'content', $el ) && null !== $el['content'] && ! is_array( $el['content'] ) ) {
+				$issue = velocita_mcp_element_issue( 'content_not_array', $full, 'content must be an object.' );
+				if ( $strict ) {
+					$report['errors'][] = $issue;
+				} else {
+					$report['warnings'][] = $issue;
+				}
+			}
+
+			if ( array_key_exists( 'children', $el ) && null !== $el['children'] ) {
+				if ( ! is_array( $el['children'] ) ) {
+					$issue = velocita_mcp_element_issue( 'children_not_array', $full, 'children must be an array.' );
+					if ( $strict ) {
+						$report['errors'][] = $issue;
+					} else {
+						$report['warnings'][] = $issue;
+					}
+				} else {
+					$walk( $el['children'], $depth + 1, $full . '.children' );
+				}
+			}
+		}
+	};
+
+	$walk( $elements, 1, '' );
+
+	$check = velocita_mcp_validate_element_tree( $elements, $allowed_types, $max_depth, $max_total );
+	if ( true !== $check && empty( $report['errors'] ) ) {
+		$report['errors'][] = velocita_mcp_element_issue( $check, '', 'Invalid elements: ' . $check . '.' );
+	}
+	$report['valid'] = ( true === $check ) && empty( $report['errors'] );
+	return $report;
+}
+
 /* -------------------------------------------------------------------------
    Permisos, rate limit y auditoria
    ------------------------------------------------------------------------- */
@@ -726,6 +823,88 @@ function velocita_mcp_normalize_content_schema( $schema ) {
 	return $out;
 }
 
+/** Normaliza un controlHint individual; descarta controles desconocidos o vacios. */
+function velocita_mcp_normalize_control_hint( $hint ) {
+	if ( ! is_array( $hint ) ) {
+		return null;
+	}
+	$control = isset( $hint['control'] ) && is_string( $hint['control'] ) ? sanitize_key( $hint['control'] ) : '';
+	if ( '' === $control ) {
+		return null;
+	}
+
+	$out = array( 'control' => $control );
+	$type = isset( $hint['type'] ) && is_string( $hint['type'] ) ? sanitize_key( $hint['type'] ) : '';
+	if ( '' !== $type ) {
+		$out['type'] = $type;
+	}
+	if ( isset( $hint['enum'] ) && is_array( $hint['enum'] ) ) {
+		$enum = array();
+		foreach ( $hint['enum'] as $value ) {
+			if ( is_string( $value ) || is_int( $value ) || is_float( $value ) || is_bool( $value ) ) {
+				$enum[] = $value;
+			}
+		}
+		if ( ! empty( $enum ) ) {
+			$out['enum'] = array_values( $enum );
+		}
+	}
+	foreach ( array( 'minimum', 'maximum' ) as $bound ) {
+		if ( isset( $hint[ $bound ] ) && is_numeric( $hint[ $bound ] ) ) {
+			$out[ $bound ] = 0 + $hint[ $bound ];
+		}
+	}
+	if ( isset( $hint['format'] ) && is_string( $hint['format'] ) && '' !== $hint['format'] ) {
+		$out['format'] = $hint['format'];
+	}
+	if ( isset( $hint['pattern'] ) && is_string( $hint['pattern'] ) && '' !== $hint['pattern'] ) {
+		$out['pattern'] = $hint['pattern'];
+	}
+	if ( array_key_exists( 'responsive', $hint ) ) {
+		$out['responsive'] = (bool) $hint['responsive'];
+	}
+	if ( isset( $hint['itemType'] ) && is_string( $hint['itemType'] ) ) {
+		$item_type = sanitize_key( $hint['itemType'] );
+		if ( '' !== $item_type ) {
+			$out['itemType'] = $item_type;
+		}
+	}
+	if ( isset( $hint['itemProperties'] ) && is_array( $hint['itemProperties'] ) ) {
+		$item_properties = array();
+		foreach ( $hint['itemProperties'] as $key => $item_hint ) {
+			if ( ! is_string( $key ) || '' === $key ) {
+				continue;
+			}
+			$clean = velocita_mcp_normalize_control_hint( $item_hint );
+			if ( null !== $clean ) {
+				$item_properties[ $key ] = $clean;
+			}
+		}
+		if ( ! empty( $item_properties ) ) {
+			$out['itemProperties'] = $item_properties;
+		}
+	}
+	return $out;
+}
+
+/** Normaliza controlHints; un objeto vacio se serializa como {} y no como []. */
+function velocita_mcp_normalize_control_hints( $hints ) {
+	if ( ! is_array( $hints ) || empty( $hints ) ) {
+		return new stdClass();
+	}
+	$out = array();
+	foreach ( $hints as $key => $hint ) {
+		if ( ! is_string( $key ) || '' === $key ) {
+			continue;
+		}
+		$clean = velocita_mcp_normalize_control_hint( $hint );
+		if ( null !== $clean ) {
+			$out[ $key ] = $clean;
+		}
+	}
+	return empty( $out ) ? new stdClass() : $out;
+}
+
 /** Normaliza el catalogo de widgets y descarta entradas invalidas. */
 function velocita_mcp_normalize_widget_catalog( $entries ) {
 	if ( ! is_array( $entries ) ) {
@@ -750,6 +929,7 @@ function velocita_mcp_normalize_widget_catalog( $entries ) {
 			'requires'       => isset( $entry['requires'] ) ? (string) $entry['requires'] : '',
 			'defaultContent' => isset( $entry['defaultContent'] ) && is_array( $entry['defaultContent'] ) ? $entry['defaultContent'] : array(),
 			'contentSchema'  => velocita_mcp_normalize_content_schema( isset( $entry['contentSchema'] ) ? $entry['contentSchema'] : null ),
+			'controlHints'   => velocita_mcp_normalize_control_hints( isset( $entry['controlHints'] ) ? $entry['controlHints'] : null ),
 			'structural'     => ! empty( $entry['structural'] ),
 		);
 	}
@@ -770,6 +950,7 @@ function velocita_mcp_widget_catalog_fallback() {
 			'requires'       => '',
 			'defaultContent' => array(),
 			'contentSchema'  => velocita_mcp_empty_content_schema(),
+			'controlHints'   => new stdClass(),
 			'structural'     => in_array( $type, $structural, true ),
 		);
 	}
@@ -933,6 +1114,25 @@ function velocita_mcp_execute_get_document( $input ) {
 		return $post;
 	}
 	return velocita_mcp_document_payload( $post->ID, ! empty( $input['include_code'] ) );
+}
+
+function velocita_mcp_execute_validate_document( $input ) {
+	$input = is_array( $input ) ? $input : array();
+	if ( ! array_key_exists( 'elements', $input ) ) {
+		return velocita_mcp_error( 'velocita_mcp_invalid_elements', 'elements is required.', 400 );
+	}
+	$decoded = velocita_builder_decode_elements_payload( $input['elements'] );
+	if ( null === $decoded ) {
+		return velocita_mcp_error( 'velocita_mcp_invalid_elements', 'Elements must be a JSON array.', 400 );
+	}
+	$strict = ! empty( $input['strict'] );
+	return velocita_mcp_inspect_element_tree(
+		$decoded,
+		velocita_builder_registered_widget_types(),
+		10,
+		2000,
+		$strict
+	);
 }
 
 function velocita_mcp_execute_create_document( $input ) {
@@ -1570,6 +1770,28 @@ function velocita_builder_register_abilities() {
 	);
 
 	wp_register_ability(
+		'velocita/validate-document',
+		array(
+			'label'               => 'Validate document',
+			'description'         => 'Validates an element tree without writing: allowed widget types, unique IDs, max depth 10 and max 2000 elements. Returns valid, errors with code/path/message, count, maxDepth and warnings.',
+			'category'            => 'velocita',
+			'input_schema'        => array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'elements' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ), 'description' => 'Element tree to validate.' ),
+					'strict'   => array( 'type' => 'boolean', 'default' => false, 'description' => 'Treat warnings (content/children not objects) as errors.' ),
+				),
+				'required'             => array( 'elements' ),
+				'additionalProperties' => false,
+			),
+			'output_schema'       => array( 'type' => 'object' ),
+			'execute_callback'    => 'velocita_mcp_execute_validate_document',
+			'permission_callback' => 'velocita_mcp_permission_read',
+			'meta'                => $read_meta,
+		)
+	);
+
+	wp_register_ability(
 		'velocita/create-document',
 		array(
 			'label'               => 'Create document',
@@ -1710,7 +1932,7 @@ function velocita_builder_register_abilities() {
 		'velocita/list-widget-schemas',
 		array(
 			'label'               => 'List widget schemas',
-			'description'         => 'Lists the 93 Velocity widgets with schemaVersion, type, label, group, requires and structural flags. Does not include default content or contentSchema; use get-widget-schema for full schemas.',
+			'description'         => 'Lists the 93 Velocity widgets with schemaVersion, type, label, group, requires and structural flags. Does not include default content, contentSchema or controlHints; use get-widget-schema for full schemas.',
 			'category'            => 'velocita',
 			'output_schema'       => array( 'type' => 'object' ),
 			'execute_callback'    => 'velocita_mcp_execute_list_widget_schemas',
@@ -1723,7 +1945,7 @@ function velocita_builder_register_abilities() {
 		'velocita/get-widget-schema',
 		array(
 			'label'               => 'Get widget schema',
-			'description'         => 'Returns schemaVersion, contentSchema (JSON Schema), requires, structural and defaultContent for a Velocity widget type. Unknown types return 404 velocita_mcp_widget_not_found.',
+			'description'         => 'Returns schemaVersion, contentSchema (JSON Schema), controlHints (inferred control metadata), requires, structural and defaultContent for a Velocity widget type. Unknown types return 404 velocita_mcp_widget_not_found.',
 			'category'            => 'velocita',
 			'input_schema'        => array(
 				'type'                 => 'object',

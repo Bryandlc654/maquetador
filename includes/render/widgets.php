@@ -257,14 +257,19 @@ function velocita_builder_p119_sitemap_tree( $pages, $parent_id = 0, $level = 1,
 
 /**
  * P1-19: lista plana de posts publicados para el sitemap, sin noindex.
+ *
+ * El sitemap no debe cargar todo el sitio: el limite es explicito y
+ * filtrable. Los posts que excedan el limite no se listan (documentado).
  */
 function velocita_builder_p119_sitemap_posts( $order_by ) {
+	$limit = max( 1, min( 5000, (int) apply_filters( 'velocita_builder_sitemap_posts_limit', 1000 ) ) );
 	$posts = get_posts( array(
 		'post_type'      => 'post',
 		'post_status'    => 'publish',
-		'posts_per_page' => -1,
+		'posts_per_page' => $limit,
 		'orderby'        => 'menu_order' === $order_by ? 'menu_order' : 'title',
 		'order'          => 'ASC',
+		'no_found_rows'  => true,
 	) );
 	$out = array();
 	foreach ( $posts as $post ) {

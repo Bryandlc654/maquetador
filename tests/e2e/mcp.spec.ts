@@ -37,22 +37,23 @@ test.describe("Administración MCP", () => {
     ).toBeVisible();
   });
 
-  test("expone 15 tools con nombre MCP", async ({ page }) => {
+  test("expone 16 tools con nombre MCP", async ({ page }) => {
     const admin = page.locator(".velocita-admin").first();
     const tools = admin.locator("code", { hasText: /^velocity-/ });
     const toolCount = await tools.count();
     test.skip(
       toolCount === 13,
-      "Los esquemas MCP 1.9 (15 tools) aún no están desplegados: el sitio expone 13.",
+      "Los esquemas MCP 1.9 (13 tools) aún no están desplegados: el sitio expone 13.",
     );
 
-    await expect(tools).toHaveCount(15);
+    await expect(tools).toHaveCount(16);
     for (const name of [
       "velocity-get-site-info",
       "velocity-manage-elements",
       "velocity-delete-document",
       "velocity-get-widget-schema",
       "velocity-list-widget-schemas",
+      "velocity-validate-document",
     ]) {
       await expect(admin.locator("code", { hasText: name })).toBeVisible();
     }

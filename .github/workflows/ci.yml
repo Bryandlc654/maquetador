@@ -24,6 +24,12 @@ jobs:
       - name: Unit tests, types and principles
         run: npm test
 
+      - name: Lint JS quality layer
+        run: npm run lint:js:gate
+
+      - name: Check formatting (quality layer)
+        run: npm run format:check
+
       - name: Build and package plugin
         run: |
           sudo apt-get update
@@ -79,6 +85,9 @@ jobs:
       - name: Start WordPress test environment
         run: npx --yes @wordpress/env@10.0.0 start
 
+      - name: Install Spanish locale for source-language tests
+        run: npx --yes @wordpress/env@10.0.0 run cli wp language core install es_ES --activate
+
       - name: Detect plugin slug
         run: |
           SLUG=$(npx --yes @wordpress/env@10.0.0 run cli wp plugin list --field=name | grep -E '^(maquetador|velocity-builder|velocita-builder)$' | head -n1 | tr -d '\r')
@@ -94,18 +103,36 @@ jobs:
       - name: Run WordPress integration tests
         run: |
           set -e
-          for file in smoke pages-lazy widgets landing seo shortcode-preserve design-kit element-manager cookies ab-testing backend-hardening; do
+          for file in smoke pages-lazy widgets landing seo shortcode-preserve design-kit element-manager cookies ab-testing backend-hardening editor-scale i18n ab-retention forms-dsar; do
             echo "=== $file ==="
             npx --yes @wordpress/env@10.0.0 run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/$file.php"
           done
           if npx --yes @wordpress/env@10.0.0 run cli wp eval 'echo function_exists("wp_get_abilities") ? "1" : "0";' | grep -q 1; then
-            for file in mcp mcp-server mcp-security; do
+            for file in mcp mcp-v3 mcp-server mcp-security; do
               echo "=== $file ==="
               npx --yes @wordpress/env@10.0.0 run cli wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/$file.php"
             done
           else
             echo "Abilities API no disponible; se omiten los tests MCP."
           fi
+
+      - name: Install WooCommerce
+        run: |
+          npx --yes @wordpress/env@10.0.0 run cli wp plugin install woocommerce --activate \
+            || echo "WooCommerce no disponible; los specs que no lo requieren continúan."
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build editor assets for E2E
+        run: npm run build:wp
+
+      - name: Run E2E against wp-env
+        env:
+          VB_E2E_BASE_URL: http://localhost:8888
+          VB_E2E_USER: admin
+          VB_E2E_PASS: password
+        run: npm run test:e2e
 
       - name: Stop WordPress
         if: always()

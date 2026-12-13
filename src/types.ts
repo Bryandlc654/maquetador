@@ -390,6 +390,10 @@ export interface SavedTemplate {
   category?: string;
   tags?: string[];
   description?: string;
+  /** 2.1: recuento de elementos aun sin cargar el arbol. */
+  elementCount?: number;
+  /** false = summary del servidor; true/undefined = arbol disponible. */
+  elementsLoaded?: boolean;
 }
 
 export interface DynamicBinding {  enabled: boolean;

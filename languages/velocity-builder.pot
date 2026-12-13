@@ -2,7 +2,7 @@
 # Generado con npm run i18n:pot. No editar a mano.
 msgid ""
 msgstr ""
-"Project-Id-Version: Velocity Builder 2.0.0\n"
+"Project-Id-Version: Velocity Builder 2.1.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -43,7 +43,7 @@ msgstr ""
 msgid "/precios, /curso-wordpress"
 msgstr ""
 
-#: includes/render/widgets.php:1536
+#: includes/render/widgets.php:1541
 #, php-format
 msgid "%d de 5 estrellas"
 msgstr ""
@@ -131,7 +131,7 @@ msgstr ""
 msgid "ACF / Campo personalizado"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:374
+#: src/components/PageManagerModal.tsx:489
 msgid "Activa"
 msgstr ""
 
@@ -375,7 +375,7 @@ msgstr ""
 msgid "Animación de entrada"
 msgstr ""
 
-#: src/components/widgets/FormPreview.tsx:141 src/components/widgets/ThemePreviews.tsx:133
+#: src/components/PageManagerModal.tsx:547 src/components/widgets/FormPreview.tsx:141 src/components/widgets/ThemePreviews.tsx:133
 msgid "Anterior"
 msgstr ""
 
@@ -395,7 +395,7 @@ msgstr ""
 msgid "Añade un shortcode en el panel Contenido."
 msgstr ""
 
-#: includes/render/widgets.php:1734
+#: includes/render/widgets.php:1739
 msgid "Añade una imagen para mostrar los puntos interactivos."
 msgstr ""
 
@@ -403,7 +403,7 @@ msgstr ""
 msgid "Añade una URL en el panel Contenido."
 msgstr ""
 
-#: includes/render/widgets.php:1786
+#: includes/render/widgets.php:1791
 msgid "Añade una URL válida de SoundCloud."
 msgstr ""
 
@@ -643,7 +643,7 @@ msgstr ""
 msgid "Base"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:245
+#: src/components/SavedTemplatesPanel.tsx:333
 msgid "Biblioteca de plantillas"
 msgstr ""
 
@@ -683,7 +683,7 @@ msgstr ""
 msgid "Borde"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:274 src/components/PageSettingsModal.tsx:256
+#: src/components/PageManagerModal.tsx:378 src/components/PageSettingsModal.tsx:256
 msgid "Borrador"
 msgstr ""
 
@@ -727,6 +727,14 @@ msgstr ""
 msgid "Buscador global (Ctrl/Cmd + K)"
 msgstr ""
 
+#: src/components/PageManagerModal.tsx:458
+msgid "Buscando en el servidor..."
+msgstr ""
+
+#: src/components/PageManagerModal.tsx:463
+msgid "Buscando..."
+msgstr ""
+
 #: src/components/canvas/renderWidgetContent.tsx:536 src/components/Header.tsx:246
 msgid "Buscar"
 msgstr ""
@@ -755,7 +763,7 @@ msgstr ""
 msgid "Buscar páginas, entradas, plantillas, widgets o ajustes..."
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:310
+#: src/components/PageManagerModal.tsx:417
 msgid "Buscar por titulo o slug..."
 msgstr ""
 
@@ -767,7 +775,7 @@ msgstr ""
 msgid "Buscar widget…"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:324
+#: src/components/SavedTemplatesPanel.tsx:412
 msgid "Buscar..."
 msgstr ""
 
@@ -855,7 +863,7 @@ msgstr ""
 msgid "Campos, pasos y acciones."
 msgstr ""
 
-#: src/components/DesignKitModal.tsx:851 src/components/DisplayConditionsModal.tsx:336 src/components/ElementManagerModal.tsx:520 src/components/ElementManagerModal.tsx:595 src/components/ElementManagerModal.tsx:795 src/components/inspector/DynamicTagPicker.tsx:194 src/components/inspector/ImageCropper.tsx:107 src/components/PageManagerModal.tsx:289
+#: src/components/DesignKitModal.tsx:851 src/components/DisplayConditionsModal.tsx:336 src/components/ElementManagerModal.tsx:520 src/components/ElementManagerModal.tsx:595 src/components/ElementManagerModal.tsx:795 src/components/inspector/DynamicTagPicker.tsx:194 src/components/inspector/ImageCropper.tsx:107 src/components/PageManagerModal.tsx:393
 msgid "Cancelar"
 msgstr ""
 
@@ -871,8 +879,16 @@ msgstr ""
 msgid "Capturar estilos"
 msgstr ""
 
-#: src/App.tsx:2136
+#: src/App.tsx:2211
 msgid "Cargando página…"
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:428
+msgid "Cargando plantilla..."
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:473
+msgid "Cargando..."
 msgstr ""
 
 #: src/components/inspector/QueryBuilderPanel.tsx:609
@@ -887,7 +903,7 @@ msgstr ""
 msgid "Carrito del Menú"
 msgstr ""
 
-#: includes/render/widgets.php:1515
+#: includes/render/widgets.php:1520
 msgid "carrusel"
 msgstr ""
 
@@ -899,7 +915,7 @@ msgstr ""
 msgid "Catalogo de widgets guardado."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:289
+#: src/components/SavedTemplatesPanel.tsx:377
 msgid "Categoría"
 msgstr ""
 
@@ -975,7 +991,7 @@ msgstr ""
 msgid "classes debe ser una lista."
 msgstr ""
 
-#: includes/render/widgets.php:1539 src/components/canvas/renderWidgetContent.tsx:983
+#: includes/render/widgets.php:1544 src/components/canvas/renderWidgetContent.tsx:983
 msgid "Cliente"
 msgstr ""
 
@@ -1059,11 +1075,11 @@ msgstr ""
 msgid "Comparación"
 msgstr ""
 
-#: includes/render/widgets.php:1593
+#: includes/render/widgets.php:1598
 msgid "Completado"
 msgstr ""
 
-#: includes/features/components.php:300
+#: includes/features/components.php:322
 msgid "Componente eliminado."
 msgstr ""
 
@@ -1095,7 +1111,7 @@ msgstr ""
 msgid "Condiciones de Visualización"
 msgstr ""
 
-#: includes/features/theme-builder.php:810
+#: includes/features/theme-builder.php:826
 msgid "Condiciones de visualización guardadas correctamente."
 msgstr ""
 
@@ -1236,7 +1252,7 @@ msgstr ""
 msgid "Correo electrónico"
 msgstr ""
 
-#: src/components/inspector/VariableApplier.tsx:64 src/components/PageManagerModal.tsx:223 src/components/sidebar/AdvancedTab.tsx:590
+#: src/components/inspector/VariableApplier.tsx:64 src/components/PageManagerModal.tsx:327 src/components/sidebar/AdvancedTab.tsx:590
 msgid "Crear"
 msgstr ""
 
@@ -1276,7 +1292,7 @@ msgstr ""
 msgid "Ctrl/Cmd+C copiar · Ctrl/Cmd+V pegar · Alt+↑/↓ mover · Ctrl+Mayús+←/→ mover dentro/fuera de un contenedor · Supr eliminar"
 msgstr ""
 
-#: src/App.tsx:2082
+#: src/App.tsx:2157
 msgid "Ctrl+Mayús+→ mover dentro del contenedor anterior · Ctrl+Mayús+← mover fuera al siguiente contenedor"
 msgstr ""
 
@@ -1312,7 +1328,7 @@ msgstr ""
 msgid "data-* / aria-*"
 msgstr ""
 
-#: includes/features/components.php:317
+#: includes/features/components.php:339
 msgid "Datos del widget global no validos."
 msgstr ""
 
@@ -1336,11 +1352,11 @@ msgstr ""
 msgid "Déjalo vacío en plantillas de producto para usar el producto que se está viendo."
 msgstr ""
 
-#: includes/features/forms.php:869
+#: includes/features/forms.php:1136
 msgid "Demasiadas solicitudes. Espera un minuto."
 msgstr ""
 
-#: includes/features/forms.php:482
+#: includes/features/forms.php:749
 msgid "Demasiados envíos desde tu IP. Por favor espera un minuto antes de reintentar."
 msgstr ""
 
@@ -1412,7 +1428,7 @@ msgstr ""
 msgid "Descripcion"
 msgstr ""
 
-#: includes/admin/mcp.php:380 src/components/canvas/renderWidgetContent.tsx:604 src/components/SavedTemplatesPanel.tsx:302 src/components/sidebar/AIPanel.tsx:61 src/components/sidebar/ContentTab.tsx:815 src/components/sidebar/ContentTab.tsx:819
+#: includes/admin/mcp.php:380 src/components/canvas/renderWidgetContent.tsx:604 src/components/SavedTemplatesPanel.tsx:390 src/components/sidebar/AIPanel.tsx:61 src/components/sidebar/ContentTab.tsx:815 src/components/sidebar/ContentTab.tsx:819
 msgid "Descripción"
 msgstr ""
 
@@ -1488,7 +1504,7 @@ msgstr ""
 msgid "Detección secundaria de easy-mcp u otros adaptadores. El servidor propio no depende de ellos."
 msgstr ""
 
-#: includes/render/widgets.php:1531
+#: includes/render/widgets.php:1536
 msgid "diapositiva"
 msgstr ""
 
@@ -1544,7 +1560,7 @@ msgstr ""
 msgid "Disparador"
 msgstr ""
 
-#: includes/features/popups.php:515
+#: includes/features/popups.php:520
 msgid "Disparadores guardados correctamente."
 msgstr ""
 
@@ -1588,7 +1604,7 @@ msgstr ""
 msgid "Duplicar elemento"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:398 src/components/PageManagerModal.tsx:399
+#: src/components/PageManagerModal.tsx:513 src/components/PageManagerModal.tsx:514
 msgid "Duplicar pagina"
 msgstr ""
 
@@ -1604,11 +1620,11 @@ msgstr ""
 msgid "Duración (ms)"
 msgstr ""
 
-#: src/App.tsx:1989
+#: src/App.tsx:2064
 msgid "Editando componente"
 msgstr ""
 
-#: src/App.tsx:2019
+#: src/App.tsx:2094
 msgid "Editando plantilla"
 msgstr ""
 
@@ -1620,11 +1636,11 @@ msgstr ""
 msgid "Editar componente"
 msgstr ""
 
-#: includes/editor/ajax-pages.php:638
+#: includes/editor/ajax-pages.php:663
 msgid "Editar con Velocity"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:397
+#: src/components/SavedTemplatesPanel.tsx:484
 msgid "Editar original"
 msgstr ""
 
@@ -1716,7 +1732,7 @@ msgstr ""
 msgid "El archivo no es un design kit de Velocity (esquema incorrecto)."
 msgstr ""
 
-#: includes/editor/ajax-templates.php:290
+#: includes/editor/ajax-templates.php:500
 msgid "El archivo no es un kit de Velocity valido."
 msgstr ""
 
@@ -1725,7 +1741,7 @@ msgid "El archivo no parece una fuente válida."
 msgstr ""
 
 #. translators: %d: tamano maximo en MB
-#: includes/features/forms.php:550
+#: includes/features/forms.php:817
 #, php-format
 msgid "El archivo supera el limite de %d MB."
 msgstr ""
@@ -1739,13 +1755,13 @@ msgid "El autoplay se pausa al pasar el raton o enfocar y respeta prefers-reduce
 msgstr ""
 
 #. translators: %s: nombre del campo
-#: includes/features/forms.php:619
+#: includes/features/forms.php:886
 #, php-format
 msgid "El campo \"%s\" debe ser numerico."
 msgstr ""
 
 #. translators: %s: nombre del campo
-#: includes/features/forms.php:609
+#: includes/features/forms.php:876
 #, php-format
 msgid "El campo \"%s\" es obligatorio."
 msgstr ""
@@ -1766,12 +1782,16 @@ msgstr ""
 msgid "El componente no tiene elementos de texto para sobrescribir."
 msgstr ""
 
-#: includes/features/components.php:212
+#: includes/features/components.php:234
 msgid "El componente no tiene elementos."
 msgstr ""
 
 #: src/components/ElementManagerModal.tsx:781
 msgid "El contador de uso no está disponible."
+msgstr ""
+
+#: src/components/SavedTemplatesPanel.tsx:89
+msgid "El contenido se carga al abrir o insertar."
 msgstr ""
 
 #: includes/editor/ajax-design-kit.php:179
@@ -1792,7 +1812,7 @@ msgstr ""
 msgid "El diseno global no es valido."
 msgstr ""
 
-#: includes/features/forms.php:613
+#: includes/features/forms.php:880
 msgid "El email introducido no es valido."
 msgstr ""
 
@@ -1812,15 +1832,15 @@ msgstr ""
 msgid "El icono debe ser un archivo .svg."
 msgstr ""
 
-#: includes/editor/ajax-templates.php:245
+#: includes/editor/ajax-templates.php:455
 msgid "El ID indicado no es una plantilla de Velocity."
 msgstr ""
 
-#: includes/features/components.php:253 includes/features/components.php:295
+#: includes/features/components.php:275 includes/features/components.php:317
 msgid "El ID no corresponde a un componente."
 msgstr ""
 
-#: includes/editor/ajax-templates.php:185
+#: includes/editor/ajax-templates.php:372
 msgid "El ID no corresponde a una plantilla."
 msgstr ""
 
@@ -1836,7 +1856,7 @@ msgstr ""
 msgid "El lienzo muestra una imagen de ejemplo hasta que añadas la tuya."
 msgstr ""
 
-#: includes/editor/ajax-templates.php:86
+#: includes/editor/ajax-templates.php:270
 msgid "El Loop Item necesita al menos un elemento."
 msgstr ""
 
@@ -1868,7 +1888,7 @@ msgstr ""
 msgid "El SVG supera el límite de 512 KB."
 msgstr ""
 
-#: includes/features/forms.php:616
+#: includes/features/forms.php:883
 msgid "El telefono no es valido."
 msgstr ""
 
@@ -1892,23 +1912,23 @@ msgstr ""
 msgid "Elegir video"
 msgstr ""
 
-#: src/components/inspector/PriceListItemsPanel.tsx:66 src/components/SavedTemplatesPanel.tsx:284
+#: src/components/inspector/PriceListItemsPanel.tsx:66 src/components/SavedTemplatesPanel.tsx:372
 msgid "Elemento"
 msgstr ""
 
-#: src/App.tsx:630
+#: src/App.tsx:649
 msgid "Elemento movido dentro de"
 msgstr ""
 
-#: src/App.tsx:631
+#: src/App.tsx:650
 msgid "Elemento movido fuera de"
 msgstr ""
 
-#: includes/editor/ajax-templates.php:476
+#: includes/editor/ajax-templates.php:686
 msgid "Elemento no valido."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:331
+#: src/components/SavedTemplatesPanel.tsx:419
 msgid "Elementos"
 msgstr ""
 
@@ -1916,11 +1936,11 @@ msgstr ""
 msgid "Elementos de la lista"
 msgstr ""
 
-#: includes/editor/ajax-templates.php:141
+#: includes/editor/ajax-templates.php:325
 msgid "Elementos no válidos."
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:271 src/components/ClassManagerModal.tsx:272 src/components/inspector/FormBuilderPanel.tsx:173 src/components/SavedTemplatesPanel.tsx:411 src/components/sidebar/AdvancedTab.tsx:542 src/components/sidebar/InspectorPanel.tsx:129 src/components/sidebar/InspectorPanel.tsx:130 src/components/VariablesManagerModal.tsx:433
+#: src/components/ClassManagerModal.tsx:271 src/components/ClassManagerModal.tsx:272 src/components/inspector/FormBuilderPanel.tsx:173 src/components/SavedTemplatesPanel.tsx:498 src/components/sidebar/AdvancedTab.tsx:542 src/components/sidebar/InspectorPanel.tsx:129 src/components/sidebar/InspectorPanel.tsx:130 src/components/VariablesManagerModal.tsx:433
 msgid "Eliminar"
 msgstr ""
 
@@ -1956,7 +1976,7 @@ msgstr ""
 msgid "Eliminar seccion"
 msgstr ""
 
-#: includes/features/forms.php:1085
+#: includes/features/forms.php:1352
 msgid "Email"
 msgstr ""
 
@@ -1966,6 +1986,10 @@ msgstr ""
 
 #: src/components/inspector/FormBuilderPanel.tsx:347
 msgid "Email destino, webhook, redirect y CRM se configuran en la seccion CRM de abajo."
+msgstr ""
+
+#: includes/features/forms.php:676
+msgid "Email no valido."
 msgstr ""
 
 #: src/components/PopupTriggersModal.tsx:356
@@ -2044,7 +2068,7 @@ msgstr ""
 msgid "Entrada siguiente"
 msgstr ""
 
-#: includes/render/widgets.php:1613 includes/render/widgets.php:1642 includes/render/widgets.php:1643 src/components/canvas/renderWidgetContent.tsx:1105 src/components/canvas/renderWidgetContent.tsx:1107 src/components/canvas/renderWidgetContent.tsx:1110 src/components/canvas/renderWidgetContent.tsx:1111
+#: includes/render/widgets.php:1618 includes/render/widgets.php:1647 includes/render/widgets.php:1648 src/components/canvas/renderWidgetContent.tsx:1105 src/components/canvas/renderWidgetContent.tsx:1107 src/components/canvas/renderWidgetContent.tsx:1110 src/components/canvas/renderWidgetContent.tsx:1111
 msgid "Entradas"
 msgstr ""
 
@@ -2056,7 +2080,7 @@ msgstr ""
 msgid "Entre"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:411
+#: src/components/PageManagerModal.tsx:526
 msgid "Enviar a papelera"
 msgstr ""
 
@@ -2072,7 +2096,7 @@ msgstr ""
 msgid "Envío"
 msgstr ""
 
-#: includes/features/forms.php:1274
+#: includes/features/forms.php:1541
 msgid "Envíos de formularios"
 msgstr ""
 
@@ -2120,7 +2144,7 @@ msgstr ""
 msgid "Esta revisión no contiene datos del builder."
 msgstr ""
 
-#: includes/admin/mcp.php:243 src/components/PageManagerModal.tsx:267 src/components/PageSettingsModal.tsx:248
+#: includes/admin/mcp.php:243 src/components/PageManagerModal.tsx:371 src/components/PageSettingsModal.tsx:248
 msgid "Estado"
 msgstr ""
 
@@ -2140,7 +2164,7 @@ msgstr ""
 msgid "Este es el contenido dinámico de la entrada. En el frontend se sustituye por el contenido real de WordPress."
 msgstr ""
 
-#: includes/features/forms.php:493
+#: includes/features/forms.php:760
 msgid "Este formulario no está disponible."
 msgstr ""
 
@@ -2220,7 +2244,7 @@ msgstr ""
 msgid "Etiqueta opcional"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:298
+#: src/components/SavedTemplatesPanel.tsx:386
 msgid "Etiquetas (coma)"
 msgstr ""
 
@@ -2256,11 +2280,11 @@ msgstr ""
 msgid "Exportar HTML"
 msgstr ""
 
-#: src/components/Header.tsx:437 src/components/SavedTemplatesPanel.tsx:401
+#: src/components/Header.tsx:437 src/components/SavedTemplatesPanel.tsx:488
 msgid "Exportar JSON"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:428
+#: src/components/SavedTemplatesPanel.tsx:515
 msgid "Exportar kit completo"
 msgstr ""
 
@@ -2360,11 +2384,11 @@ msgstr ""
 msgid "Formato no permitido. Usa woff2, woff, ttf u otf."
 msgstr ""
 
-#: includes/features/forms.php:470
+#: includes/features/forms.php:737
 msgid "Formulario enviado correctamente."
 msgstr ""
 
-#: includes/features/forms.php:1275
+#: includes/features/forms.php:1542
 msgid "Formularios"
 msgstr ""
 
@@ -2504,11 +2528,11 @@ msgstr ""
 msgid "Guardar catálogo"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:278
+#: src/components/SavedTemplatesPanel.tsx:366
 msgid "Guardar como plantilla"
 msgstr ""
 
-#: src/App.tsx:2002
+#: src/App.tsx:2077
 msgid "Guardar componente"
 msgstr ""
 
@@ -2528,7 +2552,7 @@ msgstr ""
 msgid "Guardar global"
 msgstr ""
 
-#: src/App.tsx:2032
+#: src/App.tsx:2107
 msgid "Guardar plantilla"
 msgstr ""
 
@@ -2580,11 +2604,11 @@ msgstr ""
 msgid "Hay una variable sin valor."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:290
+#: src/components/SavedTemplatesPanel.tsx:378
 msgid "Hero, CTA..."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:299
+#: src/components/SavedTemplatesPanel.tsx:387
 msgid "hero, oscuro, landing"
 msgstr ""
 
@@ -2728,7 +2752,7 @@ msgstr ""
 msgid "Importar JSON / Kit"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:433
+#: src/components/SavedTemplatesPanel.tsx:520
 msgid "Importar kit"
 msgstr ""
 
@@ -2772,11 +2796,11 @@ msgstr ""
 msgid "Insertar"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:485
+#: src/components/SavedTemplatesPanel.tsx:572
 msgid "Insertar copia"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:496
+#: src/components/SavedTemplatesPanel.tsx:583
 msgid "Insertar enlazada"
 msgstr ""
 
@@ -2784,7 +2808,7 @@ msgstr ""
 msgid "Insertar etiqueta de datos dinámicos"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:393
+#: src/components/SavedTemplatesPanel.tsx:480
 msgid "Insertar plantilla enlazada"
 msgstr ""
 
@@ -2804,7 +2828,7 @@ msgstr ""
 msgid "Integración de CRM / Email Marketing"
 msgstr ""
 
-#: includes/features/forms.php:1394 includes/features/forms.php:1395
+#: includes/features/forms.php:1685 includes/features/forms.php:1686
 msgid "Integraciones CRM"
 msgstr ""
 
@@ -2824,7 +2848,7 @@ msgstr ""
 msgid "Ir al testimonio"
 msgstr ""
 
-#: includes/render/widgets.php:1554
+#: includes/render/widgets.php:1559
 #, php-format
 msgid "Ir al testimonio %d"
 msgstr ""
@@ -2861,7 +2885,7 @@ msgstr ""
 msgid "Justificar ítems"
 msgstr ""
 
-#: src/App.tsx:1043
+#: src/App.tsx:1062
 msgid "Kit insertado"
 msgstr ""
 
@@ -2921,15 +2945,15 @@ msgstr ""
 msgid "La página no existe."
 msgstr ""
 
-#: includes/editor/ajax-pages.php:577
+#: includes/editor/ajax-pages.php:602
 msgid "La página original no existe o no tienes permisos."
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:281
+#: src/components/PageManagerModal.tsx:385
 msgid "La pagina se crea en el editor. Pulsa Publicar/Actualizar para guardarla en WordPress."
 msgstr ""
 
-#: src/App.tsx:626
+#: src/App.tsx:645
 msgid "la raíz"
 msgstr ""
 
@@ -2941,7 +2965,7 @@ msgstr ""
 msgid "La URL no es valida. Se mostrara un estado vacio en el frontend."
 msgstr ""
 
-#: includes/features/forms.php:525 includes/features/forms.php:529
+#: includes/features/forms.php:792 includes/features/forms.php:796
 msgid "La verificacion anti-spam ha fallado. Intenta de nuevo."
 msgstr ""
 
@@ -2956,7 +2980,7 @@ msgid "La versión del design kit no es compatible."
 msgstr ""
 
 #: includes/admin/mcp.php:368
-msgid "Las 15 abilities de Velocity con su nombre MCP y modo de acceso."
+msgid "Las 16 abilities de Velocity con su nombre MCP y modo de acceso."
 msgstr ""
 
 #: includes/features/cookie-consent.php:133
@@ -2971,7 +2995,7 @@ msgstr ""
 msgid "Las interacciones de scroll se activan cuando el elemento entra en pantalla. Las acciones de mostrar/ocultar y animación aceptan este elemento u otro de la página."
 msgstr ""
 
-#: src/App.tsx:2023
+#: src/App.tsx:2098
 msgid "Las plantillas enlazadas se actualizan al guardar."
 msgstr ""
 
@@ -3011,7 +3035,7 @@ msgstr ""
 msgid "Lista de iconos"
 msgstr ""
 
-#: includes/render/widgets.php:1687
+#: includes/render/widgets.php:1692
 msgid "Lista de precios"
 msgstr ""
 
@@ -3023,7 +3047,7 @@ msgstr ""
 msgid "Lista recortada; los conteos incluyen todos los elementos."
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:372 src/components/ComponentsManagerModal.tsx:294 src/components/inspector/GlobalDesignPanel.tsx:603 src/components/SavedTemplatesPanel.tsx:448 src/components/SiteSettingsPanel.tsx:904 src/components/VariablesManagerModal.tsx:541
+#: src/components/ClassManagerModal.tsx:372 src/components/ComponentsManagerModal.tsx:294 src/components/inspector/GlobalDesignPanel.tsx:603 src/components/SavedTemplatesPanel.tsx:535 src/components/SiteSettingsPanel.tsx:904 src/components/VariablesManagerModal.tsx:541
 msgid "Listo"
 msgstr ""
 
@@ -3043,7 +3067,7 @@ msgstr ""
 msgid "Loop Item (plantilla)"
 msgstr ""
 
-#: includes/editor/ajax-templates.php:92 includes/editor/ajax-templates.php:127
+#: includes/editor/ajax-templates.php:276 includes/editor/ajax-templates.php:311
 msgid "Loop Item no válido."
 msgstr ""
 
@@ -3063,7 +3087,7 @@ msgstr ""
 msgid "Los buscadores no la mostraran en resultados. La pagina sigue accesible por su URL."
 msgstr ""
 
-#: src/App.tsx:1993
+#: src/App.tsx:2068
 msgid "Los cambios se aplican a todas las instancias al guardar."
 msgstr ""
 
@@ -3083,7 +3107,7 @@ msgstr ""
 msgid "Los datos de esta revisión están dañados."
 msgstr ""
 
-#: includes/features/components.php:268
+#: includes/features/components.php:290
 msgid "Los elementos del componente no son validos."
 msgstr ""
 
@@ -3123,11 +3147,11 @@ msgstr ""
 msgid "Mantenimiento / Próximamente"
 msgstr ""
 
-#: includes/render/widgets.php:1131
+#: includes/render/widgets.php:1136
 msgid "Mapa"
 msgstr ""
 
-#: includes/render/widgets.php:1609 src/components/canvas/renderWidgetContent.tsx:1103
+#: includes/render/widgets.php:1614 src/components/canvas/renderWidgetContent.tsx:1103
 msgid "Mapa del sitio"
 msgstr ""
 
@@ -3199,7 +3223,7 @@ msgstr ""
 msgid "Menor que"
 msgstr ""
 
-#: includes/features/forms.php:1087 src/components/SiteSettingsPanel.tsx:699
+#: includes/features/forms.php:1354 src/components/SiteSettingsPanel.tsx:699
 msgid "Mensaje"
 msgstr ""
 
@@ -3225,6 +3249,10 @@ msgstr ""
 
 #: src/components/inspector/QueryBuilderPanel.tsx:252 src/components/inspector/QueryBuilderPanel.tsx:253
 msgid "Meta key / Campo ACF"
+msgstr ""
+
+#: includes/features/forms.php:698
+msgid "Metodo no permitido."
 msgstr ""
 
 #: src/components/sidebar/ContentTab.tsx:425
@@ -3299,7 +3327,7 @@ msgstr ""
 msgid "Mostrar hasta"
 msgstr ""
 
-#: includes/render/widgets.php:1754
+#: includes/render/widgets.php:1759
 #, php-format
 msgid "Mostrar información: %s"
 msgstr ""
@@ -3460,7 +3488,7 @@ msgstr ""
 msgid "No hay categorías de producto."
 msgstr ""
 
-#: includes/render/widgets.php:1651 src/components/canvas/renderWidgetContent.tsx:1107
+#: includes/render/widgets.php:1656 src/components/canvas/renderWidgetContent.tsx:1107
 msgid "No hay contenido publicado."
 msgstr ""
 
@@ -3468,7 +3496,7 @@ msgstr ""
 msgid "No hay cross-sells configurados."
 msgstr ""
 
-#: includes/features/forms.php:636
+#: includes/features/forms.php:903
 msgid "No hay datos del formulario."
 msgstr ""
 
@@ -3476,7 +3504,7 @@ msgstr ""
 msgid "No hay elementos en la pagina"
 msgstr ""
 
-#: includes/render/widgets.php:1619
+#: includes/render/widgets.php:1624
 msgid "No hay entradas publicadas."
 msgstr ""
 
@@ -3488,7 +3516,7 @@ msgstr ""
 msgid "No hay información adicional disponible."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:346
+#: src/components/SavedTemplatesPanel.tsx:437
 msgid "No hay plantillas con estos filtros."
 msgstr ""
 
@@ -3500,7 +3528,7 @@ msgstr ""
 msgid "No hay productos disponibles."
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:348
+#: src/components/PageManagerModal.tsx:463
 msgid "No hay resultados para este filtro."
 msgstr ""
 
@@ -3556,7 +3584,7 @@ msgstr ""
 msgid "No se pudo calcular el uso de widgets."
 msgstr ""
 
-#: src/App.tsx:2141
+#: src/App.tsx:2216
 msgid "No se pudo cargar la página"
 msgstr ""
 
@@ -3596,7 +3624,7 @@ msgstr ""
 msgid "No se pudo leer el design kit."
 msgstr ""
 
-#: includes/features/forms.php:547
+#: includes/features/forms.php:814
 msgid "No se pudo subir el archivo. Intenta de nuevo."
 msgstr ""
 
@@ -3604,11 +3632,11 @@ msgstr ""
 msgid "No se pudo validar el kit"
 msgstr ""
 
-#: includes/features/forms.php:521
+#: includes/features/forms.php:788
 msgid "No se pudo verificar el captcha en este momento. Intenta de nuevo en unos segundos."
 msgstr ""
 
-#: includes/features/forms.php:505
+#: includes/features/forms.php:772
 msgid "No se pudo verificar el captcha. Recarga la pagina e intenta de nuevo."
 msgstr ""
 
@@ -3645,7 +3673,7 @@ msgstr ""
 msgid "No tienes permiso para revocar contraseñas de aplicación."
 msgstr ""
 
-#: includes/editor/ajax-pages.php:582
+#: includes/editor/ajax-pages.php:607
 msgid "No tienes permisos para crear una copia."
 msgstr ""
 
@@ -3657,7 +3685,7 @@ msgstr ""
 msgid "No wrap"
 msgstr ""
 
-#: includes/features/forms.php:1084 src/components/inspector/GlobalDesignPanel.tsx:316 src/components/inspector/PriceListItemsPanel.tsx:85 src/components/SavedTemplatesPanel.tsx:294 src/components/VariablesManagerModal.tsx:485
+#: includes/features/forms.php:1351 src/components/inspector/GlobalDesignPanel.tsx:316 src/components/inspector/PriceListItemsPanel.tsx:85 src/components/SavedTemplatesPanel.tsx:382 src/components/VariablesManagerModal.tsx:485
 msgid "Nombre"
 msgstr ""
 
@@ -3677,7 +3705,7 @@ msgstr ""
 msgid "Nombre de la nueva clase"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:295
+#: src/components/SavedTemplatesPanel.tsx:383
 msgid "Nombre de la plantilla"
 msgstr ""
 
@@ -3705,6 +3733,10 @@ msgstr ""
 msgid "Nombre interno"
 msgstr ""
 
+#: includes/features/forms.php:669
+msgid "Nonce invalido."
+msgstr ""
+
 #: src/components/inspector/ContainerPanel.tsx:217 src/components/inspector/ContainerPanel.tsx:292 src/components/inspector/ContainerPanel.tsx:456 src/components/inspector/SectionPanel.tsx:248 src/components/inspector/SectionPanel.tsx:367 src/components/SiteSettingsPanel.tsx:323
 msgid "Normal"
 msgstr ""
@@ -3717,7 +3749,7 @@ msgstr ""
 msgid "Nueva clase"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:207 src/components/PageManagerModal.tsx:250
+#: src/components/PageManagerModal.tsx:311 src/components/PageManagerModal.tsx:354
 msgid "Nueva pagina"
 msgstr ""
 
@@ -3885,7 +3917,7 @@ msgstr ""
 msgid "Padding vertical"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:229
+#: src/components/PageManagerModal.tsx:333
 msgid "Página"
 msgstr ""
 
@@ -3893,11 +3925,11 @@ msgstr ""
 msgid "Pagina 404"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:285
+#: src/components/SavedTemplatesPanel.tsx:373
 msgid "Página completa"
 msgstr ""
 
-#: includes/editor/app.php:509 includes/editor/app.php:553
+#: includes/editor/app.php:656 includes/editor/app.php:746
 msgid "Pagina de Inicio Velocity"
 msgstr ""
 
@@ -3905,7 +3937,7 @@ msgstr ""
 msgid "Página del builder"
 msgstr ""
 
-#: includes/editor/ajax-pages.php:629
+#: includes/editor/ajax-pages.php:654
 msgid "Página duplicada como borrador."
 msgstr ""
 
@@ -3925,15 +3957,15 @@ msgstr ""
 msgid "Paginación"
 msgstr ""
 
-#: includes/render/widgets.php:1637 src/components/canvas/renderWidgetContent.tsx:1105 src/components/canvas/renderWidgetContent.tsx:1107 src/components/Header.tsx:199 src/components/PageManagerModal.tsx:195
+#: includes/render/widgets.php:1642 src/components/canvas/renderWidgetContent.tsx:1105 src/components/canvas/renderWidgetContent.tsx:1107 src/components/Header.tsx:199 src/components/PageManagerModal.tsx:299
 msgid "Paginas"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:329
+#: src/components/SavedTemplatesPanel.tsx:417
 msgid "Páginas"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:247
+#: src/components/SavedTemplatesPanel.tsx:335
 msgid "Páginas, secciones y elementos. Inserta una copia o una plantilla enlazada."
 msgstr ""
 
@@ -3957,7 +3989,7 @@ msgstr ""
 msgid "Paso"
 msgstr ""
 
-#: includes/render/widgets.php:1581
+#: includes/render/widgets.php:1586
 #, php-format
 msgid "Paso %d"
 msgstr ""
@@ -3990,7 +4022,7 @@ msgstr ""
 msgid "Permisos insuficientes para auto-guardar esta página."
 msgstr ""
 
-#: includes/features/popups.php:499
+#: includes/features/popups.php:504
 msgid "Permisos insuficientes para configurar los disparadores del popup."
 msgstr ""
 
@@ -3998,7 +4030,7 @@ msgstr ""
 msgid "Permisos insuficientes para consultar el uso de widgets."
 msgstr ""
 
-#: includes/features/components.php:205
+#: includes/features/components.php:227
 msgid "Permisos insuficientes para crear componentes."
 msgstr ""
 
@@ -4010,7 +4042,7 @@ msgstr ""
 msgid "Permisos insuficientes para editar esta página."
 msgstr ""
 
-#: includes/editor/ajax-templates.php:182
+#: includes/editor/ajax-templates.php:369
 msgid "Permisos insuficientes para editar esta plantilla."
 msgstr ""
 
@@ -4018,11 +4050,11 @@ msgstr ""
 msgid "Permisos insuficientes para eliminar esta página."
 msgstr ""
 
-#: includes/editor/ajax-templates.php:242
+#: includes/editor/ajax-templates.php:452
 msgid "Permisos insuficientes para eliminar esta plantilla."
 msgstr ""
 
-#: includes/features/components.php:292
+#: includes/features/components.php:314
 msgid "Permisos insuficientes para eliminar este componente."
 msgstr ""
 
@@ -4038,7 +4070,7 @@ msgstr ""
 msgid "Permisos insuficientes para guardar el diseno global."
 msgstr ""
 
-#: includes/features/components.php:249
+#: includes/features/components.php:271
 msgid "Permisos insuficientes para guardar este componente."
 msgstr ""
 
@@ -4050,7 +4082,7 @@ msgstr ""
 msgid "Permisos insuficientes para importar el design kit."
 msgstr ""
 
-#: includes/editor/ajax-templates.php:284
+#: includes/editor/ajax-templates.php:494
 msgid "Permisos insuficientes para importar el kit."
 msgstr ""
 
@@ -4058,7 +4090,7 @@ msgstr ""
 msgid "Permisos insuficientes para listar páginas."
 msgstr ""
 
-#: includes/features/theme-builder.php:783
+#: includes/features/theme-builder.php:799
 msgid "Permisos insuficientes para modificar las condiciones de esta plantilla."
 msgstr ""
 
@@ -4066,7 +4098,7 @@ msgstr ""
 msgid "Permisos insuficientes para restaurar esta revisión."
 msgstr ""
 
-#: includes/features/components.php:310
+#: includes/features/components.php:332
 msgid "Permisos insuficientes para sincronizar el widget global."
 msgstr ""
 
@@ -4082,15 +4114,15 @@ msgstr ""
 msgid "Permisos insuficientes para ver el historial de revisiones."
 msgstr ""
 
-#: includes/features/ab-testing.php:767
+#: includes/features/ab-testing.php:879
 msgid "Permisos insuficientes para ver las metricas."
 msgstr ""
 
-#: includes/features/components.php:326
+#: includes/features/components.php:348
 msgid "Permisos insuficientes sobre este widget global."
 msgstr ""
 
-#: includes/editor/ajax-design.php:15 includes/editor/ajax-design.php:238 includes/editor/ajax-design.php:322 includes/editor/ajax-templates.php:78 includes/editor/ajax-templates.php:137 includes/editor/ajax-templates.php:231 includes/editor/ajax-templates.php:473 includes/editor/ajax-templates.php:492
+#: includes/editor/ajax-design.php:15 includes/editor/ajax-design.php:238 includes/editor/ajax-design.php:322 includes/editor/ajax-templates.php:262 includes/editor/ajax-templates.php:321 includes/editor/ajax-templates.php:418 includes/editor/ajax-templates.php:683 includes/editor/ajax-templates.php:702
 msgid "Permisos insuficientes."
 msgstr ""
 
@@ -4118,7 +4150,7 @@ msgstr ""
 msgid "Placeholder"
 msgstr ""
 
-#: includes/editor/ajax-templates.php:223
+#: includes/editor/ajax-templates.php:410
 msgid "Plantilla actualizada."
 msgstr ""
 
@@ -4138,7 +4170,7 @@ msgstr ""
 msgid "Plantilla del estado vacío"
 msgstr ""
 
-#: includes/editor/ajax-templates.php:248
+#: includes/editor/ajax-templates.php:458
 msgid "Plantilla eliminada."
 msgstr ""
 
@@ -4231,7 +4263,7 @@ msgstr ""
 msgid "Preferencias"
 msgstr ""
 
-#: src/App.tsx:2137
+#: src/App.tsx:2212
 msgid "Preparando los elementos del editor."
 msgstr ""
 
@@ -4323,7 +4355,7 @@ msgstr ""
 msgid "Prueba con una página, “sitio”, “popup” o el nombre de un widget."
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:275 src/components/PageSettingsModal.tsx:257
+#: src/components/PageManagerModal.tsx:379 src/components/PageSettingsModal.tsx:257
 msgid "Publicada"
 msgstr ""
 
@@ -4343,7 +4375,7 @@ msgstr ""
 msgid "Punto"
 msgstr ""
 
-#: includes/render/widgets.php:1751
+#: includes/render/widgets.php:1756
 #, php-format
 msgid "Punto %d"
 msgstr ""
@@ -4516,7 +4548,7 @@ msgstr ""
 msgid "Rehacer (Ctrl+Y)"
 msgstr ""
 
-#: src/App.tsx:2150
+#: src/App.tsx:2225
 msgid "Reintentar"
 msgstr ""
 
@@ -4536,7 +4568,7 @@ msgstr ""
 msgid "Reproduccion automatica"
 msgstr ""
 
-#: includes/render/widgets.php:1791
+#: includes/render/widgets.php:1796
 msgid "Reproductor de SoundCloud"
 msgstr ""
 
@@ -4616,7 +4648,7 @@ msgstr ""
 msgid "Retardo tras carga (segundos)"
 msgstr ""
 
-#: src/App.tsx:2143
+#: src/App.tsx:2218
 msgid "Revisa la conexión e inténtalo de nuevo."
 msgstr ""
 
@@ -4673,7 +4705,7 @@ msgstr ""
 msgid "Salida"
 msgstr ""
 
-#: src/App.tsx:2009 src/App.tsx:2039
+#: src/App.tsx:2084 src/App.tsx:2114
 msgid "Salir sin guardar"
 msgstr ""
 
@@ -4737,11 +4769,11 @@ msgstr ""
 msgid "Se sincronizan con los breakpoints de WordPress y el CSS generado."
 msgstr ""
 
-#: src/components/inspector/SectionPanel.tsx:38 src/components/SavedTemplatesPanel.tsx:283
+#: src/components/inspector/SectionPanel.tsx:38 src/components/SavedTemplatesPanel.tsx:371
 msgid "Sección"
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:330
+#: src/components/SavedTemplatesPanel.tsx:418
 msgid "Secciones"
 msgstr ""
 
@@ -4877,7 +4909,7 @@ msgstr ""
 msgid "Sidebar izquierda"
 msgstr ""
 
-#: src/components/widgets/ThemePreviews.tsx:137
+#: src/components/PageManagerModal.tsx:558 src/components/widgets/ThemePreviews.tsx:137
 msgid "Siguiente"
 msgstr ""
 
@@ -4981,7 +5013,7 @@ msgstr ""
 msgid "Slot de componente"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:256
+#: src/components/PageManagerModal.tsx:360
 msgid "Slug"
 msgstr ""
 
@@ -5209,7 +5241,7 @@ msgstr ""
 msgid "Taxonomía base"
 msgstr ""
 
-#: includes/features/forms.php:1086
+#: includes/features/forms.php:1353
 msgid "Telefono"
 msgstr ""
 
@@ -5221,24 +5253,24 @@ msgstr ""
 msgid "Testimonio"
 msgstr ""
 
-#: includes/render/widgets.php:1531
+#: includes/render/widgets.php:1536
 #, php-format
 msgid "Testimonio %1$d de %2$d"
 msgstr ""
 
-#: includes/render/widgets.php:1549 src/components/canvas/renderWidgetContent.tsx:997
+#: includes/render/widgets.php:1554 src/components/canvas/renderWidgetContent.tsx:997
 msgid "Testimonio anterior"
 msgstr ""
 
-#: includes/render/widgets.php:1537
+#: includes/render/widgets.php:1542
 msgid "Testimonio del cliente."
 msgstr ""
 
-#: includes/render/widgets.php:1550 src/components/canvas/renderWidgetContent.tsx:1005
+#: includes/render/widgets.php:1555 src/components/canvas/renderWidgetContent.tsx:1005
 msgid "Testimonio siguiente"
 msgstr ""
 
-#: includes/render/widgets.php:1515 src/components/canvas/renderWidgetContent.tsx:961 src/components/inspector/TestimonialItemsPanel.tsx:51
+#: includes/render/widgets.php:1520 src/components/canvas/renderWidgetContent.tsx:961 src/components/inspector/TestimonialItemsPanel.tsx:51
 msgid "Testimonios"
 msgstr ""
 
@@ -5334,7 +5366,7 @@ msgstr ""
 msgid "Tienda"
 msgstr ""
 
-#: src/components/inspector/FormBuilderPanel.tsx:189 src/components/SavedTemplatesPanel.tsx:281 src/components/sidebar/AdvancedTab.tsx:1017 src/components/VariablesManagerModal.tsx:495
+#: src/components/inspector/FormBuilderPanel.tsx:189 src/components/SavedTemplatesPanel.tsx:369 src/components/sidebar/AdvancedTab.tsx:1017 src/components/VariablesManagerModal.tsx:495
 msgid "Tipo"
 msgstr ""
 
@@ -5390,7 +5422,7 @@ msgstr ""
 msgid "Tipos aceptados (accept)"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:242 src/components/PageSettingsModal.tsx:236
+#: src/components/PageManagerModal.tsx:346 src/components/PageSettingsModal.tsx:236
 msgid "Titulo"
 msgstr ""
 
@@ -5438,7 +5470,7 @@ msgstr ""
 msgid "Titulos H1-H6"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:475 src/components/SavedTemplatesPanel.tsx:334
+#: src/components/inspector/QueryBuilderPanel.tsx:475 src/components/SavedTemplatesPanel.tsx:422
 msgid "Todas"
 msgstr ""
 
@@ -5470,7 +5502,7 @@ msgstr ""
 msgid "Todos los cambios están guardados."
 msgstr ""
 
-#: src/components/SavedTemplatesPanel.tsx:328
+#: src/components/SavedTemplatesPanel.tsx:416
 msgid "Todos los tipos"
 msgstr ""
 
@@ -5732,7 +5764,7 @@ msgstr ""
 msgid "Velocity Builder - Inicio"
 msgstr ""
 
-#: includes/features/forms.php:842
+#: includes/features/forms.php:1109
 msgid "Velocity Forms"
 msgstr ""
 
@@ -5789,7 +5821,7 @@ msgstr ""
 msgid "Visitante"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:346 src/components/SavedTemplatesPanel.tsx:364 src/components/VariablesManagerModal.tsx:516
+#: src/components/ClassManagerModal.tsx:346 src/components/SavedTemplatesPanel.tsx:455 src/components/VariablesManagerModal.tsx:516
 msgid "Vista previa"
 msgstr ""
 
@@ -5837,7 +5869,7 @@ msgstr ""
 msgid "Widget global"
 msgstr ""
 
-#: includes/features/components.php:322
+#: includes/features/components.php:344
 msgid "Widget global no encontrado."
 msgstr ""
 

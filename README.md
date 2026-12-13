@@ -30,6 +30,7 @@ ninguna copia del plugin.
 | Integración WordPress | `wp eval-file tests/wp/smoke.php --user=<id>` | WP-CLI + staging |
 | Widgets en WordPress | `wp eval-file tests/wp/widgets.php --user=<id>` | WP-CLI + staging |
 | MCP | `wp eval-file tests/wp/mcp-server.php --user=<id>` + `tests/wp/mcp-security.php` | WP-CLI + staging |
+| i18n + RTL | `wp eval-file tests/wp/i18n.php --user=<id>` | WP-CLI + staging |
 
 Más detalle en [`tests/README.md`](tests/README.md).
 
@@ -63,6 +64,29 @@ agents/                    Charter del equipo de trabajo por etapas
 scripts/                   Verificación y empaquetado
 ```
 
+## Idiomas (i18n) y RTL
+
+El idioma de origen es el español. Se incluye inglés (`en_US`) generado de
+forma automática y revisable, además de la infraestructura RTL (sin traducción
+al árabe). Si falta una traducción se muestra el texto original.
+
+```bash
+npm run i18n:pot                       # regenera languages/velocity-builder.pot
+node scripts/translate-en.mjs          # traduce lo pendiente y genera .po/.mo/.json
+node scripts/translate-en.mjs --force  # retraduce todo
+node scripts/i18n-mo.mjs               # compila .po -> .mo sin gettext/msgfmt
+node scripts/i18n-mo.mjs --verify languages/velocity-builder-en_US.mo
+wp eval-file tests/wp/i18n.php --user=<id>   # valida en_US y RTL en WordPress
+```
+
+`translate-en.mjs` es una ayuda manual (no se ejecuta en CI): usa el endpoint
+público de Google Translate sin claves, reutiliza las correcciones del `.po`
+existente y deja el original si una traducción no conserva `%s`, `%d`,
+`{name}`, `{email}`, `{site}` o las etiquetas HTML. La traducción es automática
+y debe revisarse antes de publicar. Detalles en
+[`DOCUMENTACION.md`](DOCUMENTACION.md#25-internacionalizacion-i18n-y-rtl) y
+[`languages/README.md`](languages/README.md).
+
 ## Despliegue
 
 1. `npm run package:wp`.
@@ -79,7 +103,7 @@ publican nada. Funcionan en claro/oscuro, RTL y móvil.
 ## MCP
 
 El plugin expone un servidor MCP propio en `POST /wp-json/velocity/v1/mcp`
-(JSON-RPC 2.0, Streamable HTTP) con 15 tools para leer y editar documentos,
+(JSON-RPC 2.0, Streamable HTTP) con 16 tools para leer y editar documentos,
 elementos, design system, previews y esquemas de los 93 widgets. Se activa en **Velocity > MCP**, usa
 **Application Password (Basic) sobre HTTPS** —nunca cookies— y es **read-only
 por defecto**; publicar exige además `allow_publish`.

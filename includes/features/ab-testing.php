@@ -340,6 +340,118 @@ function velocita_ab_reset_stats( $experiment_id ) {
 	return false !== $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE experiment_id = %d", $experiment_id ) );
 }
 
+/**
+ * Un experimento sigue vigente si la pagina control existe (fuera de la
+ * papelera) y conserva configuracion: variante o URL objetivo. Un experimento
+ * pausado (enabled=false) tambien conserva sus metricas para poder reanudarlo.
+ */
+function velocita_ab_experiment_is_configured( $control_id ) {
+	$control_id = (int) $control_id;
+	if ( $control_id <= 0 ) {
+		return false;
+	}
+
+	$control = get_post( $control_id );
+	if ( ! $control instanceof WP_Post || 'page' !== $control->post_type || 'trash' === $control->post_status ) {
+		return false;
+	}
+
+	$experiment = velocita_ab_get_experiment( $control_id );
+	return (int) $experiment['variant_id'] > 0 || '' !== (string) $experiment['goal_url'];
+}
+
+/**
+ * Limpieza diaria: borra las metricas cuyo experiment_id ya no existe o ya no
+ * tiene configuracion en la pagina control. Las filas de experimentos activos
+ * (o pausados con configuracion) no se tocan.
+ */
+function velocita_ab_run_stats_cleanup() {
+	if ( ! velocita_ab_table_exists() ) {
+		return 0;
+	}
+
+	global $wpdb;
+	$table = velocita_ab_table_name();
+	$ids   = $wpdb->get_col( "SELECT DISTINCT experiment_id FROM {$table}" );
+	if ( ! is_array( $ids ) ) {
+		return 0;
+	}
+
+	$deleted = 0;
+	foreach ( $ids as $experiment_id ) {
+		$experiment_id = (int) $experiment_id;
+		if ( velocita_ab_experiment_is_configured( $experiment_id ) ) {
+			continue;
+		}
+		$deleted += (int) $wpdb->query(
+			$wpdb->prepare( "DELETE FROM {$table} WHERE experiment_id = %d", $experiment_id )
+		);
+	}
+
+	if ( $deleted > 0 && function_exists( 'velocita_builder_log_audit' ) ) {
+		velocita_builder_log_audit( 'cleanup_ab_stats', 0, $deleted . ' filas de metricas' );
+	}
+	return $deleted;
+}
+
+function velocita_ab_schedule_stats_cleanup() {
+	if ( ! wp_next_scheduled( 'velocita_builder_ab_stats_cleanup' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'velocita_builder_ab_stats_cleanup' );
+	}
+}
+
+/**
+ * Al enviar una pagina a la papelera o borrarla: fuera metricas del control y
+ * el indice inverso de la variante. No se borra el meta del experimento para
+ * que se pueda restaurar la pagina sin perder la configuracion.
+ */
+function velocita_ab_cleanup_post( $post_id ) {
+	$post_id = (int) $post_id;
+	if ( $post_id <= 0 ) {
+		return;
+	}
+
+	$post = get_post( $post_id );
+	if ( ! $post instanceof WP_Post || 'page' !== $post->post_type ) {
+		return;
+	}
+
+	$experiment = velocita_ab_get_experiment( $post_id );
+	$variant_id = (int) $experiment['variant_id'];
+	if ( $variant_id > 0
+		&& (int) get_post_meta( $variant_id, velocita_ab_variant_meta_key(), true ) === $post_id ) {
+		delete_post_meta( $variant_id, velocita_ab_variant_meta_key() );
+	}
+
+	velocita_ab_reset_stats( $post_id );
+
+	if ( (int) get_post_meta( $post_id, velocita_ab_variant_meta_key(), true ) > 0 ) {
+		delete_post_meta( $post_id, velocita_ab_variant_meta_key() );
+	}
+}
+
+/**
+ * Al restaurar el control desde la papelera se reconstruye el indice inverso
+ * de la variante (se perdio al limpiar la papelera).
+ */
+function velocita_ab_restore_post_links( $post_id ) {
+	$post_id = (int) $post_id;
+	if ( $post_id <= 0 ) {
+		return;
+	}
+
+	$experiment = velocita_ab_get_experiment( $post_id );
+	$variant_id = (int) $experiment['variant_id'];
+	if ( $variant_id <= 0 || $variant_id === $post_id ) {
+		return;
+	}
+
+	$variant = get_post( $variant_id );
+	if ( $variant instanceof WP_Post && 'page' === $variant->post_type && 'publish' === $variant->post_status ) {
+		update_post_meta( $variant_id, velocita_ab_variant_meta_key(), $post_id );
+	}
+}
+
 /* -------------------------------------------------------------------------
    Cookies, consentimiento y asignacion
    ------------------------------------------------------------------------- */
@@ -776,8 +888,13 @@ function velocita_builder_ajax_ab_stats() {
 }
 
 add_action( 'init', 'velocita_ab_maybe_install_table', 1 );
+add_action( 'init', 'velocita_ab_schedule_stats_cleanup', 2 );
 add_action( 'template_redirect', 'velocita_ab_template_redirect', 20 );
 add_action( 'wp_ajax_velocita_ab_stats', 'velocita_builder_ajax_ab_stats' );
+add_action( 'velocita_builder_ab_stats_cleanup', 'velocita_ab_run_stats_cleanup' );
+add_action( 'trashed_post', 'velocita_ab_cleanup_post' );
+add_action( 'before_delete_post', 'velocita_ab_cleanup_post' );
+add_action( 'untrashed_post', 'velocita_ab_restore_post_links' );
 
 add_filter( 'wp_robots', 'velocita_ab_variant_robots', 20 );
 add_filter( 'get_canonical_url', 'velocita_ab_variant_canonical', 30 );

@@ -13,6 +13,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -29,6 +30,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -45,6 +47,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -61,6 +64,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -77,6 +81,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -93,6 +98,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -109,6 +115,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -125,6 +132,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -141,6 +149,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -157,6 +166,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -173,6 +183,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": true
   },
   {
@@ -189,6 +200,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": true
   },
   {
@@ -205,6 +217,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -227,6 +240,13 @@
       },
       "additionalProperties": true
     },
+    "controlHints": {
+      "statValue": {
+        "control": "text",
+        "type": "string",
+        "responsive": false
+      }
+    },
     "structural": false
   },
   {
@@ -243,6 +263,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -259,6 +280,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -275,6 +297,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -291,6 +314,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -307,6 +331,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -323,6 +348,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -344,6 +370,13 @@
         }
       },
       "additionalProperties": true
+    },
+    "controlHints": {
+      "text": {
+        "control": "text",
+        "type": "string",
+        "responsive": false
+      }
     },
     "structural": false
   },
@@ -413,6 +446,46 @@
       },
       "additionalProperties": true
     },
+    "controlHints": {
+      "imageAlt": {
+        "control": "text",
+        "type": "string",
+        "responsive": false
+      },
+      "imageUrl": {
+        "control": "image",
+        "type": "string",
+        "responsive": false,
+        "format": "uri"
+      },
+      "items": {
+        "control": "repeater",
+        "type": "array",
+        "itemType": "object",
+        "itemProperties": {
+          "label": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          },
+          "text": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          },
+          "x": {
+            "control": "number",
+            "type": "number",
+            "responsive": false
+          },
+          "y": {
+            "control": "number",
+            "type": "number",
+            "responsive": false
+          }
+        }
+      }
+    },
     "structural": false
   },
   {
@@ -429,6 +502,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -445,6 +519,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -492,6 +567,25 @@
       },
       "additionalProperties": true
     },
+    "controlHints": {
+      "items": {
+        "control": "repeater",
+        "type": "array",
+        "itemType": "object",
+        "itemProperties": {
+          "icon": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          },
+          "text": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          }
+        }
+      }
+    },
     "structural": false
   },
   {
@@ -508,6 +602,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -524,6 +619,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -540,6 +636,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -556,6 +653,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -572,6 +670,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -588,6 +687,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -604,6 +704,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -620,6 +721,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -642,6 +744,13 @@
       },
       "additionalProperties": true
     },
+    "controlHints": {
+      "text": {
+        "control": "text",
+        "type": "string",
+        "responsive": false
+      }
+    },
     "structural": false
   },
   {
@@ -658,6 +767,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -674,6 +784,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -690,6 +801,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -706,6 +818,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -722,6 +835,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -738,6 +852,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -754,6 +869,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -770,6 +886,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -786,6 +903,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -802,6 +920,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -865,6 +984,40 @@
       },
       "additionalProperties": true
     },
+    "controlHints": {
+      "items": {
+        "control": "repeater",
+        "type": "array",
+        "itemType": "object",
+        "itemProperties": {
+          "badge": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          },
+          "description": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          },
+          "name": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          },
+          "price": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          }
+        }
+      },
+      "showDividers": {
+        "control": "toggle",
+        "type": "boolean",
+        "responsive": false
+      }
+    },
     "structural": false
   },
   {
@@ -881,6 +1034,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -897,6 +1051,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -918,6 +1073,13 @@
         }
       },
       "additionalProperties": true
+    },
+    "controlHints": {
+      "statValue": {
+        "control": "text",
+        "type": "string",
+        "responsive": false
+      }
     },
     "structural": false
   },
@@ -978,6 +1140,40 @@
       },
       "additionalProperties": true
     },
+    "controlHints": {
+      "activeStep": {
+        "control": "number",
+        "type": "integer",
+        "minimum": 1,
+        "responsive": false
+      },
+      "orientation": {
+        "control": "select",
+        "type": "string",
+        "enum": [
+          "horizontal",
+          "vertical"
+        ],
+        "responsive": false
+      },
+      "steps": {
+        "control": "repeater",
+        "type": "array",
+        "itemType": "object",
+        "itemProperties": {
+          "description": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          },
+          "label": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          }
+        }
+      }
+    },
     "structural": false
   },
   {
@@ -994,6 +1190,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1010,6 +1207,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1026,6 +1224,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": true
   },
   {
@@ -1042,6 +1241,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1058,6 +1258,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1074,6 +1275,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1107,6 +1309,23 @@
         }
       },
       "additionalProperties": true
+    },
+    "controlHints": {
+      "level": {
+        "control": "select",
+        "type": "string",
+        "enum": [
+          "h1",
+          "h2",
+          "h3"
+        ],
+        "responsive": false
+      },
+      "linkHome": {
+        "control": "toggle",
+        "type": "boolean",
+        "responsive": false
+      }
     },
     "structural": false
   },
@@ -1150,6 +1369,38 @@
       },
       "additionalProperties": true
     },
+    "controlHints": {
+      "depth": {
+        "control": "number",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10,
+        "responsive": false
+      },
+      "orderBy": {
+        "control": "select",
+        "type": "string",
+        "enum": [
+          "menu_order",
+          "title"
+        ],
+        "responsive": false
+      },
+      "postType": {
+        "control": "select",
+        "type": "string",
+        "enum": [
+          "page",
+          "post"
+        ],
+        "responsive": false
+      },
+      "showPosts": {
+        "control": "toggle",
+        "type": "boolean",
+        "responsive": false
+      }
+    },
     "structural": false
   },
   {
@@ -1166,6 +1417,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1196,6 +1448,29 @@
       },
       "additionalProperties": true
     },
+    "controlHints": {
+      "color": {
+        "control": "color",
+        "type": "string",
+        "pattern": "^#?[0-9a-fA-F]{6}$",
+        "responsive": false
+      },
+      "height": {
+        "control": "select",
+        "type": "integer",
+        "enum": [
+          166,
+          300,
+          450
+        ],
+        "responsive": false
+      },
+      "url": {
+        "control": "url",
+        "type": "string",
+        "responsive": false
+      }
+    },
     "structural": false
   },
   {
@@ -1212,6 +1487,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1234,6 +1510,13 @@
       },
       "additionalProperties": true
     },
+    "controlHints": {
+      "statValue": {
+        "control": "text",
+        "type": "string",
+        "responsive": false
+      }
+    },
     "structural": false
   },
   {
@@ -1255,6 +1538,13 @@
         }
       },
       "additionalProperties": true
+    },
+    "controlHints": {
+      "statValue": {
+        "control": "text",
+        "type": "string",
+        "responsive": false
+      }
     },
     "structural": false
   },
@@ -1315,6 +1605,38 @@
       },
       "additionalProperties": true
     },
+    "controlHints": {
+      "items": {
+        "control": "repeater",
+        "type": "array",
+        "itemType": "object",
+        "itemProperties": {
+          "level": {
+            "control": "number",
+            "type": "number",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "minimum": 1,
+            "maximum": 3,
+            "responsive": false
+          },
+          "linkUrl": {
+            "control": "url",
+            "type": "string",
+            "responsive": false,
+            "format": "uri-reference"
+          },
+          "text": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          }
+        }
+      }
+    },
     "structural": false
   },
   {
@@ -1331,6 +1653,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1347,6 +1670,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1363,6 +1687,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1379,6 +1704,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": true
   },
   {
@@ -1395,6 +1721,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1468,6 +1795,50 @@
       },
       "additionalProperties": true
     },
+    "controlHints": {
+      "autoplay": {
+        "control": "toggle",
+        "type": "boolean",
+        "responsive": false
+      },
+      "items": {
+        "control": "repeater",
+        "type": "array",
+        "itemType": "object",
+        "itemProperties": {
+          "author": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          },
+          "imageUrl": {
+            "control": "image",
+            "type": "string",
+            "responsive": false
+          },
+          "rating": {
+            "control": "number",
+            "type": "number",
+            "responsive": false
+          },
+          "role": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          },
+          "text": {
+            "control": "text",
+            "type": "string",
+            "responsive": false
+          }
+        }
+      },
+      "showDots": {
+        "control": "toggle",
+        "type": "boolean",
+        "responsive": false
+      }
+    },
     "structural": false
   },
   {
@@ -1484,6 +1855,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1500,6 +1872,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1516,6 +1889,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1532,6 +1906,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1548,6 +1923,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1564,6 +1940,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1580,6 +1957,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1596,6 +1974,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1612,6 +1991,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1628,6 +2008,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1644,6 +2025,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1660,6 +2042,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1676,6 +2059,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1692,6 +2076,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1708,6 +2093,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1724,6 +2110,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1740,6 +2127,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1756,6 +2144,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1772,6 +2161,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1788,6 +2178,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1804,6 +2195,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1820,6 +2212,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1836,6 +2229,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   },
   {
@@ -1852,6 +2246,7 @@
       "properties": {},
       "additionalProperties": true
     },
+    "controlHints": {},
     "structural": false
   }
 ]

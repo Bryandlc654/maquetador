@@ -365,7 +365,7 @@ function velocita_builder_render_mcp_page() {
 				<span class="vb-card-icon dashicons dashicons-list-view" aria-hidden="true"></span>
 				<div class="vb-card-heading">
 					<h2><?php esc_html_e( 'Tools MCP', 'velocity-builder' ); ?></h2>
-					<p><?php esc_html_e( 'Las 15 abilities de Velocity con su nombre MCP y modo de acceso.', 'velocity-builder' ); ?></p>
+					<p><?php esc_html_e( 'Las 16 abilities de Velocity con su nombre MCP y modo de acceso.', 'velocity-builder' ); ?></p>
 				</div>
 			</div>
 			<div class="vb-card-body">

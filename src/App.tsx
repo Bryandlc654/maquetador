@@ -37,6 +37,7 @@ import Canvas from "./components/Canvas";
 import StructurePanel from "./components/StructurePanel";
 import { Finder } from "./components/Finder";
 import { __ } from "./i18n";
+import type { PageQueryParams, PageQueryResult } from "./components/PageManagerModal";
 
 // Modales y paneles que solo se usan al abrirlos: se cargan bajo demanda
 // para que el bundle inicial del editor sea mas ligero.
@@ -61,6 +62,24 @@ initWidgetRegistry({
     ? (window as any).velocita_wp_config?.woocommerce_active !== false
     : true,
 });
+
+/** Convierte un summary del servidor en Page sin pedir el detalle. */
+function summaryToPage(raw: any): Page {
+  return {
+    id: String(raw?.id ?? ""),
+    title: String(raw?.title ?? ""),
+    slug: String(raw?.slug ?? ""),
+    status: (raw?.status || "publish") as PageStatus,
+    type: raw?.type || "page",
+    elements: [],
+    permalink: String(raw?.permalink ?? ""),
+    modified: typeof raw?.modified === "string" ? raw.modified : undefined,
+    elementCount: typeof raw?.elementCount === "number" ? raw.elementCount : undefined,
+    loaded: false,
+    template_type: raw?.template_type,
+    popup_enabled: raw?.popup_enabled,
+  };
+}
 
 function AppInner() {
   const editorDirection = useEditorDirection();
@@ -1305,8 +1324,14 @@ function AppInner() {
     setShowTemplates(false);
   }, [pagesDispatch, pagesState.activePageId, setActiveElement]);
 
-  const handleExportKit = useCallback(() => {
+  const handleExportKit = useCallback(async () => {
     if (!capabilities.export) return;
+    // Las plantillas llegan como summaries; exportar exige el arbol completo.
+    const templates = await useTemplatesStore.getState().loadAllTemplateDetails();
+    if (templates.some((template) => template.elementsLoaded === false)) {
+      notifyError("No se pudieron cargar todas las plantillas para exportar el kit.");
+      return;
+    }
     const kit = {
       format: "velocita-kit",
       version: 1,
@@ -1316,7 +1341,7 @@ function AppInner() {
       classes: useClassesStore.getState().classes,
       variables: useVariablesStore.getState().variables,
       components: useComponentsStore.getState().components,
-      templates: useTemplatesStore.getState().templates,
+      templates,
       pages: pagesState.pages
         .filter((page) => !page.id.startsWith("component-") && !page.id.startsWith("template-"))
         .map((page) => ({
@@ -1576,6 +1601,56 @@ function AppInner() {
       syncEditorPageUrl(usePagesStore.getState().activePageId);
     }
   }, [pagesState.pages, pagesState.activePageId, pagesDispatch, setActiveElement, isWP]);
+
+  // PageManager: busqueda/paginacion contra el servidor. Los summaries que
+  // devuelve se fusionan en el store (sin pisar paginas locales ni detalles
+  // ya cargados) para poder abrirlos desde el modal.
+  const handleSearchPages = useCallback(async (params: PageQueryParams): Promise<PageQueryResult> => {
+    const wpConfig = (window as any).velocita_wp_config;
+    if (!wpConfig?.ajax_url) {
+      return {
+        pages: [],
+        total: 0,
+        pagesTotal: 1,
+        paged: params.paged,
+        perPage: params.perPage,
+      };
+    }
+
+    const formData = new FormData();
+    formData.append("action", "velocita_list_pages");
+    formData.append("nonce", wpConfig.nonce);
+    formData.append("paged", String(params.paged));
+    formData.append("per_page", String(params.perPage));
+    formData.append("search", params.search);
+    formData.append("type", params.type);
+
+    const response = await fetch(wpConfig.ajax_url, { method: "POST", body: formData });
+    if (!response.ok) throw new Error(`El servidor respondio ${response.status}.`);
+    const data = await response.json();
+    if (!data?.success) {
+      throw new Error(data?.data?.message || "No se pudo consultar las paginas.");
+    }
+
+    const payload = data.data || {};
+    const incoming = (Array.isArray(payload.pages) ? payload.pages : [])
+      .map(summaryToPage)
+      .filter((page: Page) => page.id);
+    const store = usePagesStore.getState();
+    const existingIds = new Set(store.pages.map((page) => page.id));
+    const additions = incoming.filter((page: Page) => !existingIds.has(page.id));
+    if (additions.length) {
+      usePagesStore.getState().setPages([...usePagesStore.getState().pages, ...additions]);
+    }
+
+    return {
+      pages: incoming,
+      total: Number(payload.total) || incoming.length,
+      pagesTotal: Number(payload.pages_total) || 1,
+      paged: Number(payload.paged) || params.paged,
+      perPage: Number(payload.per_page) || params.perPage,
+    };
+  }, []);
 
   const finderCommands = useMemo<FinderCommand[]>(() => {
     const commands: FinderCommand[] = [];
@@ -2295,6 +2370,7 @@ function AppInner() {
         onCreate={handleCreatePage}
         onDuplicate={handleDuplicatePage}
         onTrash={handleTrashPage}
+        onQueryPages={isWP ? handleSearchPages : undefined}
       />}
       </Suspense>
     </div>
