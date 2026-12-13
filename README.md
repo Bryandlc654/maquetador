@@ -100,7 +100,7 @@ El lienzo vacío ofrece cuatro kits insertables en un clic: SaaS, Corporativo,
 Blog y Tienda. Reemplazan la página vacía, se pueden deshacer con Ctrl+Z y no
 publican nada. Funcionan en claro/oscuro, RTL y móvil.
 
-## MCP
+## Rendimiento\n\n**Velocidad > Rendimiento** mide CSS generado, JSON del editor, imágenes\nbase64 y assets, con presupuestos PASS/WARN/FAIL.\n\n## MCP
 
 El plugin expone un servidor MCP propio en `POST /wp-json/velocity/v1/mcp`
 (JSON-RPC 2.0, Streamable HTTP) con 16 tools para leer y editar documentos,

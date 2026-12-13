@@ -1,5 +1,6 @@
 import { ElementType, PageElement } from "../types";
 import { getDefaultStyle } from "../utils/styleBuilder";
+import { WOOCOMMERCE_KITS, type WooStarterKitId } from "./woocommerceKits";
 
 /**
  * Kits de arranque del editor.
@@ -152,13 +153,16 @@ const iconBox = (id: string, title: string, text: string, style: Style = {}) =>
     ...style,
   });
 
-export type StarterKitId = "saas" | "corporate" | "blog" | "store";
+export type BaseStarterKitId = "saas" | "corporate" | "blog" | "store";
+export type StarterKitId = BaseStarterKitId | WooStarterKitId;
 
 export interface StarterKit {
   id: StarterKitId;
   name: string;
   description: string;
   badge: string;
+  /** Los kits de WooCommerce solo se muestran/insertan si Woo está activo. */
+  requires?: "woocommerce";
   elements: PageElement[];
 }
 
@@ -377,8 +381,15 @@ function storeKit(): PageElement[] {
       backgroundColor: T.background,
       maxWidth: T.content,
     }, [
-      heading("kit-store-06", "Destacados de la temporada", { fontSize: "28px" }),
-      node("kit-store-07", ElementType.PRODUCT_GRID, {}, { backgroundColor: "transparent", maxWidth: "100%" }),
+      heading("kit-store-06", "Selección destacada", { fontSize: "28px" }),
+      node("kit-store-07", ElementType.PRICE_LIST, {
+        showDividers: true,
+        items: [
+          { name: "Chaqueta de lino", description: "Corte recto, tres colores de temporada", price: "129 €", badge: "Nuevo" },
+          { name: "Bolso de campo", description: "Cuero vegetal y herrajes de latón", price: "189 €" },
+          { name: "Bufanda de lana", description: "Tejida en taller local, edición limitada", price: "59 €" },
+        ],
+      }, { backgroundColor: "transparent", textColor: T.text, maxWidth: "100%" }),
     ]),
     node("kit-store-08", ElementType.SECTION, {}, {
       paddingTop: "48px",
@@ -438,11 +449,12 @@ export const STARTER_KITS: StarterKit[] = [
   },
   {
     id: "store",
-    name: "Tienda",
-    description: "Escaparate de producto, ventajas de compra, reseña y llamada a la acción.",
-    badge: "Tienda",
+    name: "Escaparate",
+    description: "Portada de marca con selección de producto, ventajas de compra, reseña y cierre.",
+    badge: "Escaparate",
     elements: storeKit(),
   },
+  ...WOOCOMMERCE_KITS,
 ];
 
 export function getStarterKit(id: string): StarterKit | undefined {

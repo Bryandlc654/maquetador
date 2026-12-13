@@ -13,10 +13,8 @@ export function StarterKits({
   onUseKit: (id: StarterKitId) => void;
   woocommerceActive?: boolean;
 }) {
-  // Sin WooCommerce el kit Tienda insertaria un product_grid roto.
-  const kits = woocommerceActive
-    ? STARTER_KITS
-    : STARTER_KITS.filter((kit) => kit.id !== "store");
+  // Los kits WooCommerce insertarían widgets rotos sin Woo activo: se ocultan.
+  const kits = STARTER_KITS.filter((kit) => !kit.requires || woocommerceActive);
 
   return (
     <section className="vbe-starter-kits" aria-labelledby="vbe-starter-kits-title" data-vb-kit-root="">
@@ -26,15 +24,18 @@ export function StarterKits({
           {__("Empieza con una plantilla")}
         </h2>
         <p className="vbe-starter-kits__text">
-          {kits.length === 4
-            ? __("Cuatro kits listos para editar. Se insertan como copia en esta página y puedes deshacer con Ctrl+Z. No se publica nada.")
-            : `${kits.length} ${__("kits listos para editar. Se insertan como copia en esta página y puedes deshacer con Ctrl+Z. No se publica nada.")}`}
+          {`${kits.length} ${__("kits listos para editar. Se insertan como copia en esta página y puedes deshacer con Ctrl+Z. No se publica nada.")}`}
         </p>
       </header>
 
       <div className="vbe-starter-kits__grid">
         {kits.map((kit) => (
-          <article key={kit.id} className="vbe-kit-card" data-vb-kit={kit.id}>
+          <article
+            key={kit.id}
+            className="vbe-kit-card"
+            data-vb-kit={kit.id}
+            data-vb-kit-requires={kit.requires ?? undefined}
+          >
             <div className="vbe-kit-preview" aria-hidden="true" />
             <div className="vbe-kit-card__top">
               <span className="vbe-kit-badge">{kit.badge}</span>

@@ -3,6 +3,27 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [2.2.0] — 2026-12-13
+
+### Arquitectura
+
+- `renderWidgetContent.tsx` pasa de 1.703 a 59 líneas; los widgets se dividen
+  en módulos por dominio (`layout`, `text`, `media`, `dynamic`, `forms`,
+  `navigation`, `theme`, `woocommerce`, `misc`) con un registro estático.
+- El render mantiene firma, clases, aria, IDs y comportamiento.
+
+### Biblioteca WooCommerce
+
+- Cuatro kits nuevos: Tienda, Producto, Carrito y Checkout (16–20 nodos).
+- Gating por `requires: "woocommerce"`; sin Woo se ocultan/bloquean.
+- El kit base “Tienda” pasa a “Escaparate” para evitar duplicidad.
+
+### Rendimiento
+
+- Nueva pantalla **Velocity > Rendimiento** con CSS generado, JSON del editor,
+  base64, assets y presupuestos PASS/WARN/FAIL.
+- Enlace desde el dashboard y orden de menú actualizado.
+
 ## [2.1.0] — 2026-12-13
 
 ### Escala del editor

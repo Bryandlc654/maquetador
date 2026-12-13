@@ -1045,12 +1045,14 @@ function AppInner() {
 
   /** Inserta un kit de arranque reemplazando el contenido vacío (undo + dirty). */
   const handleUseStarterKit = useCallback((kitId: StarterKitId) => {
-    if (kitId === "store" && !woocommerceActive) {
-      notifyWarning("El kit Tienda necesita WooCommerce activo para insertar sus widgets de producto.");
-      return;
-    }
     const kit = getStarterKit(kitId);
     if (!kit || kit.elements.length === 0) return;
+    if (kit.requires === "woocommerce" && !woocommerceActive) {
+      notifyWarning(
+        `${kit.name}: ${__("este kit necesita WooCommerce activo para insertar sus widgets de producto.")}`,
+      );
+      return;
+    }
     const cloned = kit.elements.map((element) => cloneWithNewIds(element));
     pushHistory();
     setElementsForActivePage(cloned);

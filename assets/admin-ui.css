@@ -1975,3 +1975,147 @@
 		min-width: 0 !important;
 	}
 }
+
+/* Rendimiento (2.2) ------------------------------------------------------ */
+
+.velocita-admin .vb-perf-stats {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.velocita-admin .vb-perf-stats .vb-stat .vb-num {
+	font-size: 24px;
+}
+
+.velocita-admin .vb-perf-stats .vb-stat:nth-child(3n) {
+	border-inline-end: 0;
+}
+
+.velocita-admin .vb-perf-stats .vb-stat:nth-child(-n + 3) {
+	border-bottom: 1px solid var(--vb-slate-100);
+}
+
+.velocita-admin .vb-perf-checks {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	background: #fff;
+	border: var(--vb-border);
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.velocita-admin .vb-perf-check {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: var(--vb-space-3);
+	padding: 12px var(--vb-space-4);
+	border-bottom: 1px solid var(--vb-slate-100);
+}
+
+.velocita-admin .vb-perf-check:last-child {
+	border-bottom: 0;
+}
+
+.velocita-admin .vb-perf-check-main {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.velocita-admin .vb-perf-check-label {
+	color: var(--vb-slate-900);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.velocita-admin .vb-perf-check-detail {
+	color: var(--vb-slate-500);
+	font-size: 11px;
+	line-height: 1.4;
+}
+
+.velocita-admin .vb-perf-check-metrics {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	flex: 0 0 auto;
+	text-align: end;
+}
+
+.velocita-admin .vb-perf-check-value {
+	color: var(--vb-slate-900);
+	font-size: 12px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.velocita-admin .vb-perf-check-limit {
+	color: var(--vb-slate-500);
+	font-size: 10px;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.velocita-admin .vb-perf-check .vb-badge {
+	flex: 0 0 auto;
+	min-width: 52px;
+	justify-content: center;
+}
+
+@media (max-width: 960px) {
+	.velocita-admin .vb-perf-stats {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.velocita-admin .vb-perf-stats .vb-stat:nth-child(3n) {
+		border-inline-end: 1px solid var(--vb-slate-100);
+	}
+
+	.velocita-admin .vb-perf-stats .vb-stat:nth-child(2n) {
+		border-inline-end: 0;
+	}
+}
+
+@media (max-width: 782px) {
+	.velocita-admin .vb-perf-stats {
+		grid-template-columns: 1fr;
+	}
+
+	.velocita-admin .vb-perf-stats .vb-stat {
+		border-inline-end: 0;
+		border-bottom: 1px solid var(--vb-slate-100);
+	}
+
+	.velocita-admin .vb-perf-stats .vb-stat:last-child {
+		border-bottom: 0;
+	}
+
+	.velocita-admin .vb-perf-check {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.velocita-admin .vb-perf-check-main {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.velocita-admin .vb-perf-check-metrics {
+		grid-column: 1;
+		grid-row: 2;
+		flex-direction: row;
+		align-items: baseline;
+		gap: var(--vb-space-2);
+		text-align: start;
+	}
+
+	.velocita-admin .vb-perf-check .vb-badge {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+	}
+}

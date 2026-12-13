@@ -33,6 +33,7 @@ function velocita_builder_reorder_admin_submenu() {
 
 	$order = array(
 		'velocity-home',
+		'velocity-performance',
 		'velocity-form-submissions',
 		'velocity-crm-settings',
 		'velocity-site-settings',
@@ -146,6 +147,7 @@ function velocita_builder_render_home() {
 				<div class="vb-stat"><span class="vb-num"><?php echo esc_html( $total_pages ); ?></span><span class="vb-lbl">Páginas Velocity</span></div>
 				<div class="vb-stat"><span class="vb-num">0 KB</span><span class="vb-lbl">JS en el frontend</span></div>
 			</div>
+			<div class="vb-cta"><a class="vb-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=velocity-performance' ) ); ?>">Ver rendimiento y Core Web Vitals</a></div>
 		</div>
 		<div class="vb-card"><div class="vb-section">
 			<h2>Cómo funciona</h2>

@@ -1,6 +1,15 @@
-# Velocity Builder 2.1.0
+# Velocity Builder 2.2.0
 
 Fecha: 2026-12-13 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 2.2.0 — Arquitectura, Woo y rendimiento
+
+- **Render de widgets modular**: 1.703 → 59 líneas en el orquestador; nueve
+  módulos por dominio con paridad de comportamiento.
+- **Biblioteca WooCommerce**: Tienda, Producto, Carrito y Checkout, con gating
+  por WooCommerce.
+- **Panel Rendimiento**: CSS/JSON/base64/assets y presupuestos PASS/WARN/FAIL.
+- Sin cambios destructivos de datos ni claves internas.
 
 ## Novedades 2.1.0 — Escala, i18n y MCP v3
 

@@ -1156,6 +1156,10 @@ add_filter('velocita_before_save_elements', 'velocita_builder_sanitize_elements'
 
 ## 10. Rendimiento y Optimizacion
 
+### 10.0 Panel Velocity > Rendimiento
+
+La pantalla `velocity-performance` mide solo con datos locales: CSS generado en uploads/velocita/css, JSON de _velocita_elements_json (total, media y maximo), imagenes base64 > 100 KB y assets de dist-wp. Cada metrica se compara con su presupuesto (CSS < 120 KB, entry JS < 10 KB, chunk < 700 KB, base64 < 100 KB) y muestra PASS/WARN/FAIL. No hace peticiones HTTP ni bloquea el admin.
+
 ### 10.1 Metricas
 
 | Metrica | Valor |
@@ -1301,6 +1305,9 @@ Custom: custom_meta.
 
 `product_grid` (wc_get_products, grid responsivo) + `add_to_cart` (boton ?add-to-cart={id}).
 Registrados condicionalmente: `class_exists('WooCommerce')`.
+
+La biblioteca de kits incluye **Tienda**, **Producto**, **Carrito** y **Checkout** (16-20 nodos), ocultos y bloqueados si WooCommerce no esta activo.
+"
 
 ---
 

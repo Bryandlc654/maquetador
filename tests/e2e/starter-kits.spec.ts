@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import { ensureAuthenticated, skipReason } from "./support/env";
 
 /**
@@ -8,13 +8,21 @@ import { ensureAuthenticated, skipReason } from "./support/env";
  * editor todavía no las muestra, los tests se omiten con un motivo explícito
  * (no rompen la suite) y el informe deja constancia.
  *
+ * Con WooCommerce activo hay 4 kits base + 4 kits Woo; sin Woo solo los 4
+ * base. Los tests de Woo se omiten si el sitio no tiene WooCommerce.
+ *
  * Toda la interacción ocurre en una página LOCAL de Page Manager: no se pulsa
  * Publicar/Actualizar ni se escribe en WordPress.
  */
 
 const reason = skipReason();
-const EXPECTED_KITS = 4;
+const BASE_KIT_IDS = ["saas", "corporate", "blog", "store"] as const;
+const WOO_KIT_IDS = ["woo-store", "woo-product", "woo-cart", "woo-checkout"] as const;
+const EXPECTED_BASE_KITS = BASE_KIT_IDS.length;
+const EXPECTED_WOO_KITS = WOO_KIT_IDS.length;
 const MIN_KIT_NODES = 11;
+const MIN_WOO_NODES = 10;
+const MAX_WOO_NODES = 20;
 
 export async function createLocalPage(page: Page, title: string): Promise<void> {
   await page.locator('#velocita-header [title="Gestionar paginas"]').click();
@@ -31,15 +39,26 @@ async function openEditor(page: Page): Promise<void> {
   await page.waitForTimeout(800);
 }
 
-async function skipIfKitsMissing(page: Page): Promise<void> {
+/** Misma lógica que App: sin configuración WP se asume Woo activo (demo). */
+async function wooCommerceActive(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const config = (window as any).velocita_wp_config;
+    return !config || config.woocommerce_active !== false;
+  });
+}
+
+async function skipIfKitsMissing(page: Page): Promise<boolean> {
   const kits = page.locator("[data-vb-kit]");
   const count = await kits.count();
   test.skip(count === 0, "Kits de arranque aún no desplegados: 0 tarjetas [data-vb-kit].");
-  await expect(kits).toHaveCount(EXPECTED_KITS);
+
+  const wooActive = await wooCommerceActive(page);
+  const expected = wooActive ? EXPECTED_BASE_KITS + EXPECTED_WOO_KITS : EXPECTED_BASE_KITS;
+  await expect(kits).toHaveCount(expected);
+  return wooActive;
 }
 
-async function insertKit(page: Page, index: number): Promise<void> {
-  const card = page.locator("[data-vb-kit]").nth(index);
+async function insertKitCard(page: Page, card: Locator): Promise<void> {
   await card.scrollIntoViewIfNeeded();
 
   const namedButton = card
@@ -60,6 +79,10 @@ async function insertKit(page: Page, index: number): Promise<void> {
       await page.waitForTimeout(500);
     }
   }
+}
+
+async function insertKit(page: Page, index: number): Promise<void> {
+  await insertKitCard(page, page.locator("[data-vb-kit]").nth(index));
 }
 
 async function nodeCount(page: Page): Promise<number> {
@@ -96,7 +119,7 @@ test.describe("Kits de arranque", () => {
     await openEditor(page);
   });
 
-  test("muestra 4 kits y cada uno inserta un layout completo que undo revierte", async ({ page }) => {
+  test("muestra los kits base y cada uno inserta un layout completo que undo revierte", async ({ page }) => {
     const saveRequests: string[] = [];
     page.on("request", (request) => {
       if (request.method() === "POST" && /velocita_save_page|velocita_autosave|wp\/v2\/pages/.test(`${request.url()} ${request.postData() || ""}`)) {
@@ -105,22 +128,45 @@ test.describe("Kits de arranque", () => {
     });
 
     await createLocalPage(page, "QA Kits Local");
-    await skipIfKitsMissing(page);
+    const wooActive = await skipIfKitsMissing(page);
 
     const kits = page.locator("[data-vb-kit]");
-    await expect(kits).toHaveCount(EXPECTED_KITS);
+    await expect(kits).toHaveCount(wooActive ? EXPECTED_BASE_KITS + EXPECTED_WOO_KITS : EXPECTED_BASE_KITS);
     expect(await nodeCount(page)).toBe(0);
 
-    for (let index = 0; index < EXPECTED_KITS; index += 1) {
-      await insertKit(page, index);
-      expect(await nodeCount(page), `El kit ${index + 1} no insertó nodos`).toBeGreaterThanOrEqual(MIN_KIT_NODES);
+    for (const id of BASE_KIT_IDS) {
+      await insertKitCard(page, page.locator(`[data-vb-kit="${id}"]`));
+      expect(await nodeCount(page), `El kit ${id} no insertó nodos`).toBeGreaterThanOrEqual(MIN_KIT_NODES);
 
       await page.keyboard.press("Control+z");
       await page.waitForTimeout(500);
-      expect(await nodeCount(page), `El undo del kit ${index + 1} no volvió al estado vacío`).toBe(0);
+      expect(await nodeCount(page), `El undo del kit ${id} no volvió al estado vacío`).toBe(0);
     }
 
     expect(saveRequests, "La inserción de kits no debe guardar/publicar").toEqual([]);
+  });
+
+  test("inserta y deshace los 4 kits WooCommerce cuando Woo está activo", async ({ page }) => {
+    await createLocalPage(page, "QA Kits WooCommerce");
+    const wooActive = await skipIfKitsMissing(page);
+    test.skip(!wooActive, "WooCommerce no está activo en este sitio: se omiten los kits Woo.");
+
+    await expect(page.locator('[data-vb-kit="woo-store"]')).toBeVisible();
+
+    for (const id of WOO_KIT_IDS) {
+      const card = page.locator(`[data-vb-kit="${id}"]`);
+      await expect(card, `Falta la tarjeta del kit ${id}`).toHaveCount(1);
+      await expect(card).toHaveAttribute("data-vb-kit-requires", "woocommerce");
+
+      await insertKitCard(page, card);
+      const inserted = await nodeCount(page);
+      expect(inserted, `El kit ${id} insertó ${inserted} nodos (esperado ${MIN_WOO_NODES}-${MAX_WOO_NODES})`).toBeGreaterThanOrEqual(MIN_WOO_NODES);
+      expect(inserted, `El kit ${id} insertó ${inserted} nodos (esperado ${MIN_WOO_NODES}-${MAX_WOO_NODES})`).toBeLessThanOrEqual(MAX_WOO_NODES);
+
+      await page.keyboard.press("Control+z");
+      await page.waitForTimeout(500);
+      expect(await nodeCount(page), `El undo del kit ${id} no volvió al estado vacío`).toBe(0);
+    }
   });
 
   test("los kits no desbordan en claro/oscuro a 360×800", async ({ page }) => {
