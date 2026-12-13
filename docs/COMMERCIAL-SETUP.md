@@ -13,27 +13,21 @@
 
 ## 0. Bloqueante técnico antes de vender
 
-A fecha de este documento, el cliente de licencias de 2.5.0
-(`includes/features/licensing.php`) **no usa el contrato HTTP estándar de EDD
-Software Licensing**:
+El cliente de licencias de 2.5.0 (`includes/features/licensing.php`) usa el
+contrato estándar de EDD Software Licensing:
 
-| Acción | Lo que envía el cliente 2.5 | EDD Software Licensing estándar |
-|---|---|---|
-| Activar | `POST {store}/edd-sl/activate` con `edd_action=activate` | `POST {store}/` o `{store}/?edd_action=activate_license` |
-| Desactivar | `POST {store}/edd-sl/deactivate` con `edd_action=deactivate` | `edd_action=deactivate_license` |
-| Comprobar | `POST {store}/edd-sl/check` con `edd_action=check` | `edd_action=check_license` |
-| Última versión | `POST {store}/edd-sl/get_version` con `edd_action=get_version` | `edd_action=get_version` |
+| Acción | Petición |
+|---|---|
+| Activar | `POST {store}/` con `edd_action=activate_license` |
+| Desactivar | `POST {store}/` con `edd_action=deactivate_license` |
+| Comprobar | `POST {store}/` con `edd_action=check_license` |
+| Última versión | `POST {store}/` con `edd_action=get_version` |
 
-Con una tienda EDD estándar, la activación devolverá **404 o un JSON no válido**;
-no es un problema de constantes ni de la clave. Antes de abrir ventas hay que:
+Si la raíz devuelve 404, el cliente reintenta una sola vez en
+`{store}/edd-sl/{acción}` con la misma acción estándar. Nunca envía
+`activate`, `deactivate` ni `check` sin sufijo `_license`. `VELOCITY_LICENSE_API_BASE`
+y el filtro `velocita_license_api_base` permiten una base propia.
 
-1. **Recomendado:** corregir el cliente para que use el endpoint y las acciones
-   estándar de EDD (`activate_license`, `deactivate_license`, `check_license`,
-   `get_version`) y volver a pasar la matriz de pruebas. Es un cambio de código
-   fuera del alcance de este documento.
-2. **No recomendado:** poner un adaptador propio en `{store}/edd-sl/{action}` que
-   traduzca a EDD. Añade superficie de ataque, mantenimiento y un contrato que no
-   es el de EDD. Si se hace, debe auditarse y probarse igual que el cliente.
 
 **No vendas ni publiques una tienda con este cliente sin resolver este punto.**
 Si el commit de release cambia el contrato, actualiza esta tabla, vuelve a pasar
@@ -133,25 +127,7 @@ Los nombres de menús cambian entre versiones de EDD. La secuencia es esta:
 
 ## 4. Endpoint y contrato HTTP
 
-### 4.1 Lo que espera el cliente 2.5.0
-
-```http
-POST https://tienda.example.com/edd-sl/activate
-Content-Type: application/x-www-form-urlencoded
-
-edd_action=activate
-item_id=123
-item_name=Velocity+Builder
-license=CLAVE
-url=https%3A%2F%2Fcliente.example.com%2F
-environment=https%3A%2F%2Fcliente.example.com%2F
-```
-
-El cliente usa `wp_safe_remote_post`, exige HTTPS salvo en desarrollo, no sigue
-redirecciones y acepta JSON. Si la tienda responde con HTML, un 404 o un JSON con
-otra forma, la activación falla.
-
-### 4.2 Lo que espera EDD estándar
+### 4.1 Activación
 
 ```http
 POST https://tienda.example.com/
@@ -161,13 +137,20 @@ edd_action=activate_license
 item_id=123
 item_name=Velocity+Builder
 license=CLAVE
-url=https%3A%2F%2Fcliente.example.com
+url=https%3A%2F%2Fcliente.example.com%2F
+environment=https%3A%2F%2Fcliente.example.com%2F
 ```
 
-EDD también expone rutas `/edd-sl/...` para la descarga de paquetes
-(`package_download`), pero las acciones de licencia (`activate_license`,
-`deactivate_license`, `check_license`, `get_version`) siguen siendo parámetros
-`edd_action` sobre la raíz de la tienda.
+El cliente usa `wp_safe_remote_post`, exige HTTPS salvo en desarrollo, no sigue
+redirecciones y acepta JSON.
+
+### 4.2 Fallback `/edd-sl/`
+
+Si `{store}/` responde 404, se reintenta una vez contra
+`{store}/edd-sl/activate_license` (o `deactivate_license`, `check_license`,
+`get_version`) con el mismo `edd_action`. La descarga del paquete sigue
+usando la URL `package`/`download_link` que devuelve la tienda.
+
 
 Prueba primero con `curl` contra la tienda real o staging:
 
