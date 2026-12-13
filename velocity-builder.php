@@ -3,7 +3,7 @@
  * Plugin Name: Velocity Builder
  * Plugin URI: https://velocitybuilder.com
  * Description: Maquetador visual de paginas de rendimiento extremo. Bloques nativos ultra-ligeros sin el peso de Elementor.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Author: Velocity Core Team
  * Author URI: https://velocitybuilder.com
  * License: GPLv2 or later
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! defined( 'VELOCITY_BUILDER_DIR' ) ) {
 	define( 'VELOCITY_BUILDER_DIR', plugin_dir_path( __FILE__ ) );
 	define( 'VELOCITY_BUILDER_URL', plugin_dir_url( __FILE__ ) );
-	define( 'VELOCITY_BUILDER_VERSION', '2.0.0' );
+	define( 'VELOCITY_BUILDER_VERSION', '2.3.0' );
 }
 
 // Aliases legacy para extensiones que aun usan las constantes Velocita.
@@ -72,6 +72,7 @@ require_once __DIR__ . '/includes/features/ab-testing.php';
 require_once __DIR__ . '/includes/features/abilities.php';
 require_once __DIR__ . '/includes/features/mcp-server.php';
 require_once __DIR__ . '/includes/features/cli.php';
+require_once __DIR__ . '/includes/features/legacy-keys.php';
 
 // Editor (admin + AJAX).
 require_once __DIR__ . '/includes/editor/app.php';
@@ -95,6 +96,7 @@ add_action( 'init', function () {
 
 register_activation_hook( __FILE__, 'velocita_builder_activate' );
 register_deactivation_hook( __FILE__, 'velocita_builder_deactivate' );
+
 
 
 

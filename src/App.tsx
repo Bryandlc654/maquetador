@@ -17,6 +17,7 @@ import { appendChildrenRecursive, cloneWithNewIds, collectAllIds, collectTopLeve
 import { convertHtmlToVelocity } from "./utils/htmlToVelocity";
 import { getTemplate, type TemplateName } from "./templates";
 import { getStarterKit, type StarterKitId } from "./templates/starterKits";
+import type { MarketplaceTemplate } from "./templates/marketplace";
 import { expandComponentInstance, useComponentsStore } from "./store/componentsStore";
 import { useGlobalsStore } from "./store/globalsStore";
 import { usePagesStore } from "./store/pagesStore";
@@ -54,6 +55,7 @@ const PageSettingsModal = lazy(() => import("./components/PageSettingsModal").th
 const PageManagerModal = lazy(() => import("./components/PageManagerModal").then((m) => ({ default: m.PageManagerModal })));
 const ElementManagerModal = lazy(() => import("./components/ElementManagerModal").then((m) => ({ default: m.ElementManagerModal })));
 const DesignKitModal = lazy(() => import("./components/DesignKitModal").then((m) => ({ default: m.DesignKitModal })));
+const TemplateMarketplace = lazy(() => import("./components/TemplateMarketplace").then((m) => ({ default: m.TemplateMarketplace })));
 
 // El catalogo se construye una vez en el arranque con el estado real del
 // plugin WooCommerce (el script de catalogo lo llama sin opciones => true).
@@ -105,6 +107,7 @@ function AppInner() {
   const [showFinder, setShowFinder] = useState(false);
   const [showElementManager, setShowElementManager] = useState(false);
   const [showDesignKit, setShowDesignKit] = useState(false);
+  const [showMarketplace, setShowMarketplace] = useState(false);
   const [clipboardCount, setClipboardCount] = useState(() => ClipboardEngine.getMemoryCount());
   const savedTemplates = useTemplatesStore((state) => state.templates);
   const autoSaveState = useUIStore((state) => state.autoSaveState);
@@ -1066,6 +1069,22 @@ function AppInner() {
     window.setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 2600);
   }, [pushHistory, setElementsForActivePage, setSelectedIds, editorDispatch, woocommerceActive]);
 
+  /** Inserta una seccion de la biblioteca al final de la pagina (undo + dirty). */
+  const handleUseMarketplaceTemplate = useCallback((template: MarketplaceTemplate) => {
+    if (!template || template.elements.length === 0) return;
+    const cloned = template.elements.map((element) => cloneWithNewIds(element));
+    pushHistory();
+    setElementsForActivePage((prev) => [...prev, ...cloned]);
+    const first = cloned[0] || null;
+    setSelectedIds(first ? [first.id] : [], first);
+    editorDispatch({ type: "SET_DIRTY", dirty: true });
+    editorDispatch({
+      type: "SET_SAVE_STATUS",
+      status: `${__("Seccion insertada")}: ${template.name}`,
+    });
+    window.setTimeout(() => editorDispatch({ type: "SET_SAVE_STATUS", status: null }), 2600);
+  }, [pushHistory, setElementsForActivePage, setSelectedIds, editorDispatch]);
+
   const handleGenerateAIBlock = useCallback((_prompt: string, _type: string) => {
     editorDispatch({
       type: "SET_AI_REPORT",
@@ -2025,6 +2044,7 @@ function AppInner() {
             }
             onToggleTemplates={capabilities.templates ? () => setShowTemplates((p) => !p) : undefined}
             showTemplates={capabilities.templates ? showTemplates : false}
+            onOpenMarketplace={capabilities.templates ? () => setShowMarketplace(true) : undefined}
             onToggleConditions={capabilities.templates ? () => setShowConditions((p) => !p) : undefined}
             showConditions={capabilities.templates ? showConditions : false}
             autoSaveState={autoSaveState}
@@ -2190,7 +2210,11 @@ function AppInner() {
             hasCopiedStyle={copiedStyleRef.current !== null}
             onReparent={handleReparentSelection}
             starterKits={activeElements.length === 0 ? (
-              <StarterKits onUseKit={handleUseStarterKit} woocommerceActive={woocommerceActive} />
+              <StarterKits
+                onUseKit={handleUseStarterKit}
+                onOpenMarketplace={capabilities.templates ? () => setShowMarketplace(true) : undefined}
+                woocommerceActive={woocommerceActive}
+              />
             ) : undefined}
           />
           {showStructure && (
@@ -2259,6 +2283,13 @@ function AppInner() {
         onCreated={handleComponentCreated}
       />}
       {capabilities.design && showSiteSettings && <SiteSettingsPanel onClose={() => setShowSiteSettings(false)} />}
+      {capabilities.templates && showMarketplace && (
+        <TemplateMarketplace
+          open={showMarketplace}
+          onClose={() => setShowMarketplace(false)}
+          onInsert={handleUseMarketplaceTemplate}
+        />
+      )}
       {capabilities.templates && showTemplates && (
         <SavedTemplatesPanel
           onClose={() => setShowTemplates(false)}

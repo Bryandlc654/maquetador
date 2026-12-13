@@ -1,6 +1,14 @@
-# Velocity Builder 2.2.0
+# Velocity Builder 2.3.0
 
 Fecha: 2026-12-13 · Licencia: GPLv2 o posterior · WordPress 6.0+ · PHP 8.0+.
+
+## Novedades 2.3.0 — Biblioteca y compatibilidad
+
+- **Biblioteca de secciones**: 13 bloques insertables con búsqueda, categorías,
+  vista previa e inserción con undo. Chunk bajo demanda de ~29 KB.
+- **Migrador de claves**: `wp velocity keys` con `status`, `plan`, `migrate`
+  (dry-run) y `rollback`. Copia dual opciones/meta con backup JSON privado.
+- Sin cambios automáticos de datos: la migración es explícita y reversible.
 
 ## Novedades 2.2.0 — Arquitectura, Woo y rendimiento
 

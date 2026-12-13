@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { LayoutTemplate, Sparkles } from "lucide-react";
 import { __ } from "../i18n";
 import { STARTER_KITS, type StarterKitId } from "../templates/starterKits";
 
@@ -8,9 +8,11 @@ import { STARTER_KITS, type StarterKitId } from "../templates/starterKits";
  */
 export function StarterKits({
   onUseKit,
+  onOpenMarketplace,
   woocommerceActive = true,
 }: {
   onUseKit: (id: StarterKitId) => void;
+  onOpenMarketplace?: () => void;
   woocommerceActive?: boolean;
 }) {
   // Los kits WooCommerce insertarían widgets rotos sin Woo activo: se ocultan.
@@ -26,6 +28,17 @@ export function StarterKits({
         <p className="vbe-starter-kits__text">
           {`${kits.length} ${__("kits listos para editar. Se insertan como copia en esta página y puedes deshacer con Ctrl+Z. No se publica nada.")}`}
         </p>
+        {onOpenMarketplace ? (
+          <button
+            type="button"
+            onClick={onOpenMarketplace}
+            className="vbe-btn vbe-btn-sm vbe-btn-secondary"
+            data-vb-marketplace-open=""
+          >
+            <LayoutTemplate aria-hidden="true" className="h-3.5 w-3.5" />
+            {__("Explorar biblioteca de secciones")}
+          </button>
+        ) : null}
       </header>
 
       <div className="vbe-starter-kits__grid">

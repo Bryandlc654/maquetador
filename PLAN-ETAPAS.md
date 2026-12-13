@@ -405,6 +405,12 @@ como el plan de consolidación. Qué pasó con cada workstream:
 | W5 Plantillas y kits | Sin round-trip verificado en sitio limpio | W1 de 1.9 |
 | W6 WooCommerce | Sin cambios; sigue condicionado | W4 de 1.9 (D9) |
 
+## Release 2.3.0 - Biblioteca y compatibilidad (2026-12-13)
+
+- 13 secciones insertables con busqueda, filtros, vista previa y undo.
+- Migrador `wp velocity keys` con copia dual, backup, dry-run y rollback.
+- Sin migracion automatica ni cambios destructivos de datos.
+
 ## Release 2.2.0 - Arquitectura, Woo y rendimiento (2026-12-13)
 
 - Render de widgets dividido en 9 modulos con paridad.
@@ -555,7 +561,7 @@ runs de CI (1.0.0 a 1.8.0); la secuencia de 1.9 se añade como H12–H14.
 
 ## Supuestos de trabajo
 
-- Version publicada: **2.2.0**; siguiente planificada: **2.2.1** (los parches
+- Version publicada: **2.3.0**; siguiente planificada: **2.3.1** (los parches
   1.10.x se reservan a fixes, sin alcance nuevo).
   Licencia **GPLv2 or later** coherente en `package.json`, cabecera y `readme.txt`.
 - El WordPress de pruebas es staging (`darkblue-flamingo-706734`), con backup

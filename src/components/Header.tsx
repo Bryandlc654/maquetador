@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Gauge, LayoutTemplate, ListTree, Undo2, Redo2, Monitor, Tablet, Smartphone, Palette, Boxes, Braces, Layers, FolderOpen, RefreshCw, History, FileJson, Settings, Files, Sparkles, Search, ChevronDown, Globe, MoreHorizontal, ExternalLink, Download, Code2, Package } from "lucide-react";
+import { Gauge, LayoutTemplate, ListTree, Undo2, Redo2, Monitor, Tablet, Smartphone, Palette, Boxes, Braces, Layers, FolderOpen, RefreshCw, History, FileJson, Settings, Files, Sparkles, Search, ChevronDown, Globe, MoreHorizontal, ExternalLink, Download, Code2, Package, BookOpen } from "lucide-react";
 import { EditorThemeToggle } from "./EditorThemeToggle";
 import { __ } from "../i18n";
 import type { AutoSaveState } from "../store/uiStore";
@@ -56,6 +56,7 @@ interface HeaderProps {
   onOpenElementManager?: () => void;
   onToggleDesignKit?: () => void;
   showDesignKit?: boolean;
+  onOpenMarketplace?: () => void;
 }
 
 const TEMPLATE_COLORS: Record<string, string> = {
@@ -145,7 +146,7 @@ function HeaderMenuItem({
   );
 }
 
-export default function Header({ onSavePage, isSaving, isTemplate, templateType, templateLabel, onToggleStructure, showStructure, canUndo, canRedo, onUndo, onRedo, device, onDeviceChange, onToggleDesign, showDesign, onToggleClasses, showClasses, onToggleVariables, showVariables, onToggleComponents, showComponents, onToggleSiteSettings, showSiteSettings, previewContext, onPreviewContextChange, onToggleTemplates, showTemplates, onToggleConditions, showConditions, autoSaveState, autoSaveAt, isDirty, onRegenerateCSS, onRestore, onImportJson, onExportHTML, onExportJSON, onTogglePageSettings, showPageSettings, onTogglePages, showPages, pageTitle, pageStatus, previewUrl, isNewPage, isPopupPage, onConfigurePopup, onOpenFinder, onOpenElementManager, onToggleDesignKit, showDesignKit }: HeaderProps) {
+export default function Header({ onSavePage, isSaving, isTemplate, templateType, templateLabel, onToggleStructure, showStructure, canUndo, canRedo, onUndo, onRedo, device, onDeviceChange, onToggleDesign, showDesign, onToggleClasses, showClasses, onToggleVariables, showVariables, onToggleComponents, showComponents, onToggleSiteSettings, showSiteSettings, previewContext, onPreviewContextChange, onToggleTemplates, showTemplates, onToggleConditions, showConditions, autoSaveState, autoSaveAt, isDirty, onRegenerateCSS, onRestore, onImportJson, onExportHTML, onExportJSON, onTogglePageSettings, showPageSettings, onTogglePages, showPages, pageTitle, pageStatus, previewUrl, isNewPage, isPopupPage, onConfigurePopup, onOpenFinder, onOpenElementManager, onToggleDesignKit, showDesignKit, onOpenMarketplace }: HeaderProps) {
   const autoSaveLabel = autoSaveState === "saving"
     ? __("Guardando…")
     : autoSaveState === "saved"
@@ -362,6 +363,14 @@ export default function Header({ onSavePage, isSaving, isTemplate, templateType,
                     label={__("Plantillas y kits")}
                     description={__("Biblioteca de plantillas guardadas")}
                     onClick={() => { onToggleTemplates(); close(); }}
+                  />
+                )}
+                {onOpenMarketplace && (
+                  <HeaderMenuItem
+                    icon={BookOpen}
+                    label={__("Biblioteca de secciones")}
+                    description={__("Secciones listas para insertar en esta pagina")}
+                    onClick={() => { onOpenMarketplace(); close(); }}
                   />
                 )}
                 {onToggleConditions && (

@@ -1,6 +1,6 @@
 # Velocity Builder — Documentacion Tecnica Oficial
 
-> **Version:** 1.0.0  
+> **Version:** 2.3.0  
 > **Arquitectura:** React (Vite) + PHP Server-Side Rendering  
 > **Requisitos:** WordPress 6.0+ | PHP 8.0+ | Node 20+ (solo para desarrollo)  
 > **Licencia:** GPLv2 o posterior
@@ -33,6 +33,8 @@
 22. [Resolucion de Problemas](#22-resolucion-de-problemas)
 23. [A/B Testing](#23-ab-testing-p2-08)
 24. [MCP (Abilities API)](#24-mcp-abilities-api)
+25. [Internacionalizacion](#25-internacionalizacion)
+26. [Biblioteca de secciones y compatibilidad](#26-biblioteca-de-secciones-y-compatibilidad)
 25. [Internacionalizacion (i18n) y RTL](#25-internacionalizacion-i18n-y-rtl)
 
 ---
@@ -1935,4 +1937,47 @@ El test anterior tambien cambia a locale `ar` (sin traducir el plugin) y exige
 
 ---
 
-*Documentacion generada el 21 de Julio de 2026. Velocity Builder v1.0.0*
+## 26. Biblioteca de secciones y compatibilidad
+
+### 26.1 Biblioteca de secciones
+
+`src/templates/marketplace.ts` contiene 13 secciones tipadas (`MARKETPLACE_TEMPLATES`)
+con IDs deterministas `mkt-*`, tokens `var(--velocita-*)` y sin URLs externas.
+`src/components/TemplateMarketplace.tsx` es un modal cargado bajo demanda (~29 KB)
+con búsqueda, filtros por categoría, wireframe de vista previa e inserción.
+
+La inserción la ejecuta `App.handleUseMarketplaceTemplate`: clona con IDs nuevos
+(`cloneWithNewIds`), apila historial, marca la página como dirty, selecciona el
+primer nodo y muestra un aviso temporal. Nunca guarda ni publica.
+
+Accesos: botón **Explorar biblioteca de secciones** en el lienzo vacío y
+**Global > Biblioteca de secciones**. Requiere `capabilities.templates`.
+
+### 26.2 Compatibilidad de claves `velocita_*`
+
+`includes/features/legacy-keys.php` ofrece una migración **opt-in** y reversible:
+
+| Comando | Efecto |
+|---|---|
+| `wp velocity keys status` | Inventario de opciones/meta/CPT/tablas sin escribir |
+| `wp velocity keys plan` | Qué copiaría, con contadores |
+| `wp velocity keys migrate [--dry-run] [--scope=options,meta] [--force]` | Copia y activa copia dual |
+| `wp velocity keys rollback [--backup=<ruta>]` | Restaura desde backup y borra el flag |
+| `wp velocity keys cleanup [--keep=<n>]` | Rota backups (10 por defecto) |
+
+- Copia opciones y post meta a `velocity_*`/`_velocity_*` por SQL, conservando
+  el valor original. Las claves `velocita_*` siguen siendo las que lee el plugin.
+- Tras migrar, `added_option`/`updated_option`/`deleted_option` y los hooks de
+  post meta replican cada escritura en la clave nueva (copia dual).
+- Backup JSON en `uploads/velocita-private/backups/legacy-keys-*.json`,
+  protegido con `.htaccess`/`index.php`; incluye valores crudos de la BD.
+- Lock de 15 minutos para evitar ejecuciones concurrentes; `--dry-run` no
+  escribe ni crea backup.
+- CPT (`velocita_layout`, `velocita_template`, `velocita_loop_item`,
+  `velocita_global`, `velocita_popup`) y tablas (`velocita_audit_log`,
+  `velocita_ab_stats`, `velocita_form_submissions`) solo se informan en
+  `status`: renombrarlos exige una migración específica y no forma parte de 2.3.
+
+---
+
+*Documentacion actualizada el 13 de Diciembre de 2026. Velocity Builder v2.3.0*

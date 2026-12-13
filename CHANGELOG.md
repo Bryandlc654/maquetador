@@ -3,6 +3,24 @@
 Todas las fechas usan `YYYY-MM-DD`. El formato sigue Keep a Changelog y el
 versionado del plugin.
 
+## [2.3.0] — 2026-12-13
+
+### Biblioteca de secciones
+
+- 13 secciones insertables (hero, características, precios, testimonios, CTA,
+  contacto, FAQ, métricas, newsletter y pie) con búsqueda, filtros y vista
+  previa.
+- Se insertan como copia con IDs nuevos; undo/dirty/toast y sin publicar.
+- Carga bajo demanda: chunk propio de ~29 KB.
+
+### Compatibilidad de claves
+
+- Comandos `wp velocity keys status|plan|migrate|rollback|cleanup`.
+- Migración opt-in de opciones y post meta `velocita_*` → `velocity_*` con
+  copia dual, backup JSON privado, lock, dry-run e idempotencia.
+- Rollback completo desde el backup; CPT y tablas solo se informan.
+- Sin cambios automáticos al activar ni al actualizar.
+
 ## [2.2.0] — 2026-12-13
 
 ### Arquitectura

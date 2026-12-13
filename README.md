@@ -100,7 +100,38 @@ El lienzo vacío ofrece cuatro kits insertables en un clic: SaaS, Corporativo,
 Blog y Tienda. Reemplazan la página vacía, se pueden deshacer con Ctrl+Z y no
 publican nada. Funcionan en claro/oscuro, RTL y móvil.
 
-## Rendimiento\n\n**Velocidad > Rendimiento** mide CSS generado, JSON del editor, imágenes\nbase64 y assets, con presupuestos PASS/WARN/FAIL.\n\n## MCP
+## Biblioteca de secciones
+
+El botón **Explorar biblioteca de secciones** del lienzo vacío (y **Global >
+Biblioteca de secciones**) abre 13 secciones insertables: heros, características,
+precios, testimonios, CTA, contacto, FAQ, métricas, newsletter y pie. Tienen
+búsqueda, filtros por categoría y vista previa. Se insertan al final de la página
+como copia con IDs nuevos; Ctrl+Z lo revierte y no se publica nada.
+
+## Rendimiento
+
+**Velocity > Rendimiento** mide CSS generado, JSON del editor, imágenes
+base64 y assets, con presupuestos PASS/WARN/FAIL.
+
+## Compatibilidad de claves
+
+Las claves `velocita_*` siguen siendo las que el plugin lee y escribe. La
+migración a `velocity_*` es explícita y reversible:
+
+```bash
+wp velocity keys status
+wp velocity keys plan
+wp velocity keys migrate --dry-run
+wp velocity keys migrate
+wp velocity keys rollback
+```
+
+`migrate` copia opciones y post meta a las claves nuevas, mantiene las antiguas,
+activa la copia dual y guarda un backup JSON en
+`uploads/velocita-private/backups/`. No toca CPT ni tablas: solo las informa.
+Requiere PHP 8.0+ y WP-CLI; no se ejecuta al activar ni al actualizar.
+
+## MCP
 
 El plugin expone un servidor MCP propio en `POST /wp-json/velocity/v1/mcp`
 (JSON-RPC 2.0, Streamable HTTP) con 16 tools para leer y editar documentos,

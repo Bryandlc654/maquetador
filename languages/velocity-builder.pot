@@ -2,7 +2,7 @@
 # Generado con npm run i18n:pot. No editar a mano.
 msgid ""
 msgstr ""
-"Project-Id-Version: Velocity Builder 2.1.0\n"
+"Project-Id-Version: Velocity Builder 2.3.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -35,12 +35,28 @@ msgstr ""
 msgid "«Archivo / búsqueda actual» reutiliza la categoría, etiqueta, autor o término de búsqueda de la página."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:555
+#: src/components/canvas/renderers/woocommerce.tsx:50
 msgid "(12 valoraciones de clientes)"
+msgstr ""
+
+#: includes/admin/performance.php:696
+msgid "(sin título)"
 msgstr ""
 
 #: src/components/PopupTriggersModal.tsx:299
 msgid "/precios, /curso-wordpress"
+msgstr ""
+
+#. translators: 1: number of CSS files, 2: largest file size.
+#: includes/admin/performance.php:383
+#, php-format
+msgid "%1$d archivos · mayor %2$s"
+msgstr ""
+
+#. translators: 1: chunk file name, 2: number of JS chunks.
+#: includes/admin/performance.php:406
+#, php-format
+msgid "%1$s · %2$d chunks"
 msgstr ""
 
 #: includes/render/widgets.php:1541
@@ -167,7 +183,7 @@ msgstr ""
 msgid "Activar transiciones entre páginas"
 msgstr ""
 
-#: src/components/Header.tsx:412
+#: src/components/Header.tsx:421
 msgid "Activar u ocultar widgets por sitio y rol"
 msgstr ""
 
@@ -207,7 +223,7 @@ msgstr ""
 msgid "Agotado"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:479
+#: src/components/canvas/renderers/media.tsx:78
 msgid "Agrega elementos dentro del carrusel desde el panel de estructura. Arrastra widgets aqui."
 msgstr ""
 
@@ -215,7 +231,7 @@ msgstr ""
 msgid "Agregar"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:263 src/components/Canvas.tsx:1070 src/components/Canvas.tsx:1086
+#: src/components/canvas/renderers/layout.tsx:140 src/components/Canvas.tsx:1070 src/components/Canvas.tsx:1086
 msgid "Agregar seccion"
 msgstr ""
 
@@ -231,7 +247,7 @@ msgstr ""
 msgid "Ajustes del Carrito Flotante (Mini-Cart)"
 msgstr ""
 
-#: includes/admin/site-settings.php:15 includes/admin/site-settings.php:16 src/components/Header.tsx:354 src/components/SiteSettingsPanel.tsx:187
+#: includes/admin/site-settings.php:15 includes/admin/site-settings.php:16 src/components/Header.tsx:355 src/components/SiteSettingsPanel.tsx:187
 msgid "Ajustes del sitio"
 msgstr ""
 
@@ -391,7 +407,7 @@ msgstr ""
 msgid "Añade productos para ver el resumen de compra."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:940
+#: src/components/canvas/renderers/misc.tsx:53
 msgid "Añade un shortcode en el panel Contenido."
 msgstr ""
 
@@ -399,7 +415,7 @@ msgstr ""
 msgid "Añade una imagen para mostrar los puntos interactivos."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1277
+#: src/components/canvas/renderers/media.tsx:211
 msgid "Añade una URL en el panel Contenido."
 msgstr ""
 
@@ -407,7 +423,7 @@ msgstr ""
 msgid "Añade una URL válida de SoundCloud."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:549 src/components/canvas/renderWidgetContent.tsx:587
+#: src/components/canvas/renderers/woocommerce.tsx:44 src/components/canvas/renderers/woocommerce.tsx:82
 msgid "Añadir al carrito"
 msgstr ""
 
@@ -479,7 +495,7 @@ msgstr ""
 msgid "Application Passwords no disponibles"
 msgstr ""
 
-#: includes/features/theme-builder.php:359
+#: includes/admin/performance.php:612 includes/features/theme-builder.php:359
 msgid "Archivo"
 msgstr ""
 
@@ -487,11 +503,15 @@ msgstr ""
 msgid "Archivo / búsqueda actual"
 msgstr ""
 
+#: includes/admin/performance.php:396
+msgid "Archivo no encontrado (build pendiente)"
+msgstr ""
+
 #: includes/features/forms.php:198
 msgid "Archivo no encontrado."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1444
+#: src/components/canvas/renderers/dynamic.tsx:279
 msgid "Arrastra elementos aquí para construir la plantilla (Skin) de cada ítem del Loop."
 msgstr ""
 
@@ -503,7 +523,7 @@ msgstr ""
 msgid "Arrastra un widget aqui o elige una opcion"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1548 src/components/Canvas.tsx:1071
+#: src/components/canvas/renderers/layout.tsx:236 src/components/Canvas.tsx:1071
 msgid "Arrastra widgets aqui"
 msgstr ""
 
@@ -521,6 +541,10 @@ msgstr ""
 
 #: src/components/inspector/QueryBuilderPanel.tsx:237
 msgid "Ascendente"
+msgstr ""
+
+#: includes/admin/performance.php:602
+msgid "Assets del editor"
 msgstr ""
 
 #: src/components/inspector/FormBuilderPanel.tsx:326
@@ -647,8 +671,12 @@ msgstr ""
 msgid "Biblioteca de plantillas"
 msgstr ""
 
-#: src/components/Header.tsx:363
+#: src/components/Header.tsx:364
 msgid "Biblioteca de plantillas guardadas"
+msgstr ""
+
+#: src/components/Header.tsx:371 src/components/TemplateMarketplace.tsx:424
+msgid "Biblioteca de secciones"
 msgstr ""
 
 #: src/components/inspector/QueryBuilderPanel.tsx:295
@@ -673,6 +701,10 @@ msgstr ""
 
 #: src/components/StructurePanel.tsx:209 src/components/StructurePanel.tsx:210
 msgid "Bloquear elemento"
+msgstr ""
+
+#: src/components/TemplateMarketplace.tsx:535 src/components/TemplateMarketplace.tsx:611
+msgid "bloques"
 msgstr ""
 
 #: src/components/sidebar/SidebarHeader.tsx:49
@@ -723,7 +755,7 @@ msgstr ""
 msgid "Buscador global"
 msgstr ""
 
-#: src/components/Header.tsx:243
+#: src/components/Header.tsx:244
 msgid "Buscador global (Ctrl/Cmd + K)"
 msgstr ""
 
@@ -735,7 +767,7 @@ msgstr ""
 msgid "Buscando..."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:536 src/components/Header.tsx:246
+#: src/components/canvas/renderers/forms.tsx:30 src/components/Header.tsx:247
 msgid "Buscar"
 msgstr ""
 
@@ -763,8 +795,16 @@ msgstr ""
 msgid "Buscar páginas, entradas, plantillas, widgets o ajustes..."
 msgstr ""
 
+#: src/components/TemplateMarketplace.tsx:449
+msgid "Buscar por nombre, categoria o etiqueta..."
+msgstr ""
+
 #: src/components/PageManagerModal.tsx:417
 msgid "Buscar por titulo o slug..."
+msgstr ""
+
+#: src/components/TemplateMarketplace.tsx:450
+msgid "Buscar secciones"
 msgstr ""
 
 #: src/components/ElementManagerModal.tsx:677
@@ -831,15 +871,15 @@ msgstr ""
 msgid "Cambiar logo"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:631
+#: src/components/canvas/renderers/woocommerce.tsx:126
 msgid "Camiseta Premium"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:650
+#: src/components/canvas/renderers/woocommerce.tsx:145
 msgid "Camiseta Premium Velocity"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:677
+#: src/components/canvas/renderers/woocommerce.tsx:172
 msgid "Camiseta Premium x1"
 msgstr ""
 
@@ -867,7 +907,7 @@ msgstr ""
 msgid "Cancelar"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:644
+#: src/components/canvas/renderers/woocommerce.tsx:139
 msgid "Cantidad"
 msgstr ""
 
@@ -879,7 +919,7 @@ msgstr ""
 msgid "Capturar estilos"
 msgstr ""
 
-#: src/App.tsx:2211
+#: src/App.tsx:2237
 msgid "Cargando página…"
 msgstr ""
 
@@ -895,7 +935,7 @@ msgstr ""
 msgid "Cargar más entradas"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:638
+#: src/components/canvas/renderers/woocommerce.tsx:133
 msgid "Carrito de Compras (2 productos)"
 msgstr ""
 
@@ -919,7 +959,7 @@ msgstr ""
 msgid "Categoría"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:596
+#: src/components/canvas/renderers/woocommerce.tsx:91
 msgid "Categoría:"
 msgstr ""
 
@@ -955,6 +995,10 @@ msgstr ""
 msgid "Cerrar recorte"
 msgstr ""
 
+#: src/components/TemplateMarketplace.tsx:600 src/components/TemplateMarketplace.tsx:601
+msgid "Cerrar vista previa"
+msgstr ""
+
 #: src/components/inspector/TestimonialItemsPanel.tsx:88
 msgid "Cita del testimonio"
 msgstr ""
@@ -979,7 +1023,7 @@ msgstr ""
 msgid "Clases"
 msgstr ""
 
-#: src/components/DesignKitModal.tsx:99 src/components/Header.tsx:319 src/components/sidebar/AdvancedTab.tsx:411
+#: src/components/DesignKitModal.tsx:99 src/components/Header.tsx:320 src/components/sidebar/AdvancedTab.tsx:411
 msgid "Clases globales"
 msgstr ""
 
@@ -991,7 +1035,7 @@ msgstr ""
 msgid "classes debe ser una lista."
 msgstr ""
 
-#: includes/render/widgets.php:1544 src/components/canvas/renderWidgetContent.tsx:983
+#: includes/render/widgets.php:1544 src/components/canvas/renderers/text.tsx:290
 msgid "Cliente"
 msgstr ""
 
@@ -1083,7 +1127,7 @@ msgstr ""
 msgid "Componente eliminado."
 msgstr ""
 
-#: src/components/Header.tsx:343 src/components/sidebar/WidgetsPanel.tsx:198
+#: src/components/Header.tsx:344 src/components/sidebar/WidgetsPanel.tsx:198
 msgid "Componentes"
 msgstr ""
 
@@ -1103,7 +1147,7 @@ msgstr ""
 msgid "Comportamiento movil"
 msgstr ""
 
-#: src/components/Header.tsx:370
+#: src/components/Header.tsx:379
 msgid "Condiciones"
 msgstr ""
 
@@ -1131,7 +1175,7 @@ msgstr ""
 msgid "Configurar disparadores"
 msgstr ""
 
-#: src/components/Header.tsx:231
+#: src/components/Header.tsx:232
 msgid "Configurar disparadores y targeting del popup"
 msgstr ""
 
@@ -1163,7 +1207,7 @@ msgstr ""
 msgid "Contenido centrado"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:714
+#: src/components/canvas/renderers/woocommerce.tsx:209
 msgid "Contenido de la cuenta de cliente: pedidos, direcciones, descargas y datos personales."
 msgstr ""
 
@@ -1248,7 +1292,15 @@ msgstr ""
 msgid "Copiar prompt"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:672
+#: includes/admin/performance.php:721
+msgid "Core Web Vitals"
+msgstr ""
+
+#: includes/admin/performance.php:528
+msgid "Core Web Vitals y presupuesto de assets. Medición local de archivos y base de datos; no se hacen peticiones HTTP externas."
+msgstr ""
+
+#: src/components/canvas/renderers/woocommerce.tsx:167
 msgid "Correo electrónico"
 msgstr ""
 
@@ -1276,6 +1328,14 @@ msgstr ""
 msgid "CSS de la página"
 msgstr ""
 
+#: includes/admin/performance.php:376
+msgid "CSS en uploads/velocita/css"
+msgstr ""
+
+#: includes/admin/performance.php:544
+msgid "CSS generado"
+msgstr ""
+
 #: src/components/SiteSettingsPanel.tsx:850
 msgid "CSS global"
 msgstr ""
@@ -1292,7 +1352,7 @@ msgstr ""
 msgid "Ctrl/Cmd+C copiar · Ctrl/Cmd+V pegar · Alt+↑/↓ mover · Ctrl+Mayús+←/→ mover dentro/fuera de un contenedor · Supr eliminar"
 msgstr ""
 
-#: src/App.tsx:2157
+#: src/App.tsx:2179
 msgid "Ctrl+Mayús+→ mover dentro del contenedor anterior · Ctrl+Mayús+← mover fuera al siguiente contenedor"
 msgstr ""
 
@@ -1302,10 +1362,6 @@ msgstr ""
 
 #: src/components/PopupTriggersModal.tsx:338
 msgid "Cualquiera"
-msgstr ""
-
-#: src/components/StarterKits.tsx:30
-msgid "Cuatro kits listos para editar. Se insertan como copia en esta página y puedes deshacer con Ctrl+Z. No se publica nada."
 msgstr ""
 
 #: src/components/inspector/ContainerPanel.tsx:429 src/components/inspector/SectionPanel.tsx:350
@@ -1332,7 +1388,11 @@ msgstr ""
 msgid "Datos del widget global no validos."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:970
+#: src/components/TemplateMarketplace.tsx:433
+msgid "de"
+msgstr ""
+
+#: src/components/canvas/renderers/text.tsx:277
 msgid "de 5 estrellas"
 msgstr ""
 
@@ -1400,11 +1460,11 @@ msgstr ""
 msgid "Descargar design kit (.json)"
 msgstr ""
 
-#: src/components/Header.tsx:430
+#: src/components/Header.tsx:439
 msgid "Descargar el HTML generado"
 msgstr ""
 
-#: src/components/Header.tsx:438
+#: src/components/Header.tsx:447
 msgid "Descargar la estructura de la página"
 msgstr ""
 
@@ -1428,7 +1488,7 @@ msgstr ""
 msgid "Descripcion"
 msgstr ""
 
-#: includes/admin/mcp.php:380 src/components/canvas/renderWidgetContent.tsx:604 src/components/SavedTemplatesPanel.tsx:390 src/components/sidebar/AIPanel.tsx:61 src/components/sidebar/ContentTab.tsx:815 src/components/sidebar/ContentTab.tsx:819
+#: includes/admin/mcp.php:380 src/components/canvas/renderers/woocommerce.tsx:99 src/components/SavedTemplatesPanel.tsx:390 src/components/sidebar/AIPanel.tsx:61 src/components/sidebar/ContentTab.tsx:815 src/components/sidebar/ContentTab.tsx:819
 msgid "Descripción"
 msgstr ""
 
@@ -1448,15 +1508,15 @@ msgstr ""
 msgid "Desenfoque"
 msgstr ""
 
-#: src/components/Header.tsx:282
+#: src/components/Header.tsx:283
 msgid "Deshacer"
 msgstr ""
 
-#: src/components/Header.tsx:282
+#: src/components/Header.tsx:283
 msgid "Deshacer (Ctrl+Z)"
 msgstr ""
 
-#: src/components/DesignKitModal.tsx:449 src/components/DesignKitModal.tsx:466 src/components/Header.tsx:335
+#: src/components/DesignKitModal.tsx:449 src/components/DesignKitModal.tsx:466 src/components/Header.tsx:336
 msgid "Design kit"
 msgstr ""
 
@@ -1492,11 +1552,11 @@ msgstr ""
 msgid "Desvincular"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:670
+#: src/components/canvas/renderers/woocommerce.tsx:165
 msgid "Detalles de Facturación"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:609
+#: src/components/canvas/renderers/woocommerce.tsx:104
 msgid "Detalles extendidos del producto de WooCommerce. Incluye especificaciones técnicas, materiales de confección e instrucciones de lavado."
 msgstr ""
 
@@ -1520,8 +1580,12 @@ msgstr ""
 msgid "Dirección"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:673
+#: src/components/canvas/renderers/woocommerce.tsx:168
 msgid "Dirección de envío"
+msgstr ""
+
+#: includes/admin/performance.php:387
+msgid "Directorio no encontrado"
 msgstr ""
 
 #: src/components/Canvas.tsx:1087
@@ -1548,7 +1612,7 @@ msgstr ""
 msgid "Diseño del Loop"
 msgstr ""
 
-#: src/components/Header.tsx:311
+#: src/components/Header.tsx:312
 msgid "Diseño global"
 msgstr ""
 
@@ -1576,6 +1640,10 @@ msgstr ""
 msgid "Dispositivo"
 msgstr ""
 
+#: includes/admin/performance.php:395
+msgid "dist-wp/velocity-builder.js"
+msgstr ""
+
 #: src/components/inspector/QueryBuilderPanel.tsx:270
 msgid "Distinto de"
 msgstr ""
@@ -1592,7 +1660,11 @@ msgstr ""
 msgid "Divisores de forma"
 msgstr ""
 
-#: src/components/Header.tsx:371
+#: includes/admin/performance.php:728
+msgid "Documentación de Core Web Vitals"
+msgstr ""
+
+#: src/components/Header.tsx:380
 msgid "Dónde se muestra esta plantilla"
 msgstr ""
 
@@ -1620,11 +1692,11 @@ msgstr ""
 msgid "Duración (ms)"
 msgstr ""
 
-#: src/App.tsx:2064
+#: src/App.tsx:2086
 msgid "Editando componente"
 msgstr ""
 
-#: src/App.tsx:2094
+#: src/App.tsx:2116
 msgid "Editando plantilla"
 msgstr ""
 
@@ -1774,7 +1846,7 @@ msgstr ""
 msgid "El cliente hereda los permisos del usuario que autentica. Las escrituras están en read-only por defecto; desactívalo solo tras revisar las tools."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1645
+#: src/components/canvas/renderers/layout.tsx:333
 msgid "El componente esta vacio."
 msgstr ""
 
@@ -1788,6 +1860,10 @@ msgstr ""
 
 #: src/components/ElementManagerModal.tsx:781
 msgid "El contador de uso no está disponible."
+msgstr ""
+
+#: includes/admin/performance.php:672
+msgid "El contenido del editor se guarda en _velocita_elements_json. Un JSON desmedido ralentiza el editor, no el frontend."
 msgstr ""
 
 #: src/components/SavedTemplatesPanel.tsx:89
@@ -1844,7 +1920,7 @@ msgstr ""
 msgid "El ID no corresponde a una plantilla."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1288
+#: src/components/canvas/renderers/media.tsx:222
 msgid "El iframe se inserta en el frontend."
 msgstr ""
 
@@ -1916,11 +1992,11 @@ msgstr ""
 msgid "Elemento"
 msgstr ""
 
-#: src/App.tsx:649
+#: src/App.tsx:652
 msgid "Elemento movido dentro de"
 msgstr ""
 
-#: src/App.tsx:650
+#: src/App.tsx:653
 msgid "Elemento movido fuera de"
 msgstr ""
 
@@ -1972,7 +2048,7 @@ msgstr ""
 msgid "Eliminar regla"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:265
+#: src/components/canvas/renderers/layout.tsx:142
 msgid "Eliminar seccion"
 msgstr ""
 
@@ -1996,7 +2072,7 @@ msgstr ""
 msgid "email, cpc"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:398
+#: src/components/canvas/renderers/text.tsx:108
 msgid "Empezar"
 msgstr ""
 
@@ -2024,7 +2100,7 @@ msgstr ""
 msgid "En stock"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:722
+#: src/components/canvas/renderers/woocommerce.tsx:217
 msgid "En stock · 24 unidades disponibles"
 msgstr ""
 
@@ -2068,16 +2144,24 @@ msgstr ""
 msgid "Entrada siguiente"
 msgstr ""
 
-#: includes/render/widgets.php:1618 includes/render/widgets.php:1647 includes/render/widgets.php:1648 src/components/canvas/renderWidgetContent.tsx:1105 src/components/canvas/renderWidgetContent.tsx:1107 src/components/canvas/renderWidgetContent.tsx:1110 src/components/canvas/renderWidgetContent.tsx:1111
+#: includes/render/widgets.php:1618 includes/render/widgets.php:1647 includes/render/widgets.php:1648 src/components/canvas/renderers/dynamic.tsx:124 src/components/canvas/renderers/dynamic.tsx:126 src/components/canvas/renderers/dynamic.tsx:129 src/components/canvas/renderers/dynamic.tsx:130
 msgid "Entradas"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:528
+#: src/components/canvas/renderers/forms.tsx:28
 msgid "Entrar"
 msgstr ""
 
 #: src/components/inspector/ContainerPanel.tsx:221 src/components/inspector/ContainerPanel.tsx:263 src/components/inspector/ContainerPanel.tsx:296 src/components/inspector/SectionPanel.tsx:218 src/components/inspector/SectionPanel.tsx:252
 msgid "Entre"
+msgstr ""
+
+#: includes/admin/performance.php:560
+msgid "Entry JS"
+msgstr ""
+
+#: includes/admin/performance.php:390
+msgid "Entry JS (velocity-builder.js)"
 msgstr ""
 
 #: src/components/PageManagerModal.tsx:526
@@ -2092,7 +2176,7 @@ msgstr ""
 msgid "Enviar formulario"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:746
+#: src/components/canvas/renderers/woocommerce.tsx:241
 msgid "Envío"
 msgstr ""
 
@@ -2100,7 +2184,7 @@ msgstr ""
 msgid "Envíos de formularios"
 msgstr ""
 
-#: src/components/Header.tsx:154
+#: src/components/Header.tsx:155
 msgid "Error al guardar"
 msgstr ""
 
@@ -2144,12 +2228,17 @@ msgstr ""
 msgid "Esta revisión no contiene datos del builder."
 msgstr ""
 
-#: includes/admin/mcp.php:243 src/components/PageManagerModal.tsx:371 src/components/PageSettingsModal.tsx:248
+#: includes/admin/mcp.php:243 includes/admin/performance.php:614 src/components/PageManagerModal.tsx:371 src/components/PageSettingsModal.tsx:248
 msgid "Estado"
 msgstr ""
 
 #: src/components/sidebar/StyleTab.tsx:90
 msgid "Estado del elemento"
+msgstr ""
+
+#: includes/admin/performance.php:534
+#, php-format
+msgid "Estado general: %s"
 msgstr ""
 
 #: src/components/sidebar/AIPanel.tsx:99
@@ -2168,6 +2257,10 @@ msgstr ""
 msgid "Este formulario no está disponible."
 msgstr ""
 
+#: src/App.tsx:1055
+msgid "este kit necesita WooCommerce activo para insertar sus widgets de producto."
+msgstr ""
+
 #: src/components/SiteSettingsPanel.tsx:901
 msgid "Este panel sustituye la configuración dispersa de identidad, tipografía, colores, breakpoints y CSS."
 msgstr ""
@@ -2184,7 +2277,7 @@ msgstr ""
 msgid "Estilos"
 msgstr ""
 
-#: src/components/Header.tsx:320
+#: src/components/Header.tsx:321
 msgid "Estilos reutilizables entre elementos"
 msgstr ""
 
@@ -2204,7 +2297,7 @@ msgstr ""
 msgid "Estrellas"
 msgstr ""
 
-#: src/components/Header.tsx:286 src/components/Header.tsx:288 src/components/inspector/ContainerPanel.tsx:110 src/components/inspector/ContainerPanel.tsx:118 src/components/inspector/SectionPanel.tsx:85 src/components/inspector/SectionPanel.tsx:94 src/components/StructurePanel.tsx:402
+#: src/components/Header.tsx:287 src/components/Header.tsx:289 src/components/inspector/ContainerPanel.tsx:110 src/components/inspector/ContainerPanel.tsx:118 src/components/inspector/SectionPanel.tsx:85 src/components/inspector/SectionPanel.tsx:94 src/components/StructurePanel.tsx:402
 msgid "Estructura"
 msgstr ""
 
@@ -2248,7 +2341,7 @@ msgstr ""
 msgid "Etiquetas (coma)"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:597
+#: src/components/canvas/renderers/woocommerce.tsx:92
 msgid "Etiquetas:"
 msgstr ""
 
@@ -2272,15 +2365,19 @@ msgstr ""
 msgid "Experimento A/B"
 msgstr ""
 
+#: src/components/StarterKits.tsx:39
+msgid "Explorar biblioteca de secciones"
+msgstr ""
+
 #: src/components/DesignKitModal.tsx:468
 msgid "Exportar"
 msgstr ""
 
-#: src/components/Header.tsx:429
+#: src/components/Header.tsx:438
 msgid "Exportar HTML"
 msgstr ""
 
-#: src/components/Header.tsx:437 src/components/SavedTemplatesPanel.tsx:488
+#: src/components/Header.tsx:446 src/components/SavedTemplatesPanel.tsx:488
 msgid "Exportar JSON"
 msgstr ""
 
@@ -2288,7 +2385,7 @@ msgstr ""
 msgid "Exportar kit completo"
 msgstr ""
 
-#: src/components/Header.tsx:336
+#: src/components/Header.tsx:337
 msgid "Exportar o importar tokens, clases y variables"
 msgstr ""
 
@@ -2348,6 +2445,10 @@ msgstr ""
 msgid "Filtrar por"
 msgstr ""
 
+#: src/components/TemplateMarketplace.tsx:454
+msgid "Filtrar por categoria"
+msgstr ""
+
 #: src/components/inspector/QueryBuilderPanel.tsx:426
 msgid "Filtros en frontend"
 msgstr ""
@@ -2356,7 +2457,7 @@ msgstr ""
 msgid "Fin"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:662
+#: src/components/canvas/renderers/woocommerce.tsx:157
 msgid "Finalizar Compra"
 msgstr ""
 
@@ -2476,15 +2577,15 @@ msgstr ""
 msgid "Generar Bloque"
 msgstr ""
 
-#: src/components/Header.tsx:195 src/components/Header.tsx:196
+#: src/components/Header.tsx:196 src/components/Header.tsx:197
 msgid "Gestionar paginas"
 msgstr ""
 
-#: src/components/ElementManagerModal.tsx:631 src/components/Header.tsx:411
+#: src/components/ElementManagerModal.tsx:631 src/components/Header.tsx:420
 msgid "Gestor de elementos"
 msgstr ""
 
-#: src/components/Canvas.tsx:915 src/components/Header.tsx:293
+#: src/components/Canvas.tsx:915 src/components/Header.tsx:294
 msgid "Global"
 msgstr ""
 
@@ -2496,7 +2597,7 @@ msgstr ""
 msgid "Grosor"
 msgstr ""
 
-#: src/components/Header.tsx:152
+#: src/components/Header.tsx:153
 msgid "Guardado"
 msgstr ""
 
@@ -2504,7 +2605,7 @@ msgstr ""
 msgid "Guardado local"
 msgstr ""
 
-#: src/components/Header.tsx:164
+#: src/components/Header.tsx:165
 msgid "Guardando los cambios pendientes…"
 msgstr ""
 
@@ -2512,7 +2613,7 @@ msgstr ""
 msgid "Guardando..."
 msgstr ""
 
-#: src/components/ElementManagerModal.tsx:804 src/components/Header.tsx:150 src/components/Header.tsx:165
+#: src/components/ElementManagerModal.tsx:804 src/components/Header.tsx:151 src/components/Header.tsx:166
 msgid "Guardando…"
 msgstr ""
 
@@ -2532,7 +2633,7 @@ msgstr ""
 msgid "Guardar como plantilla"
 msgstr ""
 
-#: src/App.tsx:2077
+#: src/App.tsx:2099
 msgid "Guardar componente"
 msgstr ""
 
@@ -2552,7 +2653,7 @@ msgstr ""
 msgid "Guardar global"
 msgstr ""
 
-#: src/App.tsx:2107
+#: src/App.tsx:2129
 msgid "Guardar plantilla"
 msgstr ""
 
@@ -2632,7 +2733,7 @@ msgstr ""
 msgid "Horizontal"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:332
+#: src/components/canvas/renderers/misc.tsx:31
 msgid "HTML"
 msgstr ""
 
@@ -2692,7 +2793,7 @@ msgstr ""
 msgid "Identidad"
 msgstr ""
 
-#: src/components/Header.tsx:355
+#: src/components/Header.tsx:356
 msgid "Identidad, código, transiciones y mantenimiento"
 msgstr ""
 
@@ -2744,11 +2845,15 @@ msgstr ""
 msgid "Imagen para compartir (Open Graph)"
 msgstr ""
 
+#: includes/admin/performance.php:413
+msgid "Imágenes base64 incrustadas"
+msgstr ""
+
 #: src/components/DesignKitModal.tsx:469
 msgid "Importar"
 msgstr ""
 
-#: src/components/Header.tsx:446
+#: src/components/Header.tsx:455
 msgid "Importar JSON / Kit"
 msgstr ""
 
@@ -2756,7 +2861,7 @@ msgstr ""
 msgid "Importar kit"
 msgstr ""
 
-#: src/components/Header.tsx:447
+#: src/components/Header.tsx:456
 msgid "Importar página, plantilla o kit"
 msgstr ""
 
@@ -2784,15 +2889,19 @@ msgstr ""
 msgid "Indica un nombre de familia válido."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:605 src/components/canvas/renderWidgetContent.tsx:728
+#: src/components/canvas/renderers/woocommerce.tsx:100 src/components/canvas/renderers/woocommerce.tsx:223
 msgid "Información adicional"
 msgstr ""
 
-#: includes/admin/dashboard.php:16 src/components/canvas/renderWidgetContent.tsx:631 src/components/inspector/ContainerPanel.tsx:189 src/components/inspector/ContainerPanel.tsx:203 src/components/inspector/ContainerPanel.tsx:218 src/components/inspector/ContainerPanel.tsx:260 src/components/inspector/ContainerPanel.tsx:277 src/components/inspector/ContainerPanel.tsx:293
+#: includes/admin/performance.php:626
+msgid "Informativo"
+msgstr ""
+
+#: includes/admin/dashboard.php:16 src/components/canvas/renderers/woocommerce.tsx:126 src/components/inspector/ContainerPanel.tsx:189 src/components/inspector/ContainerPanel.tsx:203 src/components/inspector/ContainerPanel.tsx:218 src/components/inspector/ContainerPanel.tsx:260 src/components/inspector/ContainerPanel.tsx:277 src/components/inspector/ContainerPanel.tsx:293
 msgid "Inicio"
 msgstr ""
 
-#: src/components/ComponentsManagerModal.tsx:210 src/components/ComponentsManagerModal.tsx:280 src/components/inspector/DynamicTagPicker.tsx:147
+#: src/components/ComponentsManagerModal.tsx:210 src/components/ComponentsManagerModal.tsx:280 src/components/inspector/DynamicTagPicker.tsx:147 src/components/TemplateMarketplace.tsx:554
 msgid "Insertar"
 msgstr ""
 
@@ -2810,6 +2919,10 @@ msgstr ""
 
 #: src/components/SavedTemplatesPanel.tsx:480
 msgid "Insertar plantilla enlazada"
+msgstr ""
+
+#: src/components/TemplateMarketplace.tsx:551 src/components/TemplateMarketplace.tsx:620
+msgid "Insertar seccion"
 msgstr ""
 
 #: src/components/sidebar/SidebarHeader.tsx:64
@@ -2844,7 +2957,7 @@ msgstr ""
 msgid "Interruptor maestro y modo de seguridad para las tools de escritura."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1017
+#: src/components/canvas/renderers/text.tsx:324
 msgid "Ir al testimonio"
 msgstr ""
 
@@ -2873,8 +2986,24 @@ msgstr ""
 msgid "JavaScript global en el head"
 msgstr ""
 
+#: includes/admin/performance.php:686
+msgid "JSON"
+msgstr ""
+
+#: includes/admin/performance.php:427
+msgid "JSON con data:image y más del presupuesto"
+msgstr ""
+
 #: includes/editor/ajax-pages.php:118 includes/editor/ajax-pages.php:365
 msgid "JSON de elementos no válido."
+msgstr ""
+
+#: includes/admin/performance.php:556
+msgid "JSON máximo"
+msgstr ""
+
+#: includes/admin/performance.php:552
+msgid "JSON medio"
 msgstr ""
 
 #: src/components/Canvas.tsx:716 src/components/inspector/ContainerPanel.tsx:253 src/components/inspector/ContainerPanel.tsx:257 src/components/inspector/SectionPanel.tsx:208 src/components/inspector/SectionPanel.tsx:212
@@ -2885,15 +3014,15 @@ msgstr ""
 msgid "Justificar ítems"
 msgstr ""
 
-#: src/App.tsx:1062
+#: src/App.tsx:1067
 msgid "Kit insertado"
 msgstr ""
 
-#: src/components/StarterKits.tsx:31
+#: src/components/StarterKits.tsx:29
 msgid "kits listos para editar. Se insertan como copia en esta página y puedes deshacer con Ctrl+Z. No se publica nada."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:578
+#: src/components/canvas/renderers/woocommerce.tsx:73
 msgid "L — Grande"
 msgstr ""
 
@@ -2901,7 +3030,7 @@ msgstr ""
 msgid "La alternativa se aplica en las posiciones indicadas (1-based) o cada N items. Continúa en Load More."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:701
+#: src/components/canvas/renderers/woocommerce.tsx:196
 msgid "La cantidad solicitada supera el stock disponible."
 msgstr ""
 
@@ -2953,7 +3082,7 @@ msgstr ""
 msgid "La pagina se crea en el editor. Pulsa Publicar/Actualizar para guardarla en WordPress."
 msgstr ""
 
-#: src/App.tsx:645
+#: src/App.tsx:648
 msgid "la raíz"
 msgstr ""
 
@@ -2995,19 +3124,31 @@ msgstr ""
 msgid "Las interacciones de scroll se activan cuando el elemento entra en pantalla. Las acciones de mostrar/ocultar y animación aceptan este elemento u otro de la página."
 msgstr ""
 
-#: src/App.tsx:2098
+#: includes/admin/performance.php:732
+msgid "Las métricas de esta pantalla son presupuestos del plugin, no una auditoría Lighthouse. Para el dato real de campo usa Search Console o CrUX."
+msgstr ""
+
+#: src/App.tsx:2120
 msgid "Las plantillas enlazadas se actualizan al guardar."
+msgstr ""
+
+#: src/components/TemplateMarketplace.tsx:569
+msgid "Las secciones usan los tokens de tu tema: respetan modo claro/oscuro, RTL y movil."
 msgstr ""
 
 #: src/components/inspector/ContainerPanel.tsx:107 src/components/inspector/SectionPanel.tsx:82 src/components/PageSettingsModal.tsx:289
 msgid "Layout"
 msgstr ""
 
+#: includes/admin/performance.php:722
+msgid "LCP, INP y CLS se miden en el navegador del visitante. Velocity genera HTML y CSS en el servidor, así que el CSS ligero es lo que más influye en el LCP."
+msgstr ""
+
 #: includes/admin/mcp.php:388
 msgid "Lectura"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:880
+#: src/components/canvas/renderers/text.tsx:205
 msgid "Leer más"
 msgstr ""
 
@@ -3087,7 +3228,7 @@ msgstr ""
 msgid "Los buscadores no la mostraran en resultados. La pagina sigue accesible por su URL."
 msgstr ""
 
-#: src/App.tsx:2068
+#: src/App.tsx:2090
 msgid "Los cambios se aplican a todas las instancias al guardar."
 msgstr ""
 
@@ -3127,7 +3268,7 @@ msgstr ""
 msgid "Los visitantes verán la página seleccionada. Publica esa página para que sus cambios estén disponibles."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:578
+#: src/components/canvas/renderers/woocommerce.tsx:73
 msgid "M — Mediano"
 msgstr ""
 
@@ -3151,7 +3292,7 @@ msgstr ""
 msgid "Mapa"
 msgstr ""
 
-#: includes/render/widgets.php:1614 src/components/canvas/renderWidgetContent.tsx:1103
+#: includes/render/widgets.php:1614 src/components/canvas/renderers/dynamic.tsx:122
 msgid "Mapa del sitio"
 msgstr ""
 
@@ -3179,7 +3320,7 @@ msgstr ""
 msgid "Marketing"
 msgstr ""
 
-#: src/components/Header.tsx:405
+#: src/components/Header.tsx:414
 msgid "Más"
 msgstr ""
 
@@ -3191,12 +3332,34 @@ msgstr ""
 msgid "Máximo"
 msgstr ""
 
+#. translators: 1: largest chunk size, 2: number of chunks, 3: total size.
+#: includes/admin/performance.php:635
+#, php-format
+msgid "Mayor %1$s · %2$d archivos · %3$s"
+msgstr ""
+
+#: includes/admin/performance.php:564
+msgid "Mayor chunk"
+msgstr ""
+
+#: includes/admin/performance.php:399
+msgid "Mayor chunk de la app"
+msgstr ""
+
 #: src/components/inspector/QueryBuilderPanel.tsx:272
 msgid "Mayor o igual"
 msgstr ""
 
 #: src/components/inspector/QueryBuilderPanel.tsx:271
 msgid "Mayor que"
+msgstr ""
+
+#: includes/admin/performance.php:671
+msgid "Mayores páginas por JSON"
+msgstr ""
+
+#: includes/admin/performance.php:681
+msgid "Mayores páginas por tamaño del JSON"
 msgstr ""
 
 #: src/components/inspector/GlobalDesignPanel.tsx:453
@@ -3267,7 +3430,7 @@ msgstr ""
 msgid "Metricas del experimento"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:713
+#: src/components/canvas/renderers/woocommerce.tsx:208
 msgid "Mi cuenta"
 msgstr ""
 
@@ -3404,7 +3567,7 @@ msgstr ""
 msgid "Necesitas el permiso code para insertar o editar shortcodes."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:936
+#: src/components/canvas/renderers/misc.tsx:49
 msgid "Necesitas el permiso code para usar este widget."
 msgstr ""
 
@@ -3464,6 +3627,10 @@ msgstr ""
 msgid "No detectado"
 msgstr ""
 
+#: includes/admin/performance.php:81 includes/admin/performance.php:372 includes/admin/performance.php:543 includes/admin/performance.php:547 includes/admin/performance.php:551 includes/admin/performance.php:555 includes/admin/performance.php:559 includes/admin/performance.php:563
+msgid "No disponible"
+msgstr ""
+
 #: src/components/inspector/QueryBuilderPanel.tsx:278
 msgid "No en lista"
 msgstr ""
@@ -3488,7 +3655,7 @@ msgstr ""
 msgid "No hay categorías de producto."
 msgstr ""
 
-#: includes/render/widgets.php:1656 src/components/canvas/renderWidgetContent.tsx:1107
+#: includes/render/widgets.php:1656 src/components/canvas/renderers/dynamic.tsx:126
 msgid "No hay contenido publicado."
 msgstr ""
 
@@ -3516,6 +3683,10 @@ msgstr ""
 msgid "No hay información adicional disponible."
 msgstr ""
 
+#: includes/admin/performance.php:677
+msgid "No hay páginas con JSON del editor."
+msgstr ""
+
 #: src/components/SavedTemplatesPanel.tsx:437
 msgid "No hay plantillas con estos filtros."
 msgstr ""
@@ -3530,6 +3701,10 @@ msgstr ""
 
 #: src/components/PageManagerModal.tsx:463
 msgid "No hay resultados para este filtro."
+msgstr ""
+
+#: src/components/TemplateMarketplace.tsx:489
+msgid "No hay secciones con estos filtros."
 msgstr ""
 
 #: includes/features/woocommerce.php:531
@@ -3584,7 +3759,7 @@ msgstr ""
 msgid "No se pudo calcular el uso de widgets."
 msgstr ""
 
-#: src/App.tsx:2216
+#: src/App.tsx:2242
 msgid "No se pudo cargar la página"
 msgstr ""
 
@@ -3608,7 +3783,7 @@ msgstr ""
 msgid "No se pudo guardar el SVG."
 msgstr ""
 
-#: src/components/Header.tsx:157
+#: src/components/Header.tsx:158
 msgid "No se pudo guardar en el servidor. Los cambios siguen en el editor y en la copia local."
 msgstr ""
 
@@ -3689,7 +3864,7 @@ msgstr ""
 msgid "Nombre"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:671
+#: src/components/canvas/renderers/woocommerce.tsx:166
 msgid "Nombre completo"
 msgstr ""
 
@@ -3741,7 +3916,7 @@ msgstr ""
 msgid "Normal"
 msgstr ""
 
-#: src/components/Header.tsx:214
+#: src/components/Header.tsx:215
 msgid "Nueva"
 msgstr ""
 
@@ -3917,7 +4092,7 @@ msgstr ""
 msgid "Padding vertical"
 msgstr ""
 
-#: src/components/PageManagerModal.tsx:333
+#: includes/admin/performance.php:684 src/components/PageManagerModal.tsx:333
 msgid "Página"
 msgstr ""
 
@@ -3957,12 +4132,16 @@ msgstr ""
 msgid "Paginación"
 msgstr ""
 
-#: includes/render/widgets.php:1642 src/components/canvas/renderWidgetContent.tsx:1105 src/components/canvas/renderWidgetContent.tsx:1107 src/components/Header.tsx:199 src/components/PageManagerModal.tsx:299
+#: includes/render/widgets.php:1642 src/components/canvas/renderers/dynamic.tsx:124 src/components/canvas/renderers/dynamic.tsx:126 src/components/Header.tsx:200 src/components/PageManagerModal.tsx:299
 msgid "Paginas"
 msgstr ""
 
 #: src/components/SavedTemplatesPanel.tsx:417
 msgid "Páginas"
+msgstr ""
+
+#: includes/admin/performance.php:548
+msgid "Páginas con JSON"
 msgstr ""
 
 #: src/components/SavedTemplatesPanel.tsx:335
@@ -3985,7 +4164,7 @@ msgstr ""
 msgid "Parrafo de ejemplo con la clase aplicada."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1061 src/components/inspector/FormBuilderPanel.tsx:241 src/components/inspector/ProgressStepsPanel.tsx:61
+#: src/components/canvas/renderers/dynamic.tsx:80 src/components/inspector/FormBuilderPanel.tsx:241 src/components/inspector/ProgressStepsPanel.tsx:61
 msgid "Paso"
 msgstr ""
 
@@ -4000,6 +4179,11 @@ msgstr ""
 
 #: src/components/inspector/FormBuilderPanel.tsx:259 src/components/inspector/ProgressStepsPanel.tsx:42
 msgid "Pasos"
+msgstr ""
+
+#: includes/admin/performance.php:574
+#, php-format
+msgid "PASS por debajo del 90 % del límite, WARN hasta el límite y FAIL si se supera."
 msgstr ""
 
 #: src/components/Canvas.tsx:898
@@ -4178,7 +4362,7 @@ msgstr ""
 msgid "Plantillas"
 msgstr ""
 
-#: src/components/Header.tsx:362
+#: src/components/Header.tsx:363
 msgid "Plantillas y kits"
 msgstr ""
 
@@ -4190,11 +4374,11 @@ msgstr ""
 msgid "Política de cookies"
 msgstr ""
 
-#: src/components/Header.tsx:234 src/components/inspector/InteractionsPanel.tsx:297 src/components/PopupTriggersModal.tsx:191
+#: src/components/Header.tsx:235 src/components/inspector/InteractionsPanel.tsx:297 src/components/PopupTriggersModal.tsx:191
 msgid "Popup"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1296
+#: src/components/canvas/renderers/misc.tsx:60
 msgid "Popup — Vista previa"
 msgstr ""
 
@@ -4255,7 +4439,7 @@ msgstr ""
 msgid "Post type"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:643 src/components/inspector/PriceListItemsPanel.tsx:102 src/components/inspector/PriceListItemsPanel.tsx:103
+#: src/components/canvas/renderers/woocommerce.tsx:138 src/components/inspector/PriceListItemsPanel.tsx:102 src/components/inspector/PriceListItemsPanel.tsx:103
 msgid "Precio"
 msgstr ""
 
@@ -4263,7 +4447,7 @@ msgstr ""
 msgid "Preferencias"
 msgstr ""
 
-#: src/App.tsx:2212
+#: src/App.tsx:2238
 msgid "Preparando los elementos del editor."
 msgstr ""
 
@@ -4271,11 +4455,15 @@ msgstr ""
 msgid "Presets"
 msgstr ""
 
+#: includes/admin/performance.php:573
+msgid "Presupuesto"
+msgstr ""
+
 #: src/components/widgets/ThemePreviews.tsx:216
 msgid "Preview no disponible"
 msgstr ""
 
-#: src/components/Header.tsx:270 src/components/Header.tsx:271
+#: src/components/Header.tsx:271 src/components/Header.tsx:272
 msgid "Previsualizar plantilla por tipo de contenido"
 msgstr ""
 
@@ -4291,23 +4479,23 @@ msgstr ""
 msgid "Privada"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:642
+#: src/components/canvas/renderers/woocommerce.tsx:137
 msgid "Producto"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:700
+#: src/components/canvas/renderers/woocommerce.tsx:195
 msgid "Producto añadido correctamente al carrito."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:562
+#: src/components/canvas/renderers/woocommerce.tsx:57
 msgid "Producto Principal"
 msgstr ""
 
-#: includes/features/woocommerce.php:533 src/components/canvas/renderWidgetContent.tsx:795
+#: includes/features/woocommerce.php:533 src/components/canvas/renderers/woocommerce.tsx:290
 msgid "Productos recomendados"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:616
+#: src/components/canvas/renderers/woocommerce.tsx:111
 msgid "Productos Relacionados"
 msgstr ""
 
@@ -4371,7 +4559,7 @@ msgstr ""
 msgid "Puedes combinar este widget con imagen destacada, metadatos y navegación entre entradas."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1204 src/components/canvas/renderWidgetContent.tsx:1244 src/components/inspector/HotspotItemsPanel.tsx:72
+#: src/components/canvas/renderers/media.tsx:138 src/components/canvas/renderers/media.tsx:178 src/components/inspector/HotspotItemsPanel.tsx:72
 msgid "Punto"
 msgstr ""
 
@@ -4476,7 +4664,7 @@ msgstr ""
 msgid "Read-only ON"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:679
+#: src/components/canvas/renderers/woocommerce.tsx:174
 msgid "Realizar el pedido"
 msgstr ""
 
@@ -4500,7 +4688,7 @@ msgstr ""
 msgid "Recomendado hasta 60 caracteres. Si lo dejas vacio se usa el titulo de la pagina."
 msgstr ""
 
-#: src/components/Header.tsx:422
+#: src/components/Header.tsx:431
 msgid "Reconstruir el CSS de la página"
 msgstr ""
 
@@ -4532,7 +4720,7 @@ msgstr ""
 msgid "Referrer"
 msgstr ""
 
-#: src/components/Header.tsx:421
+#: src/components/Header.tsx:430
 msgid "Regenerar CSS"
 msgstr ""
 
@@ -4540,20 +4728,24 @@ msgstr ""
 msgid "Reglas de Inclusión y Exclusión"
 msgstr ""
 
-#: src/components/Header.tsx:283
+#: src/components/Header.tsx:284
 msgid "Rehacer"
 msgstr ""
 
-#: src/components/Header.tsx:283
+#: src/components/Header.tsx:284
 msgid "Rehacer (Ctrl+Y)"
 msgstr ""
 
-#: src/App.tsx:2225
+#: src/App.tsx:2251
 msgid "Reintentar"
 msgstr ""
 
 #: src/components/inspector/QueryBuilderPanel.tsx:499
 msgid "Rejilla (Grid)"
+msgstr ""
+
+#: includes/admin/performance.php:473 includes/admin/performance.php:526
+msgid "Rendimiento"
 msgstr ""
 
 #: src/components/inspector/ContainerPanel.tsx:435 src/components/inspector/ContainerPanel.tsx:439 src/components/inspector/SectionPanel.tsx:356 src/components/inspector/SectionPanel.tsx:357
@@ -4572,7 +4764,7 @@ msgstr ""
 msgid "Reproductor de SoundCloud"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:606
+#: src/components/canvas/renderers/woocommerce.tsx:101
 msgid "Reseñas (12)"
 msgstr ""
 
@@ -4608,7 +4800,7 @@ msgstr ""
 msgid "Restaurando..."
 msgstr ""
 
-#: src/components/Header.tsx:454
+#: src/components/Header.tsx:463
 msgid "Restaurar backup"
 msgstr ""
 
@@ -4628,7 +4820,7 @@ msgstr ""
 msgid "Resultados de busqueda"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:744
+#: src/components/canvas/renderers/woocommerce.tsx:239
 msgid "Resumen de compra"
 msgstr ""
 
@@ -4648,7 +4840,7 @@ msgstr ""
 msgid "Retardo tras carga (segundos)"
 msgstr ""
 
-#: src/App.tsx:2218
+#: src/App.tsx:2244
 msgid "Revisa la conexión e inténtalo de nuevo."
 msgstr ""
 
@@ -4677,11 +4869,11 @@ msgstr ""
 msgid "Roles y permisos"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:631
+#: src/components/canvas/renderers/woocommerce.tsx:126
 msgid "Ropa"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:596
+#: src/components/canvas/renderers/woocommerce.tsx:91
 msgid "Ropa Deportiva"
 msgstr ""
 
@@ -4693,7 +4885,7 @@ msgstr ""
 msgid "Ruta como /gracias o URL del mismo dominio. Al visitarla se cuenta una conversion por cookie."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:578
+#: src/components/canvas/renderers/woocommerce.tsx:73
 msgid "S — Pequeño"
 msgstr ""
 
@@ -4705,7 +4897,7 @@ msgstr ""
 msgid "Salida"
 msgstr ""
 
-#: src/App.tsx:2084 src/App.tsx:2114
+#: src/App.tsx:2106 src/App.tsx:2136
 msgid "Salir sin guardar"
 msgstr ""
 
@@ -4773,8 +4965,20 @@ msgstr ""
 msgid "Sección"
 msgstr ""
 
+#: src/App.tsx:1083
+msgid "Seccion insertada"
+msgstr ""
+
 #: src/components/SavedTemplatesPanel.tsx:418
 msgid "Secciones"
+msgstr ""
+
+#: src/components/Header.tsx:372
+msgid "Secciones listas para insertar en esta pagina"
+msgstr ""
+
+#: src/components/TemplateMarketplace.tsx:427
+msgid "Secciones listas para insertar. Se copian en tu pagina y puedes deshacer con Ctrl+Z."
 msgstr ""
 
 #: src/components/ElementManagerModal.tsx:767
@@ -4821,11 +5025,11 @@ msgstr ""
 msgid "Selecciona un popup…"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:549
+#: src/components/canvas/renderers/woocommerce.tsx:44
 msgid "Selecciona un producto en la pestaña Contenido"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:860
+#: src/components/canvas/renderers/text.tsx:185
 msgid "Selecciona una imagen"
 msgstr ""
 
@@ -4889,7 +5093,7 @@ msgstr ""
 msgid "Shortcode"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:933
+#: src/components/canvas/renderers/misc.tsx:46
 msgid "Shortcode (no se ejecuta en el editor)"
 msgstr ""
 
@@ -4921,6 +5125,16 @@ msgstr ""
 msgid "Sin animación"
 msgstr ""
 
+#. translators: %s: size budget.
+#: includes/admin/performance.php:424
+#, php-format
+msgid "sin archivos > %s"
+msgstr ""
+
+#: includes/admin/performance.php:410
+msgid "Sin chunks en dist-wp/chunks"
+msgstr ""
+
 #: src/components/sidebar/AdvancedTab.tsx:449
 msgid "Sin clases. Asigna una para compartir estilos entre elementos."
 msgstr ""
@@ -4941,7 +5155,7 @@ msgstr ""
 msgid "Sin icono"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1237 src/components/inspector/HotspotPanel.tsx:47
+#: src/components/canvas/renderers/media.tsx:171 src/components/inspector/HotspotPanel.tsx:47
 msgid "Sin imagen seleccionada"
 msgstr ""
 
@@ -4965,7 +5179,7 @@ msgstr ""
 msgid "Sin revisiones"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1096
+#: src/components/canvas/renderers/dynamic.tsx:115
 msgid "Sin titulo"
 msgstr ""
 
@@ -4977,7 +5191,7 @@ msgstr ""
 msgid "Sin variables globales"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:334
+#: src/components/canvas/renderers/theme.tsx:34
 msgid "Site Logo"
 msgstr ""
 
@@ -4989,7 +5203,7 @@ msgstr ""
 msgid "Sitio"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:595
+#: src/components/canvas/renderers/woocommerce.tsx:90
 msgid "SKU:"
 msgstr ""
 
@@ -5165,11 +5379,11 @@ msgstr ""
 msgid "Subrayado (Ctrl+U)"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:645 src/components/canvas/renderWidgetContent.tsx:660 src/components/canvas/renderWidgetContent.tsx:745
+#: src/components/canvas/renderers/woocommerce.tsx:140 src/components/canvas/renderers/woocommerce.tsx:155 src/components/canvas/renderers/woocommerce.tsx:240
 msgid "Subtotal"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:215
+#: src/components/canvas/renderers/layout.tsx:92
 msgid "Suelta widgets aqui"
 msgstr ""
 
@@ -5181,11 +5395,11 @@ msgstr ""
 msgid "Superficie"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:545
+#: src/components/canvas/renderers/forms.tsx:32
 msgid "Suscribir"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:910 src/components/sidebar/ContentTab.tsx:889
+#: src/components/canvas/renderers/text.tsx:235 src/components/sidebar/ContentTab.tsx:889
 msgid "Tabla de contenidos"
 msgstr ""
 
@@ -5197,7 +5411,7 @@ msgstr ""
 msgid "Tablet (px)"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:577
+#: src/components/canvas/renderers/woocommerce.tsx:72
 msgid "Talla"
 msgstr ""
 
@@ -5213,7 +5427,7 @@ msgstr ""
 msgid "Tamano maximo de archivo (MB)"
 msgstr ""
 
-#: src/components/inspector/ContainerPanel.tsx:422 src/components/inspector/ContainerPanel.tsx:426 src/components/inspector/SectionPanel.tsx:348 src/components/inspector/SectionPanel.tsx:349 src/components/sidebar/StyleTab.tsx:155 src/components/sidebar/StyleTab.tsx:373
+#: includes/admin/performance.php:613 src/components/inspector/ContainerPanel.tsx:422 src/components/inspector/ContainerPanel.tsx:426 src/components/inspector/SectionPanel.tsx:348 src/components/inspector/SectionPanel.tsx:349 src/components/sidebar/StyleTab.tsx:155 src/components/sidebar/StyleTab.tsx:373
 msgid "Tamaño"
 msgstr ""
 
@@ -5221,11 +5435,19 @@ msgstr ""
 msgid "Tamaño base"
 msgstr ""
 
+#: includes/admin/performance.php:603
+msgid "Tamaño de los archivos de dist-wp. El CSS del frontend se sirve por página desde uploads."
+msgstr ""
+
+#: includes/admin/performance.php:609
+msgid "Tamaño de los assets del editor"
+msgstr ""
+
 #: src/components/DesignKitModal.tsx:604
 msgid "Tamaño máximo 5 MB. Nada se escribe hasta pulsar Aplicar."
 msgstr ""
 
-#: includes/features/woocommerce.php:517 src/components/canvas/renderWidgetContent.tsx:780
+#: includes/features/woocommerce.php:517 src/components/canvas/renderers/woocommerce.tsx:275
 msgid "También te puede interesar"
 msgstr ""
 
@@ -5258,7 +5480,7 @@ msgstr ""
 msgid "Testimonio %1$d de %2$d"
 msgstr ""
 
-#: includes/render/widgets.php:1554 src/components/canvas/renderWidgetContent.tsx:997
+#: includes/render/widgets.php:1554 src/components/canvas/renderers/text.tsx:304
 msgid "Testimonio anterior"
 msgstr ""
 
@@ -5266,11 +5488,11 @@ msgstr ""
 msgid "Testimonio del cliente."
 msgstr ""
 
-#: includes/render/widgets.php:1555 src/components/canvas/renderWidgetContent.tsx:1005
+#: includes/render/widgets.php:1555 src/components/canvas/renderers/text.tsx:312
 msgid "Testimonio siguiente"
 msgstr ""
 
-#: includes/render/widgets.php:1520 src/components/canvas/renderWidgetContent.tsx:961 src/components/inspector/TestimonialItemsPanel.tsx:51
+#: includes/render/widgets.php:1520 src/components/canvas/renderers/text.tsx:268 src/components/inspector/TestimonialItemsPanel.tsx:51
 msgid "Testimonios"
 msgstr ""
 
@@ -5358,15 +5580,15 @@ msgstr ""
 msgid "Theme style"
 msgstr ""
 
-#: src/components/Header.tsx:312
+#: src/components/Header.tsx:313
 msgid "Theme Style, tipografía y tokens"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:631
+#: src/components/canvas/renderers/woocommerce.tsx:126
 msgid "Tienda"
 msgstr ""
 
-#: src/components/inspector/FormBuilderPanel.tsx:189 src/components/SavedTemplatesPanel.tsx:369 src/components/sidebar/AdvancedTab.tsx:1017 src/components/VariablesManagerModal.tsx:495
+#: includes/admin/performance.php:685 src/components/inspector/FormBuilderPanel.tsx:189 src/components/SavedTemplatesPanel.tsx:369 src/components/sidebar/AdvancedTab.tsx:1017 src/components/VariablesManagerModal.tsx:495
 msgid "Tipo"
 msgstr ""
 
@@ -5398,7 +5620,7 @@ msgstr ""
 msgid "Tipo de valor"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1700
+#: src/components/canvas/renderers/misc.tsx:92
 msgid "Tipo desconocido"
 msgstr ""
 
@@ -5470,7 +5692,7 @@ msgstr ""
 msgid "Titulos H1-H6"
 msgstr ""
 
-#: src/components/inspector/QueryBuilderPanel.tsx:475 src/components/SavedTemplatesPanel.tsx:422
+#: src/components/inspector/QueryBuilderPanel.tsx:475 src/components/SavedTemplatesPanel.tsx:422 src/components/TemplateMarketplace.tsx:465
 msgid "Todas"
 msgstr ""
 
@@ -5498,7 +5720,7 @@ msgstr ""
 msgid "Todos desactivados"
 msgstr ""
 
-#: src/components/Header.tsx:160 src/components/Header.tsx:161
+#: src/components/Header.tsx:161 src/components/Header.tsx:162
 msgid "Todos los cambios están guardados."
 msgstr ""
 
@@ -5510,7 +5732,7 @@ msgstr ""
 msgid "Todos ocultos"
 msgstr ""
 
-#: src/components/Header.tsx:328
+#: src/components/Header.tsx:329
 msgid "Tokens CSS --vb-*"
 msgstr ""
 
@@ -5526,11 +5748,11 @@ msgstr ""
 msgid "Tools MCP"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:661 src/components/canvas/renderWidgetContent.tsx:678 src/components/canvas/renderWidgetContent.tsx:747
+#: src/components/canvas/renderers/woocommerce.tsx:156 src/components/canvas/renderers/woocommerce.tsx:173 src/components/canvas/renderers/woocommerce.tsx:242
 msgid "Total"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:659
+#: src/components/canvas/renderers/woocommerce.tsx:154
 msgid "Totales del Carrito"
 msgstr ""
 
@@ -5563,7 +5785,7 @@ msgstr ""
 msgid "Triángulo"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:676
+#: src/components/canvas/renderers/woocommerce.tsx:171
 msgid "Tu Pedido"
 msgstr ""
 
@@ -5575,7 +5797,7 @@ msgstr ""
 msgid "Tu rol no tiene acceso al builder."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:545
+#: src/components/canvas/renderers/forms.tsx:32
 msgid "tu@email.com"
 msgstr ""
 
@@ -5595,6 +5817,16 @@ msgstr ""
 msgid "Uniforme"
 msgstr ""
 
+#: includes/admin/performance.php:660
+msgid "uploads/velocita/css no está disponible en este sitio."
+msgstr ""
+
+#. translators: 1: CSS file count, 2: uploads CSS total size.
+#: includes/admin/performance.php:655
+#, php-format
+msgid "uploads/velocita/css: %1$d archivos, %2$s en total."
+msgstr ""
+
 #: src/components/PopupTriggersModal.tsx:284
 msgid "URL"
 msgstr ""
@@ -5603,7 +5835,7 @@ msgstr ""
 msgid "URL canonica"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:438
+#: src/components/canvas/renderers/media.tsx:37
 msgid "URL de audio no proporcionada"
 msgstr ""
 
@@ -5639,7 +5871,7 @@ msgstr ""
 msgid "URL http(s) o ruta del sitio. Si se deja vacía no se muestra el enlace."
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:1283
+#: src/components/canvas/renderers/media.tsx:217
 msgid "URL no valida: solo https de soundcloud.com o on.soundcloud.com."
 msgstr ""
 
@@ -5680,7 +5912,7 @@ msgstr ""
 msgid "Usamos cookies para analizar el tráfico y mejorar tu experiencia. Puedes aceptar todas o rechazar las no esenciales."
 msgstr ""
 
-#: src/components/StarterKits.tsx:48 src/components/StarterKits.tsx:50
+#: src/components/StarterKits.tsx:62 src/components/StarterKits.tsx:64
 msgid "Usar kit"
 msgstr ""
 
@@ -5748,15 +5980,15 @@ msgstr ""
 msgid "variables debe ser una lista."
 msgstr ""
 
-#: src/components/Header.tsx:327 src/components/VariablesManagerModal.tsx:272
+#: src/components/Header.tsx:328 src/components/VariablesManagerModal.tsx:272
 msgid "Variables globales"
 msgstr ""
 
-#: src/components/Header.tsx:181
+#: src/components/Header.tsx:182
 msgid "Velocity"
 msgstr ""
 
-#: includes/editor/app.php:18 includes/editor/app.php:19 src/components/sidebar/ContentTab.tsx:868
+#: includes/admin/performance.php:525 includes/editor/app.php:18 includes/editor/app.php:19 src/components/sidebar/ContentTab.tsx:868
 msgid "Velocity Builder"
 msgstr ""
 
@@ -5764,11 +5996,15 @@ msgstr ""
 msgid "Velocity Builder - Inicio"
 msgstr ""
 
+#: includes/admin/performance.php:472
+msgid "Velocity Builder - Rendimiento"
+msgstr ""
+
 #: includes/features/forms.php:1109
 msgid "Velocity Forms"
 msgstr ""
 
-#: src/components/Header.tsx:401
+#: src/components/Header.tsx:410
 msgid "Ver"
 msgstr ""
 
@@ -5785,7 +6021,7 @@ msgstr ""
 msgid "Ver historial de cambios de Velocity"
 msgstr ""
 
-#: src/components/Header.tsx:398
+#: src/components/Header.tsx:407
 msgid "Ver página publicada"
 msgstr ""
 
@@ -5801,7 +6037,7 @@ msgstr ""
 msgid "Video de fondo"
 msgstr ""
 
-#: src/components/canvas/renderWidgetContent.tsx:340
+#: src/components/canvas/renderers/media.tsx:33
 msgid "Video URL no proporcionada"
 msgstr ""
 
@@ -5821,7 +6057,7 @@ msgstr ""
 msgid "Visitante"
 msgstr ""
 
-#: src/components/ClassManagerModal.tsx:346 src/components/SavedTemplatesPanel.tsx:455 src/components/VariablesManagerModal.tsx:516
+#: src/components/ClassManagerModal.tsx:346 src/components/SavedTemplatesPanel.tsx:455 src/components/TemplateMarketplace.tsx:506 src/components/TemplateMarketplace.tsx:542 src/components/TemplateMarketplace.tsx:543 src/components/VariablesManagerModal.tsx:516
 msgid "Vista previa"
 msgstr ""
 
@@ -5833,31 +6069,31 @@ msgstr ""
 msgid "Vista previa en buscador"
 msgstr ""
 
-#: src/components/Header.tsx:278
+#: src/components/Header.tsx:279
 msgid "Vista: 404"
 msgstr ""
 
-#: src/components/Header.tsx:276
+#: src/components/Header.tsx:277
 msgid "Vista: Archivo"
 msgstr ""
 
-#: src/components/Header.tsx:277
+#: src/components/Header.tsx:278
 msgid "Vista: Búsqueda"
 msgstr ""
 
-#: src/components/Header.tsx:273
+#: src/components/Header.tsx:274
 msgid "Vista: Entrada"
 msgstr ""
 
-#: src/components/Header.tsx:274
+#: src/components/Header.tsx:275
 msgid "Vista: Página"
 msgstr ""
 
-#: src/components/Header.tsx:275
+#: src/components/Header.tsx:276
 msgid "Vista: Producto"
 msgstr ""
 
-#: src/components/Header.tsx:455
+#: src/components/Header.tsx:464
 msgid "Volver a una copia o revisión anterior"
 msgstr ""
 
@@ -5877,7 +6113,7 @@ msgstr ""
 msgid "Widgets globales"
 msgstr ""
 
-#: src/components/Header.tsx:344
+#: src/components/Header.tsx:345
 msgid "Widgets globales y componentes"
 msgstr ""
 
