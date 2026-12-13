@@ -267,6 +267,20 @@ function velocita_builder_uninstall_clean_site( $dry_run, array &$counts ) {
 		}
 		$counts['cron'] += $occurrences;
 		if ( ! $dry_run ) {
+			// `wp_clear_scheduled_hook($event)` sin argumentos NO elimina los
+			// eventos que tienen args en WordPress. Se recorren y desprograman
+			// uno a uno con sus argumentos reales.
+			if ( is_array( $cron ) ) {
+				foreach ( $cron as $timestamp => $hooks ) {
+					if ( empty( $hooks[ $event ] ) ) {
+						continue;
+					}
+					foreach ( (array) $hooks[ $event ] as $hook_data ) {
+						$args = isset( $hook_data['args'] ) ? (array) $hook_data['args'] : array();
+						wp_unschedule_event( $timestamp, $event, $args );
+					}
+				}
+			}
 			wp_clear_scheduled_hook( $event );
 		}
 	}
