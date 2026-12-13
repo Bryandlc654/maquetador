@@ -341,7 +341,9 @@ jobs:
         run: |
           npx --yes @wordpress/env@${{ env.WP_ENV_VERSION }} run cli \
             env VB_ALLOW_UNINSTALL=1 \
-            wp --user=1 eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/uninstall-real.php"
+            wp --user=1 --skip-plugins=woocommerce \
+            --exec='ini_set("memory_limit","512M");' \
+            eval-file "wp-content/plugins/$PLUGIN_SLUG/tests/wp/uninstall-real.php"
 
       - name: Stop WordPress
         if: always()
