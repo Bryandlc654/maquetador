@@ -53,7 +53,7 @@ jobs:
 
       - name: Upload npm audit report (advisory)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: npm-audit-report
           path: build/npm-audit.*
@@ -85,7 +85,7 @@ jobs:
           sha256sum -c velocity-builder.zip.sha256
 
       - name: Upload installable ZIP
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: velocity-builder
           path: |
@@ -200,7 +200,7 @@ jobs:
 
       - name: Upload PHPCS legacy report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: phpcs-legacy-report
           path: build/phpcs-legacy.txt
@@ -328,7 +328,7 @@ jobs:
 
       - name: Upload Plugin Check report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: plugin-check-report
           path: build/plugin-check-full.txt
